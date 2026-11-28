@@ -98,7 +98,8 @@
   <h3>Mensajes</h3>
   <ul>
     <li><b>Verde "Grabado y verificado":</b> listo, ese carnet ya quedó.</li>
-    <li><b>Amarillo "Ya se grabó antes":</b> ese carnet ya estaba hecho. Usa <b>Saltar este carnet</b> o pégalo si lo quieres regrabar.</li>
+    <li><b>"Pega el carnet para REGRABARLO":</b> ese carnet ya se había grabado; si lo pegas se graba de nuevo (sirve para los que fallaron o se saltaron). Si no lo quieres regrabar, toca <b>Saltar este carnet</b>.</li>
+    <li><b>"Ese carnet acaba de quedar":</b> es el que acabas de grabar o saltar. Para volver a hacerlo, quítalo de la cámara 2 segundos y apunta otra vez.</li>
     <li><b>Amarillo "Grabado (sin verificar)":</b> grabó pero no alcanzó a comprobarlo. Revísalo en <b>Solo leer</b>.</li>
     <li><b>Amarillo "Ese QR no es de un carné":</b> la cámara leyó otro QR. Apunta solo al QR del carnet.</li>
     <li><b>Rojo "No se pudo grabar":</b> se movió el carnet. Vuelve a pegarlo quieto; reintenta solo.</li>
@@ -202,7 +203,8 @@
   }
   const QUIETO_MS = 1100;   // tiempo que el mismo QR debe verse fijo antes de aceptarlo
   const TOLERANCIA_MS = 350; // perder el QR menos de esto no reinicia la cuenta
-  let cand = null, desde = 0, visto = 0, ultimoGrabado = null;
+  let cand = null, desde = 0, visto = 0, ultimoGrabado = null, vistoUltimo = 0;
+  const LIBERAR_MS = 2000; // si el carnet recién grabado/saltado sale de la cámara 2 s, se puede volver a escanear
   function progreso(p, texto) {
     $('barra').style.width = Math.round(p * 100) + '%';
     $('mira').classList.toggle('leyendo', p > 0);
@@ -216,9 +218,10 @@
       while (activo && modo === 'grabar') {
         if (!pendiente) {
           const ahora = Date.now();
+          if (ultimoGrabado && ahora - vistoUltimo > LIBERAR_MS) ultimoGrabado = null;
           const txt = (await leerQR())?.trim() || null;
           if (txt === 'VARIOS') { cand = null; progreso(0, 'Hay más de un QR en el recuadro: acerca más la cámara'); }
-          else if (txt && txt === ultimoGrabado) { cand = null; progreso(0, 'Ese carnet ya quedó: pasa al siguiente'); }
+          else if (txt && txt === ultimoGrabado) { vistoUltimo = ahora; cand = null; progreso(0, 'Ese carnet acaba de quedar. Para regrabarlo, quítalo de la cámara 2 segundos'); }
           else if (txt) {
             if (txt !== cand) { cand = txt; desde = ahora; }
             visto = ahora;
@@ -238,7 +241,7 @@
     pendiente = txt;
     $('visor').classList.add('oculto');
     const ya = registro[txt];
-    estado(ya ? 'warn' : 'go', 'Pega el carnet al celular', (ya ? 'Este carnet YA se grabó antes (' + new Date(ya.t).toLocaleString('es-CO') + '). Si lo pegas se vuelve a grabar. ' : '') + corto(txt), 'nfc');
+    estado('go', ya ? 'Pega el carnet para REGRABARLO' : 'Pega el carnet al celular', (ya ? 'Ya se había grabado el ' + new Date(ya.t).toLocaleString('es-CO') + '; se graba de nuevo. ' : '') + corto(txt), 'nfc');
     grabar(txt);
   }
 
@@ -266,7 +269,7 @@
     // Verificación: leer lo que quedó en el chip
     const verificado = await verificar(url);
     registro[url] = { t: Date.now(), v: verificado };
-    ultimoGrabado = url;
+    ultimoGrabado = url; vistoUltimo = Date.now();
     guardar(); hoy++; pintar();
     pito(true);
     estado(verificado ? 'ok' : 'warn', verificado ? 'Grabado y verificado' : 'Grabado (sin verificar)', (verificado ? '' : 'No alcancé a leerlo de vuelta; revísalo en "Solo leer". ') + corto(url) + ' · retira el carnet y apunta al siguiente QR');
@@ -338,7 +341,7 @@
   $('tGrabar').onclick = () => cambiar('grabar');
   $('tLeer').onclick = () => cambiar('leer');
   $('bSaltar').onclick = () => {
-    abortar?.abort(); if (pendiente) ultimoGrabado = pendiente; pendiente = null;
+    abortar?.abort(); if (pendiente) { ultimoGrabado = pendiente; vistoUltimo = Date.now(); } pendiente = null;
     if (modo === 'grabar') { $('visor').classList.remove('oculto'); estado('go', 'Apunta al QR del carnet', 'Carnet saltado.'); }
   };
   $('bExportar').onclick = () => {
