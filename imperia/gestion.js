@@ -225,7 +225,7 @@ function serie(dias) {
   return Array.from({length: dias}, (_, i) => { const f = new Date(hoy.getTime() - (dias - 1 - i) * DIA); return {f, v: mapa[diaClave(f)] || 0}; });
 }
 const sumaEntre = (desde, hasta) => validos().filter(o => { const t = Date.now() - new Date(o.created); return t >= desde * DIA && t < hasta * DIA; }).reduce((s, o) => s + o.total, 0);
-function leerMeta() { try { return Number(localStorage.getItem("imperia.meta")) || 6000000; } catch { return 6000000; } }
+function leerMeta() { if (datos.meta) return Number(datos.meta); try { return Number(localStorage.getItem("imperia.meta")) || 6000000; } catch { return 6000000; } }
 function spark(valores) {
   const max = Math.max(...valores, 1), w = 120, h = 40;
   const pts = valores.map((v, i) => [i * w / (valores.length - 1), h - 4 - v / max * (h - 8)]);
@@ -334,7 +334,7 @@ function activarGrafica() {
 function cabecera() {
   const h = new Date().getHours(), saludo = h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
   $("#fecha-hoy").textContent = new Date().toLocaleDateString("es-CO", {weekday: "long", day: "numeric", month: "long"});
-  $("#saludo-titulo").innerHTML = `${saludo}, equipo <em>Imperia.</em>`;
+  $("#saludo-titulo").innerHTML = window.imperiaNombre ? `${saludo}, <em>${esc(window.imperiaNombre)}.</em>` : `${saludo}, equipo <em>Imperia.</em>`;
   const pend = datos.orders.filter(o => o.status === "Recibido").length, hoy = validos().filter(o => diaClave(o.created) === diaClave(new Date()));
   $("#saludo-sub").textContent = (hoy.length ? `Hoy van ${hoy.length} pedido(s) por ${precioCOP.format(hoy.reduce((s, o) => s + o.total, 0))}. ` : "Hoy es un gran día para vender. ") + (pend ? `Tienes ${pend} pedido(s) nuevo(s) esperando.` : "No hay pedidos nuevos pendientes.");
   const b = document.querySelector('[data-vista="pedidos"]'), n = datos.orders.filter(o => ["Recibido", "En preparación"].includes(o.status)).length;
@@ -365,8 +365,8 @@ contenido.addEventListener("click", async evento => {
     return rapido(p, {active: !p.active}, p.active ? `${p.name} quedó oculta en la tienda.` : `${p.name} ya se ve en la tienda.`);
   }
   if (accion === "meta") {
-    abrirModal("Meta del mes", `<form><label>Meta de ventas en COP<input name="meta" type="number" min="100000" step="100000" required value="${leerMeta()}"></label><p class="nota">Se guarda en este equipo. El anillo muestra el avance del mes.</p><div class="pieditor"><button class="primario" type="submit">Guardar meta</button></div></form>`);
-    $("form", formulario).onsubmit = e => { e.preventDefault(); try { localStorage.setItem("imperia.meta", e.target.elements.meta.value); } catch {} modal.close(); mostrar(); avisar("Meta actualizada. ¡A por ella!"); };
+    abrirModal("Meta del mes", `<form><label>Meta de ventas en COP<input name="meta" type="number" min="100000" step="100000" required value="${leerMeta()}"></label><p class="nota">${window.imperiaNombre ? "La ven los dos dueños." : "Se guarda en este equipo."} El anillo muestra el avance del mes.</p><div class="pieditor"><button class="primario" type="submit">Guardar meta</button></div></form>`);
+    $("form", formulario).onsubmit = async e => { e.preventDefault(); const valor = e.target.elements.meta.value; try { localStorage.setItem("imperia.meta", valor); } catch {} try { await api("/api/admin/meta", {meta: Number(valor)}); await cargar(); } catch {} modal.close(); mostrar(); avisar("Meta actualizada. ¡A por ella!"); };
     return;
   }
   if (boton.dataset.accion === "estado") {
@@ -396,6 +396,6 @@ async function iniciar() {
       await api("/api/session", {token});
     }
     await cargar();
-  } catch (error) { $("#mensaje-acceso").textContent = error.message; }
+  } catch (error) { const m = $("#mensaje-acceso"); if (m) m.textContent = error.message; }
 }
 iniciar();
