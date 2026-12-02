@@ -143,3 +143,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.rea
   if(portada){portada.addEventListener('mouseenter',()=>pausa=true);portada.addEventListener('mouseleave',()=>pausa=false)}
   if(sig&&!quieto)setInterval(()=>{if(!pausa&&!document.hidden)sig.click()},6500);
 })();
+
+/* Forzar reproducción del video del banner (Safari/modo ahorro) */
+(()=>{const v=document.getElementById('hero-video');if(!v)return;v.muted=true;v.playsInline=true;const intenta=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})};intenta();v.addEventListener('canplay',intenta,{once:true});['touchstart','scroll','click'].forEach(e=>addEventListener(e,intenta,{once:true,passive:true}))})();
