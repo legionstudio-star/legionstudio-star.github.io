@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es" data-pagina="admin">
+<head>
+  <script src="../demo.js"></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0c0c0b">
+  <title>Administración · Imperia Jewelry</title>
+  <link rel="icon" href="../media/sello.svg">
+  <link rel="preload" as="font" type="font/woff2" href="../media/italiana.woff2" crossorigin>
+  <link rel="stylesheet" href="../gestion.css"><script defer src="../gestion.js"></script>
+</head>
+<body>
+  <header class="banda">
+    <div class="marca"><img src="../media/imperia-nombre.webp" width="150" height="27" alt="Imperia Jewelry"></div>
+    <span class="contexto">Centro de mando</span>
+    <a href="../" class="visitar">Ver tienda</a>
+    <span class="vivo"><i></i> En línea</span>
+  </header>
+  <main>
+    <section id="acceso"><h1>Centro de <em>mando.</em></h1><p id="mensaje-acceso" role="status">Verificando acceso…</p></section>
+    <section id="panel" hidden>
+      <div class="saludo"><div><p class="ceja" id="fecha-hoy">Imperia Jewelry</p><h1 id="saludo-titulo">Hola, equipo <em>Imperia.</em></h1><p class="sub" id="saludo-sub"></p></div><button id="recargar" class="secundario">Actualizar datos</button></div>
+      <div id="indicadores" class="indicadores"></div>
+      <nav class="pestanas" aria-label="Secciones del panel">
+        <button data-vista="resumen" aria-pressed="true">Resumen</button><button data-vista="catalogo" aria-pressed="false">Inventario</button><button data-vista="pedidos" aria-pressed="false">Pedidos</button><button data-vista="categorias" aria-pressed="false">Categorías</button>
+      </nav>
+      <div id="contenido"></div>
+    </section>
+    <p id="aviso" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="editor"><div class="modal"><div class="cab-modal"><h2 id="titulo-modal"></h2><button class="cerrar secundario" id="cerrar" aria-label="Cerrar formulario">Cerrar</button></div><div id="formulario"></div><p id="error-modal" role="alert"></p></div></dialog>
+</body>
+</html>

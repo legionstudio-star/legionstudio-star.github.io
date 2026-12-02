@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <script src="demo.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171411">
+  <title>Imperia Jewelry · Un legado hecho para brillar</title>
+  <meta name="description" content="Explora la colección de Imperia Jewelry. Anillos, collares, aretes y pulseras.">
+  <link rel="icon" href="media/sello.svg">
+  <link rel="preload" as="image" href="media/banner-poster.jpg">
+  <link rel="preload" as="font" type="font/woff2" href="media/italiana.woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <script src="tienda.js" defer></script>
+  <script src="relieve.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#coleccion">Ir al catálogo</a>
+  <div id="intro" hidden aria-hidden="true"><div class="entrada"><div class="relieve"><img src="media/imperia-relieve.webp" alt=""><canvas></canvas></div><img class="intro-name" src="media/imperia-nombre.webp" alt=""><span>J E W E L R Y</span></div><button id="omitir" type="button">Omitir animación</button></div>
+  <header class="barra">
+    <nav class="nav-left" aria-label="Principal"><button class="icono mobile-only" data-open="menu" aria-label="Abrir menú"><i data-i="menu"></i></button><a href="#coleccion">Colección</a><a href="#casa">La casa</a></nav>
+    <a href="#inicio" class="wordmark" aria-label="Imperia Jewelry, inicio"><img src="media/imperia-nombre.webp" alt="Imperia"><span>Jewelry</span></a>
+    <nav class="nav-right" aria-label="Herramientas de compra"><button class="icono" aria-label="Buscar una joya" data-open="buscar"><i data-i="buscar"></i></button><button class="icono heart-nav" aria-label="Ver favoritos" data-open="favoritos"><i data-i="corazon"></i></button><button class="bolsa" aria-label="Abrir bolsa" data-open="bolsa"><i data-i="bolsa"></i><span class="bagword">Bolsa</span><span id="cuenta">0</span></button></nav>
+  </header>
+  <main id="inicio">
+    <section class="hero" aria-labelledby="portada-titulo">
+      <div class="hero-copy"><div class="hero-copy-inner">
+        <p class="ceja"><span></span> Imperia Jewelry</p>
+        <h1 id="portada-titulo"><span class="linea"><span>Un legado</span></span><span class="linea"><span>hecho para</span></span><span class="linea"><span><em>brillar.</em></span></span></h1>
+        <a class="boton marfil" href="#coleccion">Explorar la colección</a>
+      </div><a class="hero-foot" href="#casa"><i data-i="estrella"></i> Descubre la casa</a></div>
+      <div class="portada-foto"><img id="hero-img" src="media/banner-poster.jpg" alt="Joyas doradas y plateadas de Imperia Jewelry" fetchpriority="high"><video id="hero-video" src="media/banner.mp4" poster="media/banner-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+        <div class="foto-pie"><span>Colección MMXXVI</span><span class="foto-firma">Un legado hecho para brillar</span></div>
+      </div>
+    </section>
+    <section class="galeria" id="coleccion" aria-labelledby="coleccion-titulo">
+      <div class="titulo-galeria"><div><p class="ceja"><span></span> El catálogo</p><h2 id="coleccion-titulo">La <em>colección.</em></h2></div><label class="orden">Ordenar por <select id="orden" aria-label="Ordenar las joyas"><option value="destacadas">Destacadas</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="az">Nombre A–Z</option></select></label></div>
+      <div id="filtros" class="filtros" aria-label="Filtrar por categoría"></div>
+      <div id="rejilla" class="rejilla" aria-live="polite"><p>Cargando las joyas…</p></div>
+    </section>
+    <section class="manifiesto" aria-labelledby="manifiesto-titulo"><div class="manifiesto-busto revela"><img id="busto" src="media/imperia-relieve.webp" alt="Busto romano con corona de laurel, emblema de Imperia" loading="lazy"></div><div class="revela"><p class="ceja"><span></span> Manifiesto</p><blockquote id="manifiesto-titulo">Una joya no se usa.<br>Se <em>hereda.</em></blockquote><ul class="pilares"><li><small>I</small><strong>Diseño con carácter</strong>Piezas elegidas para acompañar los momentos que se recuerdan.</li><li><small>II</small><strong>Acabados que perduran</strong>Detalle, brillo y forma pensados para durar en el tiempo.</li><li><small>III</small><strong>Atención uno a uno</strong>Te asesoramos para encontrar la pieza exacta, o el regalo perfecto.</li></ul></div></section>
+    <section class="casa" id="casa"><div class="casa-art revela"><div class="estuche"><div class="tapa"><img src="media/sello.svg" alt="Monograma IJ entre dos ramas de laurel"></div></div></div><div class="casa-copy"><p class="ceja"><span></span> La casa Imperia</p><h2>La firma del <em>laurel.</em></h2><p>Dos ramas de laurel enmarcan las iniciales de Imperia Jewelry. Un sello pensado para acompañar cada pieza, desde el estuche.</p><button class="link-light" id="ver-emblema">Ver el emblema en 3D <i data-i="estrella"></i></button></div></section>
+  </main>
+  <footer><a href="#inicio" class="wordmark" aria-label="Volver al inicio"><img src="media/imperia-nombre.webp" alt="Imperia"><span>Jewelry</span></a><div><a href="#coleccion">Colección</a><a href="#casa">La casa</a><a href="admin/">Administración</a></div><small>Precios en pesos colombianos (COP).</small></footer>
+  <dialog id="panel" aria-labelledby="panel-title"><div class="panel-head"><h2 id="panel-title"></h2><button id="cerrar" class="icono" aria-label="Cerrar ventana"><i data-i="cerrar"></i></button></div><div id="panel-body"></div></dialog>
+  <div id="aviso" role="status" aria-live="polite"></div>
+</body></html>

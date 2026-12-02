@@ -1,0 +1,18 @@
+{
+  "categories": [
+    {"id":"anillos","name":"Anillos"},
+    {"id":"collares","name":"Collares"},
+    {"id":"aretes","name":"Aretes"},
+    {"id":"pulseras","name":"Pulseras"}
+  ],
+  "products":[
+    {"id":"laurel","name":"Anillo Laurel","category":"anillos","price":285000,"stock":6,"image":"/media/anillo-laurel.webp","description":"Una piedra clara enmarcada por un aro de tono dorado. El relieve de los laterales dibuja una pequeña corona alrededor del centro.","active":true},
+    {"id":"aurora","name":"Cadena Aurora","category":"collares","price":340000,"stock":8,"image":"/media/collar-aurora.webp","description":"Una cadena de eslabones dorados de perfil fino. Llévala sola para destacar su línea o combínala con un collar más corto.","active":true},
+    {"id":"duna","name":"Argollas Duna","category":"aretes","price":190000,"stock":5,"image":"/media/aretes-duna.webp","description":"Dos argollas de volumen redondeado con estrías que recogen la luz. Su curva abraza el lóbulo.","active":true},
+    {"id":"aurea","name":"Pulsera Áurea","category":"pulseras","price":245000,"stock":4,"image":"/media/pulsera-aurea.webp","description":"Una silueta en media caña recorrida por una textura trenzada. Su tono dorado resalta sobre la piel.","active":true},
+    {"id":"perla","name":"Anillo Nácar","category":"anillos","price":210000,"stock":3,"image":"/media/anillo-perla.webp","description":"Un aro delgado y una perla de aspecto nacarado. El contorno abierto deja pasar la luz alrededor del centro.","active":true},
+    {"id":"medallas","name":"Collar Medallas","category":"collares","price":375000,"stock":7,"image":"/media/collar-perlas.webp","description":"Una composición en capas de cuentas perladas, cadenas y medallas en tono dorado.","active":true},
+    {"id":"luz","name":"Brazalete Luz","category":"pulseras","price":260000,"stock":4,"image":"/media/brazalete-luz.webp","description":"Un brazalete de línea esbelta con dos tonos metálicos y una hilera de pequeños destellos.","active":true},
+    {"id":"luna","name":"Argollas Luna","category":"aretes","price":225000,"stock":5,"image":"/media/argollas-luna.webp","description":"Argollas de textura martillada. Cada faceta cambia el reflejo a medida que gira la pieza.","active":true}
+  ]
+}
