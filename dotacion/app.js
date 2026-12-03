@@ -1,11 +1,12 @@
-const CONFIG = {
+const D = window.EMR_DATOS || {};
+const CONFIG = Object.assign({
   marca: "Eme R Trece",
   whatsapp: "573222098719",
   telefonoVisible: "322 209 8719",
   correo: "emertrecesas@gmail.com",
   direccion: "Dirección por confirmar al agendar",
   horario: "Horario por confirmar al agendar"
-};
+}, D.config || {});
 
 const iconos = {
   bag:'<path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>',
@@ -29,21 +30,34 @@ Object.assign(iconos, {
   cap:'<path d="M3 15a8 8 0 0 1 16 0l3 3c-3 1-6 0-9-2H3zM11 7v8"/>',
   run:'<circle cx="15" cy="4" r="2"/><path d="m6 11 4-4 4 2 3 4h4m-9-4-3 6 5 2-1 5m-4-7-3 5H2"/>'
 });
-const icon = nombre => '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconos[nombre]+'</svg>';
+const icon = nombre => '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconos[nombre]||iconos.shirt)+'</svg>';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => Array.from(document.querySelectorAll(selector));
+const prendas = (Array.isArray(D.prendas) && D.prendas.length ? D.prendas : window.PRENDAS_BASE).map(p => {
+  const q = Object.assign({descripcion:"",tela:"",gramaje:"",uso:"",cuidados:"",minimo:"",plazo:""}, p);
+  for (const k of ["colores","tallas","tecnicas","ubicaciones"]) q[k] = Array.isArray(q[k]) ? q[k].filter(Boolean) : [];
+  if (!q.colores.length) q.colores = ["Según muestra"];
+  if (!q.tallas.length) q.tallas = ["Única"];
+  if (!q.ref) q.ref = q.id;
+  return q;
+});
 const porId = new Map(prendas.map(p => [p.id, p]));
-const lineas = [...new Set(prendas.map(p => p.linea))];
-const iconoLinea = ["case","case","shirt","factory","cross","run","cap","spool"];
-const tonos = {"Azul cielo":"#abcee5","Azul noche":"#24344e","Azul medio":"#5181b1","Azul médico":"#5086b6","Azul rey":"#2d59a0","Malva":"#aa84a4","Verde oliva":"#534e36","Negro":"#222325","Gris medio":"#848488","Gris oscuro":"#55595a","Caqui":"#827b61","Amarillo fluorescente":"#d8ed42","Gris grafito":"#5f5f64","Gris con rojo":"#8c5353","Café grisáceo":"#827366","Lavanda":"#c1b4d7","Blanco":"#fff","Arena":"#ddd0b6","Gris jaspe":"#ababaa"};
-const kits = [
+const lineasData = Array.isArray(D.lineas) && D.lineas.length ? D.lineas : null;
+const lineas = lineasData ? lineasData.map(l => l.nombre).filter(n => prendas.some(p => p.linea === n)) : [...new Set(prendas.map(p => p.linea))];
+const iconosBase = ["case","case","shirt","factory","cross","run","cap","spool"];
+const iconoLinea = lineas.map((n,i) => (lineasData && (lineasData.find(l => l.nombre === n) || {}).icono) || iconosBase[i % iconosBase.length]);
+const fotoRuta = f => !f ? "img/corporativo-reunion.jpg" : (/[/.]/.test(f) ? f : "img/" + f + ".jpg");
+const tonos = Object.assign({"Azul cielo":"#abcee5","Azul noche":"#24344e","Azul medio":"#5181b1","Azul médico":"#5086b6","Azul rey":"#2d59a0","Malva":"#aa84a4","Verde oliva":"#534e36","Negro":"#222325","Gris medio":"#848488","Gris oscuro":"#55595a","Caqui":"#827b61","Amarillo fluorescente":"#d8ed42","Gris grafito":"#5f5f64","Gris con rojo":"#8c5353","Café grisáceo":"#827366","Lavanda":"#c1b4d7","Blanco":"#fff","Arena":"#ddd0b6","Gris jaspe":"#ababaa"}, D.colores || {});
+const kitsBase = [
   {nombre:"Oficina",foto:"corporativo-reunion",texto:"Blazer, camisa azul y pantalón de vestir.",ids:["cad001","cad008","cad004"]},
   {nombre:"Planta e industria",foto:"industrial-planta-produccion",texto:"Overol, chaleco de alta visibilidad, camisa en dril y gorra.",ids:["overol-enterizo","chaleco-de-alta-visibilidad","camisa-en-dril","gorra-6-cascos"]},
   {nombre:"Clínica y laboratorio",foto:"salud-bata-y-antifluido",texto:"Conjunto antifluido, bata blanca y tapabocas.",ids:["conjunto-antifluido-2","bata-de-laboratorio","tapabocas-antifluido"]},
   {nombre:"Eventos y marca",foto:"personalizado-gorra-camiseta",texto:"Polo, gorra de malla y chaqueta rompevientos.",ids:["camiseta-polo","gorra-con-malla","chaqueta-rompevientos"]}
 ];
-const destacadas = ["cad001","cac001","conjunto-antifluido-3","overol-enterizo","camisa-oxford","camiseta-tipo-polo","gorra-6-cascos","chaqueta-rompevientos"];
+const kits = (Array.isArray(D.kits) ? D.kits : kitsBase).map(k => Object.assign({}, k, {ids:(k.ids||[]).filter(id => porId.has(id))})).filter(k => k.ids.length);
+const destacadasBase = ["cad001","cac001","conjunto-antifluido-3","overol-enterizo","camisa-oxford","camiseta-tipo-polo","gorra-6-cascos","chaqueta-rompevientos"];
+const destacadas = (Array.isArray(D.destacadas) ? D.destacadas : destacadasBase).filter(id => porId.has(id));
 const orden = [...destacadas.map(id => porId.get(id)), ...prendas.filter(p => !destacadas.includes(p.id))];
 const normalizar = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const lineaVisible = linea => linea === "Personalizados" ? "Artículos personalizados" : linea;
@@ -236,7 +250,7 @@ function iniciar(){
  $("#floating").href=whatsapp("Hola, Eme R Trece. Quiero asesoría para dotar a mi equipo.");
  $("#contact").innerHTML=`<a href="${$("#floating").href}" target="_blank" rel="noopener">WhatsApp · ${CONFIG.telefonoVisible}</a><a href="mailto:${CONFIG.correo}">${CONFIG.correo}</a>`;
  [CONFIG.direccion,CONFIG.horario].filter(Boolean).forEach(v=>{const el=document.createElement("span");el.textContent=v;$("#contact").append(el);});
- $("#kit-list").innerHTML=kits.map((k,i)=>`<article class="kit"><img loading="lazy" src="img/${k.foto}.jpg" alt=""><div class="kit-body"><h3 class="kit-title">${k.nombre}</h3><p>${k.texto}</p><button class="textbutton" data-kit="${i}">Ver prendas del kit ${icon("arrow")}</button></div></article>`).join("");
+ $("#kit-list").innerHTML=kits.map((k,i)=>`<article class="kit"><img loading="lazy" src="${fotoRuta(k.foto)}" alt=""><div class="kit-body"><h3 class="kit-title">${k.nombre}</h3><p>${k.texto}</p><button class="textbutton" data-kit="${i}">Ver prendas del kit ${icon("arrow")}</button></div></article>`).join("");
  $("#search").oninput=()=>{vista.limite=8;catalogo();};
  $("#more").onclick=()=>{const previo=vista.limite;vista.limite+=8;catalogo();$("#products").children[previo]?.querySelector("a")?.focus({preventScroll:true});};
  $("#clear").onclick=()=>{vista.linea="";vista.kit=null;vista.limite=8;$("#search").value="";catalogo();};
@@ -269,6 +283,7 @@ function iniciar(){
    else if(pedido.contacto.visita && !formulario.elements.fecha.validity.valid){campo=formulario.elements.fecha;mensaje="Elige la fecha de hoy o una fecha futura.";}
    if(mensaje){$("#checkout-error").textContent=mensaje;campo.focus();return;}
    window.open(whatsapp(textoPedido()),"_blank","noopener,noreferrer");
+   try{window.EMR_REGISTRAR&&window.EMR_REGISTRAR({empresa:pedido.contacto.empresa||"",contacto:pedido.contacto.nombre||"",visita:pedido.contacto.visita||"",fecha:pedido.contacto.fecha||"",items:pedido.filas.map(f=>({id:f.id,nombre:(porId.get(f.id)||{}).nombre||f.id,ref:(porId.get(f.id)||{}).ref||"",color:f.color,tallas:f.tallas,logo:f.logo||"",ubicacion:f.ubicacion||"",unidades:sumar(f.tallas)}))});}catch{}
  };
  window.addEventListener("hashchange",ruta);
  guardar();catalogo();ruta();prepararFotos();

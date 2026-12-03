@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel · Eme R Trece</title>
+  <link rel="icon" href="../img/marca/emer-logo-dorado.png">
+  <link rel="stylesheet" href="admin.css?v=1">
+  <script defer src="../fichas.js?v=3"></script>
+  <script defer src="admin.js?v=1"></script>
+</head>
+<body>
+  <!-- Entrada -->
+  <main id="entrada" class="entrada" hidden>
+    <div class="entrada-caja">
+      <img class="entrada-logo" src="../img/marca/emer-logo-dorado.png" alt="Eme R Trece">
+      <h1>Panel de la tienda</h1>
+      <p class="suave" id="entrada-paso">¿Quién eres?</p>
+      <div id="perfiles" class="perfiles"></div>
+      <form id="form-pin" class="form-pin" hidden autocomplete="off">
+        <p class="quien" id="pin-quien"></p>
+        <label for="pin">Escribe tu PIN</label>
+        <input id="pin" name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" type="password" autocomplete="current-password" required>
+        <button class="btn btn-oro grande" type="submit">Entrar</button>
+        <button class="btn-texto" type="button" id="pin-volver">Elegir otro perfil</button>
+      </form>
+      <form id="form-cambiar" class="form-pin" hidden autocomplete="off">
+        <p class="quien">Por seguridad, crea tu PIN personal</p>
+        <p class="suave">Es la primera vez que entras. Elige un PIN de 4 a 8 números que solo tú conozcas.</p>
+        <label for="pin-nuevo">PIN nuevo</label>
+        <input id="pin-nuevo" inputmode="numeric" pattern="[0-9]*" maxlength="8" type="password" autocomplete="new-password" required>
+        <label for="pin-repite">Repite el PIN nuevo</label>
+        <input id="pin-repite" inputmode="numeric" pattern="[0-9]*" maxlength="8" type="password" autocomplete="new-password" required>
+        <button class="btn btn-oro grande" type="submit">Guardar mi PIN</button>
+      </form>
+      <p class="error" id="entrada-error" role="alert"></p>
+    </div>
+  </main>
+
+  <!-- Panel -->
+  <div id="panel" class="panel" hidden>
+    <aside class="lateral">
+      <img class="lateral-logo" src="../img/marca/emer-logo-dorado.png" alt="Eme R Trece">
+      <nav id="menu" class="menu" aria-label="Secciones del panel"></nav>
+      <div class="lateral-pie">
+        <a class="btn btn-borde-claro" href="../" target="_blank" rel="noopener">Ver la tienda</a>
+        <p class="yo" id="yo"></p>
+        <button class="btn-texto claro" id="salir" type="button">Cerrar sesión</button>
+      </div>
+    </aside>
+    <div class="principal">
+      <header class="barra">
+        <button class="btn-menu" id="abrir-menu" type="button" aria-label="Abrir menú"></button>
+        <h1 id="titulo">Inicio</h1>
+        <span class="estado-guardado" id="guardado" aria-live="polite"></span>
+      </header>
+      <section id="vista" class="vista"></section>
+    </div>
+  </div>
+
+  <!-- Editor (ventana) -->
+  <dialog id="editor" class="editor">
+    <form method="dialog" id="editor-form" novalidate>
+      <header class="editor-cabeza">
+        <h2 id="editor-titulo">Editar</h2>
+        <button class="btn-icono" value="cancelar" type="submit" aria-label="Cerrar" data-i="x"></button>
+      </header>
+      <div class="editor-cuerpo" id="editor-cuerpo"></div>
+      <footer class="editor-pie">
+        <p class="error" id="editor-error" role="alert"></p>
+        <button class="btn btn-borde" value="cancelar" type="submit">Cancelar</button>
+        <button class="btn btn-azul" value="guardar" type="submit" id="editor-guardar">Guardar cambios</button>
+      </footer>
+    </form>
+  </dialog>
+  <div id="aviso" class="aviso" role="status" hidden></div>
+</body>
+</html>

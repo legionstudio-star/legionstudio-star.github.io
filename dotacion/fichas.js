@@ -1,5 +1,5 @@
 // Una ficha editable por referencia. La vista identifica los datos orientativos.
-const prendas = [
+window.PRENDAS_BASE = [
   {
     "id": "cad001",
     "ref": "CAD001",
