@@ -1,88 +1,59 @@
 <!doctype html>
 <html lang="es-CO">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#183c9e">
-  <meta name="description" content="Elige uniformes por sector, distribuye las tallas de tu equipo y solicita una cotización con asesoría en tu empresa o en tienda.">
-  <title>Dotación profesional</title>
-  <link rel="icon" href="img/simbolo.svg" type="image/svg+xml">
-  <link rel="preload" href="fuentes/titular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eme R Trece | Dotaciones corporativas de alta confección</title>
+  <meta name="description" content="Explora las dotaciones de Eme R Trece. Elige uniformes por línea, indica las tallas de tu equipo y cotiza por WhatsApp o agenda una visita con muestrario.">
+  <meta name="theme-color" content="#082f58">
+  <link rel="icon" href="img/marca/favicon.png"><link rel="stylesheet" href="styles.css">
+  <link rel="preload" as="font" href="fuentes/baskervville.woff2" type="font/woff2" crossorigin>
+  <script defer src="fichas.js"></script><script defer src="app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#principal">Ir al contenido</a>
-  <header class="header">
-    <a class="brand" href="#inicio" data-brand></a>
-    <nav id="menu" aria-label="Menú principal">
-      <a href="#sectores">Sectores</a><a href="#catalogo">Catálogo</a><a href="#kits">Kits por sector</a><a href="#proceso">Cómo trabajamos</a>
-    </nav>
-    <div class="header-actions"><button class="quote" data-cart><i data-icon="bag"></i><span><span class="possessive">Mi </span>cotización</span><b id="count">0</b></button>
-    <button class="menu-toggle iconbtn" aria-label="Abrir menú" aria-controls="menu" aria-expanded="false"><i data-icon="menu"></i></button></div>
-  </header>
-  <main id="principal">
-    <section class="hero" id="inicio" aria-labelledby="titular">
-      <div class="hero-copy">
-        <span class="fabric-tag"><i data-icon="spool"></i> Uniformes empresariales</span>
-        <h1 id="titular">Vestimos<br>a tu equipo<span>.</span></h1>
-        <p>Dotación para cada oficio. Elige las prendas, combina las tallas y lleva la identidad de tu empresa en cada uniforme.</p>
-        <a class="btn primary" href="#catalogo"><i data-icon="grid"></i> Explorar catálogo</a>
-      </div>
-      <div class="hero-photo" role="region" aria-label="Colecciones por sector">
-        <div id="slides"></div>
-        <div class="photo-foot"><div><span class="slide-meta" id="slide-number"></span><strong id="slide-name"></strong></div>
-        <div class="slide-controls"><button id="play" class="iconbtn" aria-label="Pausar presentación"></button><button id="next" class="iconbtn" aria-label="Siguiente colección"><i data-icon="chevron"></i></button></div></div>
-      </div>
-    </section>
-    <div class="service-strip">
-      <button data-visit="empresa"><i data-icon="case"></i><span><strong>Vamos a tu empresa</strong><small>Muestrario y toma de medidas en sitio</small></span><i data-icon="chevron"></i></button>
-      <button data-visit="tienda"><i data-icon="shop"></i><span><strong>Visítanos en la tienda</strong><small>Conoce las telas y pruébate las tallas</small></span><i data-icon="chevron"></i></button>
+<a href="#principal" class="skip">Saltar al contenido</a>
+<header class="mast"><div class="wrap navbar">
+  <a href="#inicio" class="brand" aria-label="Eme R Trece, inicio"><img src="img/marca/firma-claro.png" alt="Eme R Trece"></a>
+  <nav aria-label="Navegación principal"><a href="#catalogo">Catálogo</a><a href="#kits">Kits por sector</a><a href="#visitas">Agenda una visita</a></nav>
+  <button class="cart-button" data-cart><i data-icon="bag"></i> Mi pedido <b id="count">0</b></button>
+  <button class="iconbtn nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav"><i data-icon="menu"></i></button>
+</div><nav id="mobile-nav" aria-label="Navegación móvil" hidden><a href="#catalogo">Catálogo</a><a href="#kits">Kits por sector</a><a href="#visitas">Agenda una visita</a></nav></header>
+<main id="principal" tabindex="-1">
+<div id="home">
+  <section id="inicio" class="hero">
+    <div class="hero-copy"><span class="eyebrow on-dark">Dotaciones corporativas</span><h1>A la medida<br>de tu equipo.</h1>
+      <p>Uniformes de alta confección con la identidad de tu empresa. Elige tus prendas y cotiza por WhatsApp.</p>
+      <div class="hero-actions"><a class="btn gold" href="#catalogo">Ver catálogo <i data-icon="arrow"></i></a><a href="#visitas" class="lightlink">Agendar una visita</a></div>
     </div>
-    <section id="sectores" class="section sectors">
-      <div class="section-head"><div><p class="kicker">Colecciones</p><h2>Encuentra tu sector<span>.</span></h2></div><a class="under" href="#catalogo" data-all>Ver todo el catálogo</a></div>
-      <div class="sector-grid" id="sector-list"></div>
-    </section>
-    <section id="catalogo" class="section catalog">
-      <div class="section-head"><div><p class="kicker">Prendas por referencia</p><h2>Catálogo de dotación<span>.</span></h2></div><label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Buscar prenda o tela" aria-label="Buscar prenda o tela"></label></div>
-      <div class="filters" id="filters" aria-label="Filtrar por sector"></div>
-      <div class="result-line"><span id="results" role="status"></span><small>Precios de ejemplo en COP</small></div>
-      <div class="product-grid" id="products"></div><div class="more-wrap"><button class="btn outline" id="more">Ver más prendas</button></div>
-      <div class="catalog-visit"><strong>¿Prefieres ver las telas?</strong><button class="under" data-visit="empresa">Vamos a tu empresa</button><button class="under" data-visit="tienda">Visítanos en la tienda</button></div>
-    </section>
-    <section id="kits" class="section kits"><div class="section-head"><div><p class="kicker">Pedidos por equipo</p><h2>Kits por sector<span>.</span></h2></div><p>Cada kit empieza en talla M. Ajusta las cantidades por talla en tu cotización.</p></div><div id="kit-list" class="kit-grid"></div></section>
-    <section class="section process" id="proceso"><div class="process-photo"><img src="img/taller-sastre.jpg" loading="lazy" alt="Sastre revisando una prenda en el taller"></div>
-      <div><p class="kicker">Del taller a tu empresa</p><h2>Así trabajamos<span>.</span></h2><ol>
-        <li><strong>Agendamos la asesoría</strong><p>Nos cuentas qué hace tu equipo y dónde quieres vernos.</p></li>
-        <li><strong>Revisamos muestras y medidas</strong><p>Comparamos telas, colores y tallas con las personas que usarán la dotación.</p></li>
-        <li><strong>Confeccionamos y personalizamos</strong><p>Apruebas la muestra y la ubicación de tu logo antes de producción.</p></li>
-        <li><strong>Entregamos por empleado</strong><p>Organizamos tu pedido por sede, persona y talla.</p></li>
-      </ol></div>
-    </section>
-    <section class="section trust"><div><p class="kicker">Pedido de ejemplo</p><h2>Una entrega por sedes<span>.</span></h2><div class="metrics"><div><b>120</b>prendas</div><div><b>40</b>personas</div><div><b>3</b>sedes</div></div></div><div><p class="kicker">Espacio para logos de clientes</p><div class="logos"><span><i data-icon="cross"></i> Clínica</span><span><i data-icon="factory"></i> Industria</span><span><i data-icon="shop"></i> Comercio</span></div></div></section>
-    <section class="section faq"><div><p class="kicker">Compra empresarial</p><h2>Preguntas frecuentes<span>.</span></h2></div><div>
-      <details><summary>¿Puedo solicitar factura a nombre de la empresa?</summary><p>Sí. El asesor te solicitará el RUT y los datos de facturación al confirmar el pedido.</p></details>
-      <details><summary>¿Cuál es el tiempo de entrega?</summary><p>Depende del volumen, la disponibilidad de tela y el bordado. Recibes una fecha estimada al aprobar la muestra y las cantidades.</p></details>
-      <details><summary>¿Cuál es el pedido mínimo?</summary><p>Cada referencia indica su mínimo. Puedes repartir esas unidades entre varias tallas del mismo color.</p></details>
-      <details><summary>¿Cómo solicito una revisión por garantía?</summary><p>Comparte con el asesor la referencia del pedido y una foto del detalle para revisar la confección y acordar el siguiente paso.</p></details>
-      <details><summary>¿Pueden separar la dotación por empleado?</summary><p>Sí. Al confirmar, comparte el listado de personas con sus tallas y sedes para coordinar el empaque y la entrega.</p></details>
-    </div></section>
-    <section class="section closing" id="visitas"><div class="section-head"><div><p class="kicker">Asesoría de dotación</p><h2>Veamos las telas<span>.</span></h2></div></div><div class="visit-grid">
-      <button data-visit="empresa"><img loading="lazy" src="img/visita-toma-medidas.jpg" alt=""><span>Vamos a tu empresa <i data-icon="chevron"></i></span></button>
-      <button data-visit="tienda"><img loading="lazy" src="img/tienda-local.jpg" alt=""><span>Visítanos en la tienda <i data-icon="chevron"></i></span></button></div></section>
-  </main>
-  <footer><a class="brand" href="#inicio" data-brand></a><div><strong>Punto de atención</strong><p id="address"></p><p id="hours"></p></div><div class="map" id="map"></div></footer>
-  <a id="whatsapp" class="float-wa" aria-label="Consultar por WhatsApp" target="_blank" rel="noopener"><i data-icon="whatsapp"></i></a>
-  <dialog class="product-modal" id="product-dialog" aria-labelledby="product-title"></dialog>
-  <dialog class="drawer" id="cart-dialog" aria-labelledby="cart-title">
-    <div class="drawer-head"><div><p class="kicker">Pedido empresarial</p><h2 id="cart-title">Mi cotización<span>.</span></h2></div><button class="iconbtn close" data-close aria-label="Cerrar cotización"><i data-icon="x"></i></button></div>
-    <div id="cart-items"></div><div id="totals"></div>
-    <form id="checkout"><fieldset><legend>Datos de la empresa</legend><div class="form-grid">
-      <label>Empresa<input name="empresa" required maxlength="120" autocomplete="organization"></label><label>NIT (opcional)<input name="nit" maxlength="30"></label>
-      <label>Nombre de contacto<input name="nombre" required maxlength="90" autocomplete="name"></label><label>Cargo<input name="cargo" required maxlength="90" autocomplete="organization-title"></label><label class="wide">Ciudad<input name="ciudad" required maxlength="100" autocomplete="address-level2"></label>
-    </div></fieldset><fieldset id="appointment"><legend>¿Dónde nos vemos?</legend><div class="visit-opts"><label><input type="radio" name="visita" value="empresa" checked> Que vengan a mi empresa</label><label><input type="radio" name="visita" value="tienda"> Voy a la tienda</label></div><label>Fecha preferida<input type="date" name="fecha" required></label><small>El asesor confirma la disponibilidad por WhatsApp.</small></fieldset>
-    <button type="submit" class="btn primary wide"><i data-icon="whatsapp"></i><span id="send-label">Enviar pedido por WhatsApp</span></button></form>
-  </dialog>
-  <div role="status" id="toast"></div>
-</body>
-</html>
+    <div class="hero-image"><div class="slides" id="slides"><img class="active" src="img/visita-toma-medidas.jpg" alt="Sastre tomando medidas para una camisa" fetchpriority="high"></div>
+      <div class="photo-bar"><span id="slide-caption">Toma de medidas</span><div><button id="prev" aria-label="Foto anterior"><i data-icon="left"></i></button><button id="play" aria-label="Pausar fotos"><i data-icon="pause"></i></button><button id="next" aria-label="Siguiente foto"><i data-icon="chevron"></i></button></div></div>
+      <div class="signature"><img src="img/marca/firma-dorado.png" alt="Eme R Trece"></div>
+    </div>
+  </section>
+  <div class="steps"><div class="wrap steps-inner"><h2>Tu pedido en<br>tres pasos</h2><ol><li><b>1</b>Elige la prenda</li><li><b>2</b>Di cuántas por talla</li><li><b>3</b>Envía por WhatsApp</li></ol></div></div>
+  <section id="catalogo" class="wrap section"><div class="section-head"><div><p class="eyebrow">Colección corporativa</p><h2>Catálogo de prendas</h2></div><label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="Buscar por nombre o referencia" placeholder="Buscar por nombre o referencia"></label></div>
+    <div id="filters" class="filters" aria-label="Filtrar por línea"></div><div class="resultbar"><p id="result" aria-live="polite"></p><button id="clear" hidden>Limpiar filtros</button></div>
+    <div class="cards" id="products"></div><div class="more"><button class="btn outline" id="more">Ver más prendas <i data-icon="plus"></i></button></div>
+  </section>
+  <section id="kits" class="kit-section"><div class="wrap section"><div class="section-head"><div><p class="eyebrow">Por sector</p><h2>Kits para tu equipo</h2></div><p>Empieza con una selección de prendas para tu oficio y ajusta las tallas en tu pedido.</p></div><div class="kits" id="kit-list"></div></div></section>
+  <section id="proceso" class="wrap section process"><div class="process-photo"><img loading="lazy" src="img/taller-confeccion.jpg" alt="Hilos dorados en el taller de confección"><figure class="muestra-bordado"><img loading="lazy" src="img/marca/bordado-camisa.webp" alt="Firma Eme R Trece bordada sobre camisa azul noche"><figcaption>Detalle de bordado</figcaption></figure></div><div><p class="eyebrow">Alta confección</p><h2>Del muestrario<br>a tu equipo.</h2><ol><li><strong>Revisamos tu pedido</strong>Un asesor conversa contigo sobre el oficio y las cantidades.</li><li><strong>Elegimos las telas</strong>Compara muestras en tu empresa o en la tienda.</li><li><strong>Definimos los detalles</strong>Revisa tallas, color y ubicación de tu logo.</li><li><strong>Confirmamos la confección</strong>Aprueba la cotización y acuerda la entrega con tu asesor.</li></ol></div></section>
+  <section id="visitas" class="visits"><div class="wrap section"><div class="section-head"><div><p class="eyebrow on-dark">Asesoría personal</p><h2>¿Dónde nos vemos?</h2></div><p>Ve las telas de cerca y resuelve tus dudas de tallas con un asesor.</p></div><div class="visit-grid">
+    <button data-visit="empresa"><img src="img/visita-toma-medidas.jpg" loading="lazy" alt=""><span><strong>Que vengan a mi empresa</strong><small>Llevamos muestrario y tomamos medidas.</small></span><i data-icon="arrow"></i></button>
+    <button data-visit="tienda"><img src="img/tienda-local.jpg" loading="lazy" alt=""><span><strong>Voy a la tienda</strong><small>Coordina tu visita por WhatsApp.</small></span><i data-icon="arrow"></i></button></div></div></section>
+  <section class="wrap section faq"><h2>Preguntas frecuentes</h2><div>
+    <details><summary>¿Cómo sé cuánto cuesta mi pedido?</summary><p>Envía la selección por WhatsApp. El asesor cotiza según la tela, las cantidades y la personalización.</p></details>
+    <details><summary>¿Puedo combinar varias tallas?</summary><p>Sí. En cada prenda indica cuántas unidades necesitas de cada talla. Puedes editarlas en Mi pedido.</p></details>
+    <details><summary>¿Pueden poner el logo de mi empresa?</summary><p>Elige bordado o estampado y señala la ubicación en la ficha. El asesor revisa el diseño contigo antes de confeccionar.</p></details>
+    <details><summary>¿Hay una cantidad mínima?</summary><p>Depende de la referencia, la tela y el acabado. Puedes solicitar una cotización con las unidades que necesites.</p></details>
+  </div></section>
+</div><div id="detail" class="wrap detail" hidden></div>
+</main>
+<footer><div class="wrap foot"><a href="#inicio"><img src="img/marca/firma-dorado.png" alt="Eme R Trece, inicio"></a><div><strong>EMER TRECE S.A.S.</strong><span>Dotaciones corporativas de alta confección</span></div><div id="contact"></div></div></footer>
+<a class="wa-float" id="floating" target="_blank" rel="noopener" aria-label="Hablar con un asesor por WhatsApp"><i data-icon="whatsapp"></i></a>
+<dialog id="cart" class="drawer" aria-labelledby="cart-title"><div class="drawer-head"><div><p class="eyebrow">Solicitud de cotización</p><h2 id="cart-title">Mi pedido</h2></div><button class="iconbtn" data-close aria-label="Cerrar pedido"><i data-icon="x"></i></button></div>
+<div class="drawer-body"><div id="cart-items"></div><div id="cart-total"></div>
+<form id="checkout" novalidate><fieldset><legend>Datos de contacto</legend><label>Empresa<input name="empresa" maxlength="120" autocomplete="organization" required></label><label>Tu nombre (opcional)<input name="nombre" maxlength="100" autocomplete="name"></label></fieldset>
+<fieldset><legend>¿Dónde nos vemos?</legend><label class="radio"><input type="radio" name="visita" value="" checked> Lo decido después</label><label class="radio"><input type="radio" name="visita" value="empresa"> Que vengan a mi empresa</label><label class="radio"><input type="radio" name="visita" value="tienda"> Voy a la tienda</label><div id="schedule" hidden><label>Fecha preferida (opcional)<input name="fecha" type="date"></label><small>Tu asesor confirma la cita por WhatsApp.</small></div></fieldset>
+<p id="checkout-error" class="error" role="alert"></p><button class="btn primary full" type="submit"><i data-icon="whatsapp"></i><span id="send">Enviar pedido por WhatsApp</span></button>
+</form></div></dialog>
+<dialog class="viewer" id="zoom" aria-labelledby="zoom-title"><div class="viewer-head"><strong id="zoom-title"></strong><button class="iconbtn" data-close aria-label="Cerrar imagen"><i data-icon="x"></i></button></div><div class="zoom-stage"><img alt="" id="zoom-image"></div><button id="zoom-toggle" class="btn outline">Acercar imagen</button></dialog>
+</body></html>

@@ -1,74 +1,12 @@
 const CONFIG = {
-  marca: "VESTRA",
-  descriptor: "Dotación profesional",
-  logo: "", // Ruta opcional al logo completo, incluido el nombre.
-  whatsapp: "573000000000",
-  direccion: "Dirección por confirmar",
-  horario: "Horario por confirmar",
-  mapa: "", // Enlace al mapa del punto de atención.
-  moneda: "COP",
-  idioma: "es-CO"
+  marca: "Eme R Trece",
+  whatsapp: "573222098719",
+  telefonoVisible: "322 209 8719",
+  correo: "emertrecesas@gmail.com",
+  direccion: "Dirección por confirmar al agendar",
+  horario: "Horario por confirmar al agendar"
 };
 
-const sectores = [
-  {id:"salud", nombre:"Salud", foto:"salud-equipo-enfermeria"},
-  {id:"industria", nombre:"Industria y construcción", foto:"industrial-chaleco-naranja"},
-  {id:"oficina", nombre:"Corporativo", foto:"corporativo-reunion"},
-  {id:"cocina", nombre:"Gastronomía y hotelería", foto:"gastro-chefs"},
-  {id:"servicios", nombre:"Aseo y seguridad", foto:"industrial-traje-proteccion"}
-];
-const tallas = ["XS","S","M","L","XL","XXL","XXXL"];
-const colores = {Marino:"#213450",Petróleo:"#286068",Gris:"#83898a",Blanco:"#f5f4ef",Negro:"#252626",Verde:"#386653",Azul:"#6391b8",Arena:"#c6b493",Naranja:"#e47932",Amarillo:"#e1e147",Vino:"#79303b"};
-// Cada referencia tiene un identificador estable para conservar las cotizaciones.
-function prenda(id, sector, nombre, foto, tela, paleta, minimo, precio, descripcion) {
-  return {id, sector, nombre, foto, tela, colores:paleta.split(","), minimo, precio, descripcion};
-}
-const prendas = [
-  prenda("s1","salud","Conjunto clínico antifluido","salud-antifluido-verde","Microfibra antifluido","Verde,Marino,Petróleo",6,89000,"Blusa en V y pantalón con cintura ajustable. Bolsillos laterales para los elementos del turno."),
-  prenda("i1","industria","Overol de trabajo en drill","industrial-reflectivos-casco","Drill de algodón","Verde,Marino,Gris",6,118000,"Enterizo de manga larga con cierre frontal cubierto y bolsillos de herramienta."),
-  prenda("o1","oficina","Camisa Oxford empresarial","corporativo-camisa","Oxford algodón mezcla","Blanco,Azul,Marino",6,74000,"Cuello estructurado y puño ajustable. El frente liso deja espacio para el bordado de la empresa."),
-  prenda("g1","cocina","Chaqueta de chef cruzada","gastro-chaqueta-chef","Gabardina de cocina","Blanco,Negro",6,86000,"Frente cruzado de doble botonadura y manga larga para cocina y servicio."),
-  prenda("a1","servicios","Casaca de servicios generales","industrial-bodega","Antifluido liviano","Azul,Gris,Marino",6,58000,"Cuello en V y bolsillos amplios para recorridos de aseo y mantenimiento."),
-  prenda("s2","salud","Bata de consulta","salud-bata-medico","Gabardina liviana","Blanco,Azul",6,63000,"Bata de manga larga con solapa, cierre de botones y tres bolsillos."),
-  prenda("i2","industria","Chaleco de alta visibilidad","industrial-chaleco-naranja","Malla con cinta reflectiva","Naranja,Amarillo",12,39000,"Chaleco liviano con cierre frontal. El asesor confirma la ficha de la cinta y la certificación requerida por SST."),
-  prenda("o2","oficina","Polo de atención al cliente","corporativo-polo","Piqué de algodón mezcla","Marino,Gris,Blanco",12,47000,"Cuello tejido, manga corta y tapeta de botones para personal de atención."),
-  prenda("g2","cocina","Delantal de cocina con peto","hoteleria-equipo","Lona de algodón","Negro,Arena,Marino",12,42000,"Peto completo con bolsillo delantero y tiras ajustables en cuello y cintura."),
-  prenda("a2","servicios","Pantalón operativo multibolsillo","industrial-mineria","Drill de alto gramaje","Marino,Negro,Gris",6,71000,"Pierna recta, pasadores anchos y bolsillos de carga para personal operativo."),
-  prenda("s3","salud","Pantalón clínico recto","salud-bata-scrubs","Microfibra elástica","Marino,Verde,Gris",6,48000,"Pretina elástica con cordón y bolsillos de parche para turnos largos."),
-  prenda("i3","industria","Camisa de brigada en jean","industrial-planta-operario","Denim de algodón","Azul,Marino",6,69000,"Camisa de trabajo con dos bolsillos de tapa y costuras reforzadas."),
-  prenda("o3","oficina","Polo de recepción","corporativo-polo-blanca","Piqué suave","Blanco,Arena,Negro",12,49000,"Polo de corte recto con aberturas laterales y cuello acanalado."),
-  prenda("g3","cocina","Filipina de cocina","gastro-cocina","Sarga liviana","Blanco,Gris,Negro",6,66000,"Manga corta y cuello bajo para equipos de preparación y cocina caliente."),
-  prenda("a3","servicios","Bata para limpieza técnica","laboratorio-traje","Tela de barrera reutilizable","Blanco,Gris",6,null,"Cobertura de manga larga. La selección del material depende del protocolo de limpieza de tu sede."),
-  prenda("s4","salud","Gorro quirúrgico ajustable","salud-cirugia","Popelina de algodón","Marino,Azul,Verde",12,19000,"Gorro de tela con amarre posterior. La talla corresponde al ajuste del contorno."),
-  prenda("i4","industria","Chaqueta de cuadrilla","industrial-altura-epp","Drill con bandas reflectivas","Marino,Naranja",6,null,"Chaqueta de manga larga para equipos de obra. Las bandas se definen según la ficha solicitada."),
-  prenda("o4","oficina","Chaqueta corporativa bordable","tienda-perchero","Softshell liviano","Marino,Gris,Negro",6,null,"Cuello alto y cierre frontal con espacio para el logo del equipo comercial."),
-  prenda("g4","cocina","Camiseta para servicio de mesa","producto-camiseta","Jersey de algodón","Negro,Blanco,Vino",12,32000,"Cuello redondo con refuerzo en hombros para personal de salón y eventos."),
-  prenda("a4","servicios","Camisa de vigilancia","corporativo-camisa","Oxford de trabajo","Azul,Blanco,Gris",6,null,"Manga larga con bolsillos delanteros y espacio para distintivos autorizados de la empresa."),
-  prenda("s5","salud","Chaqueta de ronda clínica","salud-bata-y-antifluido","Antifluido forrado","Marino,Petróleo,Blanco",6,null,"Capa ligera para rondas y cambios de turno. El forro y los acabados se cotizan por lote."),
-  prenda("i5","industria","Pantalón de obra reforzado","industrial-construccion","Drill rígido","Arena,Verde,Marino",6,67000,"Pantalón con refuerzo en rodillas y bolsillos de acceso lateral."),
-  prenda("o5","oficina","Camiseta para activaciones","personalizado-gorra-camiseta","Algodón peinado","Negro,Blanco,Azul",12,35000,"Frente amplio para estampar la identidad de tu empresa en eventos y jornadas de campo."),
-  prenda("g5","cocina","Delantal corto de servicio","gastro-chefs","Gabardina teñida","Negro,Arena,Vino",12,33000,"Delantal a la cintura con bolsillo dividido para comandas y utensilios."),
-  prenda("a5","servicios","Camiseta de mantenimiento","industrial-planta-produccion","Punto de secado rápido","Azul,Marino,Gris",12,37000,"Camiseta liviana de manga corta para tareas de mantenimiento en interiores.")
-];
-const kits = [
-  {nombre:"Kit enfermería", foto:"salud-odontologia", ids:["s1","s4"]},
-  {nombre:"Kit planta", foto:"industrial-cuadrilla-chalecos", ids:["i1","i2"]},
-  {nombre:"Kit oficina", foto:"corporativo-polo", ids:["o1","o2"]},
-  {nombre:"Kit cocina", foto:"gastro-cocina", ids:["g1","g2"]},
-  {nombre:"Kit servicios", foto:"industrial-planta-produccion", ids:["a1","a2"]}
-];
-const colecciones = [
-  ["Industria y construcción","industrial-reflectivos-casco","Cuadrilla con overoles verdes y bandas reflectivas en obra"],
-  ["Salud","salud-bata-y-antifluido","Uniformes clínicos y bata de consulta"],
-  ["Gastronomía y hotelería","gastro-chaqueta-chef","Chef con chaqueta blanca durante el servicio"],
-  ["Corporativo","corporativo-reunion","Equipo de oficina reunido en una mesa de trabajo"]
-];
-const detallesFoto = {
-  s1:["salud-antifluido-gris","Antifluido en consulta"],s2:["salud-bata-doctora","Bata de consulta en uso"],
-  i4:["industrial-electricista","Dotación en trabajo de campo"],o1:["corporativo-equipo-oficina","Camisas en un equipo de oficina"],
-  o2:["tienda-prenda","Presentación de prendas en tienda"],o4:["taller-hilos","Hilos para personalizar la dotación"],
-  g3:["taller-maquina","Detalle de la máquina de confección"],i3:["taller-textil","Producción en el taller textil"]
-};
 const iconos = {
   bag:'<path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>',
   case:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V4h8v3M2 12c5 3 15 3 20 0M10 13v3h4v-3"/>',
@@ -84,240 +22,255 @@ const iconos = {
   pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
   whatsapp:'<path d="M20.5 3.7A10.2 10.2 0 0 0 4 15.8L2.5 22l6.2-1.6a10.1 10.1 0 0 0 11.8-16.7Z"/><path d="M8 6.8c-.8 0-1.6 1-1.3 2.5.6 3.6 4.4 7.3 8.3 8 1.3.2 2.4-.5 2.6-1.7l-3-1.6-1.2 1c-1.5-.6-3.2-2.1-4-3.6l1-1.2-1.5-3.4z" stroke-width="1.3"/>'
 };
+Object.assign(iconos, {
+  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',left:'<path d="m15 5-7 7 7 7"/>',
+  zoom:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>',
+  shirt:'<path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c0 3-8 3-8 0Z"/>',
+  cap:'<path d="M3 15a8 8 0 0 1 16 0l3 3c-3 1-6 0-9-2H3zM11 7v8"/>',
+  run:'<circle cx="15" cy="4" r="2"/><path d="m6 11 4-4 4 2 3 4h4m-9-4-3 6 5 2-1 5m-4-7-3 5H2"/>'
+});
 const icon = nombre => '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconos[nombre]+'</svg>';
-const $ = selector => document.querySelector(selector);
-const $$ = selector => [...document.querySelectorAll(selector)];
-const porId = id => prendas.find(p => p.id === id);
-const sectorDe = id => sectores.find(s => s.id === id).nombre;
-const foto = nombre => "img/"+nombre+".jpg";
-const dinero = n => new Intl.NumberFormat(CONFIG.idioma,{style:"currency",currency:CONFIG.moneda,maximumFractionDigits:0}).format(n);
-const precioDe = p => p.precio ? "Desde "+dinero(p.precio) : "Cotizar";
-const unidades = cantidades => Object.values(cantidades).reduce((s,n) => s+n,0);
-const normalizar = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-const whatsapp = mensaje => "https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(mensaje);
-const escapar = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const simbolo = '<svg viewBox="0 0 44 44" aria-hidden="true" fill="currentColor"><path d="M1 6h11.5l11 23-6 10zM22 18l7-12h13L24 38l-6-12z"/></svg>';
-const productoDialog = $("#product-dialog"), carritoDialog = $("#cart-dialog"), formulario = $("#checkout");
-const clave = "vestra-cotizacion-v1";
-let filtro = "todos", limite = 8, referencia, editando = -1, volverAlCarrito = false;
-let avisoTimer;
-function aviso(texto){
-  clearTimeout(avisoTimer);$("#toast").textContent=texto;
-  avisoTimer=setTimeout(()=>$("#toast").textContent="",3200);
-}
-function leerPedido(){
-  const vacio={lineas:[],datos:{}};
-  try {
-    const estado=JSON.parse(localStorage.getItem(clave));
-    if(!estado || !Array.isArray(estado.lineas)) return vacio;
-    const lineas=estado.lineas.filter(l=>{
-      const p=porId(l?.id);
-      return p && p.colores.includes(l.color) && l.tallas && Object.keys(l.tallas).every(t=>tallas.includes(t) && Number.isSafeInteger(l.tallas[t]) && l.tallas[t]>=0)
-        && unidades(l.tallas)>=p.minimo && ["","Bordado","Estampado"].includes(l.tecnica) && (!l.tecnica || ["Pecho","Espalda","Manga"].includes(l.ubicacion));
-    });
-    return {lineas,datos:estado.datos && typeof estado.datos==="object" ? estado.datos : {}};
-  } catch {return vacio;}
-}
-const pedido=leerPedido();
-function guardar(){
-  try {localStorage.setItem(clave,JSON.stringify(pedido));}
-  catch {aviso("El navegador solo conservará este pedido durante la sesión.");}
-  $("#count").textContent=pedido.lineas.reduce((s,l)=>s+unidades(l.tallas),0);
-}
-function prepararMarca(){
-  document.title=CONFIG.marca+" · "+CONFIG.descriptor;
-  $$("[data-brand]").forEach(a=>{
-    a.setAttribute("aria-label",CONFIG.marca+" · Inicio");
-    a.innerHTML=CONFIG.logo?'<img class="custom-logo" src="'+escapar(CONFIG.logo)+'" alt="'+escapar(CONFIG.marca)+'">':simbolo+'<span><svg class="wordmark" viewBox="0 0 130 34" role="img" aria-label="'+escapar(CONFIG.marca)+'"><text x="0" y="28" font-family="Arial, sans-serif" font-weight="bold" font-size="32" letter-spacing="-1.5" textLength="129" lengthAdjust="spacingAndGlyphs">'+escapar(CONFIG.marca)+'</text></svg><small>'+escapar(CONFIG.descriptor)+'</small></span>';
-  });
-  $("#address").textContent=CONFIG.direccion;$("#hours").textContent=CONFIG.horario;
-  $("#map").innerHTML=icon("pin")+(CONFIG.mapa?'<a href="'+escapar(CONFIG.mapa)+'" target="_blank" rel="noopener">Ver ubicación en el mapa</a>':"Mapa de la tienda por confirmar");
-  $("#whatsapp").href=whatsapp("Hola, "+CONFIG.marca+". Quiero asesoría para la dotación de mi empresa.");
-  $$("[data-icon]").forEach(el=>{el.outerHTML=icon(el.dataset.icon);});
-}
-function prepararBanner(){
-  let actual=0, intervalo;
-  const movimiento=matchMedia("(prefers-reduced-motion: reduce)");
-  let pausa=movimiento.matches;
-  $("#slides").innerHTML=colecciones.map(([nombre,img,alt],i)=>`<img class="hero-slide" src="${foto(img)}" alt="${alt}" ${i===0?'fetchpriority="high"':''}>`).join("");
-  function mostrar(){
-    $$(".hero-slide").forEach((img,i)=>{img.classList.toggle("active",i===actual);img.setAttribute("aria-hidden",i!==actual);});
-    $("#slide-name").textContent=colecciones[actual][0];
-    $("#slide-number").textContent="Colección "+String(actual+1).padStart(2,"0")+" / 04";
-  }
-  function avanzar(){actual=(actual+1)%colecciones.length;mostrar();}
-  function reloj(){
-    clearInterval(intervalo);
-    if(!pausa && !document.hidden) intervalo=setInterval(avanzar,8000);
-    $("#play").innerHTML=icon(pausa?"play":"pause");$("#play").setAttribute("aria-label",pausa?"Reproducir presentación":"Pausar presentación");
-  }
-  $("#next").onclick=()=>{avanzar();reloj();};$("#play").onclick=()=>{pausa=!pausa;reloj();};
-  movimiento.addEventListener("change",()=>{pausa=movimiento.matches;reloj();});
-  document.addEventListener("visibilitychange",reloj);mostrar();reloj();
-}
-function elegirSector(id, navegar=false){
-  filtro=id;limite=8;
-  if(navegar) $("#search").value="";
-  pintarCatalogo();
-  if(navegar) location.hash="catalogo";
-}
-function pintarCatalogo(){
-  const busqueda=normalizar($("#search").value);
-  const lista=prendas.filter(p=>(filtro==="todos" || p.sector===filtro) && normalizar([p.nombre,p.tela,p.descripcion,sectorDe(p.sector),...p.colores].join(" ")).includes(busqueda));
-  $$("#filters button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.filter===filtro));
-  $("#results").textContent=lista.length+" "+(lista.length===1?"referencia":"referencias");
-  $("#products").innerHTML=lista.slice(0,limite).map(p=>`<article class="product-card">
-    <button data-product="${p.id}" aria-label="Configurar ${p.nombre}"><img src="${foto(p.foto)}" alt="" loading="lazy"></button>
-    <div class="product-info"><span class="product-sector">${sectorDe(p.sector)}</span><h3>${p.nombre}</h3><span class="product-spec">${p.tela}<br>Mínimo ${p.minimo} unidades</span>
-    <div class="dots" aria-label="Colores: ${p.colores.join(", ")}">${p.colores.map(c=>`<span class="dot" title="${c}" style="--swatch:${colores[c]}"></span>`).join("")}</div>
-    <div class="product-base"><b>${precioDe(p)}</b><button class="iconbtn" data-product="${p.id}" aria-label="Elegir tallas de ${p.nombre}">${icon("plus")}</button></div></div></article>`).join("") || '<div class="empty">Prueba con otra prenda o tela. <button class="linkbtn" data-reset>Restablecer filtros</button></div>';
-  $("#more").hidden=limite>=lista.length;
-}
-function prepararCatalogo(){
-  $("#sector-list").innerHTML=sectores.map(s=>`<button class="sector-card" data-sector="${s.id}"><img src="${foto(s.foto)}" alt="" loading="lazy"><span>${s.nombre}${icon("chevron")}</span></button>`).join("");
-  $("#filters").innerHTML=[{id:"todos",nombre:"Todos"},...sectores].map(s=>`<button data-filter="${s.id}">${s.nombre}</button>`).join("");
-  $("#kit-list").innerHTML=kits.map((k,i)=>`<article class="kit-card"><img src="${foto(k.foto)}" alt="" loading="lazy"><div><h3>${k.nombre}</h3><p>${k.ids.map(id=>{const p=porId(id);return p.minimo+" × "+p.nombre;}).join("<br>")}</p><button data-kit="${i}">${icon("plus")} Agregar kit</button></div></article>`).join("");
-  $("#search").oninput=()=>{limite=8;pintarCatalogo();};$("#more").onclick=()=>{const prev=limite;limite+=8;pintarCatalogo();$("#products").children[prev]?.querySelector("button")?.focus();};pintarCatalogo();
-}
 
-function abrir(dialogo){
-  if(!dialogo.open) dialogo.showModal();
-  document.body.classList.add("lock");dialogo.scrollTop=0;
-}
-function limpiarBloqueo(){document.body.classList.toggle("lock",!!document.querySelector("dialog[open]"));}
-function agregarLinea(linea,indiceAnterior=-1){
-  const igual=pedido.lineas.find((l,i)=>i!==indiceAnterior && l.id===linea.id && l.color===linea.color && l.tecnica===linea.tecnica && l.ubicacion===linea.ubicacion);
-  if(!igual){
-    if(indiceAnterior<0) pedido.lineas.push(linea);
-    else pedido.lineas[indiceAnterior]=linea;
-    return;
-  }
-  for(const [t,n] of Object.entries(linea.tallas)) igual.tallas[t]=(igual.tallas[t]||0)+n;
-  if(indiceAnterior>=0) pedido.lineas.splice(indiceAnterior,1);
-}
-function abrirProducto(id,index=-1){
-  referencia=porId(id);editando=index;volverAlCarrito=carritoDialog.open;
-  if(volverAlCarrito) carritoDialog.close();
-  const p=referencia, linea=pedido.lineas[index];
-  const opciones=(items,seleccion)=>items.map(i=>`<option ${i===seleccion?"selected":""}>${i}</option>`).join("");
-  const detalle=detallesFoto[id];
-  productoDialog.innerHTML=`<form id="product-form" class="modal-grid"><div class="modal-visual"><img src="${foto(p.foto)}" alt="Fotografía de referencia del sector">${detalle?'<button class="gallery-switch" type="button">Ver otra foto</button>':""}</div><div class="modal-main">
-    <div class="modal-head"><div><p class="kicker">${sectorDe(p.sector)}</p><h2 id="product-title">${p.nombre}</h2></div><button type="button" data-close class="iconbtn close" aria-label="Cerrar ficha">${icon("x")}</button></div>
-    <p>${p.descripcion}</p><p>${p.tela} · <b class="price-info">${precioDe(p)}${p.precio?" por unidad":""}</b></p>
-    <fieldset><legend>Color</legend><div class="swatches">${p.colores.map((c,i)=>`<label><input type="radio" name="color" value="${c}" ${(linea?linea.color===c:i===0)?"checked":""}><span class="dot" style="--swatch:${colores[c]}"></span>${c}</label>`).join("")}</div></fieldset>
-    <fieldset><legend>Unidades por talla</legend><p class="product-spec">Pedido mínimo de ${p.minimo} unidades de este color.</p><div class="sizes">${tallas.map(t=>`<label>${t}<input type="number" inputmode="numeric" min="0" step="1" name="talla-${t}" placeholder="0" value="${linea?.tallas[t]||""}"></label>`).join("")}</div></fieldset>
-    <fieldset><legend>Personalización</legend><label class="logo-check"><input type="checkbox" name="logo" ${linea?.tecnica?"checked":""}> Incluir el logo de mi empresa</label>
-    <div class="logo-settings" ${linea?.tecnica?"":"hidden"}><label>Acabado<select name="tecnica">${opciones(["Bordado","Estampado"],linea?.tecnica)}</select></label><label>Ubicación<select name="ubicacion">${opciones(["Pecho","Espalda","Manga"],linea?.ubicacion)}</select></label></div></fieldset>
-    <p class="error" role="alert" id="product-error"></p><div class="modal-foot"><b id="units"></b><button class="btn primary">${icon("bag")}${index<0?"Agregar a cotización":"Guardar cambios"}</button></div></div></form>`;
-  const form=$("#product-form");
-  if(detalle){
-    let segunda=false;
-    $(".gallery-switch").onclick=e=>{
-      segunda=!segunda;const img=$(".modal-visual img");img.src=foto(segunda?detalle[0]:p.foto);img.alt=segunda?detalle[1]:"Fotografía de referencia del sector";
-      e.currentTarget.textContent=segunda?"Volver a la referencia":"Ver otra foto";
-    };
-  }
-  function cantidades(){return Object.fromEntries(tallas.map(t=>[t,Number(form.elements["talla-"+t].value)]).filter(([,n])=>n>0));}
-  function actualizar(){ $("#units").textContent=unidades(cantidades())+" unidades";$(".logo-settings").hidden=!form.elements.logo.checked;$("#product-error").textContent="";}
-  form.oninput=actualizar;actualizar();
-  form.onsubmit=e=>{
-    e.preventDefault();const cant=cantidades();
-    if(unidades(cant)<p.minimo || !Number.isSafeInteger(unidades(cant))){$("#product-error").textContent="Distribuye al menos "+p.minimo+" unidades entre las tallas con cantidades enteras válidas.";form.elements["talla-M"].focus();return;}
-    const nueva={id,color:form.elements.color.value,tallas:cant,tecnica:"",ubicacion:""};
-    if(form.elements.logo.checked){nueva.tecnica=form.elements.tecnica.value;nueva.ubicacion=form.elements.ubicacion.value;}
-    agregarLinea(nueva,editando);guardar();volverAlCarrito=false;productoDialog.close();abrirCarrito();
-  };
-  abrir(productoDialog);
-}
-function resumen(){
-  let total=0,cantidad=0,pendientes=0,logos=false;
-  for(const l of pedido.lineas){
-    const p=porId(l.id),n=unidades(l.tallas);cantidad+=n;
-    if(p.precio) total+=n*p.precio;else pendientes+=n;
-    if(l.tecnica) logos=true;
-  }
-  return {total,cantidad,pendientes,logos};
-}
-const desglose = l => tallas.filter(t=>l.tallas[t]).map(t=>t+" × "+l.tallas[t]).join(", ");
-function pintarCarrito(){
-  $("#cart-items").innerHTML=pedido.lineas.map((l,i)=>{
-    const p=porId(l.id);return `<article class="cart-row"><div class="cart-head"><img src="${foto(p.foto)}" alt=""><div><h3>${p.nombre}</h3><p>${l.color} · ${unidades(l.tallas)} unidades</p><p>${desglose(l)}</p><p>${l.tecnica?l.tecnica+" en "+l.ubicacion.toLowerCase():"Sin logo"}</p><b>${p.precio?dinero(p.precio*unidades(l.tallas)):"Por cotizar"}</b><div class="cart-actions"><button data-edit="${i}">Editar</button><button data-remove="${i}">Quitar</button></div></div></div></article>`;
-  }).join("") || '<div class="empty"><p>Puedes agendar una visita directamente o elegir prendas para tu cotización.</p><button class="linkbtn" data-browse>Explorar catálogo</button></div>';
-  const r=resumen();
-  $("#totals").innerHTML=r.cantidad?`<div class="total-row">Unidades totales <b>${r.cantidad}</b></div><div class="total-row">Total estimado <b>${r.cantidad===r.pendientes?"Por cotizar":dinero(r.total)}</b></div>${r.pendientes?'<p class="product-spec">'+r.pendientes+' unidades con precio por confirmar.</p>':""}${r.logos?'<p class="product-spec">Personalización por cotizar aparte.</p>':""}`:"";
-  $("#send-label").textContent=r.cantidad?"Enviar pedido por WhatsApp":"Solicitar visita por WhatsApp";
-}
-function fechaLocal(){
-  const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-}
-function abrirCarrito(visita){
-  pintarCarrito();formulario.elements.fecha.min=fechaLocal();abrir(carritoDialog);
-  if(visita){formulario.elements.visita.value=visita;guardarDatos();$("#appointment input:checked").focus({preventScroll:true});$("#appointment").scrollIntoView({block:"nearest",behavior:"instant"});}
-}
-function guardarDatos(){pedido.datos=Object.fromEntries(new FormData(formulario));guardar();}
-function mensajePedido(d){
-  const r=resumen(),visita=d.visita==="tienda"?"Voy a la tienda":"Que vengan a mi empresa";
-  const partes=["Hola, "+CONFIG.marca+". "+(r.cantidad?"Quiero cotizar la dotación de mi empresa.":"Quiero agendar una asesoría de dotación."),"",
-    "Empresa: "+d.empresa.trim(),...(d.nit?.trim()?["NIT: "+d.nit.trim()]:[]),"Contacto: "+d.nombre.trim(),"Cargo: "+d.cargo.trim(),"Ciudad: "+d.ciudad.trim()];
-  if(r.cantidad){
-    partes.push("","PEDIDO");
-    pedido.lineas.forEach((l,i)=>{
-      const p=porId(l.id);partes.push((i+1)+". "+p.nombre+" | "+l.color+" | "+unidades(l.tallas)+" unidades","   Tallas: "+desglose(l),"   Logo: "+(l.tecnica?l.tecnica+" en "+l.ubicacion.toLowerCase():"Sin personalización"),"   Estimado: "+(p.precio?dinero(p.precio*unidades(l.tallas)):"Por cotizar"));
+const $ = selector => document.querySelector(selector);
+const $$ = selector => Array.from(document.querySelectorAll(selector));
+const porId = new Map(prendas.map(p => [p.id, p]));
+const lineas = [...new Set(prendas.map(p => p.linea))];
+const iconoLinea = ["case","case","shirt","factory","cross","run","cap","spool"];
+const tonos = {"Azul cielo":"#abcee5","Azul noche":"#24344e","Azul medio":"#5181b1","Azul médico":"#5086b6","Azul rey":"#2d59a0","Malva":"#aa84a4","Verde oliva":"#534e36","Negro":"#222325","Gris medio":"#848488","Gris oscuro":"#55595a","Caqui":"#827b61","Amarillo fluorescente":"#d8ed42","Gris grafito":"#5f5f64","Gris con rojo":"#8c5353","Café grisáceo":"#827366","Lavanda":"#c1b4d7","Blanco":"#fff","Arena":"#ddd0b6","Gris jaspe":"#ababaa"};
+const kits = [
+  {nombre:"Oficina",foto:"corporativo-reunion",texto:"Blazer, camisa azul y pantalón de vestir.",ids:["cad001","cad008","cad004"]},
+  {nombre:"Planta e industria",foto:"industrial-planta-produccion",texto:"Overol, chaleco de alta visibilidad, camisa en dril y gorra.",ids:["overol-enterizo","chaleco-de-alta-visibilidad","camisa-en-dril","gorra-6-cascos"]},
+  {nombre:"Clínica y laboratorio",foto:"salud-bata-y-antifluido",texto:"Conjunto antifluido, bata blanca y tapabocas.",ids:["conjunto-antifluido-2","bata-de-laboratorio","tapabocas-antifluido"]},
+  {nombre:"Eventos y marca",foto:"personalizado-gorra-camiseta",texto:"Polo, gorra de malla y chaqueta rompevientos.",ids:["camiseta-polo","gorra-con-malla","chaqueta-rompevientos"]}
+];
+const destacadas = ["cad001","cac001","conjunto-antifluido-3","overol-enterizo","camisa-oxford","camiseta-tipo-polo","gorra-6-cascos","chaqueta-rompevientos"];
+const orden = [...destacadas.map(id => porId.get(id)), ...prendas.filter(p => !destacadas.includes(p.id))];
+const normalizar = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const lineaVisible = linea => linea === "Personalizados" ? "Artículos personalizados" : linea;
+const referenciaVisible = p => (p.ref === p.id ? "Ref. web " : "Ref. ") + p.ref;
+const whatsapp = mensaje => "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(mensaje);
+const sumar = cantidades => Object.values(cantidades).reduce((a,b) => a+b,0);
+const unidades = n => n + (n === 1 ? " unidad" : " unidades");
+const desglose = fila => Object.entries(fila.tallas).map(([t,n]) => t+" × "+n).join(", ");
+const clave = "eme-r-trece-pedido-v2";
+const vista = {linea:"",kit:null,limite:8,editando:null};
+function recuperar(){
+  try {
+    const datos = JSON.parse(localStorage.getItem(clave)) || {};
+    const filas = (Array.isArray(datos.filas) ? datos.filas : []).filter(f => {
+      const p = porId.get(f?.id);
+      return p && p.colores.includes(f.color) && f.tallas && Object.keys(f.tallas).length && Object.entries(f.tallas).every(([t,n]) => p.tallas.includes(t) && Number.isSafeInteger(n) && n>0) && (!f.logo || (p.tecnicas.includes(f.logo) && p.ubicaciones.includes(f.ubicacion)));
     });
-    partes.push("","Unidades totales: "+r.cantidad,"Total estimado: "+(r.cantidad===r.pendientes?"Por cotizar":dinero(r.total)+" COP"));
-    if(r.pendientes) partes.push("Unidades con precio pendiente: "+r.pendientes);
-    if(r.logos) partes.push("Personalización por cotizar aparte.");
+    return {filas, contacto:datos.contacto || {}};
+  } catch {return {filas:[],contacto:{}};}
+}
+const pedido = recuperar();
+const formulario = $("#checkout");
+const total = () => pedido.filas.reduce((n,f) => n+sumar(f.tallas),0);
+function guardar(){
+  $("#count").textContent = total();
+  $(".cart-button").setAttribute("aria-label","Mi pedido, "+unidades(total()));
+  try {localStorage.setItem(clave,JSON.stringify(pedido));} catch { /* El pedido sigue disponible en esta pestaña. */ }
+}
+function prepararFotos(){
+  const fotos = [
+    ["visita-toma-medidas","Toma de medidas","Sastre tomando medidas para una camisa"],
+    ["taller-sastre","Trabajo de sastrería","Sastre trabajando en su taller"],
+    ["taller-confeccion","Selección de hilos","Hilos dorados junto a una máquina de confección"]
+  ];
+  let actual=0, reloj, pausa=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  fotos.slice(1).forEach(([ruta,,alt]) => {
+    const img=new Image(); img.src="img/"+ruta+".jpg";img.alt=alt;$("#slides").append(img);
+  });
+  function avanzar(paso){
+    actual=(actual+paso+fotos.length)%fotos.length;
+    $$("#slides img").forEach((img,i)=>{img.classList.toggle("active",i===actual);img.setAttribute("aria-hidden",i!==actual);});
+    $("#slide-caption").textContent=fotos[actual][1];
   }
-  partes.push("","VISITA",visita,"Fecha preferida: "+d.fecha.split("-").reverse().join("/"));
-  return partes.join("\n");
+  function temporizar(){
+    clearInterval(reloj);
+    $("#play").innerHTML=icon(pausa?"play":"pause");
+    $("#play").setAttribute("aria-label",pausa?"Reproducir fotos":"Pausar fotos");
+    if (!pausa && !document.hidden && !$("#home").hidden) reloj=setInterval(()=>avanzar(1),7000);
+  }
+  $("#prev").onclick=()=>{avanzar(-1);temporizar();};
+  $("#next").onclick=()=>{avanzar(1);temporizar();};
+  $("#play").onclick=()=>{pausa=!pausa;temporizar();};
+  document.addEventListener("visibilitychange",temporizar);
+  window.addEventListener("hashchange",temporizar);
+  avanzar(0);temporizar();
 }
-function eventos(){
-  const toggle=$(".menu-toggle"),menu=$("#menu");
-  function alternarMenu(abierto){menu.classList.toggle("open",abierto);toggle.setAttribute("aria-expanded",abierto);toggle.setAttribute("aria-label",abierto?"Cerrar menú":"Abrir menú");toggle.innerHTML=icon(abierto?"x":"menu");}
-  toggle.onclick=()=>alternarMenu(!menu.classList.contains("open"));
-  document.addEventListener("keydown",e=>{if(e.key==="Escape" && menu.classList.contains("open")){alternarMenu(false);toggle.focus();}});
-  document.addEventListener("click",e=>{
-    const b=e.target.closest("button,a");if(!b) return;
-    if(b!==toggle && menu.classList.contains("open")) alternarMenu(false);
-    if(b.hasAttribute("data-close")) b.closest("dialog").close();
-    else if(b.hasAttribute("data-cart")) abrirCarrito();
-    else if(b.dataset.visit) abrirCarrito(b.dataset.visit);
-    else if(b.dataset.sector) elegirSector(b.dataset.sector,true);
-    else if(b.dataset.filter) elegirSector(b.dataset.filter);
-    else if(b.hasAttribute("data-all")||b.hasAttribute("data-reset")) elegirSector("todos",true);
-    else if(b.dataset.product) abrirProducto(b.dataset.product);
-    else if(b.hasAttribute("data-kit")){
-      const k=kits[Number(b.dataset.kit)];
-      k.ids.forEach(id=>{const p=porId(id);agregarLinea({id,color:p.colores[0],tallas:{M:p.minimo},tecnica:"",ubicacion:""});});
-      guardar();abrirCarrito();
-    } else if(b.hasAttribute("data-edit")){
-      const i=Number(b.dataset.edit);abrirProducto(pedido.lineas[i].id,i);
-    } else if(b.hasAttribute("data-remove")){
-      const i=Number(b.dataset.remove);pedido.lineas.splice(i,1);guardar();pintarCarrito();(carritoDialog.querySelector("[data-edit]")||carritoDialog.querySelector("[data-browse]")).focus();
-    } else if(b.hasAttribute("data-browse")){carritoDialog.close();elegirSector("todos",true);}
-  });
-  [productoDialog,carritoDialog].forEach(d=>{
-    d.addEventListener("click",e=>{if(e.target!==d) return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();});
-    d.addEventListener("close",()=>{if(d===productoDialog && volverAlCarrito){volverAlCarrito=false;abrirCarrito();}limpiarBloqueo();});
-  });
-  for(const [k,v] of Object.entries(pedido.datos)){if(["empresa","nit","nombre","cargo","ciudad","fecha","visita"].includes(k) && typeof v==="string") formulario.elements[k].value=v;}
-  formulario.oninput=guardarDatos;
-  formulario.onsubmit=e=>{
-    e.preventDefault();formulario.elements.fecha.min=fechaLocal();
-    for(const k of ["empresa","nombre","cargo","ciudad"]) formulario.elements[k].value=formulario.elements[k].value.trim();
-    if(!formulario.reportValidity()) return;
-    guardarDatos();window.open(whatsapp(mensajePedido(pedido.datos)),"_blank","noopener,noreferrer");
-  };
+function tarjeta(p){
+ const url="#/prenda/"+p.id;
+ return `<article class="product"><div class="product-picture"><a href="${url}" aria-label="Ver ${p.nombre}"><img loading="lazy" src="${p.img}" alt="${p.nombre}"></a><button class="magnify" data-zoom="${p.id}" aria-label="Ampliar imagen de ${p.nombre}">${icon("zoom")}</button></div><p class="product-meta">${p.ref !== p.id ? referenciaVisible(p) : lineaVisible(p.linea)} · Cotizar</p><h3><a href="${url}">${p.nombre}</a></h3><a class="card-link" href="${url}" aria-label="Ver prenda: ${p.nombre}">Ver prenda ${icon("arrow")}</a></article>`;
 }
-function prepararProceso(){
-  const fotos=[["visita-reunion-cierre","Reunión para definir el pedido empresarial"],["visita-acuerdo","Revisión de muestras con el asesor"],["taller-confeccion","Confección de las prendas en el taller"],["taller-empaque","Organización y empaque de la dotación"]];
-  $$(".process li").forEach((li,i)=>{
-    const titulo=li.querySelector("strong");const b=document.createElement("button");
-    b.className="paso";b.textContent=titulo.textContent;b.setAttribute("aria-label","Ver foto de la etapa "+(i+1)+". "+b.textContent);b.setAttribute("aria-pressed","false");
-    titulo.replaceWith(b);b.onclick=()=>{
-      $$(".paso").forEach(p=>p.setAttribute("aria-pressed",p===b));
-      const img=$(".process-photo img");img.src=foto(fotos[i][0]);img.alt=fotos[i][1];
-    };
-  });
+function catalogo(){
+ const q=normalizar($("#search").value);
+ const kit=kits[vista.kit];
+ const lista=orden.filter(p=>(!vista.linea || p.linea===vista.linea) && (!kit || kit.ids.includes(p.id)) && normalizar([p.nombre,p.ref,lineaVisible(p.linea),...p.colores].join(" ")).includes(q));
+ $("#filters").innerHTML=["",...lineas].map((l,i)=>`<button class="filter" data-linea="${l}" aria-pressed="${l===vista.linea && !kit}">${icon(i?iconoLinea[i-1]:"grid")}${lineaVisible(l)||"Todas las prendas"}</button>`).join("");
+ $("#result").textContent=(kit?kit.nombre+" · ":"") + (lista.length===1?"1 referencia":lista.length+" referencias");
+ $("#clear").hidden=!q&&!vista.linea&&!kit;
+ $("#products").innerHTML=lista.length?lista.slice(0,vista.limite).map(tarjeta).join(""):'<div class="empty"><strong>No encontramos esa prenda.</strong><p>Prueba otro nombre o limpia los filtros.</p></div>';
+ $("#more").hidden=lista.length<=vista.limite;
+ let accion=$("#kit-action");
+ if(!accion){accion=document.createElement("div");accion.id="kit-action";$("#products").before(accion);}
+ accion.hidden=!kit;
+ accion.innerHTML=kit?`<div><strong>Kit de ${kit.nombre.toLowerCase()}</strong><p>Una unidad por referencia, en M o talla única. Puedes cambiar las tallas en Mi pedido.</p></div><button class="btn primary" data-add-kit>Agregar kit a mi pedido</button>`:"";
 }
-prepararMarca();prepararBanner();prepararCatalogo();prepararProceso();eventos();guardar();
+function verSeccion(id){
+ const hash="#"+id;
+ if(location.hash!==hash) location.hash=hash;
+ else document.getElementById(id)?.scrollIntoView();
+}
+function cerrarDialogo(d){if(d.open)d.close();}
+function abrir(d){if(!d.open)d.showModal();document.body.classList.add("lock");}
+function abrirZoom(id){
+ const p=porId.get(id);$("#zoom-title").textContent=p.nombre;$("#zoom-image").src=p.img;$("#zoom-image").alt=p.nombre;
+ $(".zoom-stage").classList.remove("big");$("#zoom-toggle").textContent="Acercar imagen";abrir($("#zoom"));
+}
+function alternarZoom(){
+ const ampliada=$(".zoom-stage").classList.toggle("big");
+ $("#zoom-toggle").textContent=ampliada?"Ver imagen completa":"Acercar imagen";
+ if(ampliada){const s=$(".zoom-stage");s.scrollLeft=(s.scrollWidth-s.clientWidth)/2;s.scrollTop=(s.scrollHeight-s.clientHeight)/2;}
+}
+function ficha(p){
+ const f=pedido.filas[vista.editando];
+ const edit=f?.id===p.id?f:null;
+ const radios=(nombre,lista,actual,conColor=false)=>lista.map(v=>`<label><input type="radio" name="${nombre}" value="${v}" ${v===actual?"checked":""}>${conColor?'<i class="swatch" style="background:'+tonos[v]+'"></i>':""}${v}</label>`).join("");
+ const valores=[["Tela sugerida",p.tela],["Gramaje aprox.",p.gramaje],["Colores en foto",p.colores.join(", ")],["Tallas",p.tallas.join(", ")],["Uso recomendado",p.uso],["Cuidados",p.cuidados],["Personalización",p.tecnicas.join(" o ")+" en "+p.ubicaciones.join(", ").toLowerCase()],["Pedido mínimo",p.minimo],["Tiempo de confección",p.plazo]];
+ $("#detail").innerHTML=`<a class="back" href="#catalogo">${icon("left")} Volver al catálogo</a><div class="detail-layout"><button class="item-photo" data-zoom="${p.id}" aria-label="Ampliar foto de ${p.nombre}"><img src="${p.img}" alt="${p.nombre}"><span>${icon("zoom")} Ampliar foto</span></button>
+ <div><p class="eyebrow">${lineaVisible(p.linea)}</p><p class="ref">${referenciaVisible(p)} · Cotizar</p><h1 class="detail-title" tabindex="-1">${p.nombre}</h1><p class="description">${p.descripcion}</p>
+ <form id="product-form" novalidate><fieldset><legend>Color de la prenda</legend><div class="options">${radios("color",p.colores,edit?.color||p.colores[0],true)}</div></fieldset>
+ <fieldset><legend>${p.tallas.length===1?"¿Cuántas unidades necesitas?":"¿Cuántas necesitas por talla?"}</legend><p class="hint">Escribe la cantidad que necesitas.</p><div class="sizes">${p.tallas.map(t=>`<label>${t}<input type="number" inputmode="numeric" min="0" step="1" data-size="${t}" aria-label="Cantidad talla ${t}" value="${edit?.tallas[t]??""}" placeholder="0"></label>`).join("")}</div></fieldset>
+ <fieldset><legend>Logo de tu empresa (opcional)</legend><div class="options">${radios("tecnica",["Sin logo",...p.tecnicas],edit?.logo||"Sin logo")}</div><label id="ubicacion" class="field" ${edit?.logo?"":"hidden"}>Ubicación del logo<select name="ubicacion">${p.ubicaciones.map(v=>`<option ${v===edit?.ubicacion?"selected":""}>${v}</option>`).join("")}</select></label></fieldset>
+ <p class="error" id="product-error" role="alert"></p><div class="detail-actions"><button class="btn primary" type="submit">${icon("bag")}${edit?"Guardar cambios":"Agregar a mi pedido"}</button></div></form>
+ <a class="textbutton ask" href="${whatsapp("Hola, me interesa "+p.nombre+" ("+referenciaVisible(p)+"). ¿Me ayudan a cotizar?")}" target="_blank" rel="noopener">${icon("whatsapp")} Preguntar por esta prenda en WhatsApp</a>
+ <details class="specs" open><summary>Ficha técnica</summary><p>Datos de referencia, confirmar con asesor.</p><dl>${valores.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></details>
+ <div class="detail-visit"><h3>¿Dónde nos vemos?</h3><p class="hint">Un asesor te ayuda con las telas y las medidas.</p><div class="detail-actions"><button class="btn outline" data-visit="empresa">Que vengan a mi empresa</button><button class="btn outline" data-visit="tienda">Voy a la tienda</button></div></div></div></div>
+ <section class="related"><h2>Prendas relacionadas</h2><div class="cards">${prendas.filter(o=>o.linea===p.linea&&o!==p).slice(0,4).map(tarjeta).join("")}</div></section>`;
+ const form=$("#product-form");
+ form.oninput=()=>{$("#product-error").textContent="";$("#ubicacion").hidden=form.elements.tecnica.value==="Sin logo";};
+ form.onsubmit=e=>{
+   e.preventDefault();
+   const tallas={};
+   for(const input of $$("[data-size]")){
+     const n=Number(input.value);
+     if(input.validity.badInput || !Number.isSafeInteger(n)||n<0){$("#product-error").textContent="Escribe una cantidad entera de cero en adelante.";input.focus();return;}
+     if(n)tallas[input.dataset.size]=n;
+   }
+   if(!Object.keys(tallas).length){$("#product-error").textContent="Indica al menos una unidad para agregar la prenda.";form.querySelector("[data-size]").focus();return;}
+   const logo=form.elements.tecnica.value==="Sin logo"?"":form.elements.tecnica.value;
+   const fila={id:p.id,tallas,color:form.elements.color.value,logo,ubicacion:logo?form.elements.ubicacion.value:""};
+   agregar(fila,edit ? vista.editando : -1);vista.editando=null;guardar();ficha(p);abrirPedido();
+ };
+ $(".item-photo").onpointermove=e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--x",((e.clientX-r.left)/r.width*100)+"%");e.currentTarget.style.setProperty("--y",((e.clientY-r.top)/r.height*100)+"%");};
+}
+function ruta(){
+ menu(false);
+ const esFicha=location.hash.startsWith("#/prenda/");
+ $("#home").hidden=esFicha;$("#detail").hidden=!esFicha;
+ if(esFicha){
+   const p=porId.get(location.hash.slice(9));
+   if(p){ficha(p);document.title=p.nombre+" | "+CONFIG.marca;$(".detail-title").focus({preventScroll:true});}
+   else{$("#detail").innerHTML='<h1>Prenda no encontrada</h1><a class="btn outline" href="#catalogo">Volver al catálogo</a>';document.title="Prenda no encontrada | "+CONFIG.marca;}
+   window.scrollTo(0,0);
+ }else{
+   vista.editando=null;document.title=CONFIG.marca+" | Dotaciones corporativas de alta confección";
+   const destino=document.getElementById(location.hash.slice(1));
+   if(destino)requestAnimationFrame(()=>destino.scrollIntoView());
+ }
+}
+function agregar(fila, indiceAnterior=-1){
+ const igual=pedido.filas.find((f,i)=>i!==indiceAnterior && f.id===fila.id && f.color===fila.color && f.logo===fila.logo && f.ubicacion===fila.ubicacion);
+ if(!igual){
+   if(indiceAnterior<0)pedido.filas.push(fila);
+   else pedido.filas[indiceAnterior]=fila;
+   return;
+ }
+ for(const [t,n] of Object.entries(fila.tallas))igual.tallas[t]=(igual.tallas[t]||0)+n;
+ if(indiceAnterior>=0)pedido.filas.splice(indiceAnterior,1);
+}
+function pintarPedido(){
+ $("#cart-items").innerHTML=pedido.filas.length?pedido.filas.map((f,i)=>{
+   const p=porId.get(f.id);
+   return `<div class="cart-row"><img src="${p.img}" alt=""><div><strong>${p.nombre}</strong><span>${f.color} · ${unidades(sumar(f.tallas))}</span><span>${desglose(f)}</span>${f.logo?`<span>${f.logo} en ${f.ubicacion.toLowerCase()}</span>`:""}<div class="row-actions"><button data-edit="${i}">Editar</button><button data-remove="${i}">Quitar</button></div></div></div>`;
+ }).join(""):'<div class="empty-cart"><strong>Tu pedido está vacío.</strong><p>Elige prendas del catálogo o solicita una visita.</p><button class="btn outline" data-browse>Ver catálogo</button></div>';
+ $("#cart-total").innerHTML=pedido.filas.length?`<div class="total"><span>Total de unidades</span><span>${total()}</span></div><button class="textbutton" data-browse>Seguir eligiendo prendas</button>`:"";
+ actualizarCita();
+}
+function actualizarCita(){
+ const visita=formulario.elements.visita.value;
+ $("#schedule").hidden=!visita;
+ $("#send").textContent=pedido.filas.length?"Enviar pedido por WhatsApp":"Solicitar visita por WhatsApp";
+}
+function guardarContacto(){
+ pedido.contacto=Object.fromEntries(new FormData(formulario));guardar();actualizarCita();
+}
+function abrirPedido(visita){
+ if(visita){formulario.elements.visita.value=visita;guardarContacto();}
+ $("#checkout-error").textContent="";pintarPedido();abrir($("#cart"));$("#cart").scrollTop=0;
+ if(visita)formulario.scrollIntoView({block:"start"});
+}
+function textoPedido(){
+ const d=pedido.contacto;
+ const texto=[pedido.filas.length?"Hola, Eme R Trece. Quiero cotizar esta dotación.":"Hola, Eme R Trece. Quiero coordinar una visita.","","Empresa: "+d.empresa.trim()];
+ if(d.nombre?.trim())texto.push("Contacto: "+d.nombre.trim());
+ if(pedido.filas.length){
+   texto.push("","Prendas para cotizar");
+   pedido.filas.forEach((f,i)=>{
+     const p=porId.get(f.id);
+     texto.push((i+1)+". "+p.nombre+" · "+referenciaVisible(p),"   Color: "+f.color+" · "+unidades(sumar(f.tallas)),"   Tallas: "+desglose(f),"   Logo: "+(f.logo?f.logo+" en "+f.ubicacion.toLowerCase():"Sin logo"));
+   });
+   texto.push("","Total de unidades: "+total());
+ }
+ if(d.visita)texto.push("","Visita: "+(d.visita==="empresa"?"Que vengan a mi empresa":"Voy a la tienda"));
+ if(d.visita && d.fecha)texto.push("Fecha preferida: "+d.fecha.split("-").reverse().join("/"));
+ return texto.join("\n");
+}
+function menu(abierto){
+ $("#mobile-nav").hidden=!abierto;$(".nav-toggle").setAttribute("aria-expanded",abierto);$(".nav-toggle").setAttribute("aria-label",abierto?"Cerrar menú":"Abrir menú");$(".nav-toggle").innerHTML=icon(abierto?"x":"menu");
+}
+function iniciar(){
+ $$("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
+ $("#floating").href=whatsapp("Hola, Eme R Trece. Quiero asesoría para dotar a mi equipo.");
+ $("#contact").innerHTML=`<a href="${$("#floating").href}" target="_blank" rel="noopener">WhatsApp · ${CONFIG.telefonoVisible}</a><a href="mailto:${CONFIG.correo}">${CONFIG.correo}</a>`;
+ [CONFIG.direccion,CONFIG.horario].filter(Boolean).forEach(v=>{const el=document.createElement("span");el.textContent=v;$("#contact").append(el);});
+ $("#kit-list").innerHTML=kits.map((k,i)=>`<article class="kit"><img loading="lazy" src="img/${k.foto}.jpg" alt=""><div class="kit-body"><h3 class="kit-title">${k.nombre}</h3><p>${k.texto}</p><button class="textbutton" data-kit="${i}">Ver prendas del kit ${icon("arrow")}</button></div></article>`).join("");
+ $("#search").oninput=()=>{vista.limite=8;catalogo();};
+ $("#more").onclick=()=>{const previo=vista.limite;vista.limite+=8;catalogo();$("#products").children[previo]?.querySelector("a")?.focus({preventScroll:true});};
+ $("#clear").onclick=()=>{vista.linea="";vista.kit=null;vista.limite=8;$("#search").value="";catalogo();};
+ $("#zoom-toggle").onclick=alternarZoom;$("#zoom-image").ondblclick=alternarZoom;
+ let toque=0;$("#zoom-image").ontouchend=e=>{if(e.changedTouches.length!==1)return;const ahora=Date.now();if(ahora-toque<320){e.preventDefault();alternarZoom();toque=0;}else toque=ahora;};
+ $(".nav-toggle").onclick=()=>menu($("#mobile-nav").hidden);
+ $$("dialog").forEach(d=>{d.onclose=()=>document.body.classList.toggle("lock",!!$("dialog[open]"));d.onclick=e=>{if(e.target===d && e.clientX<d.getBoundingClientRect().left)d.close();};});
+ document.addEventListener("click",e=>{
+   const b=e.target.closest("button,a");if(!b)return;const d=b.dataset;
+   if(b.closest("#mobile-nav"))menu(false);
+   if("linea" in d){vista.linea=d.linea;vista.kit=null;vista.limite=8;catalogo();$("#filters").querySelector(`[data-linea="${d.linea}"]`)?.focus({preventScroll:true});}
+   else if("kit" in d){vista.kit=Number(d.kit);vista.linea="";vista.limite=8;$("#search").value="";catalogo();verSeccion("catalogo");}
+   else if("addKit" in d){const k=kits[vista.kit];if(!k)return;k.ids.forEach(id=>{const p=porId.get(id);agregar({id,tallas:{[p.tallas.includes("M")?"M":p.tallas[0]]:1},color:p.colores[0],logo:"",ubicacion:""});});guardar();abrirPedido();}
+   else if("close" in d)cerrarDialogo(b.closest("dialog"));
+   else if("zoom" in d)abrirZoom(d.zoom);
+   else if("cart" in d || "visit" in d)abrirPedido(d.visit);
+   else if("remove" in d){pedido.filas.splice(Number(d.remove),1);vista.editando=null;guardar();pintarPedido();if(!$("#detail").hidden)ficha(porId.get(location.hash.slice(9)));}
+   else if("edit" in d){vista.editando=Number(d.edit);const url="#/prenda/"+pedido.filas[vista.editando].id;cerrarDialogo($("#cart"));if(location.hash===url)ruta();else location.hash=url;}
+   else if("browse" in d){cerrarDialogo($("#cart"));verSeccion("catalogo");}
+   else if(b.hash?.startsWith("#/prenda/")){vista.editando=null;}
+ });
+ for(const nombre of ["empresa","nombre","visita","fecha"])if(typeof pedido.contacto[nombre]==="string")formulario.elements[nombre].value=pedido.contacto[nombre];
+ const hoy=new Date();formulario.elements.fecha.min=[hoy.getFullYear(),String(hoy.getMonth()+1).padStart(2,"0"),String(hoy.getDate()).padStart(2,"0")].join("-");
+ formulario.oninput=()=>{guardarContacto();$("#checkout-error").textContent="";};
+ formulario.onsubmit=e=>{
+   e.preventDefault();guardarContacto();
+   let campo,mensaje;
+   if(!pedido.filas.length && !pedido.contacto.visita){campo=formulario.querySelector("[value=empresa]");mensaje="Elige dónde quieres la visita o agrega una prenda del catálogo.";}
+   else if(!pedido.contacto.empresa.trim()){campo=formulario.elements.empresa;mensaje="Escribe el nombre de tu empresa para que podamos identificar tu solicitud.";}
+   else if(pedido.contacto.visita && !formulario.elements.fecha.validity.valid){campo=formulario.elements.fecha;mensaje="Elige la fecha de hoy o una fecha futura.";}
+   if(mensaje){$("#checkout-error").textContent=mensaje;campo.focus();return;}
+   window.open(whatsapp(textoPedido()),"_blank","noopener,noreferrer");
+ };
+ window.addEventListener("hashchange",ruta);
+ guardar();catalogo();ruta();prepararFotos();
+}
+iniciar();
