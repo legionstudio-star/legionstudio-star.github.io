@@ -20,12 +20,14 @@ const js=document.createElement('script');js.src=new URL('qh-intro.js',MARCA);
 js.onload=()=>{
   QHIntro.logoEsquina(document.querySelector('#qhLogo'),MARCA.href);
   // La intro de cine sale una vez por sesión y nunca en enlaces directos a una ficha ni con movimiento reducido.
-  if(!sessionStorage.getItem('qh.publico.intro')&&!sinMovimiento&&!location.hash.startsWith('#/n/')){
-    sessionStorage.setItem('qh.publico.intro','1');QHIntro.iniciarVideo({base:MARCA.href});
+  // La intro de cine quedó reemplazada por la apertura del logo (apertura.js); se conserva con ?cine=1.
+  if(new URLSearchParams(location.search).has('cine')&&!sinMovimiento){
+    QHIntro.iniciarVideo({base:MARCA.href});
     const skip=document.querySelector('.qh-saltar');if(skip)skip.textContent=t('saltar');
   }
 };
 document.head.append(js);
+import('./apertura.js').catch(()=>{});
 quester();
 visita('inicio');
 
@@ -263,7 +265,11 @@ async function ruta(){
   }
   main.focus({preventScroll:true});
 }
-window.addEventListener('hashchange',ruta);
+// Transición suave entre pantallas (View Transitions) donde exista; la parte síncrona de ruta() pinta ya la pantalla nueva o su esqueleto.
+window.addEventListener('hashchange',()=>{
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('.apertura'))return ruta();
+  document.startViewTransition(()=>{ruta();});
+});
 window.addEventListener('online',()=>{if(sinConexion)ruta();});
 iniciarCuenta();
 ruta();

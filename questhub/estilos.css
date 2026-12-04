@@ -344,3 +344,53 @@ html[data-tema=claro]{color-scheme:light;--fondo:#ffffff;--superficie:#f2f4f7;--
 .carril > a{transition:transform .25s cubic-bezier(.3,1.5,.5,1),border-color .2s}
 .carril > a:hover{transform:translateY(-3px)}.carril > a:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){.aparece{opacity:1;transform:none}.postal h1,.postal .buscador{animation:none}.tipos-inicio a svg path{stroke-dasharray:none;stroke-dashoffset:0;animation:none}}
+
+/* ---------- Transición entre pantallas y pulso del chat ---------- */
+.barra{view-transition-name:barra}#abajo{view-transition-name:abajo}.chat-boton{view-transition-name:chat}
+::view-transition-old(root){animation:vtSale .16s ease-in both}
+::view-transition-new(root){animation:vtEntra .3s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-group(barra),::view-transition-group(abajo),::view-transition-group(chat){animation:none}
+@keyframes vtSale{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vtEntra{from{opacity:0;transform:translateY(12px)}}
+.chat-boton::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--azul);pointer-events:none;opacity:0;animation:chatPulso 3.6s 4s ease-out infinite}
+.chat-boton:hover::after,.chat-boton:focus-visible::after{animation:none}
+@keyframes chatPulso{0%{opacity:.7;transform:scale(1)}45%,100%{opacity:0;transform:scale(1.45)}}
+@media (prefers-reduced-motion:reduce){.chat-boton::after{animation:none}}
+
+/* ---------- Apertura de marca (apertura.js) ---------- */
+html.con-apertura::after{content:'';position:fixed;inset:0;background:var(--fondo);z-index:9998}
+.apertura{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;cursor:pointer}
+.ap-fondo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--azul) 16%,var(--fondo)) 0%,var(--fondo) 60%);transition:opacity .6s ease}
+.ap-svg{position:relative;width:min(80vw,520px);height:auto;overflow:visible;transition:transform .6s cubic-bezier(.7,0,.2,1),opacity .2s .5s ease}
+.ap-marca,.ap-palabra{font-family:Clash,General,sans-serif;font-weight:600;fill-opacity:0;stroke:var(--azul);stroke-width:2;stroke-linejoin:round;stroke-dasharray:var(--trazo,2000);stroke-dashoffset:var(--trazo,2000)}
+.ap-marca{font-size:112px;font-style:italic;letter-spacing:-.02em;fill:var(--azul);transform-box:fill-box;transform-origin:center}
+.ap-palabra{font-size:62px;letter-spacing:-.02em;fill:var(--texto);stroke:var(--texto);stroke-width:1.4}
+.ap-m{transform:translateX(calc(var(--centro,0) * 1px))}
+.ap-boca{transform:translateX(calc(var(--centro,0) * 1px))}
+.ap-palabra{transform:translateX(calc(var(--sale,0) * 1px))}
+.ap-caja,.ap-eje{fill:none;stroke:var(--azul);stroke-width:.9;vector-effect:non-scaling-stroke;stroke-dasharray:100;stroke-dashoffset:100;opacity:.75}
+.ap-eje{stroke-width:.6;opacity:.35}
+.ap-asa{fill:var(--fondo);stroke:var(--azul);stroke-width:1.2;opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.ap-cursor{fill:var(--azul);opacity:0}
+.corre .ap-caja{animation:apLinea .5s cubic-bezier(.6,0,.3,1) forwards,apSuelta .3s 1s ease forwards}
+.corre .ap-eje{animation:apLinea .7s .05s cubic-bezier(.6,0,.3,1) forwards,apSuelta .3s 1s ease forwards}
+.corre .ap-asa{animation:apAsa .3s cubic-bezier(.3,1.6,.5,1) forwards,apSuelta .3s 1s ease forwards}
+.corre .ap-cursor{animation:apCursor .9s .2s ease-in-out forwards}
+.corre .ap-marca{animation:apTrazo .8s .2s cubic-bezier(.6,0,.3,1) forwards,apRelleno .35s .85s ease forwards,apLatido .45s 1.05s cubic-bezier(.3,1.6,.5,1)}
+.corre .ap-m,.corre .ap-boca{animation:apCorre .7s 1.25s cubic-bezier(.7,0,.2,1) forwards}
+.corre .ap-palabra{animation:apSale .75s 1.25s cubic-bezier(.6,0,.15,1) forwards,apTrazo .7s 1.3s ease forwards,apRelleno .4s 1.85s ease forwards}
+.apertura.sale{pointer-events:none}
+.apertura.sale .ap-fondo{opacity:0}
+.apertura.sale .ap-svg{transform:var(--vuelo,scale(1.04));opacity:0}
+.apertura.sale .ap-dicho{opacity:0;transition:opacity .25s}
+.apertura.sale-ya{opacity:0;transition:opacity .3s ease;pointer-events:none}
+@keyframes apLinea{to{stroke-dashoffset:0}}
+@keyframes apSuelta{to{opacity:0}}
+@keyframes apAsa{to{opacity:1;transform:scale(1)}}
+@keyframes apCursor{0%{opacity:0;transform:translate(40px,-30px)}25%{opacity:1}100%{opacity:0;transform:translate(-120px,60px)}}
+@keyframes apTrazo{to{stroke-dashoffset:0}}
+@keyframes apRelleno{to{fill-opacity:1;stroke-width:0}}
+@keyframes apLatido{50%{transform:scale(1.08)}}
+@keyframes apCorre{to{transform:translateX(0)}}
+@keyframes apSale{to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.apertura{display:none}}
