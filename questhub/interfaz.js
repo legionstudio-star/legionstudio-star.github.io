@@ -20,7 +20,11 @@ const lineas = {
   tema:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',
   nuevo:'M3 12a9 9 0 0 1 15.5-6.2L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15.5 6.2L3 16 M3 21v-5h5',
   chat:'M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z', ordenar:'M7 4v16m0 0-3-3m3 3 3-3 M17 20V4m0 0-3 3m3-3 3 3',
-  ayuda:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9 M12 17.5h.01'
+  ayuda:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9 M12 17.5h.01',
+  t_viajero:'M6 8h12v12H6z M9 8V5h6v3 M9 20v1 M15 20v1 M10 12h4',
+  t_profesional:'M3 8h18v12H3z M9 8V5h6v3 M3 13h18 M11 13v2h2v-2',
+  t_negocio:'M3 21h18 M4 21V10l8-6 8 6v11 M9 21v-6h6v6 M3 10h18',
+  t_digital:'M3 4h18v12H3z M8 20h8 M12 16v4 M9 8l-2 2 2 2 M15 8l2 2-2 2'
 };
 export const icon = k => lineas[k] ? `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${lineas[k]}"/></svg>` : iconoRegistro(k);
 export const enlaceFicha = codigo => '#/n/'+encodeURIComponent(codigo);

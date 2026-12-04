@@ -104,6 +104,7 @@ function pantallaEntrar(main,m){
   main.innerHTML=`<section class="cuenta-entrar">
     <span class="qh-logo3d cuenta-logo"></span>
     <h1>${t('crearCuenta')}</h1><p>${t('cuentaTexto')}</p>
+    <ul class="chips-tipo para-todos" aria-label="${esc(t('paraTodos'))}">${TIPOS.map(k=>`<li>${icon('t_'+k)}${t('t_'+k)}</li>`).join('')}</ul>
     <ul class="ventajas">${['ventaja1','ventaja2','ventaja3'].map(k=>`<li>${icon('ok')}<span>${t(k)}</span></li>`).join('')}</ul>
     ${botones.length?`<div class="botones-entrar">${botones.join('')}</div>`:`<p class="aviso">${t('sinMetodos')}</p>`}
     <div id="metodo"></div>
@@ -183,6 +184,8 @@ function formCorreo(caja,m,nuevo=true){
   };
 }
 
+// Tipos de usuario: se pueden marcar varios (viajero que además ofrece servicios, etc.).
+const TIPOS=['viajero','profesional','negocio','digital'];
 // País sugerido por el idioma del navegador.
 const PAISES='CO US CA MX BR AR CL PE EC VE PA CR GT DO PR UY PY BO ES FR DE IT NL BE CH AT PT GB IE SE NO DK FI PL CZ RU UA IL AE SA TR IN CN JP KR TW HK SG TH PH ID MY VN AU NZ ZA MA EG NG KE'.split(' ');
 const nombrePais=c=>{try{return new Intl.DisplayNames([locale],{type:'region'}).of(c);}catch{return c;}};
@@ -190,15 +193,23 @@ function paisSugerido(){const r=(navigator.language||'').split('-')[1];return PA
 
 function formPerfil(main,p,editar=false){
   const ordenados=[...PAISES].sort((a,b)=>nombrePais(a).localeCompare(nombrePais(b),locale));
-  const pais=p.pais||paisSugerido();
+  const pais=p.pais||paisSugerido(), pre=sessionStorage.getItem('qh.tipoPre'), tipos=[...new Set([...(p.tipos?.length?p.tipos:(p.completo?['viajero']:[])),...(pre?[pre]:[])])];
+  sessionStorage.removeItem('qh.tipoPre');
   main.innerHTML=`<section class="cuenta-perfil lectura">
     <h1>${t(editar?'editarPerfil':'completaPerfil')}</h1><p>${t('completaTexto')}</p>
     <form class="form-solicitud" id="f-perfil">
+      <fieldset class="tipos-usuario"><legend>${t('tipoPregunta')}</legend><p class="ayuda-tipos">${t('tipoAyuda')}</p>
+        ${TIPOS.map(k=>`<label><input type="checkbox" name="tipos" value="${k}" ${tipos.includes(k)?'checked':''}><span>${icon('t_'+k)}<b>${t('t_'+k)}</b><small>${t('d_'+k)}</small></span></label>`).join('')}</fieldset>
       <label>${t('nombreCompleto')}<input name="nombre" autocomplete="name" maxlength="120" required value="${esc(p.nombre||'')}"></label>
       <label>${t('whatsapp')}<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 555 000 0000" required value="${esc(p.whatsapp||p.telefono||'')}"></label>
       <label>${t('pais')}<select name="pais" required><option value="">—</option>${ordenados.map(c=>`<option value="${c}" ${c===pais?'selected':''}>${esc(nombrePais(c))}</option>`).join('')}<option value="ZZ" ${pais==='ZZ'?'selected':''}>${t('otroPais')}</option></select></label>
+      <div data-para="profesional digital" class="grupo-tipo"><label>${t('profesion')}<input name="profesion" maxlength="100" value="${esc(p.profesion||'')}" placeholder="${esc(t('d_profesional').split(':').pop().trim())}"></label></div>
+      <div data-para="negocio digital" class="grupo-tipo"><label>${t('empresa')}<input name="empresa" maxlength="120" value="${esc(p.empresa||'')}"></label></div>
+      <div data-para="profesional negocio digital" class="grupo-tipo"><label>${t('ofrece')} <small>(${t('opcional')})</small><textarea name="ofrece" maxlength="500" rows="3">${esc(p.ofrece||'')}</textarea></label></div>
+      <div data-para="viajero" class="grupo-tipo">
       <label>${t('destino')} <small>(${t('opcional')})</small><input name="destino" maxlength="80" value="${esc(p.destino||'')}" placeholder="Cartagena, Medellín, Bogotá…"></label>
       <div class="par"><label>${t('llegada')}<input type="date" name="viaje_desde" value="${esc(p.viaje_desde||'')}"></label><label>${t('salida')}<input type="date" name="viaje_hasta" value="${esc(p.viaje_hasta||'')}"></label></div>
+      </div>
       <fieldset class="intereses"><legend>${t('intereses')}</legend>${Object.keys(CATEGORIAS).map(k=>`<label><input type="checkbox" name="intereses" value="${k}" ${p.intereses?.includes(k)?'checked':''}><span>${icon(k)}${esc(cat(k))}</span></label>`).join('')}</fieldset>
       <label class="consentir"><input type="checkbox" name="novedades" ${p.novedades?'checked':''}><span>${t('novedades')}</span></label>
       ${p.completo?'':`<label class="consentir"><input type="checkbox" name="terminos" required><span>${t('aceptoTerminos')} (<a href="#/terminos">${t('terminos')}</a> · <a href="#/privacidad">${t('privacidad')}</a>)</span></label>`}
@@ -206,18 +217,24 @@ function formPerfil(main,p,editar=false){
       <button class="primario" type="submit">${t('guardarPerfil')}</button>
       ${editar?`<a class="boton" href="#/cuenta">${t('cerrar')}</a>`:''}
     </form></section>`;
-  main.querySelector('form').onsubmit=async e=>{
+  const form=main.querySelector('form');
+  const mostrarGrupos=()=>{const sel=[...form.querySelectorAll('[name=tipos]:checked')].map(x=>x.value);
+    form.querySelectorAll('[data-para]').forEach(g=>g.hidden=!g.dataset.para.split(' ').some(k=>sel.includes(k)));};
+  form.querySelectorAll('[name=tipos]').forEach(x=>x.onchange=mostrarGrupos);mostrarGrupos();
+  form.onsubmit=async e=>{
     e.preventDefault();const f=e.target,btn=f.querySelector('.primario'),err=f.querySelector('.error');
+    const tiposSel=[...f.querySelectorAll('[name=tipos]:checked')].map(x=>x.value);
+    if(!tiposSel.length){err.textContent=t('errTipos');err.hidden=false;f.querySelector('.tipos-usuario').scrollIntoView({block:'center',behavior:'smooth'});return;}
     const desde=f.elements.viaje_desde.value,hasta=f.elements.viaje_hasta.value;
     if(desde&&hasta&&hasta<desde){err.textContent=t('FECHA');err.hidden=false;return;}
     btn.disabled=true;err.hidden=true;
     try{
       const nuevo=await rpc('qh_turista_guardar',{p:{nombre:f.elements.nombre.value,whatsapp:f.elements.whatsapp.value,pais:f.elements.pais.value,
         destino:f.elements.destino.value,viaje_desde:desde,viaje_hasta:hasta,intereses:[...f.querySelectorAll('[name=intereses]:checked')].map(x=>x.value),
-        novedades:f.elements.novedades.checked,terminos:f.elements.terminos?.checked||false}});
+        novedades:f.elements.novedades.checked,tipos:tiposSel,profesion:f.elements.profesion.value,empresa:f.elements.empresa.value,ofrece:f.elements.ofrece.value,terminos:f.elements.terminos?.checked||false}});
       perfil={...perfil,...nuevo};
       location.hash='#/cuenta';dispatchEvent(new HashChangeEvent('hashchange'));
-    }catch(er){btn.disabled=false;err.textContent=t(er.message==='WHATSAPP'?'errWhatsapp':'errorCuenta');err.hidden=false;}
+    }catch(er){btn.disabled=false;err.textContent=t(er.message==='WHATSAPP'?'errWhatsapp':er.message==='TIPOS'?'errTipos':'errorCuenta');err.hidden=false;}
   };
 }
 
@@ -227,13 +244,17 @@ function pantallaPerfil(main,p){
   main.innerHTML=`<section class="cuenta-perfil lectura">
     <div class="perfil-cab">${p.foto?`<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`:`<span class="iniciales">${esc(iniciales)}</span>`}
       <div><h1>${esc(p.nombre||t('cuenta'))}</h1><p>${esc(p.numero)} · ${t('miembroDesde',{f:fecha(p.creado)})}</p></div></div>
+    ${p.tipos?.length?`<ul class="chips-tipo">${p.tipos.map(k=>`<li>${icon('t_'+k)}${t('t_'+k)}</li>`).join('')}</ul>`:''}
     <dl class="datos-perfil">
+      ${p.profesion?`<div><dt>${t('profesion')}</dt><dd>${esc(p.profesion)}</dd></div>`:''}
+      ${p.empresa?`<div><dt>${t('empresa')}</dt><dd>${esc(p.empresa)}</dd></div>`:''}
+      ${p.ofrece?`<div><dt>${t('ofrece')}</dt><dd>${esc(p.ofrece)}</dd></div>`:''}
       ${p.email?`<div><dt>${t('correo')}</dt><dd>${esc(p.email)}</dd></div>`:''}
       ${p.whatsapp?`<div><dt>WhatsApp</dt><dd>${esc(p.whatsapp)}</dd></div>`:''}
       ${p.pais&&p.pais!=='ZZ'?`<div><dt>${t('pais')}</dt><dd>${esc(nombrePais(p.pais))}</dd></div>`:''}
       ${p.destino||p.viaje_desde?`<div><dt>${t('miViaje')}</dt><dd>${esc([p.destino,[fecha(p.viaje_desde),fecha(p.viaje_hasta)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '))}</dd></div>`:''}
     </dl>
-    <div class="acciones-perfil"><a class="boton" href="#/cuenta/editar">${icon('editar')}${t('editarPerfil')}</a><a class="boton" href="#/guardados">${icon('corazon')}${t('guardados')} <small>${p.guardados||0}</small></a></div>
+    <div class="acciones-perfil"><a class="boton" href="#/cuenta/editar">${icon('editar')}${t('editarPerfil')}</a><a class="boton" href="#/guardados">${icon('corazon')}${t('guardados')} <small>${p.guardados||0}</small></a>${p.tipos?.some(k=>k!=='viajero')?`<button type="button" class="boton" data-registrar>${icon('t_negocio')}${t('publicarNegocio')}</button>`:''}</div>
     <h2>${t('misSolicitudes')}</h2>
     ${p.solicitudes?.length?`<ul class="mis-solicitudes">${p.solicitudes.map(s=>`<li><a href="#/n/${esc(s.codigo)}"><b>${esc(s.negocio)}</b><small>#${esc(s.numero)} · ${fecha(s.creado)}${s.fecha?' · '+t('fecha')+': '+fecha(s.fecha):''}</small></a><span class="estado-sol ${esc(s.estado)}">${t('est_'+s.estado)}</span></li>`).join('')}</ul>`:`<p class="vacio-mini">${t('sinSolicitudes')}</p>`}
     <div class="acciones-perfil fin"><button type="button" data-salir>${icon('salir')}${t('cerrarSesion')}</button><button type="button" class="texto peligro" data-borrar>${t('borrarCuenta')}</button></div>

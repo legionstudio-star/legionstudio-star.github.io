@@ -102,6 +102,7 @@ function marco(page,mapa){
     <small>© ${new Date().getFullYear()} QuestHub Worldwide · ${lineasQH().map(l=>t(l.region)+' '+esc(l.visible)).join(' · ')}</small>`;
 }
 document.addEventListener('click',e=>{
+  const pre=e.target.closest('[data-tipo-pre]');if(pre){sessionStorage.setItem('qh.tipoPre',pre.dataset.tipoPre);return;}
   const b=e.target.closest('[data-hablar],[data-registrar],[data-idiomas],[data-fav],[data-moneda-abrir],[data-instalar],[data-tema-abrir]');
   if(!b)return;
   if(b.dataset.fav!==undefined){
@@ -153,6 +154,7 @@ function inicio(s,filas){
   const grupo=(k,lista,url='#/explorar')=>lista.length?`<section class="coleccion"><div class="seccion-titulo"><h2>${t(k)}</h2><a href="${url}" class="enlace">${t('verTodo')} ${icon('arrow')}</a></div><div class="rejilla">${lista.slice(0,4).map(tarjeta).join('')}</div></section>`:'';
   const categorias=Object.keys(CATEGORIAS).sort((a,b)=>(s.categorias[b]||0)-(s.categorias[a]||0));
   main.innerHTML=`<section class="postal"><div class="postal-int"><h1>${t('titulo')}</h1>${buscador(s,{},true)}</div><small class="lugar">${icon('pin')} Cartagena de Indias</small></section>
+    <section class="secciones-tipo"><h2>${t('tipoPregunta')}</h2><div class="tipos-inicio">${['viajero','profesional','negocio','digital'].map(k=>`<a href="${k==='viajero'?'#/explorar':usuario()&&datosPerfil()?.completo?'#/cuenta/editar':'#/cuenta'}" data-tipo-pre="${k}">${icon('t_'+k)}<b>${t('t_'+k)}</b><small>${t('d_'+k)}</small></a>`).join('')}</div></section>
     <section class="categorias"><div class="seccion-titulo"><h2>${t('categorias')}</h2><a href="#/explorar" class="enlace">${t('explorar')} ${icon('arrow')}</a></div>
       <div class="carril">${categorias.map(k=>`<a href="${enlaceExplorar({categoria:k})}">${icon(k)}<span>${esc(cat(k))}</span><small>${s.categorias[k]||0}</small></a>`).join('')}</div></section>
     ${vistosAntes().length?`<section class="coleccion"><div class="seccion-titulo"><h2>${t('recientes')}</h2></div><div class="carril-tarjetas">${vistosAntes().map(tarjeta).join('')}</div></section>`:''}
