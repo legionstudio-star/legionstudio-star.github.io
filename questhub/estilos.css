@@ -245,3 +245,54 @@ html[data-tema=claro]{color-scheme:light;--fondo:#ffffff;--superficie:#f2f4f7;--
 [data-tema=claro] .chat-boton{box-shadow:0 8px 24px #0f141933,0 0 0 3px #1a6fe833}
 @media(max-width:680px){.chat-boton{width:58px;min-height:58px;padding:0}.chat-boton .chat-logo{display:block;width:38px;height:38px}}
 [data-tema] main:focus,[data-tema] main:focus-visible{outline:0}
+/* ===== Cuentas de turistas ===== */
+.cuenta-btn{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;min-height:38px;padding:0 12px;border-radius:30px;border:1px solid var(--linea);color:var(--texto);font-size:.85rem;font-weight:600}
+.barra nav~.cuenta-btn{margin-inline-start:0}
+.cuenta-btn svg{width:18px;height:18px}.cuenta-btn.con-sesion{padding:0;width:40px;height:40px;justify-content:center;border-color:var(--azul)}
+.cuenta-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.cuenta-btn .iniciales,.perfil-cab .iniciales{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;font-size:.8rem}
+.cuenta-btn[aria-current]{border-color:var(--azul)}
+.cuenta-entrar{max-width:440px;margin:clamp(24px,5vw,60px) auto;text-align:center;display:grid;gap:14px}
+.cuenta-entrar h1{font-size:clamp(30px,5vw,44px)}.cuenta-entrar>p{color:var(--muted)}
+.cuenta-logo{width:64px;height:64px;margin:0 auto 4px}.cuenta-logo .qh-aura{display:none}
+.ventajas{list-style:none;padding:0;margin:4px 0;display:grid;gap:8px;text-align:start}
+.ventajas li{display:flex;gap:10px;align-items:center;font-size:.92rem}.ventajas svg{color:var(--azul)}.ventajas svg path{stroke:var(--azul)}
+.botones-entrar{display:grid;gap:10px;margin-top:6px}
+.entrar-con{width:100%;min-height:50px;border-radius:12px;justify-content:center;font-size:.98rem;gap:12px;position:relative}
+.entrar-con>svg{width:22px;height:22px;position:absolute;inset-inline-start:16px}
+.entrar-con.google{background:#fff;color:#1f1f1f;border-color:#dadce0}.entrar-con.google:hover{background:#f6f8fa}
+.entrar-con.facebook{background:#1877f2;color:#fff;border-color:#1877f2}.entrar-con.facebook:hover{background:#166fe5}
+.entrar-con.activo{border-color:var(--azul)}
+#metodo .form-solicitud{text-align:start;margin-top:4px}
+#metodo .texto,.cuenta-perfil .texto{background:none;border:0;color:var(--azul);min-height:36px}
+.legal{font-size:.78rem;color:var(--muted)}.legal a{text-decoration:underline}
+.aviso-ok{display:flex;gap:10px;align-items:center;text-align:start;padding:14px;border-radius:12px;background:var(--superficie);border:1px solid var(--linea)}
+.cuenta-perfil{max-width:620px}
+.perfil-cab{display:flex;align-items:center;gap:16px;margin:clamp(20px,4vw,44px) 0 18px}
+.perfil-cab>img,.perfil-cab>.iniciales{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;font-size:1.4rem}
+.perfil-cab h1{font-size:clamp(28px,4vw,40px);margin:0}.perfil-cab p{color:var(--muted);margin:4px 0 0!important;font-size:.9rem!important}
+.datos-perfil{display:grid;gap:0;margin:0 0 18px;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+.datos-perfil div{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid var(--linea)}.datos-perfil div:last-child{border:0}
+.datos-perfil dt{color:var(--muted)}.datos-perfil dd{margin:0;text-align:end;overflow-wrap:anywhere}
+.acciones-perfil{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.acciones-perfil small{opacity:.75}
+.acciones-perfil.fin{justify-content:space-between;align-items:center;margin-top:28px;border-top:1px solid var(--linea);padding-top:18px}
+.cuenta-perfil h2{font-size:1.4rem;margin:22px 0 10px}
+.mis-solicitudes{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.mis-solicitudes li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--linea);border-radius:12px;background:var(--superficie)}
+.mis-solicitudes a{display:grid;min-width:0}.mis-solicitudes small{color:var(--muted)}
+.estado-sol{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:20px;background:#2a313b;white-space:nowrap}
+.estado-sol.confirmada{background:#123522;color:#9be8b8}.estado-sol.cancelada{background:#3a1717;color:#ffb4ae}.estado-sol.contactada{background:#3a2d10;color:#ffd28a}
+[data-tema=claro] .estado-sol{background:#eef1f4}[data-tema=claro] .estado-sol.confirmada{background:#e5f6ec;color:#17663b}[data-tema=claro] .estado-sol.cancelada{background:#fdecea;color:#b3261e}[data-tema=claro] .estado-sol.contactada{background:#fff4e0;color:#8a5300}
+.vacio-mini{color:var(--muted)}
+.peligro{color:#ff8a80!important}[data-tema=claro] .peligro{color:#c0362c!important}
+.peligro-lleno{background:#c0362c;border-color:#c0362c;color:#fff}
+.intereses{border:0;padding:0;margin:4px 0;display:flex;flex-wrap:wrap;gap:8px}.intereses legend{font-size:.88rem;font-weight:600;margin-bottom:8px;padding:0}
+.intereses label{font-weight:500!important}.intereses input{position:absolute;opacity:0;width:1px;height:1px}
+.intereses span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--linea);border-radius:20px;font-size:.84rem;cursor:pointer}
+.intereses span svg{width:16px;height:16px}
+.intereses input:checked+span{border-color:var(--azul);background:color-mix(in srgb,var(--azul) 16%,transparent)}
+.intereses input:focus-visible+span{outline:3px solid var(--azul);outline-offset:2px}
+.form-solicitud select{display:block;width:100%;border:1px solid #425164;background:#0b1017;color:var(--texto);padding:8px 11px;min-height:42px;border-radius:8px;margin-top:3px}
+[data-tema=claro] .form-solicitud select{background:#fff;border-color:#cfd5dc}
+@media(max-width:680px){.cuenta-btn .entrar-txt{display:none}.cuenta-btn{padding:0;width:38px;justify-content:center}.cuenta-btn.con-sesion{width:36px;height:36px}}
+@media(max-width:680px){.cuenta-btn{margin-inline-start:auto!important}}

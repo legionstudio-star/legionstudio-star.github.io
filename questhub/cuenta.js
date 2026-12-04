@@ -1,0 +1,260 @@
+// Cuentas de turistas: Google, Facebook, celular (SMS) o correo, con Supabase Auth.
+// Los botones aparecen solo para los métodos que estén activados en Supabase.
+import {REGISTRO} from './config.js';
+import {idioma,t,cat,CATEGORIAS,locale} from './idiomas.js';
+import {demo,quester} from './datos.js';
+import {esc,icon,dialogo} from './interfaz.js';
+import {favoritos,reemplazarFavoritos} from './extras.js';
+const {URL_API,LLAVE_PUBLICA} = await import(new URL('config.js', REGISTRO));
+const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
+const REF=new URL(URL_API).hostname.split('.')[0];
+
+let cliente=null, sesion=null, perfil=null, ajustes=null;
+export const usuario=()=>sesion?.user||null;
+export const datosPerfil=()=>perfil;
+export const token=()=>sesion?.access_token||null;
+window.qhToken=token;
+
+async function conectar(){
+  if(cliente)return cliente;
+  const {createClient}=await import(LIB);
+  cliente=createClient(URL_API,LLAVE_PUBLICA,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-'+REF+'-auth-token'}});
+  cliente.auth.onAuthStateChange((evento,s)=>{
+    const antes=sesion?.user?.id;sesion=s;
+    if(evento==='SIGNED_OUT'){perfil=null;avisar();}
+    else if(s&&s.user.id!==antes)alEntrar();
+  });
+  const {data}=await cliente.auth.getSession();sesion=data.session;
+  return cliente;
+}
+const avisar=()=>dispatchEvent(new CustomEvent('qh:cuenta'));
+
+// Al abrir la app solo se carga la librería si ya hay sesión o si se vuelve de Google/Facebook.
+export async function iniciar(){
+  const vuelta=new URLSearchParams(location.search).has('code');
+  if(!vuelta&&!localStorage.getItem('sb-'+REF+'-auth-token'))return;
+  try{
+    await conectar();
+    if(vuelta){
+      // Limpia ?code= de la barra y vuelve a la pantalla donde estaba.
+      const p=new URLSearchParams(location.search);p.delete('code');p.delete('state');
+      const volver=sessionStorage.getItem('qh.volver')||'#/cuenta';sessionStorage.removeItem('qh.volver');
+      history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+volver);
+      dispatchEvent(new HashChangeEvent('hashchange'));
+    }
+    if(sesion)await alEntrar();
+  }catch(e){console.warn('[qh] cuenta',e);}
+}
+
+async function rpc(nombre,cuerpo={}){
+  const {data,error}=await cliente.rpc(nombre,cuerpo);
+  if(error)throw new Error(error.message||'fallo');
+  return data;
+}
+let entrando=null;
+function alEntrar(){
+  if(entrando)return entrando;
+  entrando=(async()=>{
+    try{
+      perfil=await rpc('qh_turista_yo');
+      // Primera vez: guarda idioma, moneda, quester y de dónde llegó.
+      if(!perfil.idioma){
+        perfil=await rpc('qh_turista_guardar',{p:{idioma,moneda:localStorage.getItem('qh.publico.moneda')||'auto',quester:quester(),
+          visitante:localStorage.getItem('qh.publico.visitante'),origen:document.referrer?new URL(document.referrer).hostname:'directo',
+          dispositivo:navigator.userAgent.slice(0,120)}}).then(p=>({...perfil,...p}));
+      }
+      if(!demo){
+        // Une los guardados del celular con los de la cuenta.
+        const lista=await rpc('qh_turista_guardados',{p_agregar:favoritos().map(f=>f.codigo),p_quitar:null});
+        reemplazarFavoritos(lista);
+      }
+    }catch(e){
+      console.warn('[qh] perfil',e);
+      if(e.message==='BLOQUEADO'){await cliente.auth.signOut();}
+    }finally{entrando=null;avisar();}
+  })();
+  return entrando;
+}
+// Cuando el turista toca el corazón con sesión abierta, también se guarda en la cuenta.
+addEventListener('qh:favorito',e=>{
+  if(!sesion||demo)return;
+  const {codigo,si}=e.detail;
+  rpc('qh_turista_guardados',si?{p_agregar:[codigo],p_quitar:null}:{p_agregar:null,p_quitar:codigo}).catch(()=>{});
+});
+
+async function metodos(){
+  if(ajustes)return ajustes;
+  try{ajustes=await fetch(URL_API+'/auth/v1/settings',{headers:{apikey:LLAVE_PUBLICA}}).then(r=>r.json());}catch{ajustes={external:{}};}
+  return ajustes;
+}
+
+// ---------- Pantalla "Mi cuenta" ----------
+const logoGoogle='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>';
+const logoFacebook='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
+
+function pantallaEntrar(main,m){
+  const ext=m.external||{};
+  const botones=[
+    ext.google&&`<button type="button" class="entrar-con google" data-prov="google">${logoGoogle}<span>${t('conGoogle')}</span></button>`,
+    ext.facebook&&`<button type="button" class="entrar-con facebook" data-prov="facebook">${logoFacebook}<span>${t('conFacebook')}</span></button>`,
+    ext.phone&&`<button type="button" class="entrar-con" data-metodo="celular">${icon('telefono')}<span>${t('conCelular')}</span></button>`,
+    ext.email&&`<button type="button" class="entrar-con" data-metodo="correo">${icon('correo')}<span>${t('conCorreo')}</span></button>`].filter(Boolean);
+  main.innerHTML=`<section class="cuenta-entrar">
+    <span class="qh-logo3d cuenta-logo"></span>
+    <h1>${t('crearCuenta')}</h1><p>${t('cuentaTexto')}</p>
+    <ul class="ventajas">${['ventaja1','ventaja2','ventaja3'].map(k=>`<li>${icon('ok')}<span>${t(k)}</span></li>`).join('')}</ul>
+    ${botones.length?`<div class="botones-entrar">${botones.join('')}</div>`:`<p class="aviso">${t('sinMetodos')}</p>`}
+    <div id="metodo"></div>
+    <p class="legal">${t('alContinuar')} <a href="#/terminos">${t('terminos')}</a> · <a href="#/privacidad">${t('privacidad')}</a></p></section>`;
+  if(window.QHIntro?.logoEsquina)QHIntro.logoEsquina(main.querySelector('.cuenta-logo'),new URL('assets/marca/',REGISTRO).href);
+  main.querySelectorAll('[data-prov]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{
+      await conectar();
+      sessionStorage.setItem('qh.volver',location.hash||'#/cuenta');
+      const volverA=location.origin+location.pathname+(demo?'?demo=1':'');
+      const {error}=await cliente.auth.signInWithOAuth({provider:b.dataset.prov,options:{redirectTo:volverA,queryParams:b.dataset.prov==='google'?{prompt:'select_account'}:undefined}});
+      if(error)throw error;
+    }catch(e){b.disabled=false;mostrarError(main,e);}
+  });
+  main.querySelectorAll('[data-metodo]').forEach(b=>b.onclick=()=>{
+    main.querySelectorAll('[data-metodo]').forEach(x=>x.classList.toggle('activo',x===b));
+    (b.dataset.metodo==='celular'?formCelular:formCorreo)(main.querySelector('#metodo'),m);
+  });
+}
+function mostrarError(main,e){
+  const caja=main.querySelector('#metodo');
+  const msj={CLAVE:'errClave',CODIGO:'errCodigo',CORREO_EXISTE:'errCorreoExiste',CREDENCIALES:'errCredenciales'}[e.code||e.message]||'errorCuenta';
+  caja.querySelector('.error')?.remove();
+  caja.insertAdjacentHTML('afterbegin',`<p class="error" role="alert">${t(msj)}</p>`);
+}
+const codigoError=e=>{
+  const s=String(e?.message||'').toLowerCase();
+  if(s.includes('invalid login'))return 'CREDENCIALES';
+  if(s.includes('already registered')||s.includes('already been registered'))return 'CORREO_EXISTE';
+  if(s.includes('password'))return 'CLAVE';
+  if(s.includes('token')||s.includes('otp')||s.includes('expired'))return 'CODIGO';
+  return 'fallo';
+};
+function formCelular(caja){
+  caja.innerHTML=`<form class="form-solicitud" id="f-cel"><label>${t('celular')}<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+57 300 000 0000" required></label>
+    <button class="primario" type="submit">${t('enviarCodigo')}</button></form>`;
+  caja.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();const f=e.target,btn=f.querySelector('button');
+    const tel='+'+f.elements.tel.value.replace(/\D/g,'');
+    if(tel.length<9)return mostrarError(caja.parentElement,{message:'fallo'});
+    btn.disabled=true;
+    try{
+      await conectar();
+      const {error}=await cliente.auth.signInWithOtp({phone:tel});if(error)throw error;
+      caja.innerHTML=`<form class="form-solicitud"><p>${t('codigoEnviado',{n:esc(tel)})}</p><label>${t('codigoSms')}<input name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label>
+        <button class="primario" type="submit">${t('verificar')}</button></form>`;
+      caja.querySelector('form').onsubmit=async ev=>{
+        ev.preventDefault();const b2=ev.target.querySelector('button');b2.disabled=true;
+        const {error:er}=await cliente.auth.verifyOtp({phone:tel,token:ev.target.elements.codigo.value.trim(),type:'sms'});
+        if(er){b2.disabled=false;mostrarError(caja.parentElement,{message:codigoError(er)});}
+      };
+    }catch(er){btn.disabled=false;mostrarError(caja.parentElement,{message:codigoError(er)});}
+  };
+}
+function formCorreo(caja,m,nuevo=true){
+  caja.innerHTML=`<form class="form-solicitud" id="f-correo">
+    ${nuevo?`<label>${t('nombreCompleto')}<input name="nombre" autocomplete="name" maxlength="120" required></label>`:''}
+    <label>${t('correo')}<input name="email" type="email" autocomplete="email" required></label>
+    <label>${t('clave')}<input name="clave" type="password" autocomplete="${nuevo?'new-password':'current-password'}" minlength="8" required></label>
+    <button class="primario" type="submit">${t(nuevo?'registrarme':'entrarCorreo')}</button>
+    <button class="texto" type="button" data-cambiar>${t(nuevo?'yaTengo':'noTengo')}</button></form>`;
+  caja.querySelector('[data-cambiar]').onclick=()=>formCorreo(caja,m,!nuevo);
+  caja.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();const f=e.target,btn=f.querySelector('.primario');btn.disabled=true;
+    try{
+      await conectar();
+      const email=f.elements.email.value.trim(),clave=f.elements.clave.value;
+      if(nuevo){
+        const {data,error}=await cliente.auth.signUp({email,password:clave,options:{data:{nombre:f.elements.nombre.value.trim()},emailRedirectTo:location.origin+location.pathname}});
+        if(error)throw error;
+        if(!data.session){caja.innerHTML=`<p class="aviso-ok">${icon('correo')}<span>${t('confirmaCorreo')}</span></p>`;return;}
+      }else{
+        const {error}=await cliente.auth.signInWithPassword({email,password:clave});if(error)throw error;
+      }
+    }catch(er){btn.disabled=false;mostrarError(caja.parentElement,{message:codigoError(er)});}
+  };
+}
+
+// País sugerido por el idioma del navegador.
+const PAISES='CO US CA MX BR AR CL PE EC VE PA CR GT DO PR UY PY BO ES FR DE IT NL BE CH AT PT GB IE SE NO DK FI PL CZ RU UA IL AE SA TR IN CN JP KR TW HK SG TH PH ID MY VN AU NZ ZA MA EG NG KE'.split(' ');
+const nombrePais=c=>{try{return new Intl.DisplayNames([locale],{type:'region'}).of(c);}catch{return c;}};
+function paisSugerido(){const r=(navigator.language||'').split('-')[1];return PAISES.includes(r)?r:'';}
+
+function formPerfil(main,p,editar=false){
+  const ordenados=[...PAISES].sort((a,b)=>nombrePais(a).localeCompare(nombrePais(b),locale));
+  const pais=p.pais||paisSugerido();
+  main.innerHTML=`<section class="cuenta-perfil lectura">
+    <h1>${t(editar?'editarPerfil':'completaPerfil')}</h1><p>${t('completaTexto')}</p>
+    <form class="form-solicitud" id="f-perfil">
+      <label>${t('nombreCompleto')}<input name="nombre" autocomplete="name" maxlength="120" required value="${esc(p.nombre||'')}"></label>
+      <label>${t('whatsapp')}<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 555 000 0000" required value="${esc(p.whatsapp||p.telefono||'')}"></label>
+      <label>${t('pais')}<select name="pais" required><option value="">—</option>${ordenados.map(c=>`<option value="${c}" ${c===pais?'selected':''}>${esc(nombrePais(c))}</option>`).join('')}<option value="ZZ" ${pais==='ZZ'?'selected':''}>${t('otroPais')}</option></select></label>
+      <label>${t('destino')} <small>(${t('opcional')})</small><input name="destino" maxlength="80" value="${esc(p.destino||'')}" placeholder="Cartagena, Medellín, Bogotá…"></label>
+      <div class="par"><label>${t('llegada')}<input type="date" name="viaje_desde" value="${esc(p.viaje_desde||'')}"></label><label>${t('salida')}<input type="date" name="viaje_hasta" value="${esc(p.viaje_hasta||'')}"></label></div>
+      <fieldset class="intereses"><legend>${t('intereses')}</legend>${Object.keys(CATEGORIAS).map(k=>`<label><input type="checkbox" name="intereses" value="${k}" ${p.intereses?.includes(k)?'checked':''}><span>${icon(k)}${esc(cat(k))}</span></label>`).join('')}</fieldset>
+      <label class="consentir"><input type="checkbox" name="novedades" ${p.novedades?'checked':''}><span>${t('novedades')}</span></label>
+      ${p.completo?'':`<label class="consentir"><input type="checkbox" name="terminos" required><span>${t('aceptoTerminos')} (<a href="#/terminos">${t('terminos')}</a> · <a href="#/privacidad">${t('privacidad')}</a>)</span></label>`}
+      <p class="error" hidden role="alert"></p>
+      <button class="primario" type="submit">${t('guardarPerfil')}</button>
+      ${editar?`<a class="boton" href="#/cuenta">${t('cerrar')}</a>`:''}
+    </form></section>`;
+  main.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();const f=e.target,btn=f.querySelector('.primario'),err=f.querySelector('.error');
+    const desde=f.elements.viaje_desde.value,hasta=f.elements.viaje_hasta.value;
+    if(desde&&hasta&&hasta<desde){err.textContent=t('FECHA');err.hidden=false;return;}
+    btn.disabled=true;err.hidden=true;
+    try{
+      const nuevo=await rpc('qh_turista_guardar',{p:{nombre:f.elements.nombre.value,whatsapp:f.elements.whatsapp.value,pais:f.elements.pais.value,
+        destino:f.elements.destino.value,viaje_desde:desde,viaje_hasta:hasta,intereses:[...f.querySelectorAll('[name=intereses]:checked')].map(x=>x.value),
+        novedades:f.elements.novedades.checked,terminos:f.elements.terminos?.checked||false}});
+      perfil={...perfil,...nuevo};
+      location.hash='#/cuenta';dispatchEvent(new HashChangeEvent('hashchange'));
+    }catch(er){btn.disabled=false;err.textContent=t(er.message==='WHATSAPP'?'errWhatsapp':'errorCuenta');err.hidden=false;}
+  };
+}
+
+const fecha=d=>d?new Intl.DateTimeFormat(locale,{day:'numeric',month:'long',year:'numeric'}).format(new Date(d)):'';
+function pantallaPerfil(main,p){
+  const iniciales=(p.nombre||p.email||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  main.innerHTML=`<section class="cuenta-perfil lectura">
+    <div class="perfil-cab">${p.foto?`<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`:`<span class="iniciales">${esc(iniciales)}</span>`}
+      <div><h1>${esc(p.nombre||t('cuenta'))}</h1><p>${esc(p.numero)} · ${t('miembroDesde',{f:fecha(p.creado)})}</p></div></div>
+    <dl class="datos-perfil">
+      ${p.email?`<div><dt>${t('correo')}</dt><dd>${esc(p.email)}</dd></div>`:''}
+      ${p.whatsapp?`<div><dt>WhatsApp</dt><dd>${esc(p.whatsapp)}</dd></div>`:''}
+      ${p.pais&&p.pais!=='ZZ'?`<div><dt>${t('pais')}</dt><dd>${esc(nombrePais(p.pais))}</dd></div>`:''}
+      ${p.destino||p.viaje_desde?`<div><dt>${t('miViaje')}</dt><dd>${esc([p.destino,[fecha(p.viaje_desde),fecha(p.viaje_hasta)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '))}</dd></div>`:''}
+    </dl>
+    <div class="acciones-perfil"><a class="boton" href="#/cuenta/editar">${icon('editar')}${t('editarPerfil')}</a><a class="boton" href="#/guardados">${icon('corazon')}${t('guardados')} <small>${p.guardados||0}</small></a></div>
+    <h2>${t('misSolicitudes')}</h2>
+    ${p.solicitudes?.length?`<ul class="mis-solicitudes">${p.solicitudes.map(s=>`<li><a href="#/n/${esc(s.codigo)}"><b>${esc(s.negocio)}</b><small>#${esc(s.numero)} · ${fecha(s.creado)}${s.fecha?' · '+t('fecha')+': '+fecha(s.fecha):''}</small></a><span class="estado-sol ${esc(s.estado)}">${t('est_'+s.estado)}</span></li>`).join('')}</ul>`:`<p class="vacio-mini">${t('sinSolicitudes')}</p>`}
+    <div class="acciones-perfil fin"><button type="button" data-salir>${icon('salir')}${t('cerrarSesion')}</button><button type="button" class="texto peligro" data-borrar>${t('borrarCuenta')}</button></div>
+  </section>`;
+  main.querySelector('[data-salir]').onclick=async()=>{await cliente.auth.signOut();sesion=null;perfil=null;dispatchEvent(new HashChangeEvent('hashchange'));};
+  main.querySelector('[data-borrar]').onclick=()=>{
+    const d=dialogo(t('borrarCuenta'),`<p>${t('borrarConfirma')}</p><div class="acciones-perfil"><button type="button" class="peligro-lleno" data-si>${t('siBorrar')}</button><button type="button" data-no>${t('cerrar')}</button></div>`,'hoja');
+    d.querySelector('[data-no]').onclick=()=>d.close();
+    d.querySelector('[data-si]').onclick=async e=>{
+      e.target.disabled=true;
+      try{await rpc('qh_turista_borrar');await cliente.auth.signOut();sesion=null;perfil=null;d.close();location.hash='#/';}
+      catch{e.target.disabled=false;}
+    };
+  };
+}
+
+export async function paginaCuenta(main,sub){
+  main.innerHTML='<div class="esqueleto"><div class="hueso grande"></div></div>';
+  const m=await metodos();
+  if(!sesion&&localStorage.getItem('sb-'+REF+'-auth-token'))await conectar();
+  if(!sesion)return pantallaEntrar(main,m);
+  if(!perfil)await alEntrar();
+  if(!perfil)return pantallaEntrar(main,m);
+  if(!perfil.completo||sub==='editar')return formPerfil(main,perfil,perfil.completo);
+  pantallaPerfil(main,perfil);
+}

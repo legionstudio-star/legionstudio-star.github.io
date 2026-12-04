@@ -4,6 +4,7 @@ import {demo,resumen,listar,leer,quester,sinConexion} from './datos.js';
 import {esc,icon,tarjeta,vacio,enlaceExplorar,dialogo,vistos,MONEDAS,moneda} from './interfaz.js';
 import {mostrarMapa,limpiarMapa,posicion} from './mapa.js';
 import {dibujarFicha} from './ficha.js';
+import {iniciar as iniciarCuenta,paginaCuenta,usuario,datosPerfil} from './cuenta.js';
 import {favoritos,alternarFavorito,visita,lineasQH,enlaceWA,abiertoAhora,pedirUbicacion,posicionActual,km,recientes as vistosAntes} from './extras.js';
 const main=document.querySelector('#contenido');
 let turno=0, anterior='#/explorar', controlador;
@@ -75,10 +76,21 @@ function hablarQH(motivo='waHola'){
   const d=dialogo(t(motivo==='waNegocio'?'registrar':'hablar'),`<div class="lineas">${lineas.map((l,i)=>`<a class="linea" target="_blank" rel="noopener" data-wa href="${esc(enlaceWA(l.numero,t(motivo)))}">${icon('chat')}<span><b>${t(l.region)}</b><small>${esc(l.visible)}</small></span>${i===0?`<em>${t('sugerida')}</em>`:''}</a>`).join('')}</div>`,'hoja');
   d.querySelectorAll('[data-wa]').forEach(a=>a.addEventListener('click',()=>visita('whatsapp')));
 }
+// Botón de cuenta en la barra: foto o iniciales si hay sesión, si no el ícono de usuario.
+function pintarCuentaBtn(page){
+  const b=document.querySelector('#cuentaBtn'),p=datosPerfil(),u=usuario();
+  if(page)b.toggleAttribute('aria-current',page==='cuenta');
+  b.setAttribute('aria-label',t(u?'cuenta':'entrar'));
+  const ini=(p?.nombre||u?.email||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+  b.innerHTML=u?(p?.foto?`<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`:`<span class="iniciales">${esc(ini||'QH')}</span>`):icon('usuario')+`<span class="entrar-txt">${t('entrar')}</span>`;
+  b.classList.toggle('con-sesion',!!u);
+}
+addEventListener('qh:cuenta',()=>{pintarCuentaBtn();if(location.hash.startsWith('#/cuenta')||location.hash==='#/mas'||location.hash==='#/guardados')ruta();});
 const PAGINAS=[['inicio','#/','casa'],['explorar','#/explorar','buscar'],['mapa','#/explorar?vista=mapa','mapa'],['guardados','#/guardados','corazon'],['mas','#/mas','mas']];
 function marco(page,mapa){
   idiomaBtn.innerHTML=icon('globo')+'<span>'+idioma.toUpperCase()+'</span>';idiomaBtn.setAttribute('aria-label',t('idioma')+': '+nombreIdioma(idioma));
-  const activo=k=>k==='mapa'?page==='explorar'&&mapa:k==='explorar'?(page==='explorar'&&!mapa)||page==='n':k==='mas'?['mas','como','terminos','privacidad'].includes(page):page===k;
+  pintarCuentaBtn(page);
+  const activo=k=>k==='mapa'?page==='explorar'&&mapa:k==='explorar'?(page==='explorar'&&!mapa)||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta'].includes(page):page===k;
   const enlaces=lista=>lista.map(([k,url,ic])=>`<a ${activo(k)?'aria-current="page"':''} href="${url}">${icon(ic)}<span>${t(k)}</span></a>`).join('');
   document.querySelector('#nav').innerHTML=enlaces(PAGINAS.slice(0,4));
   document.querySelector('#abajo').innerHTML=enlaces(PAGINAS);
@@ -176,7 +188,7 @@ function guardados(){
 function mas(){
   const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
   main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1><ul class="menu-mas">
-    ${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}
+    ${fila('href="#/cuenta"','usuario',usuario()?'cuenta':'entrar',usuario()&&datosPerfil()?.nombre?`<small>${esc(datosPerfil().nombre)}</small>`:'')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}
     ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
     ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul>
     <a class="emergencia" href="tel:123">${icon('ayuda')}<span><b>${t('emergencia')}</b><small>${t('emergenciaTexto')}</small></span></a></section>`;
@@ -221,6 +233,7 @@ async function ruta(){
     }else if(['como','terminos','privacidad'].includes(page)){meta(t(page)+' · QuestHub App',t('verificados'));lectura(page);}
     else if(page==='guardados'){meta(t('guardados')+' · QuestHub App',t('sinGuardadosTexto'));guardados();}
     else if(page==='mas')mas();
+    else if(page==='cuenta'){meta(t('cuenta')+' · QuestHub App',t('cuentaTexto'));await paginaCuenta(main,id);}
     else if(page==='inicio'||page==='explorar'){
       main.innerHTML=esqueleto();
       if(f.orden==='cerca')await pedirUbicacion().catch(()=>{});
@@ -240,6 +253,7 @@ async function ruta(){
 }
 window.addEventListener('hashchange',ruta);
 window.addEventListener('online',()=>{if(sinConexion)ruta();});
+iniciarCuenta();
 ruta();
 import('./chat.js').catch(()=>{});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});

@@ -13,9 +13,10 @@ export function quester() {
   localStorage.removeItem(claveQuester);
   return null;
 }
-async function rpc(nombre, cuerpo, signal) {
+async function rpc(nombre, cuerpo, signal, conCuenta=false) {
+  const tk = conCuenta && window.qhToken?.();
   const respuesta = await fetch(URL_API+'/rest/v1/rpc/'+nombre, {
-    method:'POST',headers:{apikey:LLAVE_PUBLICA,'Content-Type':'application/json'},
+    method:'POST',headers:{apikey:LLAVE_PUBLICA,'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},
     body:JSON.stringify(cuerpo),cache:'no-store',signal:signal ?? AbortSignal.timeout(20000)
   });
   const datos = await respuesta.json();
@@ -66,6 +67,6 @@ export async function leer(codigo,signal) {
 }
 export async function solicitar(campos) {
   if(demo) return {ok:true,numero:'DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase()};
-  return rpc('qh_solicitud_crear',{...campos,p_quester:quester()});
+  return rpc('qh_solicitud_crear',{...campos,p_quester:quester()},undefined,true);
 }
 

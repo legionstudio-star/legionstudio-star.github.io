@@ -2,16 +2,19 @@ import {demo,solicitar} from './datos.js';
 import {t,idioma} from './idiomas.js';
 import {dialogo,esc,icon} from './interfaz.js';
 import {visita} from './extras.js';
+import {datosPerfil} from './cuenta.js';
 const reservables=new Set(['restaurante','bar','hotel','alojamiento','tours','transporte','renta','estetica','salud']);
 export const accionSolicitud=f=>reservables.has(f.categoria)?'reserva':'info';
 export function abrirSolicitud(f) {
+  const yo=datosPerfil();
+  let paisYo='';try{if(yo?.pais&&yo.pais!=='ZZ')paisYo=new Intl.DisplayNames([document.documentElement.lang||'es'],{type:'region'}).of(yo.pais);}catch{}
   visita('solicitud_abierta',f.codigo);
   const grupo=['restaurante','bar','hotel','alojamiento','tours','transporte'].includes(f.categoria);
   const hoy=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Bogota'}).format(new Date());
   const d=dialogo(t(accionSolicitud(f)),`<p class="destino">${icon('pin')}${esc(f.nombre)} · ${esc(f.ciudad)}</p><form class="form-solicitud">
-  <label>${t('nombre')}<input name="nombre" autocomplete="name" required maxlength="120"></label>
-  <label>${t('contacto')}<input name="contacto" autocomplete="off" required maxlength="180"></label>
-  <label>${t('pais')}<input name="pais" autocomplete="country-name" maxlength="90"></label>
+  <label>${t('nombre')}<input name="nombre" autocomplete="name" required maxlength="120" value="${esc(yo?.nombre||'')}"></label>
+  <label>${t('contacto')}<input name="contacto" autocomplete="off" required maxlength="180" value="${esc(yo?.whatsapp||yo?.email||'')}"></label>
+  <label>${t('pais')}<input name="pais" autocomplete="country-name" maxlength="90" value="${esc(paisYo)}"></label>
   <div class="par"><label>${t('fecha')}<input type="date" name="fecha" min="${hoy}" ${reservables.has(f.categoria)?'required':''}></label>
   ${grupo?`<label>${t('personas')}<input type="number" name="personas" min="1" step="1" value="1" required></label>`:''}</div>
   <label>${t('mensaje')} <small>(${t('opcional')})</small><textarea name="mensaje" rows="2" maxlength="1800"></textarea></label>

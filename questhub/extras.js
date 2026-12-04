@@ -22,7 +22,12 @@ export function alternarFavorito(f){
   if(i>=0) lista.splice(i,1);
   else lista.unshift(resumenFicha(f));
   localStorage.setItem(CLAVE_FAV,JSON.stringify(lista.slice(0,200)));
+  dispatchEvent(new CustomEvent('qh:favorito',{detail:{codigo:f.codigo,si:i<0}}));
   return i<0;
+}
+// Con sesión abierta, los guardados de la cuenta reemplazan la copia del celular.
+export function reemplazarFavoritos(lista){
+  try{localStorage.setItem(CLAVE_FAV,JSON.stringify((lista||[]).map(resumenFicha).slice(0,200)));}catch{}
 }
 
 // ---------- Visitas (nunca rompen nada) ----------
