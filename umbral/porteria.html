@@ -7,9 +7,9 @@
 <title>UMBRAL · Portería</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="umbral.css?v=3">
+<link rel="stylesheet" href="umbral.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="umbral.js?v=3"></script>
+<script src="umbral.js?v=4"></script>
 </head>
 <body class="porteria">
 <header class="barra">
@@ -134,8 +134,8 @@ async function manejar(m) {
     const offer = await actual.peer.pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
     await actual.peer.pc.setLocalDescription(offer);
     sig.enviar(actual.apto, 'offer', { callId: actual.callId, dev: actual.dev, sdp: actual.peer.pc.localDescription.toJSON() });
-  } else if (m.dev && m.dev !== actual.dev) {
-    return;
+  } else if (actual.dev && m.dev && m.dev !== actual.dev) {
+    return; // mensajes de otro celular del mismo apartamento que no contestó
   } else if (m.tipo === 'answer') {
     await actual.peer.remota(m.sdp);
   } else if (m.tipo === 'ice') {
