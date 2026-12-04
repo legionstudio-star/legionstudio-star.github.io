@@ -123,9 +123,18 @@ document.addEventListener('click',e=>{
 function opciones(lista,valor,primero){
   return `<option value="">${t(primero)}</option>`+lista.map(([k,l])=>`<option value="${esc(k)}" ${k===valor?'selected':''}>${esc(l)}</option>`).join('');
 }
+// Destinos principales siempre visibles; se suman las ciudades de los negocios publicados.
+const CIUDADES_BASE=['Cartagena','Medellín','Bogotá','Santa Marta','Cali','San Andrés','Barranquilla','Bucaramanga','Pereira','Armenia','Manizales','Salento','Palomino','Villa de Leyva','Guatapé','Leticia','Popayán','Riohacha','Cabo de la Vela','Tayrona','Minca','Capurganá','Nuquí','Bahía Solano','Providencia','San Gil','Barichara','Tolú','Coveñas','Santa Fe de Antioquia','Jardín','Girardot','Melgar','Villavicencio','Neiva','Pasto','Ibagué','Cúcuta','Montería','Sincelejo','Valledupar','Tunja','Mompox'];
+const sinTilde=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function listaCiudades(s){
+  const mapa=new Map();
+  for(const c of CIUDADES_BASE)mapa.set(sinTilde(c),c);
+  for(const c of s.ciudades||[])if(c.ciudad&&!mapa.has(sinTilde(c.ciudad)))mapa.set(sinTilde(c.ciudad),c.ciudad);
+  return [...mapa.values()].sort((a,b)=>a.localeCompare(b,'es'));
+}
 function buscador(s,f={},inicio=false){
   return `<form class="buscador ${inicio?'en-inicio':''}" id="buscar" role="search"><label class="texto-busca">${icon('buscar')}<input aria-label="${t('buscar')}" placeholder="${t('pregunta')}" type="search" name="buscar" maxlength="160" value="${esc(f.buscar)}" enterkeyhint="search"></label>
-  <label class="elegir">${icon('pin')}<select name="ciudad" aria-label="${t('ciudad')}">${opciones(s.ciudades.map(c=>[c.ciudad,c.ciudad]),f.ciudad,'ciudades')}</select></label>
+  <label class="elegir">${icon('pin')}<select name="ciudad" aria-label="${t('ciudad')}">${opciones(listaCiudades(s).map(c=>[c,c]),f.ciudad,'ciudades')}</select></label>
   ${inicio?'':`<label class="elegir"><select name="categoria" aria-label="${t('categoria')}">${opciones(Object.keys(CATEGORIAS).map(k=>[k,cat(k)]),f.categoria,'todas')}</select></label>`}
   <button class="primario" type="submit">${t('buscar')}</button></form>`;
 }
@@ -216,6 +225,7 @@ async function ruta(){
   const actual=++turno;controlador?.abort();controlador=new AbortController();
   const signal=AbortSignal.any([controlador.signal,AbortSignal.timeout(20000)]);
   limpiarMapa();document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  if(/^#\/mapa\/?$/.test(location.hash)){location.replace('#/explorar?vista=mapa');return;}
   const [path,query='']=location.hash.slice(1).split('?');
   const [,parte,id]=path.split('/'),page=parte||'inicio';
   const p=new URLSearchParams(query);
