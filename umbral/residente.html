@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1424">
+<title>UMBRAL · Residente</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="core/simbolo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-app-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="umbral.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="umbral.js"></script>
+</head>
+<body class="residente">
+
+<!-- 1. Ingreso -->
+<section id="vIngreso" class="vista">
+  <div class="logo grande"><svg class="simb" viewBox="0 0 100 100" aria-hidden="true"><path fill="#DEE6EA" d="M12 83V23L28 8H85V22H34L27 29V78Z"/><path fill="#F6C42B" d="M44 42L85 28V78L44 94Z"/></svg>UMBRAL</div>
+  <p class="sub" id="conj"></p>
+  <label>Torre<select id="selTorre"><option>1</option><option>2</option><option>3</option></select></label>
+  <label>Apartamento<select id="selApto"></select></label>
+  <button id="btnEntrar" class="btn grande">Entrar y activar el timbre</button>
+  <p class="nota">Demo: no pide clave. En la versión final cada residente entra con su celular registrado.</p>
+</section>
+
+<!-- 2. En espera -->
+<section id="vEspera" class="vista oculto">
+  <div class="logo"><svg class="simb" viewBox="0 0 100 100" aria-hidden="true"><path fill="#DEE6EA" d="M12 83V23L28 8H85V22H34L27 29V78Z"/><path fill="#F6C42B" d="M44 42L85 28V78L44 94Z"/></svg>UMBRAL</div>
+  <div class="tarjeta">
+    <p class="sub">Tu apartamento</p>
+    <p class="apto-grande" id="miApto"></p>
+    <p class="conex"><span id="conexPunto" class="punto"></span><span id="conexTxt">Conectando…</span></p>
+  </div>
+  <p class="nota">Deja esta pantalla abierta. Cuando la portería te llame, el celular timbra y vibra.</p>
+  <h3>Últimas llamadas</h3>
+  <ul id="historial" class="historial"></ul>
+  <button id="btnSalir" class="btn claro">Cambiar de apartamento</button>
+</section>
+
+<!-- 3. Llamada entrante -->
+<section id="vEntrante" class="vista entrante oculto">
+  <p class="sub">Portería llamando</p>
+  <p class="quien" id="eVisitante"></p>
+  <p class="motivo" id="eMotivo"></p>
+  <div class="anillo"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div>
+  <div class="dos">
+    <button id="btnRechazar" class="btn rojo redondo" aria-label="Rechazar"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <button id="btnContestar" class="btn verde redondo" aria-label="Contestar"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
+  </div>
+  <div class="dos etiquetas"><span>Rechazar</span><span>Contestar</span></div>
+</section>
+
+<!-- 4. En llamada -->
+<section id="vLlamada" class="vista llamada-res oculto">
+  <div class="videos">
+    <video id="vRemoto" autoplay playsinline></video>
+    <div id="sinVideo" class="sin-video">Solo audio</div>
+  </div>
+  <p class="quien" id="lVisitante"></p>
+  <p class="estado" id="lEstado">Conectando…</p>
+  <div class="decision" id="decision">
+    <button id="btnSi" class="btn verde grande">Autorizar ingreso</button>
+    <button id="btnNo" class="btn rojo grande">No autorizar</button>
+  </div>
+  <button id="btnColgar" class="btn claro">Colgar</button>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const vistas = ['vIngreso', 'vEspera', 'vEntrante', 'vLlamada'];
+const ver = (v) => vistas.forEach((x) => $(x).classList.toggle('oculto', x !== v));
+$('conj').textContent = UMBRAL.CONJUNTO_NOMBRE;
+const DEV = localStorage.getItem('umbral_dev') || umbralId();
+localStorage.setItem('umbral_dev', DEV);
+const timbre = umbralTimbre();
+let sig = null, miApto = null, llamada = null;
+const hist = JSON.parse(localStorage.getItem('umbral_hist') || '[]');
+
+function llenarAptos() {
+  const t = +$('selTorre').value;
+  $('selApto').innerHTML = UMBRAL.APTOS.filter((a) => a.torre === t).map((a) => `<option value="${a.id}">${a.apto}</option>`).join('');
+}
+$('selTorre').onchange = llenarAptos; llenarAptos();
+
+function entrar(id) {
+  miApto = id; localStorage.setItem('umbral_apto', id);
+  $('miApto').textContent = id.replace('T', 'Torre ').replace('-', ' · Apto ');
+  ver('vEspera'); pintarHist();
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  sig = umbralCanal(id, {
+    onReady() { $('conexPunto').classList.add('on'); $('conexTxt').textContent = 'Listo para recibir llamadas'; },
+    onEstado(st) { if (st !== 'SUBSCRIBED') { $('conexPunto').classList.remove('on'); $('conexTxt').textContent = 'Reconectando…'; } },
+    onSig: manejar,
+  });
+}
+$('btnEntrar').onclick = () => { timbre.desbloquear(); entrar($('selApto').value); };
+$('btnSalir').onclick = () => { localStorage.removeItem('umbral_apto'); location.reload(); };
+
+function pintarHist() {
+  $('historial').innerHTML = hist.slice(0, 10).map((h) => `<li><b>${umbralHora(h.t)}</b> ${h.vis || 'Visitante'} · ${h.motivo}<span class="res ${h.cls}">${h.res}</span></li>`).join('')
+    || '<li class="vacio">Sin llamadas</li>';
+}
+function guardarHist(res, cls) {
+  if (!llamada || llamada.guardado) return;
+  llamada.guardado = true;
+  hist.unshift({ t: Date.now(), vis: llamada.vis, motivo: llamada.motivo, res, cls });
+  localStorage.setItem('umbral_hist', JSON.stringify(hist.slice(0, 50))); pintarHist();
+}
+
+async function manejar(m) {
+  if (m.tipo === 'ring') {
+    if (llamada) { sig.enviar('porteria', 'ocupado', { callId: m.callId, dev: DEV }); return; }
+    llamada = { callId: m.callId, vis: m.visitante, motivo: m.motivo };
+    $('eVisitante').textContent = m.visitante || 'Visitante';
+    $('eMotivo').textContent = m.motivo;
+    ver('vEntrante'); timbre.sonar();
+    if (document.hidden && 'Notification' in window && Notification.permission === 'granted')
+      new Notification('UMBRAL · Portería llamando', { body: `${m.visitante || 'Visitante'} · ${m.motivo}`, tag: 'umbral-llamada', requireInteraction: true });
+    return;
+  }
+  if (!llamada || m.callId !== llamada.callId) return;
+  if (m.tipo === 'cancel') { guardarHist('Perdida', 'gris'); fin(); }
+  else if (m.tipo === 'atendido' && m.dev !== DEV) { guardarHist('Atendida en otro celular', 'gris'); fin(); }
+  else if (m.dev && m.dev !== DEV) return;
+  else if (m.tipo === 'offer') {
+    llamada.peer = umbralPeer((c) => sig.enviar('porteria', 'ice', { callId: llamada.callId, dev: DEV, c }), (s) => {
+      $('vRemoto').srcObject = s;
+      $('sinVideo').classList.toggle('oculto', s.getVideoTracks().length > 0);
+    });
+    llamada.local.getTracks().forEach((t) => llamada.peer.pc.addTrack(t, llamada.local));
+    await llamada.peer.remota(m.sdp);
+    const ans = await llamada.peer.pc.createAnswer();
+    await llamada.peer.pc.setLocalDescription(ans);
+    sig.enviar('porteria', 'answer', { callId: llamada.callId, dev: DEV, sdp: llamada.peer.pc.localDescription.toJSON() });
+    llamada.peer.pc.onconnectionstatechange = () => {
+      const s = llamada && llamada.peer.pc.connectionState;
+      if (s === 'connected') $('lEstado').textContent = 'En llamada con la portería';
+      if (s === 'failed') $('lEstado').textContent = 'No se pudo conectar el audio (red bloqueada: hace falta servidor TURN)';
+    };
+  } else if (m.tipo === 'ice') await llamada.peer.ice(m.c);
+  else if (m.tipo === 'colgar') { guardarHist(llamada.decidio || 'Contestada', llamada.cls || 'gris'); fin(); }
+}
+
+$('btnContestar').onclick = async () => {
+  timbre.parar();
+  ver('vLlamada');
+  $('lVisitante').textContent = `${llamada.vis || 'Visitante'} · ${llamada.motivo}`;
+  $('lEstado').textContent = 'Conectando…';
+  try { llamada.local = await umbralMedios(false); }
+  catch (e) { $('lEstado').textContent = 'Permite el micrófono para hablar con la portería'; llamada.local = new MediaStream(); }
+  sig.enviar('porteria', 'acepto', { callId: llamada.callId, dev: DEV });
+};
+$('btnRechazar').onclick = () => {
+  sig.enviar('porteria', 'rechazo', { callId: llamada.callId, dev: DEV });
+  guardarHist('Rechazada', 'rojo'); fin();
+};
+function decidir(si) {
+  sig.enviar('porteria', 'decision', { callId: llamada.callId, dev: DEV, autoriza: si });
+  llamada.decidio = si ? 'Autorizaste' : 'No autorizaste'; llamada.cls = si ? 'verde' : 'rojo';
+  $('lEstado').textContent = si ? 'Ingreso autorizado. La portería ya lo sabe.' : 'Ingreso negado. La portería ya lo sabe.';
+  $('decision').classList.add('oculto');
+}
+$('btnSi').onclick = () => decidir(true);
+$('btnNo').onclick = () => decidir(false);
+$('btnColgar').onclick = () => {
+  sig.enviar('porteria', 'colgar', { callId: llamada.callId, dev: DEV });
+  guardarHist(llamada.decidio || 'Contestada', llamada.cls || 'gris'); fin();
+};
+function fin() {
+  timbre.parar();
+  if (llamada) {
+    llamada.peer && llamada.peer.cerrar();
+    llamada.local && llamada.local.getTracks().forEach((t) => t.stop());
+  }
+  llamada = null; $('vRemoto').srcObject = null;
+  $('decision').classList.remove('oculto');
+  ver('vEspera');
+}
+
+// Enlace propio del apartamento: residente.html?u=T1-101
+const delEnlace = new URLSearchParams(location.search).get('u');
+if (delEnlace) localStorage.setItem('umbral_apto', delEnlace.toUpperCase());
+const guardado = localStorage.getItem('umbral_apto');
+if (guardado) {
+  $('selTorre').closest('label').classList.add('oculto');
+  $('selApto').closest('label').classList.add('oculto');
+  $('conj').innerHTML = UMBRAL.CONJUNTO_NOMBRE + '<br><b style="font-size:22px;color:#e8eef9">' + guardado.replace('T', 'Torre ').replace('-', ' · Apto ') + '</b>';
+  document.querySelector('#vIngreso .nota').textContent = 'Toca el botón una vez. Si el celular pregunta por el micrófono y las notificaciones, elige Permitir.';
+  // Volver a entrar necesita un toque para poder sonar el timbre
+  $('btnEntrar').textContent = 'Activar el timbre';
+  $('btnEntrar').onclick = () => { timbre.desbloquear(); entrar(guardado); };
+}
+</script>
+</body>
+</html>
