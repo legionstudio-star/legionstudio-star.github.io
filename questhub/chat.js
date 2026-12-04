@@ -56,7 +56,7 @@ async function enviar(texto){
   const escribiendo=document.createElement('div');escribiendo.className='msg qh pensando';escribiendo.innerHTML=`<p><i></i><i></i><i></i> ${esc(t('chatPensando'))}</p>`;
   lista.append(escribiendo);lista.scrollTop=lista.scrollHeight;
   try{
-    const cuerpo={mensajes:historial.slice(-10).map(({rol,texto})=>({rol,texto})),idioma,visitante:visitante(),codigo:codigoActual()||undefined};
+    const cuerpo={mensajes:historial.slice(-10).map(({rol,texto})=>({rol,texto})),idioma,visitante:visitante(),codigo:codigoActual()||undefined,botones:{reservar:t('reserva'),hablar:t('hablar')}};
     if(demo)cuerpo.demo=await contextoDemo();
     const r=await fetch(URL_API+'/functions/v1/qh-asistente',{method:'POST',headers:{apikey:LLAVE_PUBLICA,'Content-Type':'application/json'},body:JSON.stringify(cuerpo),signal:AbortSignal.timeout(45000)});
     const d=await r.json().catch(()=>({}));
