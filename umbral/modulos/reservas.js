@@ -5,9 +5,23 @@
   function recibo(r){print('Recibo de reserva',tabla([['Unidad','unidad'],['Zona','nombreZona'],['Fecha','fecha'],['Desde','desde'],['Hasta','hasta'],['Valor',x=>UM.pesos(x.valor)],['Depósito',x=>UM.pesos(x.deposito)],['Estado','estado']],[r])+(r.acta?`<p>Acta de entrega · ${esc(r.acta)} · ${esc(r.recibe)}</p>`:''));}
   UM.modulo({id:'reservas',nombre:'Zonas comunes',grupo:'Comunidad',icono:'M3 5h18v16H3zM7 3v5m10-5v5M3 10h18',
     semilla(){
-      const nombres=['Salón comunal','BBQ','Piscina','Cancha','Gimnasio'];
-      nombres.forEach((nombre,i)=>{const z=db.add('zonas',{nombre,aforo:[65,15,24,12,8][i],desde:'07:00',hasta:'21:00',valor:[120000,50000,0,0,0][i],deposito:i===0?80000:0});
-        if(i===0)db.add('reservas',{zona:z.id,nombreZona:nombre,unidad:'T2-302',fecha:dia(),desde:'14:00',hasta:'16:00',asistentes:10,estado:'Aprobada',valor:z.valor,deposito:z.deposito});
+      const hoy = dia(), unidades = UM.unidades();
+      const zonas = [
+        ['Salón comunal', 65, 120000, 80000], ['BBQ', 15, 50000, 0], ['Piscina', 24, 0, 0],
+        ['Cancha', 12, 0, 0], ['Gimnasio', 8, 0, 0]
+      ].map(([nombre, aforo, valor, deposito]) => db.add('zonas', {nombre, aforo, desde:'07:00', hasta:'21:00', valor, deposito}));
+      if (!unidades.length) return;
+      const agenda = [
+        [1, 0, '14:00', '18:00', 32, 'Aprobada'], [1, 4, '07:00', '08:00', 4, 'Aprobada'],
+        [2, 2, '09:00', '11:00', 12, 'Pendiente'], [3, 1, '12:00', '15:00', 10, 'Aprobada'],
+        [4, 3, '18:00', '20:00', 10, 'Aprobada'], [6, 0, '10:00', '13:00', 24, 'Cancelada'],
+        [7, 1, '13:00', '16:00', 14, 'Pendiente'], [9, 4, '08:00', '09:00', 5, 'Aprobada'],
+        [11, 2, '15:00', '17:00', 16, 'Pendiente'], [13, 0, '16:00', '20:00', 40, 'Aprobada']
+      ];
+      agenda.forEach(([diasHasta, zona, desde, hasta, asistentes, estado], i) => {
+        const z = zonas[zona];
+        db.add('reservas', {zona:z.id, nombreZona:z.nombre, unidad:unidades[(i * 11) % unidades.length].id,
+          fecha:mover(hoy, diasHasta), desde, hasta, asistentes, estado, valor:z.valor, deposito:z.deposito});
       });
     },
     render(el){vista(el,v=>{

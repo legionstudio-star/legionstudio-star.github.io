@@ -21,7 +21,32 @@
     guardar('pqrs',null,{...d,numero:pref+String(ult+1).padStart(4,'0'),fecha,vence:plazo(fecha),estado:'Abierta',historial:[{fecha,estado:'Abierta',texto:'Radicación',usuario:UM.usuario?.nombre||'Administración'}]},'Radicó PQRS');
   }
   UM.modulo({id:'pqrs',nombre:'PQRS',grupo:'Comunidad',icono:'M3 4h18v13H9l-6 4zM7 8h10M7 12h7',
-    semilla(){radicar({unidad:'T2-201',tipo:'Petición',asunto:'Iluminación del acceso peatonal',detalle:'Revisar luminaria junto a la puerta norte.',responsable:'Diana Pardo'},mover(dia(),-28));},
+    semilla(){
+      const hoy = dia(), unidades = UM.unidades();
+      if (!unidades.length) return;
+      const casos = [
+        [46, 'Petición', 'Iluminación del sendero', 'Falta luz entre el parque infantil y la salida.', 'En proceso', 'El electricista visitó el sendero. Falta la cotización.'],
+        [40, 'Reclamo', 'Cobro duplicado del salón', 'El recibo registra dos veces la misma reserva.', 'Abierta'],
+        [14, 'Queja', 'Ruido de la puerta del sótano', 'El brazo golpea el marco al cerrar.', 'Cerrada', 'Se ajustó el brazo hidráulico y se probó el cierre con el residente.'],
+        [10, 'Petición', 'Copia del acta ordinaria', 'Solicito el acta de la última asamblea.', 'Cerrada', 'Se entregó la copia solicitada por correo.'],
+        [8, 'Sugerencia', 'Señalizar los contenedores', 'Proponemos separar vidrio y cartón en el depósito.', 'En proceso', 'El comité ambiental está revisando los rótulos.'],
+        [6, 'Reclamo', 'Registro del pago por PSE', 'El abono aún no figura en mi estado de cuenta.', 'Cerrada', 'Contabilidad concilió el comprobante y envió el estado actualizado.'],
+        [5, 'Queja', 'Bicicletas en el pasillo', 'Dos bicicletas dificultan el paso hacia la escalera.', 'En proceso', 'Portería contactó a los propietarios.'],
+        [3, 'Sugerencia', 'Ampliar el bicicletero', 'Proponemos dos soportes junto al acceso.', 'Abierta'],
+        [1, 'Petición', 'Horario de trasteo', 'Solicito los horarios permitidos para la mudanza.', 'Abierta'],
+        [0, 'Petición', 'Ingreso de técnico', 'Necesito coordinar el acceso al cuarto de medidores.', 'Abierta']
+      ];
+      casos.forEach(([edad, tipo, asunto, detalle, estado, respuesta], i) => {
+        const fecha = mover(hoy, -edad), u = unidades[(i * 7) % unidades.length];
+        const responsable = ['Diana Pardo', 'Mónica Salas', 'Edgar Rincón'][i % 3];
+        radicar({unidad:u.id, tipo, asunto, detalle, responsable}, fecha);
+        if (respuesta) {
+          const solicitud = lista('pqrs')[0], seguimiento = mover(fecha, 2);
+          db.update('pqrs', solicitud.id, {estado, respuesta, cierre:estado === 'Cerrada' ? seguimiento : null,
+            historial:[...solicitud.historial, {fecha:seguimiento, estado, texto:respuesta, responsable, usuario:responsable}]});
+        }
+      });
+    },
     render(el){vista(el,v=>{
       const q=v.estado.q||'';
       const nueva=()=>v.form('Radicar PQRS',[unidad(),opciones('tipo','Tipo',['Petición','Queja','Reclamo','Sugerencia']),campo('asunto','Asunto'),campo('detalle','Detalle','textarea'),campo('responsable','Responsable')],d=>radicar(d));

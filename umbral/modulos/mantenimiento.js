@@ -6,12 +6,32 @@
   }
   UM.modulo({id:'mantenimiento',nombre:'Mantenimiento',grupo:'Administración',icono:'M14 6a5 5 0 0 0-6 6l-5 5a3 3 0 0 0 4 4l5-5a6 6 0 0 0 7-8l-4 3-3-3z',
     semilla(){
+      const hoy = dia();
       for(const [i,nombre] of ['Ascensores','Bombas de presión','Lavado de tanques','Extintores','Planta eléctrica','Citofonía'].entries()){
-        const meses=[1,3,6,12,1,3][i],ultima=sumarMeses(mover(dia(),i*5-7),-meses);
+        const meses=[1,3,6,12,1,3][i],ultima=sumarMeses(mover(hoy,i*5-7),-meses);
         db.add('mantenimientos',{nombre,meses,ultima,proxima:sumarMeses(ultima,meses),historial:[ultima]});
       }
-      db.add('activos',{codigo:'BOM-01',nombre:'Bomba principal',ubicacion:'Cuarto hidráulico',estado:'En servicio'});
-      db.add('ordenes',{tipo:'Preventivo',trabajo:'Revisión de tablero de transferencia',proveedor:'Electromecánica Capital SAS',costo:240000,fecha:dia(),estado:'Abierta'});
+      const activos = [
+        ['BOM-01', 'Bomba principal', 'Cuarto hidráulico', 'En servicio'],
+        ['BOM-02', 'Bomba auxiliar', 'Cuarto hidráulico', 'En reparación'],
+        ['ASC-01', 'Ascensor de pasajeros', 'Vestíbulo principal', 'En servicio'],
+        ['GEN-01', 'Planta eléctrica', 'Cuarto de máquinas', 'En servicio'],
+        ['EXT-01', 'Extintor multipropósito', 'Salón comunal', 'En servicio'],
+        ['CIT-01', 'Consola de citofonía', 'Portería', 'En servicio'],
+        ['CCT-01', 'Grabador de cámaras', 'Cuarto de seguridad', 'En servicio'],
+        ['PIS-01', 'Filtro de arena', 'Piscina', 'En servicio'],
+        ['BAR-01', 'Barrera vehicular', 'Entrada al sótano', 'En servicio'],
+        ['POD-01', 'Guadañadora', 'Depósito de jardinería', 'En servicio']
+      ];
+      for (const [codigo, nombre, ubicacion, estado] of activos) db.add('activos', {codigo, nombre, ubicacion, estado});
+      const ordenes = [
+        [12, 'Preventivo', 'Cambio de arena del filtro', 'Piscinas Agua Clara SAS', 310000, 'Cerrada'],
+        [6, 'Correctivo', 'Ajuste de puertas de cabina', 'Elevadores del Altiplano SAS', 420000, 'Cerrada'],
+        [2, 'Correctivo', 'Reposición del sello de la bomba auxiliar', 'Electromecánica Capital SAS', 365000, 'En curso'],
+        [0, 'Preventivo', 'Revisión de tablero de transferencia', 'Electromecánica Capital SAS', 240000, 'Abierta']
+      ];
+      for (const [edad, tipo, trabajo, proveedor, costo, estado] of ordenes)
+        db.add('ordenes', {tipo, trabajo, proveedor, costo, fecha:mover(hoy, -edad), estado});
     },
     render(el){vista(el,v=>{
       const tabs=['Plan preventivo','Órdenes de trabajo','Inventario'],tab=v.estado.tab||tabs[0];

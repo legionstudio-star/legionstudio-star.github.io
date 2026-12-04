@@ -118,11 +118,15 @@ UM.gestion = (() => {
       tabla([['Gasto','concepto'],['Valor',x=>UM.pesos(x.valor)]],a.gastos,'Sin gastos');
   }
   UM.modulo({id:'caja',nombre:'Caja y turnos',grupo:'Portería',icono:'M3 8h18v12H3zM6 8V4h12v4M9 13h6',
-    semilla() {
-      const cierre = Date.now()-86400000;
-      const t=db.add('turnos',{inicio:cierre-8*3600000,base:80000,operador:'Luz Marina Peña'});
-      const a=arqueo(t,cierre);
-      db.update('turnos',t.id,{cierre,...a,contado:a.esperado,diferencia:0,cajero:t.operador});
+    semilla(){
+      const hora = 3600000, ahora = Date.now();
+      const operadores = ['Luz Marina Peña', 'Jairo Murcia', 'Adela Torres'];
+      operadores.forEach((operador, i) => {
+        const cierre = ahora - (18 - 8 * i) * hora, inicio = cierre - 8 * hora;
+        const t = db.add('turnos', {inicio, creado:inicio, base:80000, operador});
+        const a = arqueo(t, cierre);
+        db.update('turnos', t.id, {cierre, ...a, contado:a.esperado, diferencia:0, cajero:operador});
+      });
     },
     render(el) { vista(el,v=>{
       const t=abierto();

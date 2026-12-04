@@ -59,12 +59,40 @@
   }
   UM.modulo({id:'cartera',nombre:'Cartera y pagos',grupo:'Administración',icono:'M3 6h18v13H3zM3 10h18m-6 5h3',
     semilla(){
-      const mes=dia().slice(0,7),anterior=mover(mes+'-01',-1).slice(0,7);
-      for(const u of UM.unidades().slice(0,4)){
-        const c=nueva(u,anterior,'Administración',Math.round(config().presupuesto*u.coef/100),true,ultimo(anterior));
-        db.add('cuotas',c);
+      const hoy = dia(), unidades = UM.unidades(), presupuesto = config().presupuesto;
+      const formasPago = ['PSE', 'Nequi', 'Consignación', 'Efectivo'];
+      const cuotas = [], pagos = [];
+      // Tres ciclos consecutivos, con vencimientos a 90, 60 y 30 días del corte.
+      const vencimientos = [90, 60, 30].map(edad => mover(hoy, -edad));
+      const mesAnterior = mes => mover(mes + '-01', -1).slice(0, 7);
+      const reciente = mesAnterior(hoy.slice(0, 7)), intermedio = mesAnterior(reciente);
+      let meses = [mesAnterior(intermedio), intermedio, reciente];
+      if (meses.some((mes, i) => mes > vencimientos[i].slice(0, 7))) meses = meses.map(mesAnterior);
+      for (const [ciclo, mes] of meses.entries()) {
+        const vence = vencimientos[ciclo];
+        unidades.forEach((u, i) => {
+          const principal = Math.round(presupuesto * u.coef / 100);
+          const c = nueva(u, mes, 'Administración', principal, true, vence);
+          c.creado = Date.parse(mes + '-01T08:00:00-05:00');
+          // Por cada doce unidades, nueve están al día y tres adeudan uno, dos o tres meses.
+          const mesesEnMora = Math.max(0, i % 12 - 8);
+          if (ciclo < 3 - mesesEnMora) {
+            const fecha = vence, descuento = liquidar(c, fecha).descuento;
+            const valor = principal - descuento;
+            const movimiento = {fecha, valor, capital:valor, interes:0, descuento};
+            const pago = {id:UM.uid(), creado:Date.parse(fecha + 'T11:00:00-05:00'), unidad:u.id, fecha, valor,
+              medio:formasPago[(i + ciclo) % formasPago.length], referencia:'ADM-' + mes + '-' + u.id,
+              aplicaciones:[{cuota:c.id, ...movimiento}]};
+            pagos.push(pago);
+            c.movimientos.push({...movimiento, pago:pago.id});
+            c.pagado = valor;
+            c.valor = valor;
+          }
+          cuotas.push(c);
+        });
       }
-      if(UM.unidades()[0]) pagar({unidad:UM.unidades()[0].id,valor:50000,medio:'Transferencia',referencia:'DEMO-ABONO'});
+      db.set('cuotas', [...cuotas.reverse(), ...lista('cuotas')]);
+      db.set('pagos', [...pagos.reverse(), ...lista('pagos')]);
     },
     render(el){vista(el,v=>{
       const tabs=['Estado de cuenta','Liquidación','Pagos','Cartera por edades'],tab=v.estado.tab||tabs[0];

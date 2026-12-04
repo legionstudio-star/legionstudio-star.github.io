@@ -4,6 +4,7 @@
 
 UM.SB = { url: 'https://cbvzwwhdfxwlujmninov.supabase.co', key: 'sb_publishable_o-pcQCGPXSuvRdxovVmSIA_F9qyR1-9' };
 UM.DEMO = { id: 'demo', nombre: 'Conjunto Mirador del Parque', nit: '900.000.000-0', direccion: 'Cra. 50 # 120-40, Bogotá', torres: 3, pisos: 5, aptosPiso: 4 };
+UM.DEMO_VERSION = '2';
 UM.modo = 'demo'; // 'demo' (local, del vendedor) | 'nube' (cliente real)
 
 UM.api = async (fn, args = {}) => {
@@ -208,6 +209,11 @@ function umPanelComercial(pest = 'demo') {
 
 function umAbrirDemo(planId) {
   UM.modo = 'demo'; UM.conjunto = { ...UM.DEMO };
+  // Si cambian los datos de ejemplo, la demo se renueva sola
+  if (localStorage.getItem('umbral_demo_version') !== UM.DEMO_VERSION) {
+    Object.keys(localStorage).filter((k) => k.startsWith('umbral_demo_')).forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem('umbral_demo_version', UM.DEMO_VERSION);
+  }
   UM.DB.setConf('plan', planId);
   UM.DB.setConf('guia_ok', true); // en la demo la guía no se abre sola; está en el menú
   UM.semillaBase();

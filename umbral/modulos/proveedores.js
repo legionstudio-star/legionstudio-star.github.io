@@ -4,10 +4,35 @@
   const nombre=id=>db.get('proveedores',id)?.nombre||'Sin proveedor';
   UM.modulo({id:'proveedores',nombre:'Proveedores y gastos',grupo:'Administración',icono:'M3 21V8l6 3V6l6 4V3h5v18zM7 16h1m4 0h1m4 0h1',
     semilla(){
-      const p=db.add('proveedores',{nombre:'Servicios Andinos de Mantenimiento SAS',nit:'DEMO-901',servicio:'Bombas y equipos',contacto:'Lina Rincón',cuenta:''});
-      db.add('facturas',{proveedor:p.id,numero:'DEM-104',valor:280000,iva:53200,fecha:dia(),vence:mover(dia(),15),estado:'Por pagar',rubro:'Mantenimiento'});
-      db.add('contratos',{proveedor:p.id,tipo:'Contrato',nombre:'Revisión periódica de bombas',vence:mover(dia(),24)});
-      db.add('presupuesto',{mes:dia().slice(0,7),rubro:'Mantenimiento',valor:1400000});
+      const hoy = dia(), inicioMes = hoy.slice(0, 7) + '-01';
+      const servicios = [
+        ['Aseo Sabana SAS', 'Aseo', 'Milena Rojas', 'Aseo', 1480000, 28120],
+        ['9 ONCE SEGURIDAD LTDA', 'Vigilancia', 'Gustavo Mora', 'Seguridad', 4860000, 92340],
+        ['Elevadores del Altiplano SAS', 'Ascensores', 'Julio Niño', 'Mantenimiento', 640000, 121600],
+        ['Vivero La Arboleda SAS', 'Jardinería', 'Ana Lucía Vega', 'Mantenimiento', 320000, 60800],
+        ['Piscinas Agua Clara SAS', 'Mantenimiento de piscina', 'Iván Solano', 'Mantenimiento', 385000, 73150],
+        ['Balance PH SAS', 'Contabilidad', 'Mónica Salas', 'Otros', 590000, 112100]
+      ];
+      const contratos = [
+        ['Aseo de zonas comunes', 156], ['Vigilancia de accesos', 242],
+        ['Mantenimiento de ascensores', 20], ['Cuidado de jardines', 98], ['Tratamiento de la piscina', 183]
+      ];
+      servicios.forEach(([nombre, servicio, contacto, rubro, valor, iva], i) => {
+        const p = db.add('proveedores', {nombre, nit:'DEMO-' + (901240100 + i), servicio, contacto, cuenta:''});
+        const anterior = mover(inicioMes, -25 + i * 2);
+        for (const [periodo, fecha] of [anterior, inicioMes].entries()) {
+          const pagada = periodo === 0 || i === 5;
+          db.add('facturas', {proveedor:p.id, numero:'FE-' + (4010 + 2 * i + periodo), valor, iva, fecha,
+            vence:mover(fecha, 15), estado:pagada ? 'Pagada' : 'Por pagar', rubro,
+            ...(pagada ? {pago:periodo === 0 ? mover(fecha, 8) : fecha} : {})});
+        }
+        if (i < contratos.length) {
+          const [nombreContrato, diasHasta] = contratos[i];
+          db.add('contratos', {proveedor:p.id, tipo:'Contrato', nombre:nombreContrato, vence:mover(hoy, diasHasta)});
+        }
+      });
+      const montos = [5000000, 1600000, 1650000, 650000, 700000];
+      rubros.forEach((rubro, i) => db.add('presupuesto', {mes:hoy.slice(0, 7), rubro, valor:montos[i]}));
     },
     render(el){vista(el,v=>{
       const tabs=['Directorio','Facturas','Contratos y pólizas','Presupuesto'],tab=v.estado.tab||tabs[0],prov=lista('proveedores');

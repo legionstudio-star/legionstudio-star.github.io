@@ -22,8 +22,24 @@
   }
   UM.modulo({id:'asambleas',nombre:'Asambleas',grupo:'Comunidad',icono:'M3 20v-2a4 4 0 0 1 8 0v2m2 0v-2a4 4 0 0 1 8 0v2M10 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0m10 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     semilla(){
-      const presentes=UM.unidades().slice(0,32).map(u=>[u.id,{unidad:u.id,coef:u.coef,modo:'Presente',representante:u.id}]);
-      db.add('asambleas',{tipo:'Ordinaria',fecha:dia(),estado:'Abierta',asistencia:Object.fromEntries(presentes),puntos:puntos('Aprobación del presupuesto\nRenovación del cuarto de bombas')});
+      const hoy = dia(), {mover} = UM.gestion, unidades = UM.unidades();
+      const asistentes = unidades.slice(0, Math.round(unidades.length * 0.7));
+      const ordinaria = {tipo:'Ordinaria', fecha:mover(hoy, -28), estado:'Cerrada', asistencia:{},
+        puntos:puntos('Aprobación del presupuesto anual\nRenovación de luminarias del sendero\nCompra de mobiliario para el salón')};
+      asistentes.forEach((u, i) => {
+        const poder = i % 8 === 7;
+        ordinaria.asistencia[u.id] = {unidad:u.id, coef:u.coef, modo:poder ? 'Con poder' : 'Presente',
+          representante:poder ? asistentes[i - 1].id : u.id};
+      });
+      ordinaria.puntos.forEach((p, j) => {
+        const opciones = ['Sí', 'No', 'Abstención'];
+        const reparto = [[0,0,0,0,1,2], [0,0,0,1,0,0], [1,0,1,2,1,0]][j];
+        asistentes.forEach((u, i) => { p.votos[u.id] = opciones[reparto[i % reparto.length]]; });
+        p.resultado = resultado(ordinaria, p);
+      });
+      db.add('asambleas', ordinaria);
+      db.add('asambleas', {tipo:'Extraordinaria', fecha:mover(hoy, 12), estado:'Programada', asistencia:{},
+        puntos:puntos('Reposición de la bomba auxiliar\nFinanciación de la reparación')});
     },
     render(el){vista(el,v=>{
       const crear=()=>v.form('Crear asamblea',[opciones('tipo','Tipo',['Ordinaria','Extraordinaria']),campo('fecha','Fecha','date',dia()),campo('orden','Orden del día (un punto por línea)','textarea')],d=>{

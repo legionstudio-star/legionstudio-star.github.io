@@ -2,8 +2,25 @@
   const {db,lista,dia,esc,campo,unidad,opciones,no,wa,panel,vista,secciones,herramientas,guardar}=UM.gestion;
   UM.modulo({id:'comunicados',nombre:'Comunicados',grupo:'Comunidad',icono:'M3 9h5l12-5v16L8 15H3zm3 6 2 6h3l-2-6',
     semilla(){
-      db.add('comunicados',{titulo:'Lavado del tanque de reserva',texto:'El jueves se realizará la limpieza del tanque. Agradecemos almacenar agua para la mañana.',dirigido:'Todos',importancia:'Alta',fecha:dia()});
-      db.add('encuestas',{pregunta:'¿Qué horario prefiere para la jornada ambiental?',opciones:['Sábado en la mañana','Domingo en la mañana'],votos:{},estado:'Abierta'});
+      const hoy = dia(), unidades = UM.unidades(), {mover} = UM.gestion;
+      const torres = [...new Set(unidades.map(u => 'Torre ' + u.torre))];
+      const avisos = [
+        [9, 'Jornada de reciclaje', 'Lleve el cartón plegado y el vidrio limpio al punto de acopio junto a portería.', 'Todos', 'Normal'],
+        [6, 'Revisión del ascensor', 'El equipo técnico revisará las puertas de cabina entre las ocho y las diez de la mañana.', torres[0], 'Alta'],
+        [4, 'Registro de bicicletas', 'Administración recibe el número de marco y una foto para actualizar el registro del bicicletero.', 'Todos', 'Normal'],
+        [2, 'Pintura de la escalera', 'Use el acceso del costado oriental mientras seca la pintura de los pasamanos.', torres[1], 'Normal'],
+        [0, 'Lavado del tanque de reserva', 'Mañana se suspenderá el agua de ocho a once para lavar el tanque. Agradecemos almacenar la necesaria.', 'Todos', 'Alta']
+      ];
+      for (const [edad, titulo, texto, destino, importancia] of avisos)
+        db.add('comunicados', {titulo, texto, dirigido:destino || 'Todos', importancia, fecha:mover(hoy, -edad)});
+      const encuestas = [
+        ['¿Qué horario prefiere para la jornada ambiental?', ['Sábado en la mañana', 'Domingo en la mañana'], 'Abierta', 17],
+        ['¿Qué mejora debe priorizar el comité?', ['Iluminación del sendero', 'Soportes para bicicletas', 'Bancas del parque'], 'Cerrada', 36]
+      ];
+      for (const [pregunta, opciones, estado, cantidad] of encuestas) {
+        const votos = Object.fromEntries(unidades.slice(0, cantidad).map((u, i) => [u.id, opciones[(i % 5) % opciones.length]]));
+        db.add('encuestas', {pregunta, opciones, estado, votos});
+      }
     },
     render(el){vista(el,v=>{
       const tabs=['Cartelera','Encuestas'],tab=v.estado.tab||tabs[0],torres=['Todos',...new Set(UM.unidades().map(u=>'Torre '+u.torre))];
