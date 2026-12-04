@@ -1,0 +1,74 @@
+import {COP_POR_USD, COP_POR_EUR, REGISTRO} from './config.js';
+import {idioma, cat, t, locale, valor} from './idiomas.js';
+import {esFavorito, estadoHorario, posicionActual, km, textoKm} from './extras.js';
+export const {esc, urlSegura, icon:iconoRegistro} = await import(new URL('ui.js', REGISTRO));
+const lineas = {
+  buscar:'m20 20-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0', globo:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M2 12h20 M12 2q9 10 0 20-9-10 0-20',
+  mapa:'m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3z M8 2v17 M16 5v17', lista:'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',
+  estrella:'m12 2 3 6.5 7 .9-5.1 5 1.2 7.2-6.1-3.5-6.3 3.5 1.3-7.2-5.1-5 7-.9z',
+  cerrar:'m5 5 14 14M19 5 5 19', brujula:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M16 7l-2 7-7 3 3-8z',
+  ticket:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M15 7v2m0 2v2m0 2v2',
+  compartir:'M12 16V2m-4 4 4-4 4 4M6 10H3v11h18V10h-3',
+  corazon:'M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9c0 6.1-8 11-8 11z',
+  casa:'M3 11 12 3l9 8 M5 9.5V21h14V9.5 M10 21v-6h4v6', mas:'M5 12h.01M12 12h.01M19 12h.01',
+  reloj:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 7v5l3 2', traducir:'M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8 M13 21l4.5-10 4.5 10 M14.5 17.5h6',
+  chat:'M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z', ordenar:'M7 4v16m0 0-3-3m3 3 3-3 M17 20V4m0 0-3 3m3-3 3 3',
+  ayuda:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9 M12 17.5h.01'
+};
+export const icon = k => lineas[k] ? `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${lineas[k]}"/></svg>` : iconoRegistro(k);
+export const enlaceFicha = codigo => '#/n/'+encodeURIComponent(codigo);
+export function enlaceExplorar(filtros={}) {
+  const p = new URLSearchParams(Object.entries(filtros).filter(([,v])=>v));
+  return '#/explorar'+(p.size?'?'+p:'');
+}
+// Moneda aproximada según el idioma: euros para idiomas de Europa continental, dólares para el resto.
+const enEuros=['fr','de','it','nl'].includes(idioma);
+const aprox=n=>new Intl.NumberFormat(locale,{style:'currency',currency:enEuros?'EUR':'USD',maximumFractionDigits:n/(enEuros?COP_POR_EUR:COP_POR_USD)<100?2:0}).format(n/(enEuros?COP_POR_EUR:COP_POR_USD));
+const cop=n=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}).format(n)+' COP';
+export function dinero(v){
+  if(v == null || v === '' || !Number.isFinite(Number(v))) return '';
+  const n=Number(v);
+  return idioma==='es' ? cop(n) : cop(n)+' (≈ '+aprox(n)+' '+t('aprox')+')';
+}
+// Rango del registro: "$$ · 25.001 a 50.000 COP", "$ · hasta 25.000 COP", "$$$$ · más de 100.000 COP".
+export function rango(v){
+  if(v==null||v==='')return '';
+  if(!isNaN(v))return dinero(v);
+  if(idioma==='es')return String(v);
+  const nums=String(v).match(/\d[\d.]*/g)?.map(n=>Number(n.replaceAll('.','')));
+  if(!nums?.length)return String(v);
+  const signo=String(v).match(/^\$+/)?.[0]||'';
+  const pre=String(v).includes('hasta')?'≤ ':String(v).includes('más de')?'> ':'';
+  return (signo?signo+' · ':'')+pre+nums.map(cop).join(' – ')+' (≈ '+nums.map(aprox).join(' – ')+')';
+}
+export function imagen(url,alt=''){
+  const src=urlSegura(url);
+  return src?`<img loading="lazy" decoding="async" src="${esc(src)}" alt="${esc(alt)}">`:'';
+}
+export const vistos=new Map();
+export function tarjeta(f){
+  vistos.set(f.codigo,f);
+  const lugar=[f.barrio,f.ciudad].filter(Boolean).join(', ');
+  const estado=estadoHorario(f.horarios), fav=esFavorito(f.codigo), yo=posicionActual();
+  const lat=Number(f.lat), lng=Number(f.lng), dist=yo&&Number.isFinite(lat)&&Number.isFinite(lng)&&f.lat!=null?km(yo,[lat,lng]):null;
+  return `<article class="tarjeta-caja"><a href="${enlaceFicha(f.codigo)}" class="tarjeta"><div class="portada"><span class="sustituto">${icon(f.categoria)}</span>${imagen(f.portada,f.nombre)}${f.calificacion ? `<span class="nota">${icon('estrella')} ${esc(f.calificacion)}</span>`:''}
+    ${estado?`<span class="horita ${estado.abierto?'si':'no'}">${esc(estado.abierto?t('abierto'):t('cerrado'))}</span>`:''}</div>
+    <small>${esc(cat(f.categoria))}</small><h3>${esc(f.nombre)}</h3><p>${esc([f.subtipo,lugar,dist!=null?textoKm(dist):''].filter(Boolean).join(' · '))}</p>
+    <div class="tarjeta-pie"><span>${esc(rango(f.rango)||t('consultar'))}</span><span>${esc((valor(f.idiomas)||[]).join(' / '))}</span></div></a>
+    <button type="button" class="corazon ${fav?'activo':''}" data-fav="${esc(f.codigo)}" aria-pressed="${fav}" aria-label="${esc(fav?t('quitarGuardado'):t('guardar'))}">${icon('corazon')}</button></article>`;
+}
+export function vacio(limpiar=false){
+  return `<div class="vacio">${icon('brujula')}<h3>${t('vacio')}</h3><p>${t('visitando')}</p>${limpiar?`<a class="boton" href="#/explorar">${t('quitar')}</a>`:''}</div>`;
+}
+export function dialogo(titulo,html,clase=''){
+  const d=document.createElement('dialog');
+  d.className=clase;d.setAttribute('aria-label',titulo);
+  d.innerHTML=`<div class="dialog-head"><h2>${esc(titulo)}</h2><button class="redondo" data-cerrar aria-label="${t('cerrar')}">${icon('cerrar')}</button></div>${html}`;
+  document.body.append(d);d.showModal();
+  d.querySelector('[data-cerrar]').onclick=()=>d.close();
+  d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
+  d.onclose=()=>d.remove();
+  return d;
+}
+document.addEventListener('error', e=>{if(e.target.tagName==='IMG')e.target.hidden=true;},true);
+

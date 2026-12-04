@@ -1,0 +1,1014 @@
+[
+  {
+    "codigo": "QH-BOG-0001",
+    "categoria": "restaurante",
+    "nombre": "Casa Arrayán",
+    "ciudad": "Bogotá",
+    "subtipo": "Cocina de temporada",
+    "corta": "Un comedor de barrio con cocina abierta y productos de la sabana.",
+    "portada": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=760&q=78",
+    "lat": 4.6515,
+    "lng": -74.0597,
+    "barrio": "Quinta Camacho",
+    "cobertura": false,
+    "rango": "$$$ · 50.001 a 100.000 COP",
+    "calificacion": 4.9,
+    "idiomas": [
+      "Español",
+      "Inglés"
+    ],
+    "actualizado": "2026-12-04T12:00:00Z",
+    "tipo": {
+      "categoria": "restaurante",
+      "subtipo": "Cocina de temporada"
+    },
+    "negocio": {
+      "nombre_comercial": "Casa Arrayán",
+      "corta": "Un comedor de barrio con cocina abierta y productos de la sabana.",
+      "ingles": "Seasonal Colombian cooking in a neighbourhood dining room with an open kitchen.",
+      "especial": "Los cocineros terminan los platos frente a la barra.",
+      "larga": "El menú cambia con la cosecha y se sirve al centro para compartir. Hay mesas junto a la ventana y puestos en la barra.",
+      "inicio": 2018,
+      "sedes": 1
+    },
+    "ubicacion": {
+      "pais": "Colombia",
+      "ciudad": "Bogotá",
+      "barrio": "Quinta Camacho",
+      "lat": 4.6515,
+      "lng": -74.0597,
+      "direccion": "Calle 70 con carrera 10"
+    },
+    "horarios": {
+      "dias": [
+        {
+          "modo": "Cerrado"
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        }
+      ],
+      "festivos": "Igual"
+    },
+    "oferta": {
+      "cocinas": [
+        "Colombiana",
+        "Vegetariana"
+      ],
+      "rango": "$$$ · 50.001 a 100.000 COP",
+      "servicios": [
+        "Servicio en mesa"
+      ],
+      "mesas": 12,
+      "opciones": [
+        "Menú en inglés"
+      ]
+    },
+    "catalogo": {
+      "secciones": [
+        "De la huerta",
+        "Del fogón"
+      ],
+      "items": [
+        {
+          "seccion": "De la huerta",
+          "nombre": "Arepitas de maíz pelao",
+          "descripcion": "Queso fresco, hogao y cilantro.",
+          "precio": 22000,
+          "disponible": true,
+          "foto": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=760&q=78"
+        },
+        {
+          "seccion": "Del fogón",
+          "nombre": "Trucha a las brasas",
+          "descripcion": "Con papas criollas y mantequilla de limón.",
+          "precio": 62000,
+          "disponible": true,
+          "foto": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=760&q=78"
+        }
+      ],
+      "carta": [
+        {
+          "url": "https://images.unsplash.com/photo-1562654501-a0ccc0fc3fb1?auto=format&fit=crop&w=1000&q=80"
+        }
+      ]
+    },
+    "pagos": {
+      "medios": [
+        "Efectivo",
+        "Tarjeta",
+        "Transferencia"
+      ],
+      "factura": "Sí",
+      "extranjeros": "Sí",
+      "beneficio": "Limonada de panela de bienvenida."
+    },
+    "fotos": [
+      {
+        "id": "foto1",
+        "grupo": "interior",
+        "url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=760&q=78"
+      },
+      {
+        "id": "foto2",
+        "grupo": "productos",
+        "url": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=760&q=78"
+      }
+    ],
+    "redes": {
+      "calificacion": 4.9
+    }
+  },
+  {
+    "codigo": "QH-CTG-0002",
+    "categoria": "hotel",
+    "nombre": "Patio del Aljibe",
+    "ciudad": "Cartagena",
+    "subtipo": "Hotel de patio",
+    "corta": "Ocho habitaciones alrededor de un patio fresco dentro de la ciudad amurallada.",
+    "portada": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=760&q=78",
+    "lat": 10.4275,
+    "lng": -75.5462,
+    "barrio": "San Diego",
+    "cobertura": false,
+    "rango": "320000",
+    "calificacion": 4.8,
+    "idiomas": [
+      "Español",
+      "Inglés"
+    ],
+    "actualizado": "2026-12-03T13:00:00Z",
+    "tipo": {
+      "categoria": "hotel",
+      "subtipo": "Hotel de patio"
+    },
+    "negocio": {
+      "nombre_comercial": "Patio del Aljibe",
+      "corta": "Ocho habitaciones alrededor de un patio fresco dentro de la ciudad amurallada.",
+      "ingles": "Eight quiet rooms around a shaded courtyard in the walled city.",
+      "especial": "El desayuno se sirve junto al aljibe del patio.",
+      "larga": "La casa conserva sus corredores de madera. El equipo orienta a los huéspedes para caminar por las murallas al atardecer.",
+      "inicio": 2019,
+      "sedes": 1
+    },
+    "ubicacion": {
+      "pais": "Colombia",
+      "ciudad": "Cartagena",
+      "barrio": "San Diego",
+      "lat": 10.4275,
+      "lng": -75.5462,
+      "direccion": "Calle del Curato"
+    },
+    "horarios": {
+      "dias": [
+        {
+          "modo": "Abierto 24 h"
+        },
+        {
+          "modo": "Abierto 24 h"
+        },
+        {
+          "modo": "Abierto 24 h"
+        },
+        {
+          "modo": "Abierto 24 h"
+        },
+        {
+          "modo": "Abierto 24 h"
+        },
+        {
+          "modo": "Abierto 24 h"
+        },
+        {
+          "modo": "Abierto 24 h"
+        }
+      ],
+      "festivos": "Igual"
+    },
+    "oferta": {
+      "habitaciones": 8,
+      "noche": 320000,
+      "entrada": "15:00",
+      "salida": "12:00",
+      "desayuno": "Sí",
+      "amenidades": [
+        "Wifi",
+        "Piscina"
+      ]
+    },
+    "catalogo": {
+      "secciones": [],
+      "items": [],
+      "carta": []
+    },
+    "pagos": {
+      "medios": [
+        "Efectivo",
+        "Tarjeta",
+        "Transferencia"
+      ],
+      "factura": "Sí",
+      "extranjeros": "Sí",
+      "beneficio": "Café de bienvenida en el patio."
+    },
+    "fotos": [
+      {
+        "id": "foto1",
+        "grupo": "interior",
+        "url": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=760&q=78"
+      },
+      {
+        "id": "foto2",
+        "grupo": "productos",
+        "url": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=760&q=78"
+      }
+    ],
+    "redes": {
+      "calificacion": 4.8
+    }
+  },
+  {
+    "codigo": "QH-MED-0003",
+    "categoria": "tours",
+    "nombre": "Senderos de Santa Elena",
+    "ciudad": "Medellín",
+    "subtipo": "Caminata guiada",
+    "corta": "Caminatas entre huertas, bosques de niebla y fincas silleteras.",
+    "portada": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=760&q=78",
+    "lat": 6.211,
+    "lng": -75.499,
+    "barrio": "Santa Elena",
+    "cobertura": false,
+    "rango": "95000",
+    "calificacion": 4.9,
+    "idiomas": [
+      "Español",
+      "Inglés"
+    ],
+    "actualizado": "2026-12-02T14:00:00Z",
+    "tipo": {
+      "categoria": "tours",
+      "subtipo": "Caminata guiada"
+    },
+    "negocio": {
+      "nombre_comercial": "Senderos de Santa Elena",
+      "corta": "Caminatas entre huertas, bosques de niebla y fincas silleteras.",
+      "ingles": "Walk with a local guide through cloud forest, flower farms and hillside gardens.",
+      "especial": "Una familia silletera recibe al grupo al final del recorrido.",
+      "larga": "El guía adapta el ritmo del recorrido al grupo. La salida de la mañana incluye una pausa para compartir un refrigerio local.",
+      "inicio": 2020,
+      "sedes": 1
+    },
+    "ubicacion": {
+      "pais": "Colombia",
+      "ciudad": "Medellín",
+      "barrio": "Santa Elena",
+      "lat": 6.211,
+      "lng": -75.499,
+      "direccion": "Parque central"
+    },
+    "horarios": {
+      "dias": [
+        {
+          "modo": "Cerrado"
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        }
+      ],
+      "festivos": "Igual"
+    },
+    "oferta": {
+      "duracion": "4 horas",
+      "encuentro": "Parque de Santa Elena",
+      "incluye": "Guía y refrigerio",
+      "minimo": 2,
+      "maximo": 8,
+      "precio": 95000,
+      "dificultad": "Media"
+    },
+    "catalogo": {
+      "secciones": [],
+      "items": [],
+      "carta": []
+    },
+    "pagos": {
+      "medios": [
+        "Efectivo",
+        "Tarjeta",
+        "Transferencia"
+      ],
+      "factura": "Sí",
+      "extranjeros": "Sí",
+      "beneficio": "Infusión de hierbas al terminar."
+    },
+    "fotos": [
+      {
+        "id": "foto1",
+        "grupo": "interior",
+        "url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=760&q=78"
+      },
+      {
+        "id": "foto2",
+        "grupo": "productos",
+        "url": "https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=760&q=78"
+      }
+    ],
+    "redes": {
+      "calificacion": 4.9
+    }
+  },
+  {
+    "codigo": "QH-MED-0004",
+    "categoria": "bar",
+    "nombre": "Café Mirador Once",
+    "ciudad": "Medellín",
+    "subtipo": "Café de especialidad",
+    "corta": "Café de pequeños productores de Antioquia y repostería de la casa.",
+    "portada": "https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=760&q=78",
+    "lat": 6.2443,
+    "lng": -75.5948,
+    "barrio": "Laureles",
+    "cobertura": false,
+    "rango": "$ · hasta 25.000 COP",
+    "calificacion": 4.7,
+    "idiomas": [
+      "Español",
+      "Inglés"
+    ],
+    "actualizado": "2026-12-01T15:00:00Z",
+    "tipo": {
+      "categoria": "bar",
+      "subtipo": "Café de especialidad"
+    },
+    "negocio": {
+      "nombre_comercial": "Café Mirador Once",
+      "corta": "Café de pequeños productores de Antioquia y repostería de la casa.",
+      "ingles": "Antioquian specialty coffee, slow brews and pastries baked in house.",
+      "especial": "La barra cambia de finca invitada cada mes.",
+      "larga": "Los fines de semana hay filtrados en mesa y talleres cortos sobre métodos de preparación.",
+      "inicio": 2021,
+      "sedes": 1
+    },
+    "ubicacion": {
+      "pais": "Colombia",
+      "ciudad": "Medellín",
+      "barrio": "Laureles",
+      "lat": 6.2443,
+      "lng": -75.5948,
+      "direccion": "Segundo Parque de Laureles"
+    },
+    "horarios": {
+      "dias": [
+        {
+          "modo": "Cerrado"
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        }
+      ],
+      "festivos": "Igual"
+    },
+    "oferta": {
+      "cocinas": [
+        "Café y repostería"
+      ],
+      "rango": "$ · hasta 25.000 COP",
+      "opciones": [
+        "Admite mascotas"
+      ],
+      "mesas": 7
+    },
+    "catalogo": {
+      "secciones": [
+        "Filtrados"
+      ],
+      "items": [
+        {
+          "seccion": "Filtrados",
+          "nombre": "Café de origen",
+          "descripcion": "Antioquia, proceso lavado.",
+          "precio": 12500,
+          "disponible": true,
+          "foto": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=760&q=78"
+        }
+      ],
+      "carta": []
+    },
+    "pagos": {
+      "medios": [
+        "Efectivo",
+        "Tarjeta",
+        "Transferencia"
+      ],
+      "factura": "Sí",
+      "extranjeros": "Sí",
+      "beneficio": "Segunda taza de filtrado de cortesía."
+    },
+    "fotos": [
+      {
+        "id": "foto1",
+        "grupo": "interior",
+        "url": "https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=760&q=78"
+      },
+      {
+        "id": "foto2",
+        "grupo": "productos",
+        "url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=760&q=78"
+      }
+    ],
+    "redes": {
+      "calificacion": 4.7
+    }
+  },
+  {
+    "codigo": "QH-CTG-0005",
+    "categoria": "alojamiento",
+    "nombre": "Balcón del Arsenal",
+    "ciudad": "Cartagena",
+    "subtipo": "Apartamento",
+    "corta": "Apartamento de dos habitaciones con balcón sobre una calle de Getsemaní.",
+    "portada": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=760&q=78",
+    "lat": 10.4189,
+    "lng": -75.5487,
+    "barrio": "Getsemaní",
+    "cobertura": false,
+    "rango": "270000",
+    "calificacion": 4.8,
+    "idiomas": [
+      "Español",
+      "Inglés"
+    ],
+    "actualizado": "2026-12-04T16:00:00Z",
+    "tipo": {
+      "categoria": "alojamiento",
+      "subtipo": "Apartamento"
+    },
+    "negocio": {
+      "nombre_comercial": "Balcón del Arsenal",
+      "corta": "Apartamento de dos habitaciones con balcón sobre una calle de Getsemaní.",
+      "ingles": "A two-bedroom apartment with a shaded balcony in Getsemaní.",
+      "especial": "Las persianas de madera se abren a un balcón corrido.",
+      "larga": "La cocina está equipada para estancias largas. Se llega caminando al muelle y a la plaza de la Trinidad.",
+      "inicio": 2022,
+      "sedes": 1
+    },
+    "ubicacion": {
+      "pais": "Colombia",
+      "ciudad": "Cartagena",
+      "barrio": "Getsemaní",
+      "lat": 10.4189,
+      "lng": -75.5487,
+      "direccion": "Calle del Arsenal"
+    },
+    "horarios": {
+      "dias": [
+        {
+          "modo": "Cerrado"
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        }
+      ],
+      "festivos": "Igual"
+    },
+    "oferta": {
+      "propiedad": "Apartamento",
+      "habitaciones": 2,
+      "huespedes": 4,
+      "noche": 270000,
+      "minimo": 2,
+      "amenidades": [
+        "Wifi",
+        "Aire acondicionado"
+      ]
+    },
+    "catalogo": {
+      "secciones": [],
+      "items": [],
+      "carta": []
+    },
+    "pagos": {
+      "medios": [
+        "Efectivo",
+        "Tarjeta",
+        "Transferencia"
+      ],
+      "factura": "Sí",
+      "extranjeros": "Sí",
+      "beneficio": "Salida a la una según disponibilidad."
+    },
+    "fotos": [
+      {
+        "id": "foto1",
+        "grupo": "interior",
+        "url": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=760&q=78"
+      },
+      {
+        "id": "foto2",
+        "grupo": "productos",
+        "url": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=760&q=78"
+      }
+    ],
+    "redes": {
+      "calificacion": 4.8
+    }
+  },
+  {
+    "codigo": "QH-BOG-0006",
+    "categoria": "traduccion",
+    "nombre": "Puente Bilingüe",
+    "ciudad": "Bogotá",
+    "subtipo": "Interpretación de enlace",
+    "corta": "Interpretación para reuniones, visitas comerciales y recorridos por Bogotá.",
+    "portada": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=760&q=78",
+    "lat": 4.6415,
+    "lng": -74.0605,
+    "barrio": "Chapinero",
+    "cobertura": true,
+    "rango": "125000",
+    "calificacion": 4.6,
+    "idiomas": [
+      "Español",
+      "Inglés"
+    ],
+    "actualizado": "2026-12-03T17:00:00Z",
+    "tipo": {
+      "categoria": "traduccion",
+      "subtipo": "Interpretación de enlace"
+    },
+    "negocio": {
+      "nombre_comercial": "Puente Bilingüe",
+      "corta": "Interpretación para reuniones, visitas comerciales y recorridos por Bogotá.",
+      "ingles": "On-site and remote interpreting for meetings and business visits in Bogotá.",
+      "especial": "Cada cita incluye una llamada previa para preparar el vocabulario.",
+      "larga": "El equipo acompaña a viajeros y empresas de manera presencial o por videollamada.",
+      "inicio": 2018,
+      "sedes": 1
+    },
+    "ubicacion": {
+      "pais": "Colombia",
+      "ciudad": "Bogotá",
+      "barrio": "Chapinero",
+      "lat": 4.6415,
+      "lng": -74.0605,
+      "direccion": "Carrera 7 con calle 60"
+    },
+    "horarios": {
+      "dias": [
+        {
+          "modo": "Cerrado"
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        }
+      ],
+      "festivos": "Igual"
+    },
+    "oferta": {
+      "idiomas": "Español e inglés",
+      "modalidad": [
+        "Presencial",
+        "Virtual"
+      ],
+      "hora": 125000,
+      "oficial": "No"
+    },
+    "catalogo": {
+      "secciones": [],
+      "items": [],
+      "carta": []
+    },
+    "pagos": {
+      "medios": [
+        "Efectivo",
+        "Tarjeta",
+        "Transferencia"
+      ],
+      "factura": "Sí",
+      "extranjeros": "Sí",
+      "beneficio": "Llamada inicial de orientación incluida."
+    },
+    "fotos": [
+      {
+        "id": "foto1",
+        "grupo": "interior",
+        "url": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=760&q=78"
+      },
+      {
+        "id": "foto2",
+        "grupo": "productos",
+        "url": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=760&q=78"
+      }
+    ],
+    "redes": {
+      "calificacion": 4.6
+    }
+  },
+  {
+    "codigo": "QH-MED-0007",
+    "categoria": "estetica",
+    "nombre": "Jardín de Agua",
+    "ciudad": "Medellín",
+    "subtipo": "Spa urbano",
+    "corta": "Masajes de descanso y rituales de agua en un jardín interior.",
+    "portada": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=760&q=78",
+    "lat": 6.2158,
+    "lng": -75.5705,
+    "barrio": "Manila",
+    "cobertura": false,
+    "rango": "",
+    "calificacion": 4.5,
+    "idiomas": [
+      "Español",
+      "Inglés"
+    ],
+    "actualizado": "2026-12-02T18:00:00Z",
+    "tipo": {
+      "categoria": "estetica",
+      "subtipo": "Spa urbano"
+    },
+    "negocio": {
+      "nombre_comercial": "Jardín de Agua",
+      "corta": "Masajes de descanso y rituales de agua en un jardín interior.",
+      "ingles": "A quiet garden spa offering restorative massages and water rituals.",
+      "especial": "Las cabinas rodean un pequeño jardín aromático.",
+      "larga": "Las sesiones se programan con anticipación para dar tiempo entre visitantes.",
+      "inicio": 2019,
+      "sedes": 1
+    },
+    "ubicacion": {
+      "pais": "Colombia",
+      "ciudad": "Medellín",
+      "barrio": "Manila",
+      "lat": 6.2158,
+      "lng": -75.5705,
+      "direccion": "Calle 12 con carrera 43"
+    },
+    "horarios": {
+      "dias": [
+        {
+          "modo": "Cerrado"
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        }
+      ],
+      "festivos": "Igual"
+    },
+    "oferta": {
+      "servicios": "Masaje de descanso de 60 minutos y circuito de agua."
+    },
+    "catalogo": {
+      "secciones": [],
+      "items": [],
+      "carta": []
+    },
+    "pagos": {
+      "medios": [
+        "Efectivo",
+        "Tarjeta",
+        "Transferencia"
+      ],
+      "factura": "Sí",
+      "extranjeros": "Sí",
+      "beneficio": "Diez minutos adicionales de descanso."
+    },
+    "fotos": [
+      {
+        "id": "foto1",
+        "grupo": "interior",
+        "url": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=760&q=78"
+      },
+      {
+        "id": "foto2",
+        "grupo": "productos",
+        "url": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=760&q=78"
+      }
+    ],
+    "redes": {
+      "calificacion": 4.5
+    }
+  },
+  {
+    "codigo": "QH-CTG-0008",
+    "categoria": "transporte",
+    "nombre": "Costa en Ruta",
+    "ciudad": "Cartagena",
+    "subtipo": "Traslados privados",
+    "corta": "Traslados programados entre el aeropuerto y los barrios de Cartagena.",
+    "portada": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=760&q=78",
+    "lat": 10.443,
+    "lng": -75.5166,
+    "barrio": "Crespo",
+    "cobertura": true,
+    "rango": "",
+    "calificacion": 4.7,
+    "idiomas": [
+      "Español",
+      "Inglés"
+    ],
+    "actualizado": "2026-12-01T19:00:00Z",
+    "tipo": {
+      "categoria": "transporte",
+      "subtipo": "Traslados privados"
+    },
+    "negocio": {
+      "nombre_comercial": "Costa en Ruta",
+      "corta": "Traslados programados entre el aeropuerto y los barrios de Cartagena.",
+      "ingles": "Pre-booked transfers between the airport and Cartagena neighbourhoods.",
+      "especial": "El conductor comparte el punto de encuentro antes de la llegada.",
+      "larga": "Los recorridos salen con reserva previa y contemplan espacio para equipaje.",
+      "inicio": 2020,
+      "sedes": 1
+    },
+    "ubicacion": {
+      "pais": "Colombia",
+      "ciudad": "Cartagena",
+      "barrio": "Crespo",
+      "lat": 10.443,
+      "lng": -75.5166,
+      "direccion": "Avenida Santander"
+    },
+    "horarios": {
+      "dias": [
+        {
+          "modo": "Cerrado"
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        },
+        {
+          "modo": "Horario",
+          "abre": "09:00",
+          "cierra": "19:00",
+          "doble": false
+        }
+      ],
+      "festivos": "Igual"
+    },
+    "oferta": {
+      "vehiculos": "Van de 7 pasajeros",
+      "servicios": [
+        "Aeropuerto",
+        "Por horas"
+      ],
+      "bilingue": "Sí"
+    },
+    "catalogo": {
+      "secciones": [],
+      "items": [],
+      "carta": []
+    },
+    "pagos": {
+      "medios": [
+        "Efectivo",
+        "Tarjeta",
+        "Transferencia"
+      ],
+      "factura": "Sí",
+      "extranjeros": "Sí",
+      "beneficio": "Una parada corta incluida en el trayecto."
+    },
+    "fotos": [
+      {
+        "id": "foto1",
+        "grupo": "interior",
+        "url": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=760&q=78"
+      },
+      {
+        "id": "foto2",
+        "grupo": "productos",
+        "url": "https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=760&q=78"
+      }
+    ],
+    "redes": {
+      "calificacion": 4.7
+    }
+  }
+]

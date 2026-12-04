@@ -1,0 +1,201 @@
+import {REGISTRO,MARCA} from './config.js';
+import {idioma,rtl,IDIOMAS,nombreIdioma,cambiarIdioma,t,cat,CATEGORIAS} from './idiomas.js';
+import {demo,resumen,listar,leer,quester,sinConexion} from './datos.js';
+import {esc,icon,tarjeta,vacio,enlaceExplorar,dialogo,vistos} from './interfaz.js';
+import {mostrarMapa,limpiarMapa,posicion} from './mapa.js';
+import {dibujarFicha} from './ficha.js';
+import {favoritos,alternarFavorito,visita,lineasQH,enlaceWA,abiertoAhora,pedirUbicacion,posicionActual,km} from './extras.js';
+const main=document.querySelector('#contenido');
+let turno=0, anterior='#/explorar', controlador;
+document.documentElement.lang=idioma;document.documentElement.dir=rtl?'rtl':'ltr';
+function estilo(url){const link=document.createElement('link');link.rel='stylesheet';link.href=url;document.head.append(link);}
+estilo(new URL('qh-intro.css',MARCA));estilo(new URL('assets/leaflet.css',REGISTRO));
+const fuentes=document.createElement('style');
+fuentes.textContent=[['Clash','clash-600',600],['General','general-sans-400',400],['General','general-sans-600',600]]
+  .map(([familia,archivo,peso])=>`@font-face{font-family:${familia};src:url("${new URL('assets/'+archivo+'.woff2',REGISTRO)}") format("woff2");font-weight:${peso};font-display:swap}`).join('\n');
+document.head.append(fuentes);
+const sinMovimiento=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const js=document.createElement('script');js.src=new URL('qh-intro.js',MARCA);
+js.onload=()=>{
+  QHIntro.logoEsquina(document.querySelector('#qhLogo'),MARCA.href);
+  // La intro de cine sale una vez por sesión y nunca en enlaces directos a una ficha ni con movimiento reducido.
+  if(!sessionStorage.getItem('qh.publico.intro')&&!sinMovimiento&&!location.hash.startsWith('#/n/')){
+    sessionStorage.setItem('qh.publico.intro','1');QHIntro.iniciarVideo({base:MARCA.href});
+    const skip=document.querySelector('.qh-saltar');if(skip)skip.textContent=t('saltar');
+  }
+};
+document.head.append(js);
+quester();
+visita('inicio');
+
+// ---------- Marco: barra, navegación inferior, pie ----------
+const idiomaBtn=document.querySelector('#idioma');
+idiomaBtn.onclick=elegirIdioma;
+function elegirIdioma(){
+  const d=dialogo(t('elegirIdioma'),`<div class="idiomas">${IDIOMAS.map(([c,n])=>`<button type="button" lang="${c}" data-idioma="${c}" ${c===idioma?'aria-current="true"':''}><b>${esc(n)}</b><small>${c.toUpperCase()}</small></button>`).join('')}</div>`,'hoja');
+  d.querySelectorAll('[data-idioma]').forEach(b=>b.onclick=()=>{d.close();cambiarIdioma(b.dataset.idioma);});
+}
+function hablarQH(motivo='waHola'){
+  const lineas=lineasQH();
+  const d=dialogo(t(motivo==='waNegocio'?'registrar':'hablar'),`<div class="lineas">${lineas.map((l,i)=>`<a class="linea" target="_blank" rel="noopener" data-wa href="${esc(enlaceWA(l.numero,t(motivo)))}">${icon('chat')}<span><b>${t(l.region)}</b><small>${esc(l.visible)}</small></span>${i===0?`<em>${t('sugerida')}</em>`:''}</a>`).join('')}</div>`,'hoja');
+  d.querySelectorAll('[data-wa]').forEach(a=>a.addEventListener('click',()=>visita('whatsapp')));
+}
+const PAGINAS=[['inicio','#/','casa'],['explorar','#/explorar','buscar'],['mapa','#/explorar?vista=mapa','mapa'],['guardados','#/guardados','corazon'],['mas','#/mas','mas']];
+function marco(page,mapa){
+  idiomaBtn.innerHTML=icon('globo')+'<span>'+idioma.toUpperCase()+'</span>';idiomaBtn.setAttribute('aria-label',t('idioma')+': '+nombreIdioma(idioma));
+  const activo=k=>k==='mapa'?page==='explorar'&&mapa:k==='explorar'?(page==='explorar'&&!mapa)||page==='n':k==='mas'?['mas','como','terminos','privacidad'].includes(page):page===k;
+  const enlaces=lista=>lista.map(([k,url,ic])=>`<a ${activo(k)?'aria-current="page"':''} href="${url}">${icon(ic)}<span>${t(k)}</span></a>`).join('');
+  document.querySelector('#nav').innerHTML=enlaces(PAGINAS.slice(0,4));
+  document.querySelector('#abajo').innerHTML=enlaces(PAGINAS);
+  const demoEl=document.querySelector('#demo');
+  demoEl.textContent=demo?t('demo'):sinConexion?t('sinConexion'):'';demoEl.hidden=!demo&&!sinConexion;
+  document.querySelector('#pie').innerHTML=`<div class="pie-marca"><strong>QuestHub Worldwide</strong><p>${t('verificados')}</p></div>
+    <nav>${['como','terminos','privacidad'].map(k=>`<a href="#/${k}">${t(k)}</a>`).join('')}<button type="button" class="texto" data-idiomas>${icon('globo')} ${esc(nombreIdioma(idioma))}</button></nav>
+    <div class="pie-wa"><button type="button" class="boton" data-hablar>${icon('chat')} ${t('hablar')}</button><button type="button" class="boton secundario" data-registrar>${t('registrar')}</button></div>
+    <small>© ${new Date().getFullYear()} QuestHub Worldwide · ${lineasQH().map(l=>t(l.region)+' '+esc(l.visible)).join(' · ')}</small>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-hablar],[data-registrar],[data-idiomas],[data-fav]');
+  if(!b)return;
+  if(b.dataset.fav!==undefined){
+    e.preventDefault();
+    const f=vistos.get(b.dataset.fav);if(!f)return;
+    const activo=alternarFavorito(f);
+    b.classList.toggle('activo',activo);b.setAttribute('aria-pressed',activo);b.setAttribute('aria-label',activo?t('quitarGuardado'):t('guardar'));
+    if(!activo&&location.hash==='#/guardados')ruta();
+    return;
+  }
+  if(b.dataset.idiomas!==undefined)return elegirIdioma();
+  hablarQH(b.dataset.registrar!==undefined?'waNegocio':'waHola');
+});
+
+// ---------- Buscador ----------
+function opciones(lista,valor,primero){
+  return `<option value="">${t(primero)}</option>`+lista.map(([k,l])=>`<option value="${esc(k)}" ${k===valor?'selected':''}>${esc(l)}</option>`).join('');
+}
+function buscador(s,f={},inicio=false){
+  return `<form class="buscador ${inicio?'en-inicio':''}" id="buscar" role="search"><label class="texto-busca">${icon('buscar')}<input aria-label="${t('buscar')}" placeholder="${t('pregunta')}" type="search" name="buscar" maxlength="160" value="${esc(f.buscar)}" enterkeyhint="search"></label>
+  <label class="elegir">${icon('pin')}<select name="ciudad" aria-label="${t('ciudad')}">${opciones(s.ciudades.map(c=>[c.ciudad,c.ciudad]),f.ciudad,'ciudades')}</select></label>
+  ${inicio?'':`<label class="elegir"><select name="categoria" aria-label="${t('categoria')}">${opciones(Object.keys(CATEGORIAS).map(k=>[k,cat(k)]),f.categoria,'todas')}</select></label>`}
+  <button class="primario" type="submit">${t('buscar')}</button></form>`;
+}
+function activarBusqueda(f){
+  const form=main.querySelector('#buscar');if(!form)return;
+  const aplicar=()=>{const campos=Object.fromEntries(new FormData(form));location.hash=enlaceExplorar({...f,...campos,buscar:campos.buscar.trim()});};
+  form.onsubmit=e=>{e.preventDefault();aplicar();};
+  form.querySelectorAll('select').forEach(el=>el.onchange=aplicar);
+}
+
+// ---------- Páginas ----------
+function inicio(s,filas){
+  const recientes=[...filas].sort((a,b)=>String(b.actualizado).localeCompare(String(a.actualizado)));
+  const destacados=[...filas].sort((a,b)=>(Number(b.calificacion)||0)-(Number(a.calificacion)||0));
+  const abiertos=filas.filter(f=>abiertoAhora(f.horarios));
+  const grupo=(k,lista,url='#/explorar')=>lista.length?`<section class="coleccion"><div class="seccion-titulo"><h2>${t(k)}</h2><a href="${url}" class="enlace">${t('verTodo')} ${icon('arrow')}</a></div><div class="rejilla">${lista.slice(0,4).map(tarjeta).join('')}</div></section>`:'';
+  const categorias=Object.keys(CATEGORIAS).sort((a,b)=>(s.categorias[b]||0)-(s.categorias[a]||0));
+  main.innerHTML=`<section class="postal"><div class="postal-int"><h1>${t('titulo')}</h1>${buscador(s,{},true)}</div><small class="lugar">${icon('pin')} Cartagena de Indias</small></section>
+    <section class="categorias"><div class="seccion-titulo"><h2>${t('categorias')}</h2><a href="#/explorar" class="enlace">${t('explorar')} ${icon('arrow')}</a></div>
+      <div class="carril">${categorias.map(k=>`<a href="${enlaceExplorar({categoria:k})}">${icon(k)}<span>${esc(cat(k))}</span><small>${s.categorias[k]||0}</small></a>`).join('')}</div></section>
+    ${filas.length?grupo('destacados',destacados)+grupo('soloAbiertos',abiertos,enlaceExplorar({abiertos:'1'}))+grupo('nuevos',recientes):vacio()}
+    <aside class="confianza">${[['seguridad','verificados'],['globo','atencion'],['ticket','gratis']].map(([i,k])=>`<span>${icon(i)}${t(k)}</span>`).join('')}</aside>
+    <section class="como-mini"><h2>${t('como')}</h2><ol>${[1,2,3].map(n=>`<li><b>${t('paso'+n+'t')}</b><p>${t('paso'+n)}</p></li>`).join('')}</ol>
+      <button type="button" class="boton secundario" data-registrar>${t('registrar')}</button></section>`;
+  activarBusqueda({});
+}
+function ordenar(filas,orden){
+  const lista=[...filas], yo=posicionActual();
+  if(orden==='nota')lista.sort((a,b)=>(Number(b.calificacion)||0)-(Number(a.calificacion)||0));
+  else if(orden==='precio'){const p=f=>{const m=String(f.rango||'').match(/\d[\d.]*/);return m?Number(m[0].replaceAll('.','')):Infinity;};lista.sort((a,b)=>p(a)-p(b));}
+  else if(orden==='cerca'&&yo){const d=f=>posicion(f)?km(yo,posicion(f)):Infinity;lista.sort((a,b)=>d(a)-d(b));}
+  return lista;
+}
+function explorar(s,todas,f){
+  const mapa=f.vista==='mapa';
+  const filas=ordenar(f.abiertos?todas.filter(x=>abiertoAhora(x.horarios)):todas,f.orden);
+  const sinPunto=filas.filter(x=>!posicion(x));
+  const ordenes=[['','recomendados'],['nota','mejorCalificados'],['precio','precioMenor'],['cerca','cercanos']];
+  main.innerHTML=`<section class="explora"><h1>${t('explorar')}</h1>${buscador(s,f)}
+    <div class="herramientas"><label class="elegir orden">${icon('ordenar')}<select id="orden" aria-label="${t('ordenar')}">${ordenes.map(([k,l])=>`<option value="${k}" ${k===(f.orden||'')?'selected':''}>${t(l)}</option>`).join('')}</select></label>
+      <a class="filtro ${f.abiertos?'activo':''}" aria-pressed="${!!f.abiertos}" href="${esc(enlaceExplorar({...f,abiertos:f.abiertos?'':'1'}))}">${icon('reloj')}${t('soloAbiertos')}</a></div>
+    <p id="aviso-ubicacion" class="aviso" hidden>${t('sinUbicacion')}</p>
+    <div class="seccion-titulo"><h2 class="cuenta">${t('resultados')} <span>${filas.length}</span></h2><div class="conmutador">${['lista','mapa'].map(k=>`<a aria-current="${(mapa?k==='mapa':k==='lista')}" href="${esc(enlaceExplorar({...f,vista:k==='mapa'?k:''}))}">${icon(k)}${t(k)}</a>`).join('')}</div></div>
+    ${!filas.length?vacio(!!(f.categoria||f.buscar||f.ciudad||f.abiertos)):mapa?`<div id="mapa" class="mapa"></div>${sinPunto.length?`<h3>${t('sinPunto')}</h3><div class="rejilla">${sinPunto.map(tarjeta).join('')}</div>`:''}`:`<div class="rejilla">${filas.map(tarjeta).join('')}</div>`}</section>`;
+  activarBusqueda(f);
+  main.querySelector('#orden').onchange=async e=>{
+    const orden=e.target.value;
+    if(orden==='cerca'){try{await pedirUbicacion();}catch{main.querySelector('#aviso-ubicacion').hidden=false;e.target.value=f.orden||'';return;}}
+    location.hash=enlaceExplorar({...f,orden});
+  };
+  if(mapa)mostrarMapa(main.querySelector('#mapa'),filas);
+}
+function guardados(){
+  const lista=favoritos();
+  main.innerHTML=`<section class="explora"><h1>${t('guardados')}</h1>${lista.length?`<div class="rejilla">${lista.map(tarjeta).join('')}</div>`:
+    `<div class="vacio">${icon('corazon')}<h3>${t('sinGuardados')}</h3><p>${t('sinGuardadosTexto')}</p><a class="boton" href="#/explorar">${t('explorar')}</a></div>`}</section>`;
+}
+function mas(){
+  const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
+  main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1><ul class="menu-mas">
+    ${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
+    ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul></section>`;
+}
+function lectura(page){
+  const parrafos=k=>t(k).split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+  let cuerpo='';
+  if(page==='como')cuerpo=`<ol class="pasos-como">${[1,2,3].map(n=>`<li><b>${t('paso'+n+'t')}</b><p>${t('paso'+n)}</p></li>`).join('')}</ol>
+    <h2>${t('faq')}</h2>${[1,2,3,4].map(n=>`<details><summary>${t('faq'+n+'q')}</summary><p>${t('faq'+n+'a')}</p></details>`).join('')}
+    <div class="pie-wa"><button type="button" class="boton" data-hablar>${icon('chat')} ${t('hablar')}</button></div>`;
+  else cuerpo=parrafos(page+'Texto')+(page==='privacidad'?`<p><a target="_blank" rel="noopener" href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981">${t('ley')}</a></p>`:'')+
+    `<div class="pie-wa"><button type="button" class="boton" data-hablar>${icon('chat')} ${t('hablar')}</button></div>`;
+  main.innerHTML=`<article class="lectura"><a class="enlace" href="#/mas">${icon('back')} ${t('mas')}</a><h1>${t(page)}</h1>${cuerpo}</article>`;
+}
+function esqueleto(){
+  return `<div class="esqueleto" role="status" aria-label="${t('cargando')}"><div class="hueso grande"></div><div class="rejilla">${'<div><div class="hueso foto"></div><div class="hueso linea"></div><div class="hueso linea corta"></div></div>'.repeat(4)}</div></div>`;
+}
+function meta(titulo,descripcion){
+  document.title=titulo;
+  document.querySelector('meta[name=description]').content=descripcion;
+}
+
+// ---------- Rutas ----------
+async function ruta(){
+  const actual=++turno;controlador?.abort();controlador=new AbortController();
+  const signal=AbortSignal.any([controlador.signal,AbortSignal.timeout(20000)]);
+  limpiarMapa();document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  const [path,query='']=location.hash.slice(1).split('?');
+  const [,parte,id]=path.split('/'),page=parte||'inicio';
+  const p=new URLSearchParams(query);
+  const f=Object.fromEntries(['ciudad','categoria','buscar','vista','orden','abiertos'].map(k=>[k,p.get(k)||'']));
+  marco(page,f.vista==='mapa');document.body.classList.toggle('con-reserva',page==='n');
+  window.scrollTo(0,0);
+  meta('QuestHub App · Colombia',t('verificados')+'. '+t('gratis')+'.');
+  try{
+    if(page==='n'){
+      main.innerHTML=esqueleto();
+      const ficha=await leer(decodeURIComponent(id||''),signal);if(actual!==turno)return;
+      if(!ficha?.codigo)throw new Error('NO_EXISTE');
+      meta(ficha.nombre+' · '+cat(ficha.categoria)+' · QuestHub App',[ficha.negocio?.corta||ficha.corta,ficha.ciudad].filter(Boolean).join(' · '));
+      dibujarFicha(main,ficha,anterior);visita('ficha',ficha.codigo);
+    }else if(['como','terminos','privacidad'].includes(page)){meta(t(page)+' · QuestHub App',t('verificados'));lectura(page);}
+    else if(page==='guardados'){meta(t('guardados')+' · QuestHub App',t('sinGuardadosTexto'));guardados();}
+    else if(page==='mas')mas();
+    else if(page==='inicio'||page==='explorar'){
+      main.innerHTML=esqueleto();
+      if(f.orden==='cerca')await pedirUbicacion().catch(()=>{});
+      const [s,filas]=await Promise.all([resumen(signal),listar(page==='explorar'?f:{},signal)]);if(actual!==turno)return;
+      marco(page,f.vista==='mapa');
+      if(page==='explorar'){anterior=enlaceExplorar(f);meta(t('explorar')+(f.categoria?' · '+cat(f.categoria):'')+(f.ciudad?' · '+f.ciudad:'')+' · QuestHub App',t('verificados'));explorar(s,filas,f);}
+      else{anterior='#/explorar';inicio(s,filas);}
+    }else throw new Error('PAGINA');
+  }catch(e){
+    if(actual!==turno||e.name==='AbortError'&&controlador.signal.aborted)return;
+    const noEsta=e.message==='NO_EXISTE'||e.message==='PAGINA';
+    main.innerHTML=`<div class="vacio">${icon('brujula')}<h2>${t(e.message==='PAGINA'?'noEncontrada':noEsta?'NO_EXISTE':'fallo')}</h2>${noEsta?`<a class="boton" href="#/explorar">${t('volver')}</a>`:`<button id="reintentar">${t('reintentar')}</button>`}</div>`;
+    const b=main.querySelector('#reintentar');if(b)b.onclick=ruta;
+  }
+  main.focus({preventScroll:true});
+}
+window.addEventListener('hashchange',ruta);
+window.addEventListener('online',()=>{if(sinConexion)ruta();});
+ruta();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
