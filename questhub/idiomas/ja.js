@@ -1,6 +1,7 @@
 export default {ui:{
+chatAbrir:"{n}に聞く",chatHola:"こんにちは、QuestHubガイドの{n}です。コロンビアでの食事・宿泊・観光・移動先探しをお手伝いします。何をお探しですか？",chatPensando:"{n}が入力中…",tema:"表示モード",temaAuto:"自動（端末の設定）",temaClaro:"ライト",temaOscuro:"ダーク",chatSub:"QuestHub旅行アシスタント",
 moneda:"通貨",monedaAuto:"自動",recientes:"最近見た場所",instalar:"アプリをインストール",instalarIOS:"iPhone：共有をタップし「ホーム画面に追加」を選択。",miUbicacion:"現在地",waze:"Wazeで開く",emergencia:"コロンビアの緊急番号：123",emergenciaTexto:"警察・救急・消防。どの電話からも無料。",instalada:"インストール済み",
-chatAbrir:"QHに聞く",chatTitulo:"QHアシスタント",chatHola:"こんにちは、QHです。コロンビアでの食事・宿泊・観光・移動先探しをお手伝いします。何をお探しですか？",chatEscribe:"質問を入力…",chatEnviar:"送信",chatSug1:"近くでおいしいお店は？",chatSug2:"週末のプラン",chatSug3:"予約の方法は？",chatPensando:"QHが入力中…",chatLimite:"質問が続きすぎています。数分お待ちください。",chatError:"今は回答できませんでした。もう一度お試しいただくか、担当者にご相談ください。",chatNota:"AIによる回答です。詳細はQHの担当者にご確認ください。",chatNuevo:"新しい会話",
+chatTitulo:"QHアシスタント",chatEscribe:"質問を入力…",chatEnviar:"送信",chatSug1:"近くでおいしいお店は？",chatSug2:"週末のプラン",chatSug3:"予約の方法は？",chatLimite:"質問が続きすぎています。数分お待ちください。",chatError:"今は回答できませんでした。もう一度お試しいただくか、担当者にご相談ください。",chatNota:"AIによる回答です。詳細はQHの担当者にご確認ください。",chatNuevo:"新しい会話",
 inicio:'ホーム',explorar:'探す',guardados:'保存済み',mas:'その他',idioma:'言語',elegirIdioma:'言語を選択',demo:'デモモード',
 titulo:'もっと近くで、コロンビア。',buscar:'検索',pregunta:'コロンビアで何をお探しですか？',ciudad:'都市',ciudades:'すべての都市',categoria:'カテゴリー',categorias:'カテゴリー',
 todas:'すべてのカテゴリー',verTodo:'すべて見る',destacados:'おすすめ',nuevos:'新着',verificados:'QHが訪問・確認した店舗のみ掲載',atencion:'あなたの言語でサポート',

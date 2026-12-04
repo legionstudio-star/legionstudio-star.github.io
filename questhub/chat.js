@@ -5,6 +5,17 @@ import {demo,listar,leer} from './datos.js';
 import {esc,icon,imagen,enlaceFicha} from './interfaz.js';
 const {URL_API,LLAVE_PUBLICA} = await import(new URL('config.js', REGISTRO));
 const CLAVE='qh.chat.'+(demo?'demo':'real');
+// El asistente se llama Legión Quester; se nombra al azar con cualquiera de sus formas.
+const NOMBRES=idioma==='es'?['Legión','L. Quester','Quester','Legión Quester']:['Legion','L. Quester','Quester','Legion Quester'];
+const COMPLETO=NOMBRES[3];
+const alAzar=()=>NOMBRES[Math.floor(Math.random()*NOMBRES.length)];
+let nombreSaludo=sessionStorage.getItem('qh.chat.nombre');
+if(!NOMBRES.includes(nombreSaludo)){nombreSaludo=alAzar();sessionStorage.setItem('qh.chat.nombre',nombreSaludo);}
+// Logo con el casco girando en 3D (el mismo de la barra superior).
+function logo3d(el){
+  const poner=()=>window.QHIntro?.logoEsquina?(QHIntro.logoEsquina(el,MARCA.href),true):false;
+  if(!poner()){let n=0;const r=setInterval(()=>{if(poner()||++n>40)clearInterval(r);},250);}
+}
 let historial=[];try{historial=JSON.parse(sessionStorage.getItem(CLAVE))||[];}catch{}
 let enviando=false, panel, lista, campo;
 const guardar=()=>sessionStorage.setItem(CLAVE,JSON.stringify(historial.slice(-20)));
@@ -40,7 +51,7 @@ function burbuja(m){
 }
 function pintar(){
   lista.innerHTML='';
-  lista.append(burbuja({rol:'asistente',texto:t('chatHola')}));
+  lista.append(burbuja({rol:'asistente',texto:t('chatHola',{n:nombreSaludo})}));
   historial.forEach(m=>lista.append(burbuja(m)));
   const sug=document.createElement('div');sug.className='chat-sug';sug.hidden=historial.length>0;
   sug.innerHTML=['chatSug1','chatSug2','chatSug3'].map(k=>`<button type="button">${esc(t(k))}</button>`).join('');
@@ -53,10 +64,10 @@ async function enviar(texto){
   if(!texto||enviando)return;
   enviando=true;campo.value='';
   historial.push({rol:'usuario',texto});guardar();pintar();
-  const escribiendo=document.createElement('div');escribiendo.className='msg qh pensando';escribiendo.innerHTML=`<p><i></i><i></i><i></i> ${esc(t('chatPensando'))}</p>`;
+  const escribiendo=document.createElement('div');escribiendo.className='msg qh pensando';escribiendo.innerHTML=`<p><i></i><i></i><i></i> ${esc(t('chatPensando',{n:alAzar()}))}</p>`;
   lista.append(escribiendo);lista.scrollTop=lista.scrollHeight;
   try{
-    const cuerpo={mensajes:historial.slice(-10).map(({rol,texto})=>({rol,texto})),idioma,visitante:visitante(),codigo:codigoActual()||undefined,botones:{reservar:t('reserva'),hablar:t('hablar')}};
+    const cuerpo={mensajes:historial.slice(-10).map(({rol,texto})=>({rol,texto})),idioma,visitante:visitante(),codigo:codigoActual()||undefined,nombres:NOMBRES,botones:{reservar:t('reserva'),hablar:t('hablar')}};
     if(demo)cuerpo.demo=await contextoDemo();
     const r=await fetch(URL_API+'/functions/v1/qh-asistente',{method:'POST',headers:{apikey:LLAVE_PUBLICA,'Content-Type':'application/json'},body:JSON.stringify(cuerpo),signal:AbortSignal.timeout(45000)});
     const d=await r.json().catch(()=>({}));
@@ -80,13 +91,14 @@ function abrir(){
 function cerrar(){panel.hidden=true;document.body.classList.remove('chat-abierto');boton.focus({preventScroll:true});}
 function crear(){
   panel=document.createElement('section');
-  panel.className='chat';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',t('chatTitulo'));
-  panel.innerHTML=`<header><span class="chat-avatar"><img src="${new URL('qh-letras-mini.webp',MARCA)}" alt=""></span><div><b>${esc(t('chatTitulo'))}</b><small>${esc(t('chatNota'))}</small></div>
+  panel.className='chat';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',COMPLETO);
+  panel.innerHTML=`<header><span class="chat-avatar"><span class="qh-logo3d chat-logo"></span></span><div><b>${esc(COMPLETO)}</b><small>${esc(t('chatSub'))} · ${esc(t('chatNota'))}</small></div>
     <button type="button" class="redondo" data-nuevo aria-label="${esc(t('chatNuevo'))}" title="${esc(t('chatNuevo'))}">${icon('nuevo')}</button><button type="button" class="redondo" data-cerrar aria-label="${esc(t('cerrar'))}">${icon('cerrar')}</button></header>
     <div class="chat-lista" aria-live="polite"></div>
     <form class="chat-form"><textarea rows="1" maxlength="800" aria-label="${esc(t('chatEscribe'))}" placeholder="${esc(t('chatEscribe'))}" enterkeyhint="send"></textarea><button class="primario" type="submit" aria-label="${esc(t('chatEnviar'))}">${icon('arrow')}</button></form>`;
   document.body.append(panel);
   lista=panel.querySelector('.chat-lista');campo=panel.querySelector('textarea');
+  logo3d(panel.querySelector('.chat-logo'));
   panel.querySelector('[data-cerrar]').onclick=cerrar;
   panel.querySelector('[data-nuevo]').onclick=()=>{historial=[];guardar();pintar();campo.focus();};
   panel.querySelector('form').onsubmit=e=>{e.preventDefault();enviar(campo.value);};
@@ -97,7 +109,8 @@ function crear(){
   lista.addEventListener('click',e=>{if(e.target.closest('.chat-ficha')&&matchMedia('(max-width:680px)').matches)cerrar();});
 }
 const boton=document.createElement('button');
-boton.type='button';boton.className='chat-boton';boton.setAttribute('aria-label',t('chatAbrir'));
-boton.innerHTML=`${icon('chat')}<span>${esc(t('chatAbrir'))}</span>`;
+boton.type='button';boton.className='chat-boton';boton.setAttribute('aria-label',t('chatAbrir',{n:COMPLETO}));
+boton.innerHTML=`<span class="qh-logo3d chat-logo"></span><span>${esc(t('chatAbrir',{n:COMPLETO}))}</span>`;
 boton.onclick=abrir;
 document.body.append(boton);
+logo3d(boton.querySelector('.chat-logo'));

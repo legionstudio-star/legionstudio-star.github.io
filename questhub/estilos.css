@@ -141,3 +141,107 @@ html:lang(zh) .postal h1,html:lang(ja) .postal h1,html:lang(ko) .postal h1,html:
 .mi-ubicacion svg{width:16px;height:16px}.mi-ubicacion svg path{stroke:#4a93ff}.mi-ubicacion.sin-permiso{max-width:220px;text-align:start}
 .nota-ios{color:var(--muted);margin:6px 0 4px}
 @media(max-width:680px){.mapa .leaflet-bottom.leaflet-right{margin-bottom:6px}}
+/* ===== Tema claro (html[data-tema=claro]) ===== */
+html[data-tema=claro]{color-scheme:light;--fondo:#ffffff;--superficie:#f2f4f7;--linea:#dfe3e8;--azul:#1a6fe8;--texto:#0f1419;--muted:#5b6470}
+[data-tema=claro] body{background:#fff;color:var(--texto)}
+[data-tema=claro] .barra{background:#fffffff2;border-bottom-color:#e6e9ed}
+[data-tema=claro] .barra nav a[aria-current]{color:#0f1419}
+[data-tema=claro] .redondo svg path,[data-tema=claro] .barra svg path,[data-tema=claro] .conmutador svg path{stroke:#29313b}
+[data-tema=claro] #demo{background:#e7f0ff;color:#1f4f99}
+[data-tema=claro] .primario,[data-tema=claro] .primario:hover,[data-tema=claro] .chat-boton,[data-tema=claro] .msg.yo,[data-tema=claro] .saltar-contenido{color:#fff}
+[data-tema=claro] .primario:hover,[data-tema=claro] .chat-boton:hover{background:#0f5fd1}
+[data-tema=claro] .primario svg path,[data-tema=claro] .chat-boton svg path{stroke:#fff}
+[data-tema=claro] .buscador{background:#fff;border:1px solid #dfe3e8;box-shadow:0 6px 22px #0f14191a}
+[data-tema=claro] .enlace,[data-tema=claro] .traducir,[data-tema=claro] .lectura>a:last-child,[data-tema=claro] .linea em{color:#1a5fc8}
+[data-tema=claro] .traducir svg path,[data-tema=claro] .fila-mas svg path,[data-tema=claro] .herramientas .orden svg path,[data-tema=claro] .verificado svg path,[data-tema=claro] .confianza svg path,[data-tema=claro] .enlace svg path,[data-tema=claro] .destino svg path{stroke:#1a6fe8}
+[data-tema=claro] .carril a{background:#fff;border-color:#e1e5ea}
+[data-tema=claro] .carril a:hover{background:#f5f8fc;border-color:#9ebfeb}
+[data-tema=claro] .carril svg,[data-tema=claro] .confianza svg,[data-tema=claro] .verificado,[data-tema=claro] .destino svg,[data-tema=claro] .beneficio>svg{color:#1a6fe8}
+[data-tema=claro] .carril small,[data-tema=claro] .cuenta span{color:#6a7480}
+[data-tema=claro] .portada,[data-tema=claro] .foto{background:#e9eef4}
+[data-tema=claro] .tarjeta>small,[data-tema=claro] .chat-ficha small{color:#1a5fc8}
+[data-tema=claro] .conmutador a[aria-current=true]{background:#dbe8fb;color:#0f1419}
+[data-tema=claro] .mapa{background:#e8edf2}
+[data-tema=claro] .chip,[data-tema=claro] .dato{background:#f0f3f6}
+[data-tema=claro] .beneficio{background:#eef5ff;border-color:#c5dafa}
+[data-tema=claro] .dia,[data-tema=claro] .plato{border-bottom-color:#e8ebef}
+[data-tema=claro] .dia.hoy,[data-tema=claro] .estado-hora{color:#1a5fc8!important}
+[data-tema=claro] .reserva-fija{background:#fffffff5;border-top-color:#e3e6ea}
+[data-tema=claro] dialog{background:#fff;border-color:#dfe3e8;box-shadow:0 20px 60px #0f141933}
+[data-tema=claro] dialog::backdrop{background:#0f141980}
+[data-tema=claro] .form-solicitud input:not([type=checkbox]),[data-tema=claro] .form-solicitud textarea,[data-tema=claro] dialog>input{background:#fff;border-color:#cfd5dc}
+[data-tema=claro] .error{color:#c0362c}
+[data-tema=claro] .pantalla{background:#000}
+[data-tema=claro] .abajo{background:#fffffff7;border-top-color:#e6e9ed}
+[data-tema=claro] .abajo a{color:#6a7480}
+[data-tema=claro] .abajo a[aria-current]{color:#0f1419}
+[data-tema=claro] .idiomas button,[data-tema=claro] .linea{background:#fff}
+[data-tema=claro] .idiomas button[aria-current],[data-tema=claro] .chips-cat a[aria-current]{background:#e7f0ff}
+[data-tema=claro] .linea em{background:#e7f0ff}
+[data-tema=claro] .horita.no{color:#e3e6ea}
+[data-tema=claro] .filtro.activo{background:#e5f6ec;border-color:#3aa86b;color:#17663b}
+[data-tema=claro] .aviso{color:#9a5a00}
+[data-tema=claro] .estado-hora.si b{color:#1f8a4c}
+[data-tema=claro] .estado-hora.no b{color:#c0362c}
+[data-tema=claro] .pasos-como li:before,[data-tema=claro] .como-mini li:before{background:#e7f0ff;color:#1a5fc8}
+[data-tema=claro] #pie{border-top-color:#e6e9ed}
+[data-tema=claro] #pie>small{color:#6a7480}
+[data-tema=claro] .hueso{background:linear-gradient(90deg,#eef1f4 25%,#f6f8fa 50%,#eef1f4 75%);background-size:200% 100%}
+[data-tema=claro] .chat{background:#fff;border-color:#dfe3e8;box-shadow:0 20px 60px #0f141940}
+[data-tema=claro] .chat header,[data-tema=claro] .chat-form{background:#fafbfc;border-color:#e6e9ed}
+[data-tema=claro] .msg.qh{background:#eff2f5}
+[data-tema=claro] .chat-sug button{background:#fff;border-color:#c9dbf5;color:#1a5fc8}
+[data-tema=claro] .chat-ficha{background:#fff;border-color:#e1e5ea}
+[data-tema=claro] .chat-form textarea{background:#fff;border-color:#cfd5dc}
+[data-tema=claro] .emergencia{background:#fff1f0;border-color:#f3c2bd}
+[data-tema=claro] .emergencia b{color:#b3261e}[data-tema=claro] .emergencia small{color:#7a3a35}[data-tema=claro] .emergencia svg path{stroke:#d93025}
+[data-tema=claro] .mi-ubicacion{background:#fff;color:#0f1419;border-color:#d5dae0;box-shadow:0 4px 14px #0f141926}
+[data-tema=claro] .qh-cara{filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+[data-tema=claro] .base-osm .leaflet-tile-pane{filter:none}
+/* ===== Tema oscuro rojo (generado) ===== */
+[data-tema=oscuro]{--azul:#e0453e}
+[data-tema=oscuro] :focus-visible{outline:3px solid #ff8f87}
+[data-tema=oscuro] #demo{background:#2a1517;color:#ffa29b}
+[data-tema=oscuro] .primario,[data-tema=oscuro] .primario:hover{color:#ffffff}
+[data-tema=oscuro] .primario:hover{background:#ea5f58}
+[data-tema=oscuro] .enlace{color:#ffa29b}
+[data-tema=oscuro] .carril svg{color:#ffa29b}
+[data-tema=oscuro] .carril a:hover{border-color:#a8504c}
+[data-tema=oscuro] .sustituto svg{color:#a86662}
+[data-tema=oscuro] .tarjeta>small{color:#ffa29b}
+[data-tema=oscuro] .confianza svg,[data-tema=oscuro] .verificado,[data-tema=oscuro] .destino svg{color:#ffa29b}
+[data-tema=oscuro] .conmutador a[aria-current=true]{background:#4a2225}
+[data-tema=oscuro] .marcador{background:#e0453e;color:#ffffff}
+[data-tema=oscuro] .lectura>a:last-child{color:#ffa29b}
+[data-tema=oscuro] .beneficio{background:#2a1517;border:1px solid #5a2a2d}
+[data-tema=oscuro] .beneficio>svg{color:#ffa29b}
+[data-tema=oscuro] .dia.hoy,[data-tema=oscuro] .estado-hora{color:#ffa29b!important}
+[data-tema=oscuro] .carril svg path,[data-tema=oscuro] .verificado svg path,[data-tema=oscuro] .confianza svg path,[data-tema=oscuro] .enlace svg path,[data-tema=oscuro] .destino svg path{stroke:#ffa29b}
+[data-tema=oscuro] .saltar-contenido{color:#ffffff}
+[data-tema=oscuro] .idiomas button[aria-current]{background:#2a1517}
+[data-tema=oscuro] .linea em{color:#ffa29b;background:#2a1517}
+[data-tema=oscuro] .herramientas .orden svg path{stroke:#ffa29b}
+[data-tema=oscuro] .traducir{color:#ffa29b}
+[data-tema=oscuro] .traducir svg path{stroke:#ffa29b}
+[data-tema=oscuro] .fila-mas svg path{stroke:#ffa29b}
+[data-tema=oscuro] .pasos-como li:before,[data-tema=oscuro] .como-mini li:before{background:#2a1517;color:#ffa29b}
+[data-tema=oscuro] .chat-boton{color:#ffffff}
+[data-tema=oscuro] .chat-boton svg path{stroke:#ffffff}
+[data-tema=oscuro] .chat-boton:hover{background:#ea5f58}
+[data-tema=oscuro] .chat-avatar{border:1px solid #5a2a2d}
+[data-tema=oscuro] .msg.yo{color:#ffffff}
+[data-tema=oscuro] .pensando i{background:#e0645e}
+[data-tema=oscuro] .chat-sug button{border-color:#5a2a2d;color:#ffa29b}
+[data-tema=oscuro] .chat-ficha small{color:#ffa29b}
+[data-tema=oscuro] .chips-cat a[aria-current]{background:#2a1517}
+[data-tema=oscuro] .mi-ubicacion svg path{stroke:#e0453e}
+/* ===== Logo 3D del asistente Legión Quester ===== */
+.chat-logo{width:30px;height:30px}.chat-logo .qh-aura{display:none}
+.chat-avatar{background:#05070a;overflow:hidden}
+.chat-boton{gap:10px;padding:.45rem 1.1rem .45rem .5rem;background:#05070a;color:#f4f6f8;border:1px solid var(--azul);box-shadow:0 8px 26px #0009,0 0 0 3px color-mix(in srgb,var(--azul) 22%,transparent)}
+.chat-boton .chat-logo{width:36px;height:36px}
+.chat-boton:hover,[data-tema=oscuro] .chat-boton:hover,[data-tema=claro] .chat-boton:hover{background:#10151c;border-color:var(--azul)}
+[data-tema=claro] .chat-boton,[data-tema=oscuro] .chat-boton{color:#f4f6f8}
+[data-tema=claro] .chat-boton{box-shadow:0 8px 24px #0f141933,0 0 0 3px #1a6fe833}
+@media(max-width:680px){.chat-boton{width:58px;min-height:58px;padding:0}.chat-boton .chat-logo{display:block;width:38px;height:38px}}
+[data-tema] main:focus,[data-tema] main:focus-visible{outline:0}

@@ -44,6 +44,25 @@ function elegirMoneda(){
   d.querySelectorAll('[data-moneda]').forEach(b=>b.onclick=()=>{localStorage.setItem('qh.publico.moneda',b.dataset.moneda);location.reload();});
 }
 
+// ---------- Apariencia: automática, clara u oscura (como Instagram) ----------
+const TEMAS=['auto','claro','oscuro'];
+const temaGuardado=()=>TEMAS.includes(localStorage.getItem('qh.publico.tema'))?localStorage.getItem('qh.publico.tema'):'auto';
+function aplicarTema(){
+  const t0=temaGuardado(), c=t0==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'claro':'oscuro'):t0;
+  document.documentElement.dataset.tema=c;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',c==='claro'?'#ffffff':'#080a0e');
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(temaGuardado()==='auto')aplicarTema();});
+const nombreTema=k=>t(k==='auto'?'temaAuto':k==='claro'?'temaClaro':'temaOscuro');
+function elegirTema(){
+  const d=dialogo(t('tema'),`<div class="idiomas">${TEMAS.map(k=>`<button type="button" data-tema-op="${k}" ${k===temaGuardado()?'aria-current="true"':''}><b>${esc(nombreTema(k))}</b></button>`).join('')}</div>`,'hoja');
+  d.querySelectorAll('[data-tema-op]').forEach(b=>b.onclick=()=>{
+    localStorage.setItem('qh.publico.tema',b.dataset.temaOp);aplicarTema();
+    d.querySelectorAll('[data-tema-op]').forEach(x=>x.toggleAttribute('aria-current',x===b));
+    if(location.hash==='#/mas')ruta();
+  });
+}
+
 // ---------- Marco: barra, navegación inferior, pie ----------
 const idiomaBtn=document.querySelector('#idioma');
 idiomaBtn.onclick=elegirIdioma;
@@ -71,7 +90,7 @@ function marco(page,mapa){
     <small>© ${new Date().getFullYear()} QuestHub Worldwide · ${lineasQH().map(l=>t(l.region)+' '+esc(l.visible)).join(' · ')}</small>`;
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-hablar],[data-registrar],[data-idiomas],[data-fav],[data-moneda-abrir],[data-instalar]');
+  const b=e.target.closest('[data-hablar],[data-registrar],[data-idiomas],[data-fav],[data-moneda-abrir],[data-instalar],[data-tema-abrir]');
   if(!b)return;
   if(b.dataset.fav!==undefined){
     e.preventDefault();
@@ -84,6 +103,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.idiomas!==undefined)return elegirIdioma();
   if(b.dataset.monedaAbrir!==undefined)return elegirMoneda();
   if(b.dataset.instalar!==undefined)return instalar();
+  if(b.dataset.temaAbrir!==undefined)return elegirTema();
   hablarQH(b.dataset.registrar!==undefined?'waNegocio':'waHola');
 });
 
@@ -156,7 +176,7 @@ function guardados(){
 function mas(){
   const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
   main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1><ul class="menu-mas">
-    ${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}
+    ${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}
     ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
     ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul>
     <a class="emergencia" href="tel:123">${icon('ayuda')}<span><b>${t('emergencia')}</b><small>${t('emergenciaTexto')}</small></span></a></section>`;

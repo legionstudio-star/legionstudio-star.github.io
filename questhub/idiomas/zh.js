@@ -1,6 +1,7 @@
 export default {ui:{
+chatAbrir:"问问 {n}",chatHola:"你好，我是 {n}，你的 QuestHub 向导。我可以帮你在哥伦比亚找吃饭、住宿、游玩和出行的地方。你想去哪儿？",chatPensando:"{n} 正在输入…",tema:"外观",temaAuto:"自动（跟随手机）",temaClaro:"浅色",temaOscuro:"深色",chatSub:"QuestHub 旅行助手",
 moneda:"货币",monedaAuto:"自动",recientes:"最近浏览",instalar:"安装应用",instalarIOS:"iPhone：点击“分享”，再选“添加到主屏幕”。",miUbicacion:"我的位置",waze:"用 Waze 打开",emergencia:"哥伦比亚紧急电话：123",emergenciaTexto:"警察、救护车和消防，任何手机均可免费拨打。",instalada:"已安装",
-chatAbrir:"问问 QH",chatTitulo:"QH 助手",chatHola:"你好，我是 QH。我可以帮你在哥伦比亚找吃饭、住宿、游玩和出行的地方。你想去哪儿？",chatEscribe:"输入你的问题…",chatEnviar:"发送",chatSug1:"附近哪里好吃？",chatSug2:"周末行程推荐",chatSug3:"怎么预订？",chatPensando:"QH 正在输入…",chatLimite:"提问太频繁了，请稍等几分钟。",chatError:"暂时无法回答，请重试或联系顾问。",chatNota:"回答由 AI 生成，请向 QH 顾问确认细节。",chatNuevo:"新对话",
+chatTitulo:"QH 助手",chatEscribe:"输入你的问题…",chatEnviar:"发送",chatSug1:"附近哪里好吃？",chatSug2:"周末行程推荐",chatSug3:"怎么预订？",chatLimite:"提问太频繁了，请稍等几分钟。",chatError:"暂时无法回答，请重试或联系顾问。",chatNota:"回答由 AI 生成，请向 QH 顾问确认细节。",chatNuevo:"新对话",
 inicio:'首页',explorar:'探索',guardados:'收藏',mas:'更多',idioma:'语言',elegirIdioma:'选择语言',demo:'演示模式',
 titulo:'走近哥伦比亚。',buscar:'搜索',pregunta:'您想在哥伦比亚找什么？',ciudad:'城市',ciudades:'所有城市',categoria:'类别',categorias:'类别',
 todas:'所有类别',verTodo:'查看全部',destacados:'精选推荐',nuevos:'最新加入',verificados:'商家均经 QH 实地走访与核实',atencion:'用您的语言为您服务',

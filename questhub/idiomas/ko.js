@@ -1,6 +1,7 @@
 export default {ui:{
+chatAbrir:"{n}에게 물어보기",chatHola:"안녕하세요, QuestHub 가이드 {n}예요. 콜롬비아에서 먹고, 자고, 둘러보고, 이동할 곳을 찾도록 도와드릴게요. 무엇을 찾으세요?",chatPensando:"{n}가 입력 중…",tema:"화면 모드",temaAuto:"자동 (휴대폰 설정)",temaClaro:"라이트",temaOscuro:"다크",chatSub:"QuestHub 여행 어시스턴트",
 moneda:"통화",monedaAuto:"자동",recientes:"최근 본 장소",instalar:"앱 설치",instalarIOS:"iPhone: 공유를 누른 뒤 '홈 화면에 추가'를 선택하세요.",miUbicacion:"내 위치",waze:"Waze로 열기",emergencia:"콜롬비아 긴급전화: 123",emergenciaTexto:"경찰, 구급차, 소방. 모든 휴대폰에서 무료.",instalada:"설치됨",
-chatAbrir:"QH에게 물어보기",chatTitulo:"QH 어시스턴트",chatHola:"안녕하세요, QH예요. 콜롬비아에서 먹고, 자고, 둘러보고, 이동할 곳을 찾도록 도와드릴게요. 무엇을 찾으세요?",chatEscribe:"질문을 입력하세요…",chatEnviar:"보내기",chatSug1:"근처 맛집은 어디인가요?",chatSug2:"주말 여행 계획",chatSug3:"예약은 어떻게 하나요?",chatPensando:"QH가 입력 중…",chatLimite:"질문이 너무 많아요. 몇 분 후에 다시 시도하세요.",chatError:"지금은 답변할 수 없어요. 다시 시도하거나 상담원과 이야기하세요.",chatNota:"AI가 생성한 답변입니다. 자세한 내용은 QH 상담원에게 확인하세요.",chatNuevo:"새 대화",
+chatTitulo:"QH 어시스턴트",chatEscribe:"질문을 입력하세요…",chatEnviar:"보내기",chatSug1:"근처 맛집은 어디인가요?",chatSug2:"주말 여행 계획",chatSug3:"예약은 어떻게 하나요?",chatLimite:"질문이 너무 많아요. 몇 분 후에 다시 시도하세요.",chatError:"지금은 답변할 수 없어요. 다시 시도하거나 상담원과 이야기하세요.",chatNota:"AI가 생성한 답변입니다. 자세한 내용은 QH 상담원에게 확인하세요.",chatNuevo:"새 대화",
 inicio:'홈',explorar:'둘러보기',guardados:'저장됨',mas:'더보기',idioma:'언어',elegirIdioma:'언어 선택',demo:'데모 모드',
 titulo:'가까이서 만나는 콜롬비아.',buscar:'검색',pregunta:'콜롬비아에서 무엇을 찾으세요?',ciudad:'도시',ciudades:'모든 도시',categoria:'카테고리',categorias:'카테고리',
 todas:'모든 카테고리',verTodo:'전체 보기',destacados:'추천',nuevos:'신규',verificados:'QH가 직접 방문해 확인한 업체',atencion:'내 언어로 안내',
