@@ -12,7 +12,7 @@ UM.qr = (texto, tam = 160) => `https://api.qrserver.com/v1/create-qr-code/?size=
 UM.cargarCitofonia = () => UM._citoCarga || (UM._citoCarga = new Promise((ok, mal) => {
   const s1 = document.createElement('script');
   s1.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-  s1.onload = () => { const s2 = document.createElement('script'); s2.src = 'umbral.js?v=4'; s2.onload = ok; s2.onerror = mal; document.head.appendChild(s2); };
+  s1.onload = () => { const s2 = document.createElement('script'); s2.src = 'umbral.js?v=5'; s2.onload = ok; s2.onerror = mal; document.head.appendChild(s2); };
   s1.onerror = mal;
   document.head.appendChild(s1);
 }));

@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="icono-app-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="umbral.css?v=4">
+<link rel="stylesheet" href="umbral.css?v=5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="umbral.js?v=4"></script>
+<script src="umbral.js?v=5"></script>
 </head>
 <body class="residente">
 
@@ -91,12 +91,35 @@ function entrar(id) {
   $('miApto').textContent = id.replace('T', 'Torre ').replace('-', ' · Apto ');
   ver('vEspera'); pintarHist();
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
-  sig = umbralCanal(id, {
-    onReady() { $('conexPunto').classList.add('on'); $('conexTxt').textContent = 'Listo para recibir llamadas'; },
-    onEstado(st) { if (st !== 'SUBSCRIBED') { $('conexPunto').classList.remove('on'); $('conexTxt').textContent = 'Reconectando…'; } },
+  conectar();
+  pantallaEncendida();
+}
+// Conexión con reconexión automática (el celular se bloquea, cambia de wifi a datos, etc.)
+let enLinea = false;
+function conectar() {
+  if (sig) { try { sig.canal.unsubscribe(); } catch (e) {} }
+  enLinea = false;
+  sig = umbralCanal(miApto, {
+    onReady() { enLinea = true; $('conexPunto').classList.add('on'); $('conexTxt').textContent = 'Listo para recibir llamadas'; },
+    onEstado(st) { if (st !== 'SUBSCRIBED') { enLinea = false; $('conexPunto').classList.remove('on'); $('conexTxt').textContent = 'Reconectando…'; } },
     onSig: manejar,
   });
 }
+function revisarConexion() {
+  if (!miApto || llamada) return;
+  const st = sig && sig.canal && sig.canal.state;
+  if (!enLinea || (st && st !== 'joined')) conectar();
+}
+setInterval(revisarConexion, 20000);
+window.addEventListener('online', () => setTimeout(revisarConexion, 1000));
+// Pantalla encendida mientras la app está abierta (Android Chrome y iPhone con iOS 16.4 o superior)
+let bloqueoPantalla = null;
+async function pantallaEncendida() {
+  try { if ('wakeLock' in navigator && !bloqueoPantalla) { bloqueoPantalla = await navigator.wakeLock.request('screen'); bloqueoPantalla.addEventListener('release', () => { bloqueoPantalla = null; }); } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && miApto) { pantallaEncendida(); revisarConexion(); }
+});
 $('btnEntrar').onclick = () => { timbre.desbloquear(); entrar($('selApto').value); };
 $('btnSalir').onclick = () => { localStorage.removeItem('umbral_apto'); location.reload(); };
 

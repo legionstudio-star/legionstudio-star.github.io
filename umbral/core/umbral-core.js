@@ -3,6 +3,7 @@
 // que habría que cambiar para pasar a Supabase.
 
 const UM = {};
+window.UM = UM; // visible para la citofonía embebida (misma página)
 
 UM.SIMBOLO = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="s-marco" d="M12 83V23L28 8H85V22H34L27 29V78Z"/><path class="s-hoja" d="M44 42L85 28V78L44 94Z"/></svg>';
 

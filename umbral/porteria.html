@@ -7,9 +7,9 @@
 <title>UMBRAL · Portería</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="umbral.css?v=4">
+<link rel="stylesheet" href="umbral.css?v=5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="umbral.js?v=4"></script>
+<script src="umbral.js?v=5"></script>
 </head>
 <body class="porteria">
 <header class="barra">
@@ -62,7 +62,7 @@ const $ = (id) => document.getElementById(id);
 $('conj').textContent = UMBRAL.CONJUNTO_NOMBRE;
 const ID = 'porteria';
 let torre = 1, sel = null, enLinea = new Set(), actual = null;
-const minuta = JSON.parse(localStorage.getItem('umbral_minuta') || '[]');
+const minuta = JSON.parse(localStorage.getItem('umbral_' + UMBRAL.CONJUNTO + '_citominuta') || '[]');
 
 const sig = umbralCanal(ID, {
   onReady() { $('conexPunto').classList.add('on'); $('conexTxt').textContent = 'En línea'; },
@@ -93,8 +93,17 @@ function registrar(res, cls) {
   if (!actual || actual.registrado) return;
   actual.registrado = true;
   minuta.unshift({ t: Date.now(), apto: actual.apto, vis: actual.vis, motivo: actual.motivo, res, cls });
-  localStorage.setItem('umbral_minuta', JSON.stringify(minuta.slice(0, 300)));
+  localStorage.setItem('umbral_' + UMBRAL.CONJUNTO + '_citominuta', JSON.stringify(minuta.slice(0, 300)));
   pintarMinuta();
+  // Dentro de UMBRAL: el ingreso autorizado queda en Visitantes y todo en la bitácora
+  try {
+    const P = window.parent !== window && window.parent.UM;
+    if (P && P.DB) {
+      if (cls === 'verde') P.DB.add('visitantes', { nombre: actual.vis || 'Visitante', documento: '', unidad: actual.apto, motivo: actual.motivo,
+        placa: '', autoriza: 'Residente por citofonía', entrada: Date.now(), salida: null, operador: (P.usuario || {}).nombre || 'Portería', origen: 'citofonia' });
+      P.log && P.log('Citofonía', `${actual.apto} · ${actual.vis || 'Visitante'} · ${res}`);
+    }
+  } catch (e) {}
 }
 const estado = (txt) => $('estadoLlamada').textContent = txt;
 
