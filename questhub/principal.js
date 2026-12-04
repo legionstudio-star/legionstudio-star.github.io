@@ -268,4 +268,5 @@ window.addEventListener('online',()=>{if(sinConexion)ruta();});
 iniciarCuenta();
 ruta();
 import('./chat.js').catch(()=>{});
+import('./vida.js').catch(()=>{});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});

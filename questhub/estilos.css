@@ -318,3 +318,29 @@ html[data-tema=claro]{color-scheme:light;--fondo:#ffffff;--superficie:#f2f4f7;--
 .tipos-inicio svg{width:30px;height:30px;color:var(--azul)}.tipos-inicio b{font-size:1rem}.tipos-inicio small{font-size:.8rem;line-height:1.35;opacity:.72}
 @media (max-width:820px){.tipos-inicio{grid-template-columns:1fr 1fr}}
 @media (max-width:370px){.tipos-inicio small{display:none}}
+
+/* ---------- Vida (vida.js): aparición, inclinación, parallax, rebote ---------- */
+.aparece{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .6s cubic-bezier(.2,.7,.2,1) var(--retraso,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--retraso,0ms)}
+.aparece.visto{opacity:1;transform:none}
+.postal{background-position:50% var(--px,43%);background-size:cover}
+.postal h1{animation:titular .9s cubic-bezier(.2,.7,.2,1) both}
+.postal .buscador{animation:titular .9s .15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes titular{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.tarjeta-caja,.tipos-inicio a{transform-style:preserve-3d;will-change:transform}
+.tarjeta-caja.inclinada,.tipos-inicio a.inclinada{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);transition:transform .08s linear}
+.tarjeta-caja.visto:not(.inclinada),.tipos-inicio a.visto:not(.inclinada){transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.tipos-inicio a{position:relative;overflow:hidden}
+.tipos-inicio a.inclinada::before,.tarjeta-caja.inclinada .tarjeta::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--bx) var(--by),color-mix(in srgb,var(--azul) 22%,transparent),transparent 55%);z-index:1}
+.tarjeta{position:relative}
+.tipos-inicio a svg path{stroke-dasharray:120;stroke-dashoffset:120}
+.tipos-inicio a.visto svg path,.tipos-inicio a:not(.aparece) svg path{animation:trazo 1.2s calc(var(--retraso,0ms) + .2s) ease forwards}
+@keyframes trazo{to{stroke-dashoffset:0}}
+.tipos-inicio a:active{transform:scale(.97)}
+.corazon.pop svg,.corazon-ficha.pop svg{animation:latido .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes latido{0%{transform:scale(1)}35%{transform:scale(1.45)}65%{transform:scale(.9)}100%{transform:scale(1)}}
+.primario,.boton{position:relative;overflow:hidden}
+.onda{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:currentColor;opacity:.28;pointer-events:none;animation:onda .65s ease-out forwards}
+@keyframes onda{to{transform:scale(28);opacity:0}}
+.carril > a{transition:transform .25s cubic-bezier(.3,1.5,.5,1),border-color .2s}
+.carril > a:hover{transform:translateY(-3px)}.carril > a:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){.aparece{opacity:1;transform:none}.postal h1,.postal .buscador{animation:none}.tipos-inicio a svg path{stroke-dasharray:none;stroke-dashoffset:0;animation:none}}
