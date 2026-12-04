@@ -250,7 +250,7 @@ html[data-tema=claro]{color-scheme:light;--fondo:#ffffff;--superficie:#f2f4f7;--
 .barra nav~.cuenta-btn{margin-inline-start:0}
 .cuenta-btn svg{width:18px;height:18px}.cuenta-btn.con-sesion{padding:0;width:40px;height:40px;justify-content:center;border-color:var(--azul)}
 .cuenta-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.cuenta-btn .iniciales,.perfil-cab .iniciales{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;font-size:.8rem}
+.cuenta-btn .iniciales,.perfil-cab .iniciales,.cara-actual .iniciales{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;font-size:.8rem}
 .cuenta-btn[aria-current]{border-color:var(--azul)}
 .cuenta-entrar{max-width:440px;margin:clamp(24px,5vw,60px) auto;text-align:center;display:grid;gap:14px}
 .cuenta-entrar h1{font-size:clamp(30px,5vw,44px)}.cuenta-entrar>p{color:var(--muted)}
@@ -344,6 +344,23 @@ html[data-tema=claro]{color-scheme:light;--fondo:#ffffff;--superficie:#f2f4f7;--
 .carril > a{transition:transform .25s cubic-bezier(.3,1.5,.5,1),border-color .2s}
 .carril > a:hover{transform:translateY(-3px)}.carril > a:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){.aparece{opacity:1;transform:none}.postal h1,.postal .buscador{animation:none}.tipos-inicio a svg path{stroke-dasharray:none;stroke-dashoffset:0;animation:none}}
+
+/* ---------- Foto de perfil y avatares ---------- */
+.cara{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;object-fit:cover}.cara .avatar-svg,.avatares .avatar-svg{display:block;width:100%;height:100%}
+.cuenta-btn .cara{width:100%;height:100%}
+.cambiar-cara{position:relative;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--azul);background:none;flex:none}
+.cambiar-cara>.iniciales{font-size:1.4rem}
+.cambiar-cara .lapiz{position:absolute;inset-inline-end:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--azul);color:#fff;border:2px solid var(--fondo)}.cambiar-cara .lapiz svg{width:15px;height:15px}
+.cambiar-cara:hover{transform:scale(1.04)}.cambiar-cara{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.elegir-cara{display:grid;gap:14px;padding-bottom:6px}.cara-actual{width:96px;height:96px;margin:4px auto 0}.cara-actual .iniciales{font-size:1.8rem}
+.elegir-cara .acciones-perfil{justify-content:center;margin:0}.subir-foto{cursor:pointer}
+.elegir-cara h3{font-size:1.05rem;margin-top:4px}
+.avatares{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.avatares button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid transparent;background:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1),border-color .2s}
+.avatares button:hover{transform:scale(1.08) rotate(-3deg)}.avatares button[aria-current]{border-color:var(--azul);box-shadow:0 0 0 3px color-mix(in srgb,var(--azul) 30%,transparent)}
+.avatares button .avatar-svg{border-radius:50%}
+.dialogo-cara.guardando{pointer-events:none}.dialogo-cara.guardando .elegir-cara{opacity:.6}
+@media (min-width:560px){.avatares{grid-template-columns:repeat(6,1fr)}}
 
 /* ---------- Transición entre pantallas y pulso del chat ---------- */
 .barra{view-transition-name:barra}#abajo{view-transition-name:abajo}.chat-boton{view-transition-name:chat}

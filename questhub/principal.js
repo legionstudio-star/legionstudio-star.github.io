@@ -4,7 +4,7 @@ import {demo,resumen,listar,leer,quester,sinConexion} from './datos.js';
 import {esc,icon,tarjeta,vacio,enlaceExplorar,dialogo,vistos,MONEDAS,moneda} from './interfaz.js';
 import {mostrarMapa,limpiarMapa,posicion} from './mapa.js';
 import {dibujarFicha} from './ficha.js';
-import {iniciar as iniciarCuenta,paginaCuenta,usuario,datosPerfil} from './cuenta.js';
+import {iniciar as iniciarCuenta,paginaCuenta,usuario,datosPerfil,caraPerfil} from './cuenta.js';
 import {favoritos,alternarFavorito,visita,lineasQH,enlaceWA,abiertoAhora,pedirUbicacion,posicionActual,km,recientes as vistosAntes} from './extras.js';
 const main=document.querySelector('#contenido');
 let turno=0, anterior='#/explorar', controlador;
@@ -83,8 +83,7 @@ function pintarCuentaBtn(page){
   const b=document.querySelector('#cuentaBtn'),p=datosPerfil(),u=usuario();
   if(page)b.toggleAttribute('aria-current',page==='cuenta');
   b.setAttribute('aria-label',t(u?'cuenta':'entrar'));
-  const ini=(p?.nombre||u?.email||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
-  b.innerHTML=u?(p?.foto?`<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`:`<span class="iniciales">${esc(ini||'QH')}</span>`):icon('usuario')+`<span class="entrar-txt">${t('entrar')}</span>`;
+  b.innerHTML=u?caraPerfil(p):icon('usuario')+`<span class="entrar-txt">${t('entrar')}</span>`;
   b.classList.toggle('con-sesion',!!u);
 }
 addEventListener('qh:cuenta',()=>{pintarCuentaBtn();if(location.hash.startsWith('#/cuenta')||location.hash==='#/mas'||location.hash==='#/guardados')ruta();});

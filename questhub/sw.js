@@ -1,7 +1,7 @@
-const VERSION='qh-publica-v13';
+const VERSION='qh-publica-v14';
 const raiz=new URL('./',self.location.href);
 const registro=new URL(raiz.pathname.endsWith('/app/')?'../registro/':'./registro/',raiz);
-const propios=['index.html','estilos.css','principal.js','config.js','idiomas.js','interfaz.js','mapa.js','ficha.js','datos.js','solicitud.js','extras.js','chat.js','cuenta.js','vida.js','apertura.js','manifest.webmanifest','assets/og.jpg',...['es','en','fr','pt','de','it','nl','zh','ja','ko','ru','ar'].map(c=>'idiomas/'+c+'.js'),'assets/cartagena.webp','assets/qh-192.png','assets/qh-512.png'];
+const propios=['index.html','estilos.css','principal.js','config.js','idiomas.js','interfaz.js','mapa.js','ficha.js','datos.js','solicitud.js','extras.js','chat.js','cuenta.js','vida.js','apertura.js','avatares.js','manifest.webmanifest','assets/og.jpg',...['es','en','fr','pt','de','it','nl','zh','ja','ko','ru','ar'].map(c=>'idiomas/'+c+'.js'),'assets/cartagena.webp','assets/qh-192.png','assets/qh-512.png'];
 const comunes=['config.js','campos.js','ui.js','assets/leaflet.js','assets/leaflet.css','assets/clash-600.woff2','assets/general-sans-400.woff2','assets/general-sans-600.woff2','assets/marca/qh-intro.js','assets/marca/qh-intro.css','assets/marca/qh-letras-mini.webp','assets/marca/qh-casco-mini.webp','assets/marca/qh-logo-completo.webp','assets/marca/favicon.png'];
 const estaticos=new Set([...propios.map(f=>new URL(f,raiz).href),...comunes.map(f=>new URL(f,registro).href)]);
 self.addEventListener('install',e=>e.waitUntil((async()=>{

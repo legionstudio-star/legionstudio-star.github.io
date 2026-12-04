@@ -5,6 +5,7 @@ import {idioma,t,cat,CATEGORIAS,locale} from './idiomas.js';
 import {demo,quester} from './datos.js';
 import {esc,icon,dialogo} from './interfaz.js';
 import {favoritos,reemplazarFavoritos} from './extras.js';
+import {AVATARES,avatarSVG,esAvatar} from './avatares.js';
 const {URL_API,LLAVE_PUBLICA} = await import(new URL('config.js', REGISTRO));
 const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
 const REF=new URL(URL_API).hostname.split('.')[0];
@@ -28,6 +29,52 @@ async function conectar(){
   return cliente;
 }
 const avisar=()=>dispatchEvent(new CustomEvent('qh:cuenta'));
+
+// ---------- Foto de perfil o avatar ----------
+// Se guardan en los datos de la cuenta (user_metadata): qh_avatar = id del avatar, qh_foto = foto propia reducida a 128 px.
+const metaCuenta=()=>sesion?.user?.user_metadata||{};
+const inicialesDe=p=>(p?.nombre||sesion?.user?.email||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'QH';
+export function caraPerfil(p=perfil){
+  const m=metaCuenta();
+  if(typeof m.qh_foto==='string'&&/^data:image\/(webp|jpeg|png);base64,/.test(m.qh_foto))return `<img class="cara" src="${esc(m.qh_foto)}" alt="">`;
+  if(esAvatar(m.qh_avatar))return `<span class="cara">${avatarSVG(m.qh_avatar)}</span>`;
+  if(p?.foto)return `<img class="cara" src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`;
+  return `<span class="iniciales">${esc(inicialesDe(p))}</span>`;
+}
+async function guardarCara(datos){
+  const {data,error}=await cliente.auth.updateUser({data:datos});if(error)throw error;
+  if(data?.user&&sesion)sesion={...sesion,user:data.user};
+  avisar();
+}
+// Recorta al centro y reduce a 128x128 para que pese poco (unos 4-8 KB).
+async function reducirFoto(archivo){
+  if(!archivo.type.startsWith('image/'))throw new Error('FOTO');
+  const img=await createImageBitmap(archivo).catch(()=>{throw new Error('FOTO');});
+  const lado=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=128;
+  cv.getContext('2d').drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,128,128);
+  for(const q of [.8,.65,.5]){
+    let url=cv.toDataURL('image/webp',q);if(!url.startsWith('data:image/webp'))url=cv.toDataURL('image/jpeg',q);
+    if(url.length<12000)return url;
+  }
+  throw new Error('FOTO');
+}
+function elegirCara(){
+  const m=metaCuenta(),actual=m.qh_foto?'foto':m.qh_avatar||'';
+  const d=dialogo(t('fotoPerfil'),`<div class="elegir-cara">
+    <div class="cara-actual">${caraPerfil()}</div>
+    <div class="acciones-perfil"><label class="boton primario subir-foto">${icon('camara')}${t('subirFoto')}<input type="file" accept="image/*" hidden></label>
+      ${actual?`<button type="button" class="boton" data-quitar>${icon('quitar')}${t('quitarFoto')}</button>`:''}</div>
+    <h3>${t('elegirAvatar')}</h3>
+    <div class="avatares">${AVATARES.map((a,i)=>`<button type="button" data-avatar="${a.id}" aria-label="${esc(t('avatar'))} ${i+1}" ${actual===a.id?'aria-current="true"':''}>${avatarSVG(a.id)}</button>`).join('')}</div>
+    <p class="error" hidden role="alert"></p></div>`,'hoja dialogo-cara');
+  const err=d.querySelector('.error');
+  const hacer=async(fn)=>{err.hidden=true;d.classList.add('guardando');
+    try{await fn();d.close();}catch(e){console.warn('[qh] foto',e);err.textContent=t(e.message==='FOTO'?'errFoto':'errorCuenta');err.hidden=false;}
+    finally{d.classList.remove('guardando');}};
+  d.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>hacer(()=>guardarCara({qh_avatar:b.dataset.avatar,qh_foto:null})));
+  d.querySelector('input[type=file]').onchange=e=>{const f=e.target.files?.[0];if(f)hacer(async()=>guardarCara({qh_foto:await reducirFoto(f),qh_avatar:null}));};
+  d.querySelector('[data-quitar]')?.addEventListener('click',()=>hacer(()=>guardarCara({qh_foto:null,qh_avatar:null})));
+}
 
 // Al abrir la app solo se carga la librería si ya hay sesión o si se vuelve de Google/Facebook.
 export async function iniciar(){
@@ -240,9 +287,8 @@ function formPerfil(main,p,editar=false){
 
 const fecha=d=>d?new Intl.DateTimeFormat(locale,{day:'numeric',month:'long',year:'numeric'}).format(new Date(d)):'';
 function pantallaPerfil(main,p){
-  const iniciales=(p.nombre||p.email||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
   main.innerHTML=`<section class="cuenta-perfil lectura">
-    <div class="perfil-cab">${p.foto?`<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer">`:`<span class="iniciales">${esc(iniciales)}</span>`}
+    <div class="perfil-cab"><button type="button" class="cambiar-cara" data-cara aria-label="${esc(t('cambiarFoto'))}">${caraPerfil(p)}<span class="lapiz">${icon('camara')}</span></button>
       <div><h1>${esc(p.nombre||t('cuenta'))}</h1><p>${esc(p.numero)} · ${t('miembroDesde',{f:fecha(p.creado)})}</p></div></div>
     ${p.tipos?.length?`<ul class="chips-tipo">${p.tipos.map(k=>`<li>${icon('t_'+k)}${t('t_'+k)}</li>`).join('')}</ul>`:''}
     <dl class="datos-perfil">
@@ -259,6 +305,7 @@ function pantallaPerfil(main,p){
     ${p.solicitudes?.length?`<ul class="mis-solicitudes">${p.solicitudes.map(s=>`<li><a href="#/n/${esc(s.codigo)}"><b>${esc(s.negocio)}</b><small>#${esc(s.numero)} · ${fecha(s.creado)}${s.fecha?' · '+t('fecha')+': '+fecha(s.fecha):''}</small></a><span class="estado-sol ${esc(s.estado)}">${t('est_'+s.estado)}</span></li>`).join('')}</ul>`:`<p class="vacio-mini">${t('sinSolicitudes')}</p>`}
     <div class="acciones-perfil fin"><button type="button" data-salir>${icon('salir')}${t('cerrarSesion')}</button><button type="button" class="texto peligro" data-borrar>${t('borrarCuenta')}</button></div>
   </section>`;
+  main.querySelector('[data-cara]').onclick=elegirCara;
   main.querySelector('[data-salir]').onclick=async()=>{await cliente.auth.signOut();sesion=null;perfil=null;dispatchEvent(new HashChangeEvent('hashchange'));};
   main.querySelector('[data-borrar]').onclick=()=>{
     const d=dialogo(t('borrarCuenta'),`<p>${t('borrarConfirma')}</p><div class="acciones-perfil"><button type="button" class="peligro-lleno" data-si>${t('siBorrar')}</button><button type="button" data-no>${t('cerrar')}</button></div>`,'hoja');
