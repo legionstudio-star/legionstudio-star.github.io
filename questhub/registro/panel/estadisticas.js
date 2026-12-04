@@ -43,12 +43,28 @@ function iniciar(){
   <div class="stats cifras" id="cifras"></div>
   <h2 class="sub">Por negocio</h2><div id="negocios"></div>
   <h2 class="sub">Idioma de los visitantes</h2><div id="idiomas"></div>
-  <h2 class="sub">Por quester</h2><div id="questers"></div></section>`,agente,true);
+  <h2 class="sub">Por quester</h2><div id="questers"></div>
+  ${agente.rol==='admin'?`<article class="peticion" id="ia"><h2>Asistente de la app (IA)</h2>
+    <p>El chat "Pregúntale a QH" usa primero Gemini (gratis y muy bueno en idiomas) y, si se llena o falla, Groq (la misma IA de ARGOS). Basta con una de las dos.</p>
+    <p id="ia-estado">Consultando…</p>
+    <form id="ia-form" autocomplete="off"><label>Clave de Gemini <small>(aistudio.google.com, botón "Get API key")</small><input type="password" name="gemini" autocomplete="new-password" placeholder="Pégala aquí para cambiarla"></label>
+    <label>Clave de Groq <small>(la misma de OLIMPO / ARGOS)</small><input type="password" name="groq" autocomplete="new-password" placeholder="Pégala aquí para cambiarla"></label>
+    <button type="submit" class="primary">Guardar claves</button></form><p><small>Las claves quedan guardadas en privado y nunca se vuelven a mostrar.</small></p></article>`:''}</section>`,agente,true);
   document.querySelector('#pestanas').append(pestanas('Estadísticas'));
   document.querySelector('#copiar').onclick=e=>copiar(enlace,e.currentTarget);
   document.querySelector('#dias').onchange=e=>{dias=Number(e.target.value);cargar();};
   document.querySelector('#actualizar').onclick=cargar;
   document.querySelector('[data-act="salir"]').onclick=async()=>{try{await llamada('qh_salir');}finally{cerrarSesion();}};
   cargar();
+  if(agente.rol==='admin'){
+    const pintarIA=r=>{document.querySelector('#ia-estado').innerHTML=`Gemini: <b>${r.gemini?'conectada':'sin clave'}</b> · Groq: <b>${r.groq?'conectada':'sin clave'}</b> · Mensajes en 24 h: <b>${r.mensajes_hoy||0}</b>`+(Object.keys(r.por_proveedor||{}).length?` · Último mes: ${Object.entries(r.por_proveedor).map(([k,v])=>esc(k)+' '+v).join(', ')}`:'');};
+    llamada('qh_ia_claves',{p_groq:null,p_gemini:null}).then(pintarIA).catch(()=>{document.querySelector('#ia-estado').textContent='No se pudo consultar el estado.';});
+    document.querySelector('#ia-form').onsubmit=async e=>{
+      e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+      try{const r=await llamada('qh_ia_claves',{p_groq:f.elements.groq.value.trim()||null,p_gemini:f.elements.gemini.value.trim()||null});f.reset();pintarIA(r);}
+      catch{document.querySelector('#ia-estado').textContent='No se pudieron guardar. Revisa la conexión.';}
+      finally{b.disabled=false;}
+    };
+  }
 }
 iniciar();

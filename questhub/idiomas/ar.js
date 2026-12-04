@@ -1,4 +1,6 @@
 export default {ui:{
+moneda:"العملة",monedaAuto:"تلقائي",recientes:"شوهدت مؤخرًا",instalar:"تثبيت التطبيق",instalarIOS:"على iPhone: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».",miUbicacion:"موقعي",waze:"فتح في Waze",emergencia:"الطوارئ في كولومبيا: 123",emergenciaTexto:"الشرطة والإسعاف والإطفاء. مجانًا من أي هاتف.",instalada:"تم تثبيت التطبيق",
+chatAbrir:"اسأل QH",chatTitulo:"مساعد QH",chatHola:"مرحبًا، أنا QH. أساعدك في العثور على أماكن للأكل والإقامة والتنزه والتنقل في كولومبيا. بماذا تفكر؟",chatEscribe:"اكتب سؤالك…",chatEnviar:"إرسال",chatSug1:"أين آكل جيدًا بالقرب مني؟",chatSug2:"خطة لعطلة نهاية الأسبوع",chatSug3:"كيف أحجز؟",chatPensando:"QH يكتب…",chatLimite:"أسئلة كثيرة متتالية. انتظر بضع دقائق.",chatError:"تعذّر الرد الآن. حاول مرة أخرى أو تحدّث مع مستشار.",chatNota:"إجابات مولّدة بالذكاء الاصطناعي. أكّد التفاصيل مع مستشار QH.",chatNuevo:"محادثة جديدة",
 inicio:'الرئيسية',explorar:'استكشف',guardados:'المحفوظات',mas:'المزيد',idioma:'اللغة',elegirIdioma:'اختر لغتك',demo:'وضع العرض التجريبي',
 titulo:'كولومبيا عن قرب.',buscar:'بحث',pregunta:'عمّ تبحث في كولومبيا؟',ciudad:'المدينة',ciudades:'كل المدن',categoria:'الفئة',categorias:'الفئات',
 todas:'كل الفئات',verTodo:'عرض الكل',destacados:'مختارات',nuevos:'الأحدث',verificados:'منشآت زارها فريق QH وتحقق منها',atencion:'خدمة بلغتك',

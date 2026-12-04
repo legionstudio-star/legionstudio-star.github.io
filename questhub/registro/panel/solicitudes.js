@@ -44,7 +44,9 @@ function tarjeta(r){
 }
 function pintar(){
   const filtro=document.querySelector('#filtro-estado').value, lista=filas.filter(r=>!filtro||r.estado===filtro);
-  document.querySelector('#nuevas').textContent=String(filas.filter(r=>r.estado==='nueva').length);
+  const nuevas=filas.filter(r=>r.estado==='nueva').length;
+  document.querySelector('#nuevas').textContent=String(nuevas);
+  document.title=(nuevas?'('+nuevas+') ':'')+'Solicitudes · QuestHub App';
   document.querySelector('#lista-solicitudes').innerHTML=lista.map(tarjeta).join('')||'<p class="vacio">No hay solicitudes con este estado.</p>';
 }
 async function cargar(){
@@ -77,6 +79,9 @@ async function iniciar(){
     }catch{aviso.textContent='No se pudo guardar el cambio. Intenta de nuevo.';b.disabled=false;}
   };
   await cargar();
+  // Se actualiza sola cada minuto mientras la pestaña está a la vista (sin pisar lo que se está escribiendo).
+  setInterval(()=>{if(document.visibilityState==='visible'&&!document.activeElement?.closest('#lista-solicitudes form'))cargar();},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar();});
 }
 iniciar();
 

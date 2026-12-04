@@ -15,3 +15,4 @@
 .barras{display:grid;gap:8px}.barra-fila{display:grid;grid-template-columns:minmax(90px,160px) 1fr 44px;align-items:center;gap:10px}.barra-pista{height:12px;background:#1b222b;border-radius:6px;overflow:hidden}.barra-pista i{display:block;height:100%;background:#4a93ff;border-radius:6px}.barra-fila b{text-align:right}
 .cifras>div{background:var(--panel);padding:14px 16px;border-radius:10px}
 .peticion dl>div{display:block!important;border:0;padding:0}.peticion dd{font-weight:600;overflow-wrap:anywhere}
+.peticion form#ia-form{display:grid;gap:12px}

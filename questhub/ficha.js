@@ -1,6 +1,6 @@
 import {idioma,t,cat,OFERTA,etiquetaOferta,valor,locale} from './idiomas.js';
 import {esc,icon,imagen,dinero,rango,urlSegura,dialogo,vistos} from './interfaz.js';
-import {estadoHorario,tramos,nombreDia,ahoraColombia,formatoHora,esFavorito,alternarFavorito,visita,enlaceWA} from './extras.js';
+import {estadoHorario,tramos,nombreDia,ahoraColombia,formatoHora,esFavorito,alternarFavorito,visita,enlaceWA,verReciente} from './extras.js';
 import {URL_PUBLICA} from './config.js';
 import {quester,demo} from './datos.js';
 import {posicion,mostrarMapa} from './mapa.js';
@@ -76,7 +76,7 @@ export function dibujarFicha(el,f,volver){
   ${seccion(t('oferta'),datos&&`<div class="chips">${datos}</div>`)}${catalogo(f,botonFoto)}
   ${pagos.beneficio?`<aside class="beneficio">${icon('ticket')}<div><h2>${t('beneficio')}</h2><p>${esc(pagos.beneficio)}</p></div></aside>`:''}
   ${seccion(t('horarios'),horarios(f.horarios))}${seccion(t('pagos'),medios&&`<div class="chips">${medios}</div>`)}
-  ${seccion(t('ubicacion'),`<p>${esc(local)}</p>${pos?'<div id="mapa-ficha" class="mapa mini"></div>':''}${maps?`<a class="boton" id="llegar" href="${esc(maps)}" target="_blank" rel="noopener">${icon('pin')}${t('llegar')}</a>`:''}`)}
+  ${seccion(t('ubicacion'),`<p>${esc(local)}</p>${pos?'<div id="mapa-ficha" class="mapa mini"></div>':''}<div class="rutas">${maps?`<a class="boton" id="llegar" href="${esc(maps)}" target="_blank" rel="noopener">${icon('pin')}${t('llegar')}</a>`:''}${pos?`<a class="boton secundario" id="waze" href="https://waze.com/ul?ll=${pos.join(',')}&navigate=yes" target="_blank" rel="noopener">${icon('mapa')}${t('waze')}</a>`:''}</div>`)}
   ${seccion(t('redes'),enlaces(f.redes))}
   <a class="boton secundario compartir-wa" id="compartir-wa" target="_blank" rel="noopener" href="${esc(enlaceWA('',t('waFicha')+' '+f.nombre+' '+compartible))}">${icon('chat')}${t('compartirWA')}</a></div></div>
   <div class="reserva-fija"><div class="ancho"><div><b>${esc(f.nombre)}</b><small>${esc(f.ciudad)}</small></div><button class="primario" id="solicitar">${t(accionSolicitud(f))} ${icon('arrow')}</button></div></div></article>`;
@@ -85,6 +85,8 @@ export function dibujarFicha(el,f,volver){
   const guardar=el.querySelector('#guardar');
   guardar.onclick=()=>{const activo=alternarFavorito(f);guardar.classList.toggle('activo',activo);guardar.setAttribute('aria-pressed',activo);guardar.setAttribute('aria-label',activo?t('quitarGuardado'):t('guardar'));};
   el.querySelector('#llegar')?.addEventListener('click',()=>visita('como_llegar',f.codigo));
+  el.querySelector('#waze')?.addEventListener('click',()=>visita('como_llegar',f.codigo));
+  verReciente(f);
   el.querySelector('#compartir-wa').addEventListener('click',()=>visita('compartir',f.codigo));
   el.querySelector('#compartir').onclick=async()=>{
     const url=compartible;visita('compartir',f.codigo);

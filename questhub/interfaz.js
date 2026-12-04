@@ -12,6 +12,7 @@ const lineas = {
   corazon:'M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9c0 6.1-8 11-8 11z',
   casa:'M3 11 12 3l9 8 M5 9.5V21h14V9.5 M10 21v-6h4v6', mas:'M5 12h.01M12 12h.01M19 12h.01',
   reloj:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 7v5l3 2', traducir:'M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8 M13 21l4.5-10 4.5 10 M14.5 17.5h6',
+  nuevo:'M3 12a9 9 0 0 1 15.5-6.2L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15.5 6.2L3 16 M3 21v-5h5',
   chat:'M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z', ordenar:'M7 4v16m0 0-3-3m3 3 3-3 M17 20V4m0 0-3 3m3-3 3 3',
   ayuda:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9 M12 17.5h.01'
 };
@@ -22,24 +23,27 @@ export function enlaceExplorar(filtros={}) {
   return '#/explorar'+(p.size?'?'+p:'');
 }
 // Moneda aproximada según el idioma: euros para idiomas de Europa continental, dólares para el resto.
-const enEuros=['fr','de','it','nl'].includes(idioma);
-const aprox=n=>new Intl.NumberFormat(locale,{style:'currency',currency:enEuros?'EUR':'USD',maximumFractionDigits:n/(enEuros?COP_POR_EUR:COP_POR_USD)<100?2:0}).format(n/(enEuros?COP_POR_EUR:COP_POR_USD));
+// Preferencia guardada: 'auto' (según idioma), 'COP' (solo pesos), 'USD' o 'EUR'.
+export const MONEDAS=['auto','COP','USD','EUR'];
+export const moneda=MONEDAS.includes(localStorage.getItem('qh.publico.moneda'))?localStorage.getItem('qh.publico.moneda'):'auto';
+const extra=moneda==='auto'?(idioma==='es'?null:['fr','de','it','nl'].includes(idioma)?'EUR':'USD'):moneda==='COP'?null:moneda;
+const aprox=n=>{const tasa=extra==='EUR'?COP_POR_EUR:COP_POR_USD;return new Intl.NumberFormat(locale,{style:'currency',currency:extra,maximumFractionDigits:n/tasa<100?2:0}).format(n/tasa);};
 const cop=n=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}).format(n)+' COP';
 export function dinero(v){
   if(v == null || v === '' || !Number.isFinite(Number(v))) return '';
   const n=Number(v);
-  return idioma==='es' ? cop(n) : cop(n)+' (≈ '+aprox(n)+' '+t('aprox')+')';
+  return !extra ? cop(n) : cop(n)+' (≈ '+aprox(n)+' '+t('aprox')+')';
 }
 // Rango del registro: "$$ · 25.001 a 50.000 COP", "$ · hasta 25.000 COP", "$$$$ · más de 100.000 COP".
 export function rango(v){
   if(v==null||v==='')return '';
   if(!isNaN(v))return dinero(v);
-  if(idioma==='es')return String(v);
+  if(!extra&&idioma==='es')return String(v);
   const nums=String(v).match(/\d[\d.]*/g)?.map(n=>Number(n.replaceAll('.','')));
   if(!nums?.length)return String(v);
   const signo=String(v).match(/^\$+/)?.[0]||'';
   const pre=String(v).includes('hasta')?'≤ ':String(v).includes('más de')?'> ':'';
-  return (signo?signo+' · ':'')+pre+nums.map(cop).join(' – ')+' (≈ '+nums.map(aprox).join(' – ')+')';
+  return (signo?signo+' · ':'')+pre+nums.map(cop).join(' – ')+(extra?' (≈ '+nums.map(aprox).join(' – ')+')':'');
 }
 export function imagen(url,alt=''){
   const src=urlSegura(url);

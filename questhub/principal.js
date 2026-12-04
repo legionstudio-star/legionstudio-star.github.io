@@ -1,10 +1,10 @@
 import {REGISTRO,MARCA} from './config.js';
 import {idioma,rtl,IDIOMAS,nombreIdioma,cambiarIdioma,t,cat,CATEGORIAS} from './idiomas.js';
 import {demo,resumen,listar,leer,quester,sinConexion} from './datos.js';
-import {esc,icon,tarjeta,vacio,enlaceExplorar,dialogo,vistos} from './interfaz.js';
+import {esc,icon,tarjeta,vacio,enlaceExplorar,dialogo,vistos,MONEDAS,moneda} from './interfaz.js';
 import {mostrarMapa,limpiarMapa,posicion} from './mapa.js';
 import {dibujarFicha} from './ficha.js';
-import {favoritos,alternarFavorito,visita,lineasQH,enlaceWA,abiertoAhora,pedirUbicacion,posicionActual,km} from './extras.js';
+import {favoritos,alternarFavorito,visita,lineasQH,enlaceWA,abiertoAhora,pedirUbicacion,posicionActual,km,recientes as vistosAntes} from './extras.js';
 const main=document.querySelector('#contenido');
 let turno=0, anterior='#/explorar', controlador;
 document.documentElement.lang=idioma;document.documentElement.dir=rtl?'rtl':'ltr';
@@ -27,6 +27,22 @@ js.onload=()=>{
 document.head.append(js);
 quester();
 visita('inicio');
+
+// ---------- Instalar como app ----------
+let instalarPrompt=null;
+const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalarPrompt=e;if(location.hash==='#/mas')ruta();});
+window.addEventListener('appinstalled',()=>{instalarPrompt=null;});
+async function instalar(){
+  if(instalarPrompt){instalarPrompt.prompt();await instalarPrompt.userChoice.catch(()=>{});instalarPrompt=null;ruta();return;}
+  dialogo(t('instalar'),`<p class="nota-ios">${esc(t('instalarIOS'))}</p>`,'hoja');
+}
+function elegirMoneda(){
+  const nombre=m=>m==='auto'?t('monedaAuto'):m;
+  const d=dialogo(t('moneda'),`<div class="idiomas">${MONEDAS.map(m=>`<button type="button" data-moneda="${m}" ${m===moneda?'aria-current="true"':''}><b>${esc(nombre(m))}</b><small>${m==='auto'?'':m==='COP'?'$':m==='USD'?'US$':'€'}</small></button>`).join('')}</div>`,'hoja');
+  d.querySelectorAll('[data-moneda]').forEach(b=>b.onclick=()=>{localStorage.setItem('qh.publico.moneda',b.dataset.moneda);location.reload();});
+}
 
 // ---------- Marco: barra, navegación inferior, pie ----------
 const idiomaBtn=document.querySelector('#idioma');
@@ -55,7 +71,7 @@ function marco(page,mapa){
     <small>© ${new Date().getFullYear()} QuestHub Worldwide · ${lineasQH().map(l=>t(l.region)+' '+esc(l.visible)).join(' · ')}</small>`;
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-hablar],[data-registrar],[data-idiomas],[data-fav]');
+  const b=e.target.closest('[data-hablar],[data-registrar],[data-idiomas],[data-fav],[data-moneda-abrir],[data-instalar]');
   if(!b)return;
   if(b.dataset.fav!==undefined){
     e.preventDefault();
@@ -66,6 +82,8 @@ document.addEventListener('click',e=>{
     return;
   }
   if(b.dataset.idiomas!==undefined)return elegirIdioma();
+  if(b.dataset.monedaAbrir!==undefined)return elegirMoneda();
+  if(b.dataset.instalar!==undefined)return instalar();
   hablarQH(b.dataset.registrar!==undefined?'waNegocio':'waHola');
 });
 
@@ -96,6 +114,7 @@ function inicio(s,filas){
   main.innerHTML=`<section class="postal"><div class="postal-int"><h1>${t('titulo')}</h1>${buscador(s,{},true)}</div><small class="lugar">${icon('pin')} Cartagena de Indias</small></section>
     <section class="categorias"><div class="seccion-titulo"><h2>${t('categorias')}</h2><a href="#/explorar" class="enlace">${t('explorar')} ${icon('arrow')}</a></div>
       <div class="carril">${categorias.map(k=>`<a href="${enlaceExplorar({categoria:k})}">${icon(k)}<span>${esc(cat(k))}</span><small>${s.categorias[k]||0}</small></a>`).join('')}</div></section>
+    ${vistosAntes().length?`<section class="coleccion"><div class="seccion-titulo"><h2>${t('recientes')}</h2></div><div class="carril-tarjetas">${vistosAntes().map(tarjeta).join('')}</div></section>`:''}
     ${filas.length?grupo('destacados',destacados)+grupo('soloAbiertos',abiertos,enlaceExplorar({abiertos:'1'}))+grupo('nuevos',recientes):vacio()}
     <aside class="confianza">${[['seguridad','verificados'],['globo','atencion'],['ticket','gratis']].map(([i,k])=>`<span>${icon(i)}${t(k)}</span>`).join('')}</aside>
     <section class="como-mini"><h2>${t('como')}</h2><ol>${[1,2,3].map(n=>`<li><b>${t('paso'+n+'t')}</b><p>${t('paso'+n)}</p></li>`).join('')}</ol>
@@ -117,6 +136,7 @@ function explorar(s,todas,f){
   main.innerHTML=`<section class="explora"><h1>${t('explorar')}</h1>${buscador(s,f)}
     <div class="herramientas"><label class="elegir orden">${icon('ordenar')}<select id="orden" aria-label="${t('ordenar')}">${ordenes.map(([k,l])=>`<option value="${k}" ${k===(f.orden||'')?'selected':''}>${t(l)}</option>`).join('')}</select></label>
       <a class="filtro ${f.abiertos?'activo':''}" aria-pressed="${!!f.abiertos}" href="${esc(enlaceExplorar({...f,abiertos:f.abiertos?'':'1'}))}">${icon('reloj')}${t('soloAbiertos')}</a></div>
+    <div class="carril chips-cat">${Object.keys(CATEGORIAS).filter(k=>s.categorias[k]||k===f.categoria).map(k=>`<a ${k===f.categoria?'aria-current="true"':''} href="${esc(enlaceExplorar({...f,categoria:k===f.categoria?'':k}))}">${icon(k)}<span>${esc(cat(k))}</span><small>${s.categorias[k]||0}</small></a>`).join('')}</div>
     <p id="aviso-ubicacion" class="aviso" hidden>${t('sinUbicacion')}</p>
     <div class="seccion-titulo"><h2 class="cuenta">${t('resultados')} <span>${filas.length}</span></h2><div class="conmutador">${['lista','mapa'].map(k=>`<a aria-current="${(mapa?k==='mapa':k==='lista')}" href="${esc(enlaceExplorar({...f,vista:k==='mapa'?k:''}))}">${icon(k)}${t(k)}</a>`).join('')}</div></div>
     ${!filas.length?vacio(!!(f.categoria||f.buscar||f.ciudad||f.abiertos)):mapa?`<div id="mapa" class="mapa"></div>${sinPunto.length?`<h3>${t('sinPunto')}</h3><div class="rejilla">${sinPunto.map(tarjeta).join('')}</div>`:''}`:`<div class="rejilla">${filas.map(tarjeta).join('')}</div>`}</section>`;
@@ -136,8 +156,10 @@ function guardados(){
 function mas(){
   const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
   main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1><ul class="menu-mas">
-    ${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
-    ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul></section>`;
+    ${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}
+    ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
+    ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul>
+    <a class="emergencia" href="tel:123">${icon('ayuda')}<span><b>${t('emergencia')}</b><small>${t('emergenciaTexto')}</small></span></a></section>`;
 }
 function lectura(page){
   const parrafos=k=>t(k).split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
@@ -188,6 +210,7 @@ async function ruta(){
       else{anterior='#/explorar';inicio(s,filas);}
     }else throw new Error('PAGINA');
   }catch(e){
+    if(!['NO_EXISTE','PAGINA'].includes(e.message))console.error('[qh] ruta',e);
     if(actual!==turno||e.name==='AbortError'&&controlador.signal.aborted)return;
     const noEsta=e.message==='NO_EXISTE'||e.message==='PAGINA';
     main.innerHTML=`<div class="vacio">${icon('brujula')}<h2>${t(e.message==='PAGINA'?'noEncontrada':noEsta?'NO_EXISTE':'fallo')}</h2>${noEsta?`<a class="boton" href="#/explorar">${t('volver')}</a>`:`<button id="reintentar">${t('reintentar')}</button>`}</div>`;
@@ -198,4 +221,5 @@ async function ruta(){
 window.addEventListener('hashchange',ruta);
 window.addEventListener('online',()=>{if(sinConexion)ruta();});
 ruta();
+import('./chat.js').catch(()=>{});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
