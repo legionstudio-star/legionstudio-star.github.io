@@ -362,6 +362,9 @@ html[data-tema=claro]{color-scheme:light;--fondo:#ffffff;--superficie:#f2f4f7;--
 .dialogo-cara.guardando{pointer-events:none}.dialogo-cara.guardando .elegir-cara{opacity:.6}
 @media (min-width:560px){.avatares{grid-template-columns:repeat(6,1fr)}}
 
+.aviso-novedad{display:flex;gap:12px;align-items:flex-start;margin:clamp(18px,3vw,32px) 0 6px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--azul) 45%,transparent);background:color-mix(in srgb,var(--azul) 12%,transparent)}.aviso-novedad>svg{color:var(--azul);flex:none;margin-top:2px}.aviso-novedad p{margin:3px 0 0!important;font-size:.92rem!important;color:var(--muted)}
+.perfil-cab.en-form{margin:16px 0 20px}.perfil-cab.en-form b{display:block}.perfil-cab.en-form p{margin:2px 0 0!important}
+
 /* ---------- Transición entre pantallas y pulso del chat ---------- */
 .barra{view-transition-name:barra}#abajo{view-transition-name:abajo}.chat-boton{view-transition-name:chat}
 ::view-transition-old(root){animation:vtSale .16s ease-in both}

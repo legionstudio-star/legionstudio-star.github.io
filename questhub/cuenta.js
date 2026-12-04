@@ -69,7 +69,7 @@ function elegirCara(){
     <p class="error" hidden role="alert"></p></div>`,'hoja dialogo-cara');
   const err=d.querySelector('.error');
   const hacer=async(fn)=>{err.hidden=true;d.classList.add('guardando');
-    try{await fn();d.close();}catch(e){console.warn('[qh] foto',e);err.textContent=t(e.message==='FOTO'?'errFoto':'errorCuenta');err.hidden=false;}
+    try{await fn();d.close();document.querySelectorAll('.cambiar-cara').forEach(b=>{b.firstElementChild.outerHTML=caraPerfil();});}catch(e){console.warn('[qh] foto',e);err.textContent=t(e.message==='FOTO'?'errFoto':'errorCuenta');err.hidden=false;}
     finally{d.classList.remove('guardando');}};
   d.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>hacer(()=>guardarCara({qh_avatar:b.dataset.avatar,qh_foto:null})));
   d.querySelector('input[type=file]').onchange=e=>{const f=e.target.files?.[0];if(f)hacer(async()=>guardarCara({qh_foto:await reducirFoto(f),qh_avatar:null}));};
@@ -242,8 +242,11 @@ function formPerfil(main,p,editar=false){
   const ordenados=[...PAISES].sort((a,b)=>nombrePais(a).localeCompare(nombrePais(b),locale));
   const pais=p.pais||paisSugerido(), pre=sessionStorage.getItem('qh.tipoPre'), tipos=[...new Set([...(p.tipos?.length?p.tipos:(p.completo?['viajero']:[])),...(pre?[pre]:[])])];
   sessionStorage.removeItem('qh.tipoPre');
+  const antiguo=!editar&&!!(p.nombre&&(p.whatsapp||p.telefono)&&!p.tipos?.length);
   main.innerHTML=`<section class="cuenta-perfil lectura">
-    <h1>${t(editar?'editarPerfil':'completaPerfil')}</h1><p>${t('completaTexto')}</p>
+    ${antiguo?`<div class="aviso-novedad">${icon('t_viajero')}<div><b>${t('novedadPerfil')}</b><p>${t('novedadTexto')}</p></div></div>`:''}
+    <h1>${t(editar||antiguo?'editarPerfil':'completaPerfil')}</h1><p>${t(antiguo?'novedadAyuda':'completaTexto')}</p>
+    <div class="perfil-cab en-form"><button type="button" class="cambiar-cara" data-cara aria-label="${esc(t('cambiarFoto'))}">${caraPerfil(p)}<span class="lapiz">${icon('camara')}</span></button><div><b>${t('fotoPerfil')}</b><p>${t('fotoAyuda')}</p></div></div>
     <form class="form-solicitud" id="f-perfil">
       <fieldset class="tipos-usuario"><legend>${t('tipoPregunta')}</legend><p class="ayuda-tipos">${t('tipoAyuda')}</p>
         ${TIPOS.map(k=>`<label><input type="checkbox" name="tipos" value="${k}" ${tipos.includes(k)?'checked':''}><span>${icon('t_'+k)}<b>${t('t_'+k)}</b><small>${t('d_'+k)}</small></span></label>`).join('')}</fieldset>
@@ -259,12 +262,13 @@ function formPerfil(main,p,editar=false){
       </div>
       <fieldset class="intereses"><legend>${t('intereses')}</legend>${Object.keys(CATEGORIAS).map(k=>`<label><input type="checkbox" name="intereses" value="${k}" ${p.intereses?.includes(k)?'checked':''}><span>${icon(k)}${esc(cat(k))}</span></label>`).join('')}</fieldset>
       <label class="consentir"><input type="checkbox" name="novedades" ${p.novedades?'checked':''}><span>${t('novedades')}</span></label>
-      ${p.completo?'':`<label class="consentir"><input type="checkbox" name="terminos" required><span>${t('aceptoTerminos')} (<a href="#/terminos">${t('terminos')}</a> · <a href="#/privacidad">${t('privacidad')}</a>)</span></label>`}
+      ${p.completo||p.terminos?'':`<label class="consentir"><input type="checkbox" name="terminos" required><span>${t('aceptoTerminos')} (<a href="#/terminos">${t('terminos')}</a> · <a href="#/privacidad">${t('privacidad')}</a>)</span></label>`}
       <p class="error" hidden role="alert"></p>
       <button class="primario" type="submit">${t('guardarPerfil')}</button>
       ${editar?`<a class="boton" href="#/cuenta">${t('cerrar')}</a>`:''}
     </form></section>`;
   const form=main.querySelector('form');
+  main.querySelector('[data-cara]').onclick=elegirCara;
   const mostrarGrupos=()=>{const sel=[...form.querySelectorAll('[name=tipos]:checked')].map(x=>x.value);
     form.querySelectorAll('[data-para]').forEach(g=>g.hidden=!g.dataset.para.split(' ').some(k=>sel.includes(k)));};
   form.querySelectorAll('[name=tipos]').forEach(x=>x.onchange=mostrarGrupos);mostrarGrupos();
@@ -278,7 +282,7 @@ function formPerfil(main,p,editar=false){
     try{
       const nuevo=await rpc('qh_turista_guardar',{p:{nombre:f.elements.nombre.value,whatsapp:f.elements.whatsapp.value,pais:f.elements.pais.value,
         destino:f.elements.destino.value,viaje_desde:desde,viaje_hasta:hasta,intereses:[...f.querySelectorAll('[name=intereses]:checked')].map(x=>x.value),
-        novedades:f.elements.novedades.checked,tipos:tiposSel,profesion:f.elements.profesion.value,empresa:f.elements.empresa.value,ofrece:f.elements.ofrece.value,terminos:f.elements.terminos?.checked||false}});
+        novedades:f.elements.novedades.checked,tipos:tiposSel,profesion:f.elements.profesion.value,empresa:f.elements.empresa.value,ofrece:f.elements.ofrece.value,terminos:f.elements.terminos?f.elements.terminos.checked:!!p.terminos}});
       perfil={...perfil,...nuevo};
       location.hash='#/cuenta';dispatchEvent(new HashChangeEvent('hashchange'));
     }catch(er){btn.disabled=false;err.textContent=t(er.message==='WHATSAPP'?'errWhatsapp':er.message==='TIPOS'?'errTipos':'errorCuenta');err.hidden=false;}
