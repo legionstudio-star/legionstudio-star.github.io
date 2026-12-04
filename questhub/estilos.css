@@ -365,6 +365,19 @@ html[data-tema=claro]{color-scheme:light;--fondo:#ffffff;--superficie:#f2f4f7;--
 .aviso-novedad{display:flex;gap:12px;align-items:flex-start;margin:clamp(18px,3vw,32px) 0 6px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--azul) 45%,transparent);background:color-mix(in srgb,var(--azul) 12%,transparent)}.aviso-novedad>svg{color:var(--azul);flex:none;margin-top:2px}.aviso-novedad p{margin:3px 0 0!important;font-size:.92rem!important;color:var(--muted)}
 .perfil-cab.en-form{margin:16px 0 20px}.perfil-cab.en-form b{display:block}.perfil-cab.en-form p{margin:2px 0 0!important}
 
+/* ---------- Registrar mi negocio ---------- */
+.registrar{max-width:720px}.registrar-cab{margin:clamp(20px,4vw,44px) 0 22px}
+.registrar-sello{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--azul) 16%,transparent);color:var(--azul);margin-bottom:14px;animation:regSello .6s cubic-bezier(.3,1.6,.5,1) both}.registrar-sello svg{width:32px;height:32px}
+.registrar-cab h1{margin:0 0 10px}.registrar-cab>p{font-size:1.08rem}
+.registrar-pasos{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.registrar-pasos li{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--linea);border-radius:14px;background:var(--superficie);animation:regPaso .5s calc(.12s * var(--i) + .15s) cubic-bezier(.2,.9,.3,1) both}
+.registrar-pasos li>svg{color:var(--azul);width:24px;height:24px}.registrar-pasos b{display:inline-grid;place-items:center;width:24px;height:24px;margin-inline-end:8px;border-radius:50%;background:var(--azul);color:#fff;font-size:.8rem}
+.acciones-registrar{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}.acciones-registrar .primario{min-height:52px;font-size:1.05rem}
+.registrar-guia{display:flex;gap:10px;align-items:flex-start;color:var(--muted)}.registrar-guia svg{color:var(--azul);flex:none;margin-top:3px}
+.registrar-entra{font-size:1.25rem;margin:10px 0 0}#registrar-login .cuenta-perfil{margin-top:0}#registrar-login h1{display:none}
+@keyframes regSello{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
+@keyframes regPaso{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.registrar-sello,.registrar-pasos li{animation:none}}
 /* ---------- Transición entre pantallas y pulso del chat ---------- */
 .barra{view-transition-name:barra}#abajo{view-transition-name:abajo}.chat-boton{view-transition-name:chat}
 ::view-transition-old(root){animation:vtSale .16s ease-in both}

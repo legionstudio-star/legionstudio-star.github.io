@@ -1,4 +1,4 @@
-const VERSION='qh-publica-v16';
+const VERSION='qh-publica-v17';
 const raiz=new URL('./',self.location.href);
 const registro=new URL(raiz.pathname.endsWith('/app/')?'../registro/':'./registro/',raiz);
 const propios=['index.html','estilos.css','principal.js','config.js','idiomas.js','interfaz.js','mapa.js','ficha.js','datos.js','solicitud.js','extras.js','chat.js','cuenta.js','vida.js','apertura.js','avatares.js','manifest.webmanifest','assets/og.jpg',...['es','en','fr','pt','de','it','nl','zh','ja','ko','ru','ar'].map(c=>'idiomas/'+c+'.js'),'assets/cartagena.webp','assets/ap-casco.webp','assets/ap-salpicon.webp','assets/qh-192.png','assets/qh-512.png'];

@@ -21,3 +21,25 @@ header{background:#0c1219;border-bottom:1px solid #27343d}.bar,main{width:min(10
 @media(max-width:420px){.brand{font-size:19px;gap:8px}.brand small{font-size:10.5px}.bar .linea{font-size:11px;margin-right:0}.bar .navbtn{width:44px}.qh-logo3d,.logo-hueco{width:40px;height:40px}}
 @media(max-width:370px){.bar .linea{font-size:0;gap:0}.bar .linea::before{margin:0}}
 .hero .kicker{color:#eaf2ff;text-shadow:0 1px 8px rgba(0,0,0,.6)}.hero .kicker svg{color:#7fb2ff}
+
+/* ---------- Modo dueño y guía Legión Quester (guia.js) ---------- */
+.guia{display:flex;gap:12px;align-items:flex-start;margin:4px 0 22px;padding:14px;border:1px solid color-mix(in srgb,var(--cyan) 45%,transparent);border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--cyan) 14%,var(--panel)),var(--panel));animation:guiaEntra .45s cubic-bezier(.2,.9,.3,1.2) both}
+.guia-cara{width:46px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 10px #0008);animation:guiaFlota 3.4s ease-in-out infinite}
+.guia-texto{min-width:0}.guia-texto b{display:block;font-size:.95rem}.guia-texto p{margin:4px 0 10px;color:var(--text);line-height:1.5;font-size:.95rem}
+.guia-acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.guia-acciones a{color:var(--muted);font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.guia-preguntar{min-height:36px;padding:6px 14px;border-radius:20px;background:var(--cyan);color:#04122b;border:0;font-weight:700}
+@keyframes guiaEntra{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes guiaFlota{50%{transform:translateY(-4px) rotate(-2deg)}}
+dialog.guia-chat{width:min(520px,calc(100vw - 24px));max-height:min(640px,calc(100dvh - 24px));padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+dialog.guia-chat:not([open]){display:none}
+.guia-cab{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.guia-cab div{flex:1;min-width:0}.guia-cab b{display:block}.guia-cab small{color:var(--muted)}
+.guia-cab .guia-cara{width:36px;height:44px;animation:none}
+.guia-cerrar{width:40px;height:40px;border-radius:50%;font-size:1.4rem;line-height:1;padding:0}
+.guia-lista{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.guia-lista .msg{margin:0;padding:10px 13px;border-radius:14px;max-width:88%;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.guia-lista .msg.qh{background:color-mix(in srgb,var(--cyan) 14%,var(--bg));align-self:flex-start}.guia-lista .msg.yo{background:var(--cyan);color:#04122b;align-self:flex-end}
+.guia-lista .pensando{opacity:.7}
+.guia-sug{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}.guia-sug button{min-height:32px;padding:4px 10px;border-radius:16px;font-size:.84rem}
+.guia-form{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}.guia-form input{flex:1;min-width:0}
+.pasos-propio ol{margin:8px 0 0;padding-inline-start:20px;line-height:1.6}.volver-app{margin-top:24px}
+@media (prefers-reduced-motion:reduce){.guia,.guia-cara{animation:none}}

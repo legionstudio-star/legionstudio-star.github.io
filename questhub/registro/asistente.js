@@ -1,6 +1,9 @@
 import {T,campos,OFERTA,CATEGORIAS,COBERTURA,DIAS,FOTOS,DOCS} from './campos.js';
 import {app,esc,btn,icon,marco,base,aviso,dialogo,control,fecha,camposHTML,nombreCategoria} from './ui.js';
-import {sesion,guardarLocal,guardarAdjunto,normalizarPortada,referencias,sincronizar,ficha,refrescarFicha,crearFicha,llamada} from './datos.js';
+import {sesion,guardarLocal,guardarAdjunto,normalizarPortada,referencias,sincronizar,ficha,refrescarFicha,crearFicha,llamada,esPropio} from './datos.js';
+import {guiaHTML,abrirChat} from './guia.js';
+// Textos del modo dueño (el negocio se registra solo).
+const AYUDAS_DUENO=['Elige la actividad principal de tu negocio.','Así aparecerá tu negocio en QuestHub.','Tus datos de contacto. Son privados.','Indica dónde te encuentran los clientes.','Define cuándo atiendes al público.','Cuenta lo que podrá encontrar el visitante.','Indica cómo te pueden pagar.','Elige las imágenes que presentarán tu negocio.','Agrega los soportes que quieras compartir. Son opcionales.','Lee el acuerdo y firma.','Revisa tus datos antes de terminar.'];
 import {limpiarMedios,mostrarMiniaturas,selectorArchivos,miniaturas,dibujarMapa,limpiarMapa,gps,activarFirma} from './medios.js';
 import {fichaHTML} from './ficha.js';
 let f,escritura=Promise.resolve(),fallo=false,liberar,ocupado=false;
@@ -47,7 +50,7 @@ function catalogo(d){
 function documentos(d){
   return `<p class="note">${icon('lock')}${T.privado}</p>`+Object.entries(DOCS).map(([k,label])=>selectorArchivos('doc/'+k,label,true)+d.documentos.filter(r=>r.grupo===k).map(r=>`<div class="orden">${icon('lock')} ${esc(r.nombre)} ${btn('Quitar','quitar/'+r.id)}</div>`).join('')).join('');
 }
-function acuerdo(d){const a=d.acuerdo;return `<div class="acuerdo">${T.acuerdo}</div><label class="check"><input type="checkbox" data-path="acuerdo.autoriza" ${a.autoriza?'checked':''} required>${T.autorizo}</label>${btn('Ver texto completo','privacidad','link')}${control(field('whatsapp',T.whatsapp,'check'),a.whatsapp,'acuerdo')}${control(campos.acuerdo[0],a.firmante,'acuerdo')}<h3>Firma del dueño</h3><canvas id="firma" aria-label="Firma del dueño" width="720" height="260"></canvas><div class="orden"><small id="fecha-firma">${a.fecha_firma?fecha(a.fecha_firma):'Firma con el dedo en el recuadro.'}</small>${btn('Limpiar firma','limpiar')}</div><h3>Notas internas del agente</h3><p>Solo las ve el equipo de Quest Hub.</p>${camposHTML(campos.acuerdo.slice(1),'acuerdo',d)}`;}
+function acuerdo(d){const a=d.acuerdo;return `<div class="acuerdo">${T.acuerdo}</div><label class="check"><input type="checkbox" data-path="acuerdo.autoriza" ${a.autoriza?'checked':''} required>${T.autorizo}</label>${btn('Ver texto completo','privacidad','link')}${control(field('whatsapp',T.whatsapp,'check'),a.whatsapp,'acuerdo')}${control(campos.acuerdo[0],a.firmante,'acuerdo')}<h3>${esPropio()?'Tu firma':'Firma del dueño'}</h3><canvas id="firma" aria-label="${esPropio()?'Tu firma':'Firma del dueño'}" width="720" height="260"></canvas><div class="orden"><small id="fecha-firma">${a.fecha_firma?fecha(a.fecha_firma):'Firma con el dedo en el recuadro.'}</small>${btn('Limpiar firma','limpiar')}</div>${esPropio()?'':`<h3>Notas internas del agente</h3><p>Solo las ve el equipo de Quest Hub.</p>${camposHTML(campos.acuerdo.slice(1),'acuerdo',d)}`}`;}
 function contenido(i,d){
   const cat=d.tipo.categoria;
   switch(i){
@@ -67,7 +70,7 @@ function contenido(i,d){
 const coordenadas=u=>u.lat==null?'Toca el mapa para marcar la ubicación o usa el GPS.':`${Number(u.lat).toFixed(5)}, ${Number(u.lng).toFixed(5)}${u.precision?' · Precisión '+u.precision+' m':''}`;
 function pintar(arriba=true){
   limpiarMapa();limpiarMedios();const i=f.paso,d=f.datos;
-  marco(`<article class="wizard"><div class="orden"><a class="back" href="#inicio">${icon('back')} Mi jornada</a><span id="guardado">Guardado en este celular</span></div><nav class="pasos" aria-label="Ir a un paso">${T.pasos.map((n,k)=>`<button type="button" data-act="ir/${k}" class="${k<i?'hecho':k===i?'actual':''}" aria-label="Paso ${k+1}: ${esc(n)}" ${k===i?'aria-current="step"':''}></button>`).join('')}</nav><div class="paso">Paso ${i+1} de 11 · toca la barra para saltar</div><h1>${T.pasos[i]}</h1><p class="intro">${T.ayudas[i]}</p><form novalidate id="paso-form">${contenido(i,d)}<p id="error-paso" role="alert"></p><div class="pasopie">${i?btn('Atrás','atras','','back'):''}${btn(i===10?T.nuevo:T.continuar,'siguiente','primary','arrow')}</div>${btn(T.guardar,'borrador','link','save')}</form></article>`,sesion());
+  marco(`<article class="wizard"><div class="orden"><a class="back" href="#inicio">${icon('back')} ${esPropio()?'Mis negocios':'Mi jornada'}</a><span id="guardado">Guardado en este celular</span></div><nav class="pasos" aria-label="Ir a un paso">${T.pasos.map((n,k)=>`<button type="button" data-act="ir/${k}" class="${k<i?'hecho':k===i?'actual':''}" aria-label="Paso ${k+1}: ${esc(n)}" ${k===i?'aria-current="step"':''}></button>`).join('')}</nav><div class="paso">Paso ${i+1} de 11 · toca la barra para saltar</div><h1>${T.pasos[i]}</h1><p class="intro">${esPropio()?AYUDAS_DUENO[i]:T.ayudas[i]}</p>${esPropio()?guiaHTML(i):''}<form novalidate id="paso-form">${contenido(i,d)}<p id="error-paso" role="alert"></p><div class="pasopie">${i?btn('Atrás','atras','','back'):''}${btn(i===10?T.nuevo:T.continuar,'siguiente','primary','arrow')}</div>${btn(T.guardar,'borrador','link','save')}</form></article>`,sesion());
   if(i===3)dibujarMapa(d.ubicacion,p=>{Object.assign(d.ubicacion,{lat:p.lat,lng:p.lng,precision:null});document.querySelector('#coordenadas').textContent=coordenadas(d.ubicacion);persistir();});
   if(i===9)activarFirma(document.querySelector('#firma'),d.acuerdo,()=>{document.querySelector('#fecha-firma').textContent=fecha(d.acuerdo.fecha_firma);persistir();});
   mostrarMiniaturas(referencias(d));if(arriba)window.scrollTo(0,0);
@@ -85,7 +88,7 @@ function validar(i,form,d){
     if(dia.abre===dia.cierra||dia.doble&&(dia.abre2===dia.cierra2||!(dia.abre<dia.cierra&&dia.cierra<=dia.abre2&&(dia.cierra2>dia.abre2||dia.cierra2<dia.abre))))return 'Revisa las franjas de '+(DIAS[n]||'festivos')+'. Deben ser distintas y no superponerse.';
   }}
   if(i===5&&d.tipo.categoria==='tours'&&Number(d.oferta.tours?.minimo)>Number(d.oferta.tours?.maximo)&&d.oferta.tours?.maximo)return 'Los cupos máximos deben cubrir los mínimos.';
-  if(i===9&&!d.acuerdo.firma)return 'Pide al dueño que firme el recuadro.';
+  if(i===9&&!d.acuerdo.firma)return esPropio()?'Firma en el recuadro para terminar.':'Pide al dueño que firme el recuadro.';
   return '';
 }
 function errorPaso(msg){const el=document.querySelector('#error-paso');el.textContent=msg;aviso(msg);}
@@ -119,6 +122,7 @@ export async function accionEditor(action){
   await persistir();pintar(false);
 }
 app.addEventListener('submit',e=>{if(e.target.id==='paso-form')e.preventDefault();});
+app.addEventListener('click',e=>{if(f&&e.target.closest('[data-guia=preguntar]'))abrirChat(f.paso,f.datos.tipo.categoria);});
 app.addEventListener('input',e=>{
   if(!f)return;const el=e.target,p=el.dataset.path||el.dataset.choice;if(!p)return;
   let v=el.type==='checkbox'?el.checked:el.value;

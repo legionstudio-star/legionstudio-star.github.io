@@ -1,4 +1,5 @@
 export default {ui:{
+regTitulo:"免费登记你的商家",regTexto:"触达哥伦比亚及全球的旅行者。你可以用手机自己填写登记，大约 10 分钟。",regPaso1:"填写商家登记，自动保存，随时可以回来继续。",regPaso2:"QH 团队审核后通过 WhatsApp 联系你。",regPaso3:"你的商家会出现在 QuestHub App，面向全球旅行者。",regEntrar:"登录账户开始",regEmpezar:"开始登记",regMisNegocios:"我的商家",regAyuda:"需要帮助？通过 WhatsApp 联系我们",regGuia:"Legion Quester 会在每一步为你指引，并解答填写时的疑问。",
 novedadPerfil:"个人资料新功能",novedadTexto:"现在你可以告诉我们你如何使用 QuestHub（旅行者、专业人士、商家或数字解决方案），并设置照片或头像。",novedadAyuda:"你的资料仍然保存着。只需选择你使用 QuestHub 的方式，愿意的话再添加照片。",fotoAyuda:"上传照片或选择一个旅行者头像。",
 fotoPerfil:"头像",subirFoto:"上传照片",quitarFoto:"移除照片",elegirAvatar:"或选择一个旅行者头像",avatar:"头像",errFoto:"无法使用这张图片，请换一张试试。",cambiarFoto:"更换头像",
 tipoPregunta:"你将如何使用 QuestHub？",tipoAyuda:"可多选：你可以旅行，同时提供你的服务或经营你的生意。",t_viajero:"旅行者",d_viajero:"我在找酒店、餐厅、旅游项目以及抵达后需要的一切。",t_profesional:"专业人士",d_profesional:"我提供服务：律师、工程师、开发者、翻译……",t_negocio:"商家或企业",d_negocio:"我经营餐厅、酒店、商店或其他生意。",t_digital:"数字解决方案",d_digital:"软件、应用、设计、营销和在线服务。",profesion:"你的职业",empresa:"商家或企业名称",ofrece:"你提供什么？",errTipos:"请至少选择一项。",paraTodos:"面向旅行者、专业人士、商家和数字解决方案",tipoPerfil:"身份",publicarNegocio:"在 QuestHub 发布我的商家",

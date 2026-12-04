@@ -1,7 +1,30 @@
 import {URL_API, LLAVE_PUBLICA} from './config.js';
 import {datosNuevos} from './campos.js';
 const CLAVE = 'qh.registro.sesion.v1';
+// Modo dueño (?propio=1): quien llena el formulario es el dueño del negocio con su cuenta de QuestHub
+// (Supabase Auth, la misma sesión de la app pública). Usa las funciones qh_negocio_propio* en vez de las de agente.
+const REF = new URL(URL_API).hostname.split('.')[0];
+let cliente = null, dueno = null, modo = false;
+export const esPropio = () => !!dueno;
+export const datosDueno = () => dueno;
+const deSesion = s => s ? {uid: s.user.id, email: s.user.email || '', nombre: s.user.user_metadata?.full_name || s.user.user_metadata?.name || s.user.email || 'Tu cuenta'} : null;
+export async function prepararPropio(){
+  modo = true;
+  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
+  cliente = createClient(URL_API, LLAVE_PUBLICA, {auth:{flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:'sb-'+REF+'-auth-token'}});
+  const {data} = await cliente.auth.getSession();
+  dueno = deSesion(data.session);
+  cliente.auth.onAuthStateChange((evento, s) => { const antes = dueno?.uid; dueno = deSesion(s); if (antes !== dueno?.uid) window.dispatchEvent(new Event('qh-salir')); });
+  return dueno;
+}
+async function jwtDueno(){
+  const {data} = await cliente.auth.getSession();
+  if (!data.session) { dueno = null; throw new Error('Tu sesión terminó. Entra de nuevo con tu cuenta.'); }
+  return data.session.access_token;
+}
+const PROPIAS = {qh_negocio_guardar:'qh_negocio_propio', qh_negocio_leer:'qh_negocio_propio_leer', qh_negocios_listar:'qh_negocios_propios'};
 export function sesion(){
+  if (modo) return dueno ? {token:'propio:'+dueno.uid, usuario:'propio-'+dueno.uid, nombre:dueno.nombre, rol:'propio', vence:Infinity} : null;
   const s = JSON.parse(localStorage.getItem(CLAVE) || 'null');
   if (s && s.vence > Date.now()) return s;
   if (s) localStorage.removeItem(CLAVE);
@@ -10,19 +33,29 @@ export function sesion(){
 export function guardarSesion(s){localStorage.setItem(CLAVE,JSON.stringify(s));}
 export function cerrarSesion(){localStorage.removeItem(CLAVE); window.dispatchEvent(new Event('qh-salir'));}
 async function peticion(ruta, headers, body){
+  if (dueno) headers = {...headers, Authorization: 'Bearer ' + await jwtDueno()};
   const respuesta = await fetch(URL_API+ruta,{method:'POST',headers:{apikey:LLAVE_PUBLICA,...headers},body,cache:'no-store',signal:AbortSignal.timeout(30000)});
   const raw = await respuesta.text();
   let data;
   try {data = raw ? JSON.parse(raw) : null;} catch {throw new Error('El servidor no pudo responder. Vuelve a intentar.');}
   const mensaje = data?.error || data?.message;
-  if(mensaje==='SESION'){cerrarSesion();throw new Error('Tu sesión venció. Ingresa de nuevo.');}
+  if(mensaje==='SESION'){if(dueno)throw new Error('Tu sesión terminó. Entra de nuevo con tu cuenta.');cerrarSesion();throw new Error('Tu sesión venció. Ingresa de nuevo.');}
+  if(dueno&&mensaje==='REVISADO')throw new Error('Este negocio ya fue revisado por QH. Para cambiarlo escríbenos por WhatsApp.');
+  if(dueno&&mensaje==='LIMITE')throw new Error('Ya registraste el máximo de negocios desde esta cuenta. Escríbenos por WhatsApp.');
   if(!respuesta.ok || data?.error) throw new Error(mensaje || 'No se pudo completar la solicitud.');
   return data;
 }
-export const rpc = (nombre, params={})=>peticion('/rest/v1/rpc/'+nombre,{'Content-Type':'application/json'},JSON.stringify(params));
+export const rpc = (nombre, params={})=>{
+  if (dueno) {
+    // El dueño solo usa sus propias funciones; lo demás (resumen, PIN, etc.) no aplica.
+    if (!PROPIAS[nombre]) return Promise.resolve(nombre === 'qh_resumen' ? {} : null);
+    const {p_token, p_completo, ...resto} = params; nombre = PROPIAS[nombre]; params = resto;
+  }
+  return peticion('/rest/v1/rpc/'+nombre,{'Content-Type':'application/json'},JSON.stringify(params));
+};
 export const llamada = (nombre,params={})=>rpc(nombre,{...params,p_token:sesion()?.token});
 export function archivo(query,body,type){
-  return peticion('/functions/v1/qh-archivo?'+new URLSearchParams(query),{'Content-Type':type,'x-qh-token':sesion()?.token},body);
+  return peticion('/functions/v1/qh-archivo?'+new URLSearchParams(query),dueno?{'Content-Type':type}:{'Content-Type':type,'x-qh-token':sesion()?.token},body);
 }
 const db = new Promise((resolve,reject)=>{
   const req=indexedDB.open('qh-registro-campo',1);

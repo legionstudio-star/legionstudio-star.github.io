@@ -86,7 +86,7 @@ function pintarCuentaBtn(page){
   b.innerHTML=u?caraPerfil(p):icon('usuario')+`<span class="entrar-txt">${t('entrar')}</span>`;
   b.classList.toggle('con-sesion',!!u);
 }
-addEventListener('qh:cuenta',()=>{pintarCuentaBtn();if(location.hash.startsWith('#/cuenta')||location.hash==='#/mas'||location.hash==='#/guardados')ruta();});
+addEventListener('qh:cuenta',()=>{pintarCuentaBtn();if(location.hash.startsWith('#/cuenta')||location.hash==='#/mas'||location.hash==='#/guardados'||location.hash==='#/registrar')ruta();});
 const PAGINAS=[['inicio','#/','casa'],['explorar','#/explorar','buscar'],['mapa','#/explorar?vista=mapa','mapa'],['guardados','#/guardados','corazon'],['mas','#/mas','mas']];
 function marco(page,mapa){
   idiomaBtn.innerHTML=icon('globo')+'<span>'+idioma.toUpperCase()+'</span>';idiomaBtn.setAttribute('aria-label',t('idioma')+': '+nombreIdioma(idioma));
@@ -118,7 +118,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.monedaAbrir!==undefined)return elegirMoneda();
   if(b.dataset.instalar!==undefined)return instalar();
   if(b.dataset.temaAbrir!==undefined)return elegirTema();
-  hablarQH(b.dataset.registrar!==undefined?'waNegocio':'waHola');
+  if(b.dataset.registrar!==undefined){location.hash='#/registrar';return;}
+  hablarQH('waHola');
 });
 
 // ---------- Buscador ----------
@@ -155,7 +156,7 @@ function inicio(s,filas){
   const grupo=(k,lista,url='#/explorar')=>lista.length?`<section class="coleccion"><div class="seccion-titulo"><h2>${t(k)}</h2><a href="${url}" class="enlace">${t('verTodo')} ${icon('arrow')}</a></div><div class="rejilla">${lista.slice(0,4).map(tarjeta).join('')}</div></section>`:'';
   const categorias=Object.keys(CATEGORIAS).sort((a,b)=>(s.categorias[b]||0)-(s.categorias[a]||0));
   main.innerHTML=`<section class="postal"><div class="postal-int"><h1>${t('titulo')}</h1>${buscador(s,{},true)}</div><small class="lugar">${icon('pin')} Cartagena de Indias</small></section>
-    <section class="secciones-tipo"><h2>${t('tipoPregunta')}</h2><div class="tipos-inicio">${['viajero','profesional','negocio','digital'].map(k=>`<a href="${k==='viajero'?'#/explorar':usuario()&&datosPerfil()?.completo?'#/cuenta/editar':'#/cuenta'}" data-tipo-pre="${k}">${icon('t_'+k)}<b>${t('t_'+k)}</b><small>${t('d_'+k)}</small></a>`).join('')}</div></section>
+    <section class="secciones-tipo"><h2>${t('tipoPregunta')}</h2><div class="tipos-inicio">${['viajero','profesional','negocio','digital'].map(k=>`<a href="${k==='viajero'?'#/explorar':k==='negocio'?'#/registrar':usuario()&&datosPerfil()?.completo?'#/cuenta/editar':'#/cuenta'}" data-tipo-pre="${k}">${icon('t_'+k)}<b>${t('t_'+k)}</b><small>${t('d_'+k)}</small></a>`).join('')}</div></section>
     <section class="categorias"><div class="seccion-titulo"><h2>${t('categorias')}</h2><a href="#/explorar" class="enlace">${t('explorar')} ${icon('arrow')}</a></div>
       <div class="carril">${categorias.map(k=>`<a href="${enlaceExplorar({categoria:k})}">${icon(k)}<span>${esc(cat(k))}</span><small>${s.categorias[k]||0}</small></a>`).join('')}</div></section>
     ${vistosAntes().length?`<section class="coleccion"><div class="seccion-titulo"><h2>${t('recientes')}</h2></div><div class="carril-tarjetas">${vistosAntes().map(tarjeta).join('')}</div></section>`:''}
@@ -223,6 +224,25 @@ function meta(titulo,descripcion){
   document.querySelector('meta[name=description]').content=descripcion;
 }
 
+// ---------- Registrar mi negocio ----------
+// El dueño llena el mismo formulario de los agentes (registro/?propio=1) con su cuenta de QuestHub.
+async function paginaRegistrar(){
+  const formulario=new URL('?propio=1',REGISTRO).href, wa=enlaceWA('573024906366',t('waNegocio'));
+  const pasos=[['editar','regPaso1'],['ok','regPaso2'],['globo','regPaso3']];
+  const cab=`<section class="registrar-cab"><div class="registrar-sello">${icon('t_negocio')}</div><h1>${t('regTitulo')}</h1><p>${t('regTexto')}</p>
+    <ol class="registrar-pasos">${pasos.map(([ic,k],i)=>`<li style="--i:${i}">${icon(ic)}<span><b>${i+1}</b>${t(k)}</span></li>`).join('')}</ol></section>`;
+  if(!usuario()){
+    main.innerHTML=`<div class="lectura registrar">${cab}<h2 class="registrar-entra">${t('regEntrar')}</h2><div id="registrar-login"></div>
+      <a class="boton" target="_blank" rel="noopener" href="${wa}">${icon('chat')} ${t('regAyuda')}</a></div>`;
+    await paginaCuenta(main.querySelector('#registrar-login'));
+    return;
+  }
+  main.innerHTML=`<div class="lectura registrar">${cab}
+    <div class="acciones-registrar"><a class="primario boton" href="${formulario}#nuevo">${icon('arrow')} ${t('regEmpezar')}</a>${datosPerfil()?.negocios?`<a class="boton" href="${formulario}">${icon('ticket')} ${t('regMisNegocios')} <small>${datosPerfil().negocios}</small></a>`:''}</div>
+    <p class="registrar-guia">${icon('chat')} ${t('regGuia')}</p>
+    <a class="enlace" target="_blank" rel="noopener" href="${wa}">${t('regAyuda')} ${icon('arrow')}</a></div>`;
+}
+
 // ---------- Rutas ----------
 async function ruta(){
   const actual=++turno;controlador?.abort();controlador=new AbortController();
@@ -246,6 +266,7 @@ async function ruta(){
     }else if(['como','terminos','privacidad'].includes(page)){meta(t(page)+' · QuestHub App',t('verificados'));lectura(page);}
     else if(page==='guardados'){meta(t('guardados')+' · QuestHub App',t('sinGuardadosTexto'));guardados();}
     else if(page==='mas')mas();
+    else if(page==='registrar'){meta(t('regTitulo')+' · QuestHub App',t('regTexto'));await paginaRegistrar();}
     else if(page==='cuenta'){meta(t('cuenta')+' · QuestHub App',t('cuentaTexto'));await paginaCuenta(main,id);}
     else if(page==='inicio'||page==='explorar'){
       main.innerHTML=esqueleto();
