@@ -98,7 +98,7 @@ function pantallaEntrar(main,m){
     ext.google&&`<button type="button" class="entrar-con google" data-prov="google">${logoGoogle}<span>${t('conGoogle')}</span></button>`,
     ext.facebook&&`<button type="button" class="entrar-con facebook" data-prov="facebook">${logoFacebook}<span>${t('conFacebook')}</span></button>`,
     ext.phone&&`<button type="button" class="entrar-con" data-metodo="celular">${icon('telefono')}<span>${t('conCelular')}</span></button>`,
-    ext.email&&`<button type="button" class="entrar-con" data-metodo="correo">${icon('correo')}<span>${t('conCorreo')}</span></button>`].filter(Boolean);
+    ext.email&&m.mailer_autoconfirm&&`<button type="button" class="entrar-con" data-metodo="correo">${icon('correo')}<span>${t('conCorreo')}</span></button>`].filter(Boolean);
   main.innerHTML=`<section class="cuenta-entrar">
     <span class="qh-logo3d cuenta-logo"></span>
     <h1>${t('crearCuenta')}</h1><p>${t('cuentaTexto')}</p>
