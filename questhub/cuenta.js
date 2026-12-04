@@ -82,6 +82,8 @@ addEventListener('qh:favorito',e=>{
   rpc('qh_turista_guardados',si?{p_agregar:[codigo],p_quitar:null}:{p_agregar:null,p_quitar:codigo}).catch(()=>{});
 });
 
+// Facebook queda oculto hasta que Meta apruebe la app (modo activo). Para probarlo: ?fb=1
+const FACEBOOK_LISTO=false||new URLSearchParams(location.search).has('fb');
 async function metodos(){
   if(ajustes)return ajustes;
   try{ajustes=await fetch(URL_API+'/auth/v1/settings',{headers:{apikey:LLAVE_PUBLICA}}).then(r=>r.json());}catch{ajustes={external:{}};}
@@ -96,7 +98,7 @@ function pantallaEntrar(main,m){
   const ext=m.external||{};
   const botones=[
     ext.google&&`<button type="button" class="entrar-con google" data-prov="google">${logoGoogle}<span>${t('conGoogle')}</span></button>`,
-    ext.facebook&&`<button type="button" class="entrar-con facebook" data-prov="facebook">${logoFacebook}<span>${t('conFacebook')}</span></button>`,
+    ext.facebook&&FACEBOOK_LISTO&&`<button type="button" class="entrar-con facebook" data-prov="facebook">${logoFacebook}<span>${t('conFacebook')}</span></button>`,
     ext.phone&&`<button type="button" class="entrar-con" data-metodo="celular">${icon('telefono')}<span>${t('conCelular')}</span></button>`,
     ext.email&&m.mailer_autoconfirm&&`<button type="button" class="entrar-con" data-metodo="correo">${icon('correo')}<span>${t('conCorreo')}</span></button>`].filter(Boolean);
   main.innerHTML=`<section class="cuenta-entrar">
