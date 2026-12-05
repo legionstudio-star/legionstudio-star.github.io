@@ -11,7 +11,7 @@ UM.SIMBOLO = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="s-marco
 UM.PLANES = [
   { id: 'parqueadero', nombre: 'UMBRAL Parqueadero', corto: 'Parqueadero',
     lema: 'Tarificación de parqueadero de visitantes, caja y cierres de turno.',
-    modulos: ['tablero', 'guia', 'parqueadero', 'caja', 'reportes', 'ajustes'] },
+    modulos: ['tablero', 'guia', 'miplan', 'tutoriales', 'parqueadero', 'caja', 'reportes', 'ajustes'] },
   { id: 'porteria', nombre: 'UMBRAL Portería', corto: 'Portería',
     lema: 'Todo lo de Parqueadero, más minuta de visitantes, correspondencia y novedades.',
     modulos: ['visitantes', 'correspondencia', 'minuta'] },
@@ -31,6 +31,9 @@ UM.modulosDelPlan = (planId) => {
 // ---------- Registro de módulos ----------
 // UM.modulo({ id, nombre, grupo, icono (path SVG 24x24), render(el, ctx) })
 UM.MOD = {};
+// Soporte (WhatsApp oficial de 9 ONCE). Se puede cambiar en Ajustes con la clave 'soporte_whatsapp'.
+UM.SOPORTE = { whatsapp: '573102663153', nombre: 'Soporte UMBRAL · 9 ONCE + AMG' };
+UM.soporteWa = (texto) => `https://wa.me/${(UM.DB && UM.DB.conf && UM.DB.conf('soporte_whatsapp')) || UM.SOPORTE.whatsapp}?text=${encodeURIComponent(texto)}`;
 UM.GRUPOS = ['Inicio', 'Portería', 'Administración', 'Comunidad', 'Sistema'];
 UM.modulo = (def) => { UM.MOD[def.id] = def; };
 
@@ -58,9 +61,11 @@ UM.pesos = (n) => '$' + Math.round(n || 0).toLocaleString('es-CO');
 UM.fecha = (t) => new Date(t).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
 UM.hora = (t) => new Date(t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
 UM.fechaHora = (t) => UM.fecha(t) + ' ' + UM.hora(t);
-UM.hoy = () => new Date().toISOString().slice(0, 10);
+// Fecha local (Colombia), no la de Londres: a las 7 p. m. toISOString ya marca el día siguiente
+UM.local = (t = Date.now()) => { const d = new Date(t); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString(); };
+UM.hoy = () => UM.local().slice(0, 10);
 UM.mismoDia = (t, d = new Date()) => { const a = new Date(t); return a.toDateString() === d.toDateString(); };
-UM.mes = (t = Date.now()) => new Date(t).toISOString().slice(0, 7);
+UM.mes = (t = Date.now()) => UM.local(t).slice(0, 7);
 UM.nombreMes = (ym) => { const [y, m] = ym.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }); };
 UM.icono = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 UM.unidades = () => UM.DB.list('unidades');

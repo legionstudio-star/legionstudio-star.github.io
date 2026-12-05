@@ -56,6 +56,7 @@ function umPantallaPlanes() {
 }
 
 function umPantallaIngreso() {
+  if (UM.quitarAyuda) UM.quitarAyuda();
   const plan = UM.planActual();
   const r = UM.$('#raiz');
   r.className = 'pantalla-ingreso';
@@ -67,8 +68,10 @@ function umPantallaIngreso() {
     <label>Nombre de quien ingresa<input name="nombre" required placeholder="Ej. Jorge Ramírez" autocomplete="off"></label>
     <label>Clave<input name="clave" type="password" required inputmode="numeric"></label>
     <button class="btn grande">Ingresar</button>
-    <p class="demo">${UM.modo === 'nube' && UM.DB.conf('claves', null) ? 'Cada cargo usa la clave que definió la administración.' : 'Claves iniciales: Portería 1234 · Supervisor super2026 · Administración admin2026. Cámbialas en la guía de inicio.'}</p>
+    <p class="demo">${UM.modo !== 'nube' ? 'Claves iniciales: Portería 1234 · Supervisor super2026 · Administración admin2026. Cámbialas en la guía de inicio.'
+      : UM.DB.conf('claves', null) ? 'Cada cargo usa la clave que definió la administración.' : 'Las claves iniciales llegaron con el acceso del conjunto. La administración debe cambiarlas en la guía de inicio.'}</p>
     ${UM.modo === 'nube' ? '<p class="demo"><a href="#" id="cerrarCuenta">Cerrar la sesión de este equipo</a></p>' : ''}
+    ${UM.FIRMA || ''}
   </form>`;
   const op = UM.$('#otroPlan'); if (op) op.onclick = (e) => { e.preventDefault(); umPanelComercial(); };
   const cc = UM.$('#cerrarCuenta'); if (cc) cc.onclick = (e) => { e.preventDefault(); umCerrarCuenta(); };
@@ -90,7 +93,7 @@ UM.modulosVisibles = () => {
   const plan = UM.planActual();
   const grupos = UM.ROLES[UM.usuario.rol].grupos;
   return UM.modulosDelPlan(plan.id).map((id) => UM.MOD[id])
-    .filter((m) => m && (!grupos || grupos.includes(m.grupo)) && (!m.soloAdmin || UM.usuario.rol === 'admin'));
+    .filter((m) => m && (!grupos || grupos.includes(m.grupo)) && (!m.soloAdmin || UM.usuario.rol === 'admin') && (!m.roles || m.roles.includes(UM.usuario.rol)));
 };
 
 function umSistema() {
@@ -117,6 +120,7 @@ function umSistema() {
       <button class="btn claro" id="btnPlan">Volver al panel comercial</button>`
       : `<span class="nube" id="nubeEstado">Guardado en la nube</span>
       <button class="btn claro" id="btnSalir">Cerrar turno</button>`}
+      ${UM.FIRMA || ''}
     </div>
   </aside>
   <div class="cuerpo">
@@ -139,6 +143,7 @@ function umSistema() {
   const tic = () => { const e = UM.$('#reloj'); if (e) e.textContent = new Date().toLocaleString('es-CO', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
   tic(); clearInterval(UM._reloj); UM._reloj = setInterval(tic, 30000);
   window.onhashchange = umNavegar;
+  if (UM.montarExtras) UM.montarExtras(); // chat de ayuda y aviso de vencimiento (modulos/ayuda.js)
   // Primera vez de la administración: abre la guía de inicio
   if (UM.usuario.rol === 'admin' && !UM.DB.conf('guia_ok') && UM.MOD.guia) { if (location.hash === '#/guia') umNavegar(); else location.hash = '#/guia'; }
   else umNavegar();
