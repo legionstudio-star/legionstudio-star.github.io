@@ -83,3 +83,4 @@ label.check input { width:auto; margin:0; }
 .logo.grande .simb { width:64px; height:64px; }
 :root { --fondo:#142B41; --panel:#1b3651; --borde:#2a4a6a; --azul:#2f6fd6; }
 .residente #btnEntrar { background:#F6C42B; color:#241a00; }
+.nota.ok { color:#5fe0a4; }

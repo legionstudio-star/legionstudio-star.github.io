@@ -7,7 +7,7 @@ const UMBRAL = {
   SB_KEY: 'sb_publishable_o-pcQCGPXSuvRdxovVmSIA_F9qyR1-9',
   CONJUNTO: 'demo', // llega en el enlace (?c=<id>&n=<nombre>) y queda guardado en el celular
   CONJUNTO_NOMBRE: 'Conjunto Mirador del Parque',
-  TIMBRE_SEG: 30,                       // tiempo que timbra antes de "no contestó" (aquí entrará el nivel 2)
+  TIMBRE_SEG: 45,                       // tiempo que timbra antes de "no contestó" (aquí entrará el nivel 2)
   ICE: [
     { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
     // Producción: TURN propio (coturn). Ej.:
@@ -112,6 +112,30 @@ function umbralTimbre() {
     sonar() { this.parar(); beep(); timer = setInterval(beep, 1800); },
     parar() { clearInterval(timer); timer = null; navigator.vibrate && navigator.vibrate(0); },
   };
+}
+
+// Avisos con la app cerrada (Web Push): función umbral-push en Supabase
+UMBRAL.PUSH_URL = UMBRAL.SB_URL + '/functions/v1/umbral-push';
+async function umbralAvisar(apto, datos) {
+  try {
+    await fetch(UMBRAL.PUSH_URL, { method: 'POST', headers: { apikey: UMBRAL.SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ c: UMBRAL.CONJUNTO, apto, ...datos }) });
+  } catch (e) {}
+}
+async function umbralSuscribir(apto) {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return 'sin-soporte';
+  if (Notification.permission === 'default') await Notification.requestPermission();
+  if (Notification.permission !== 'granted') return 'negado';
+  const reg = await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.ready;
+  const r = await fetch(UMBRAL.PUSH_URL, { headers: { apikey: UMBRAL.SB_KEY } });
+  const { publica } = await r.json();
+  const b64 = (s) => { const p = '='.repeat((4 - s.length % 4) % 4); const raw = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...raw].map((c) => c.charCodeAt(0))); };
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(publica) });
+  await fetch(UMBRAL.SB_URL + '/rest/v1/rpc/um_push_registrar', { method: 'POST', headers: { apikey: UMBRAL.SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_conjunto: UMBRAL.CONJUNTO, p_apto: apto, p_sub: sub.toJSON() }) });
+  return 'ok';
 }
 
 const umbralHora = (t = Date.now()) =>

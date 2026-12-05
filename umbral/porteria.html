@@ -7,9 +7,9 @@
 <title>UMBRAL · Portería</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="umbral.css?v=5">
+<link rel="stylesheet" href="umbral.css?v=6">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="umbral.js?v=5"></script>
+<script src="umbral.js?v=6"></script>
 </head>
 <body class="porteria">
 <header class="barra">
@@ -67,7 +67,14 @@ const minuta = JSON.parse(localStorage.getItem('umbral_' + UMBRAL.CONJUNTO + '_c
 const sig = umbralCanal(ID, {
   onReady() { $('conexPunto').classList.add('on'); $('conexTxt').textContent = 'En línea'; },
   onEstado(st) { if (st !== 'SUBSCRIBED') { $('conexPunto').classList.remove('on'); $('conexTxt').textContent = 'Reconectando…'; } },
-  onPresence(estado) { enLinea = new Set(Object.keys(estado)); pintarAptos(); },
+  onPresence(estado) {
+    const antes = enLinea; enLinea = new Set(Object.keys(estado)); pintarAptos();
+    // El residente abrió la app desde el aviso: se le vuelve a timbrar
+    if (actual && !actual.conectado && enLinea.has(actual.apto) && !antes.has(actual.apto)) {
+      sig.enviar(actual.apto, 'ring', { callId: actual.callId, visitante: actual.vis, motivo: actual.motivo });
+      estado2('Timbrando en el apartamento…');
+    }
+  },
   onSig: manejar,
 });
 
@@ -105,6 +112,7 @@ function registrar(res, cls) {
     }
   } catch (e) {}
 }
+const estado2 = (txt) => estado(txt);
 const estado = (txt) => $('estadoLlamada').textContent = txt;
 
 $('btnLlamar').onclick = async () => {
@@ -117,9 +125,10 @@ $('btnLlamar').onclick = async () => {
     $('vLocal').srcObject = actual.local;
   } catch (e) { alertaFin('No hay micrófono disponible en este equipo'); return; }
   if (!enLinea.has(sel)) {
-    estado('Sin app abierta. En el nivel 2 aquí se llamaría al celular del residente.');
+    estado('Sin app abierta: se le envió un aviso al celular. Esperando que conteste…');
   } else estado('Timbrando en el apartamento…');
   sig.enviar(sel, 'ring', { callId: actual.callId, visitante: actual.vis, motivo: actual.motivo });
+  umbralAvisar(sel, { callId: actual.callId, visitante: actual.vis, motivo: actual.motivo });
   actual.timer = setTimeout(() => {
     if (actual && !actual.conectado) {
       sig.enviar(actual.apto, 'cancel', { callId: actual.callId });

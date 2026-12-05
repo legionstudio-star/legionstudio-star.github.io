@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="icono-app-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="umbral.css?v=5">
+<link rel="stylesheet" href="umbral.css?v=6">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="umbral.js?v=5"></script>
+<script src="umbral.js?v=6"></script>
 </head>
 <body class="residente">
 
@@ -35,7 +35,8 @@
     <p class="apto-grande" id="miApto"></p>
     <p class="conex"><span id="conexPunto" class="punto"></span><span id="conexTxt">Conectando…</span></p>
   </div>
-  <p class="nota">Deja esta pantalla abierta. Cuando la portería te llame, el celular timbra y vibra.</p>
+  <p class="nota">Cuando la portería te llame, el celular timbra y vibra. Si la app está cerrada, te llega un aviso: tócalo para contestar.</p>
+  <p class="nota" id="avisoPush">Activando avisos…</p>
   <h3>Últimas llamadas</h3>
   <ul id="historial" class="historial"></ul>
   <button id="btnSalir" class="btn claro">Cambiar de apartamento</button>
@@ -92,6 +93,11 @@ function entrar(id) {
   ver('vEspera'); pintarHist();
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
   conectar();
+  umbralSuscribir(id).then((r) => {
+    const t = { ok: 'Avisos con la app cerrada: activados', negado: 'Activa las notificaciones de este sitio para recibir avisos con la app cerrada', 'sin-soporte': 'En iPhone: agrega la app a la pantalla de inicio para recibir avisos con la app cerrada' }[r];
+    if (t) $('avisoPush').textContent = t;
+    $('avisoPush').className = 'nota ' + (r === 'ok' ? 'ok' : '');
+  }).catch(() => {});
   pantallaEncendida();
 }
 // Conexión con reconexión automática (el celular se bloquea, cambia de wifi a datos, etc.)
@@ -216,6 +222,8 @@ if (guardado) {
   // Volver a entrar necesita un toque para poder sonar el timbre
   $('btnEntrar').textContent = 'Activar el timbre';
   $('btnEntrar').onclick = () => { timbre.desbloquear(); entrar(guardado); };
+  // Abierto desde el aviso "Portería llamando": entra solo para que la portería le vuelva a timbrar
+  if (new URLSearchParams(location.search).has('llamada')) { try { timbre.desbloquear(); } catch (e) {} entrar(guardado); }
 }
 </script>
 </body>
