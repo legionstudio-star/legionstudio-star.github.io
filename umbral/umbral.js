@@ -60,7 +60,7 @@ function umbralCanal(identidad, handlers) {
 
 // Conexión WebRTC con ICE en cola (los candidatos pueden llegar antes que la descripción remota)
 function umbralPeer(enviarIce, onRemoto) {
-  const pc = new RTCPeerConnection({ iceServers: UMBRAL.ICE });
+  const pc = new RTCPeerConnection({ iceServers: UMBRAL.ICE, iceTransportPolicy: UMBRAL.SOLO_RELAY ? 'relay' : 'all' });
   const cola = [];
   pc.onicecandidate = (e) => e.candidate && enviarIce(e.candidate.toJSON());
   pc.ontrack = (e) => onRemoto(e.streams[0]);
@@ -116,6 +116,18 @@ function umbralTimbre() {
 
 // Avisos con la app cerrada (Web Push): función umbral-push en Supabase
 UMBRAL.PUSH_URL = UMBRAL.SB_URL + '/functions/v1/umbral-push';
+// Servidores para que la llamada conecte con datos 4G: STUN + TURN propio (clave temporal de 12 h)
+UMBRAL.SOLO_RELAY = new URLSearchParams(location.search).has('relay'); // prueba: obliga a pasar por el TURN
+async function umbralCargarIce() {
+  try {
+    const r = await fetch(UMBRAL.PUSH_URL + '?ice=1&c=' + encodeURIComponent(UMBRAL.CONJUNTO), { headers: { apikey: UMBRAL.SB_KEY } });
+    const d = await r.json();
+    if (d.iceServers && d.iceServers.length) UMBRAL.ICE = d.iceServers;
+  } catch (e) {}
+}
+UMBRAL.ICE_LISTO = umbralCargarIce();
+setInterval(umbralCargarIce, 6 * 3600 * 1000);
+
 async function umbralAvisar(apto, datos) {
   try {
     await fetch(UMBRAL.PUSH_URL, { method: 'POST', headers: { apikey: UMBRAL.SB_KEY, 'Content-Type': 'application/json' },
