@@ -41,7 +41,7 @@ document.addEventListener('click', (e) => { if (e.target.closest('.tema-btn')) {
 UM.aplicarTema();
 UM.MOD = {};
 // Soporte (por ahora el de Mario). Se puede cambiar en Ajustes con la clave 'soporte_whatsapp'.
-UM.SOPORTE = { whatsapp: '573234953988', nombre: 'Soporte UMBRAL · 9 ONCE + AMG' };
+UM.SOPORTE = { whatsapp: '573234953988', nombre: 'Soporte UMBRAL' };
 UM.soporteWa = (texto) => `https://wa.me/${(UM.DB && UM.DB.conf && UM.DB.conf('soporte_whatsapp')) || UM.SOPORTE.whatsapp}?text=${encodeURIComponent(texto)}`;
 UM.GRUPOS = ['Inicio', 'Portería', 'Administración', 'Comunidad', 'Sistema'];
 UM.modulo = (def) => { UM.MOD[def.id] = def; };
@@ -163,7 +163,7 @@ UM.imprimir = (titulo, cuerpo) => {
 };
 UM.encabezadoImpresion = () => {
   const c = UM.conjunto;
-  return `<div class="c"><h1>${UM.esc(c.nombre)}</h1>${c.nit ? `<div>NIT ${UM.esc(c.nit)}</div>` : ''}<div>${UM.esc(c.direccion || '')}</div><div style="font-size:11px;margin-top:4px">UMBRAL por 9 ONCE + AMG</div></div><hr>`;
+  return `<div class="c"><h1>${UM.esc(c.nombre)}</h1>${c.nit ? `<div>NIT ${UM.esc(c.nit)}</div>` : ''}<div>${UM.esc(c.direccion || '')}</div><div style="font-size:11px;margin-top:4px">Generado con UMBRAL</div></div><hr>`;
 };
 
 // Bitácora de auditoría: quién hizo qué

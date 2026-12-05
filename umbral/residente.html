@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="icono-app-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="umbral.css?v=9">
+<link rel="stylesheet" href="umbral.css?v=11">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="umbral.js?v=9"></script>
+<script src="umbral.js?v=11"></script>
 </head>
 <body class="residente">
 
@@ -168,7 +168,7 @@ async function manejar(m) {
     llamada.peer.pc.onconnectionstatechange = () => {
       const s = llamada && llamada.peer.pc.connectionState;
       if (s === 'connected') $('lEstado').textContent = 'En llamada con la portería';
-      if (s === 'failed') $('lEstado').textContent = 'No se pudo conectar el audio (red bloqueada: hace falta servidor TURN)';
+      if (s === 'failed') $('lEstado').textContent = 'No se pudo conectar el audio. Revise la conexión a internet.';
     };
   } else if (m.tipo === 'ice') await llamada.peer.ice(m.c);
   else if (m.tipo === 'colgar') { guardarHist(llamada.decidio || 'Contestada', llamada.cls || 'gris'); fin(); }

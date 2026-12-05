@@ -42,7 +42,7 @@ function umPantallaPlanes() {
   const r = UM.$('#raiz');
   r.className = 'pantalla-planes';
   r.innerHTML = `
-  <header class="planes-top"><div class="marca-h">${UM.SIMBOLO}<span>UMBRAL</span></div><small>por 9 ONCE + AMG</small></header>
+  <header class="planes-top"><div class="marca-h">${UM.SIMBOLO}<span>UMBRAL</span></div><small>Software para conjuntos</small></header>
   <div class="planes-intro"><h1>Escoge el plan del conjunto</h1><p>${UM.esc(UM.conjunto.nombre)} · Cada plan incluye todo lo del anterior.</p></div>
   <div class="planes">${UM.PLANES.map((p, i) => {
     const propios = p.modulos.map((m) => UM.MOD[m]).filter(Boolean);

@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "UMBRAL · Software para conjuntos",
   "short_name": "UMBRAL",
-  "description": "Parqueadero, portería, administración y citofonía digital para conjuntos. 9 ONCE + AMG.",
+  "description": "Parqueadero, portería, administración y citofonía digital para conjuntos.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -7,7 +7,7 @@
       const hoy = dia(), inicioMes = hoy.slice(0, 7) + '-01';
       const servicios = [
         ['Aseo Sabana SAS', 'Aseo', 'Milena Rojas', 'Aseo', 1480000, 28120],
-        ['9 ONCE SEGURIDAD LTDA', 'Vigilancia', 'Gustavo Mora', 'Seguridad', 4860000, 92340],
+        ['Vigilancia Andina LTDA', 'Vigilancia', 'Gustavo Mora', 'Seguridad', 4860000, 92340],
         ['Elevadores del Altiplano SAS', 'Ascensores', 'Julio Niño', 'Mantenimiento', 640000, 121600],
         ['Vivero La Arboleda SAS', 'Jardinería', 'Ana Lucía Vega', 'Mantenimiento', 320000, 60800],
         ['Piscinas Agua Clara SAS', 'Mantenimiento de piscina', 'Iván Solano', 'Mantenimiento', 385000, 73150],

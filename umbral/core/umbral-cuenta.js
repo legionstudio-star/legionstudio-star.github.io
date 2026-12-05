@@ -84,7 +84,7 @@ function umPantallaCuenta(modo = 'entrar', msj = '') {
   const act = modo === 'activar';
   r.innerHTML = `<form class="ingreso" autocomplete="on">
     <div class="marca-h grande">${UM.SIMBOLO}<span>UMBRAL</span></div>
-    <p class="conj">Software para conjuntos · por 9 ONCE + AMG</p>
+    <p class="conj">Software para conjuntos residenciales</p>
     ${msj ? `<p class="aviso">${UM.esc(msj)}</p>` : ''}
     <label>Correo<input name="correo" type="email" required autocomplete="username" value="${UM.esc(localStorage.getItem('umbral_ultimo_correo') || '')}"></label>
     ${act ? `<label>Código de activación<input name="codigo" required autocomplete="one-time-code" style="text-transform:uppercase"></label>
@@ -272,7 +272,7 @@ function umRegistrarPago(x, c, listo) {
 
 function umRecibo(p) {
   const plan = (UM.PLANES.find((y) => y.id === p.plan) || {}).nombre || p.plan;
-  const txt = `Recibo de pago UMBRAL\n${p.nombre}\n\nPlan: ${plan}\nValor: ${UM.pesos(p.valor)} (${p.medio})\nFecha de pago: ${UM.fechaCorta(p.fecha)}\nCubre: ${UM.fechaCorta(p.desde)} al ${UM.fechaCorta(p.hasta)}\n\nGracias por su pago. 9 ONCE + AMG`;
+  const txt = `Recibo de pago UMBRAL\n${p.nombre}\n\nPlan: ${plan}\nValor: ${UM.pesos(p.valor)} (${p.medio})\nFecha de pago: ${UM.fechaCorta(p.fecha)}\nCubre: ${UM.fechaCorta(p.desde)} al ${UM.fechaCorta(p.hasta)}\n\nGracias por su pago. Equipo UMBRAL`;
   const fondo = document.createElement('div');
   fondo.className = 'modal-fondo';
   fondo.innerHTML = `<div class="modal"><header><h3>Pago registrado</h3></header>
@@ -290,7 +290,7 @@ function umCobrar(x) {
   const valor = x.valor ? UM.pesos(UM.valorPeriodo(x.valor, x.pago)) : '';
   const cuando = d === null ? '' : d > 0 ? `vence el ${UM.fechaCorta(x.vence)} (en ${d} días)` : d === 0 ? 'vence hoy' : `venció el ${UM.fechaCorta(x.vence)}`;
   const extra = d !== null && d < 0 ? `\n\nTiene ${Math.max(0, 10 + d)} días de gracia antes de que se bloquee el acceso.` : '';
-  const txt = `Hola ${x.contacto || ''}. Le recordamos que la suscripción de UMBRAL (${plan}) de ${x.nombre} ${cuando}.${valor ? `\n\nValor a pagar (${x.pago}): ${valor}` : ''}${extra}\n\nCuando realice el pago, envíenos el comprobante por este medio. Gracias.\n9 ONCE + AMG`;
+  const txt = `Hola ${x.contacto || ''}. Le recordamos que la suscripción de UMBRAL (${plan}) de ${x.nombre} ${cuando}.${valor ? `\n\nValor a pagar (${x.pago}): ${valor}` : ''}${extra}\n\nCuando realice el pago, envíenos el comprobante por este medio. Gracias.\nEquipo UMBRAL`;
   window.open(`https://wa.me/${UM.celCo(x.celular)}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
 }
 
@@ -384,7 +384,7 @@ function umAsignarPlan() {
 function umCredenciales(cr) {
   const url = new URL('index.html', location.href).toString().replace(/index\.html$/, '');
   const plan = cr.plan ? (UM.PLANES.find((p) => p.id === cr.plan) || {}).nombre : '';
-  const texto = `Bienvenidos a UMBRAL${plan ? ' (' + plan + ')' : ''}, ${cr.nombre}.\n\nEntren desde el celular o el computador de la administración:\n${url}\n\nCorreo: ${cr.correo}\nContraseña: ${cr.clave}\n\nClaves iniciales de los cargos (cámbienlas el primer día en la guía de inicio):\nPortería 1234 · Supervisor super2026 · Administración admin2026\n\nLa primera vez el sistema los guía paso a paso. Soporte: 9 ONCE + AMG.`;
+  const texto = `Bienvenidos a UMBRAL${plan ? ' (' + plan + ')' : ''}, ${cr.nombre}.\n\nEntren desde el celular o el computador de la administración:\n${url}\n\nCorreo: ${cr.correo}\nContraseña: ${cr.clave}\n\nClaves iniciales de los cargos (cámbienlas el primer día en la guía de inicio):\nPortería 1234 · Supervisor super2026 · Administración admin2026\n\nLa primera vez el sistema los guía paso a paso. Soporte: equipo UMBRAL.`;
   const cel = String(cr.celular || '').replace(/\D/g, '');
   const fondo = document.createElement('div');
   fondo.className = 'modal-fondo';
@@ -403,6 +403,6 @@ function umCredenciales(cr) {
   UM.$('#cCopiar', fondo).onclick = async () => { try { await navigator.clipboard.writeText(texto); UM.toast('Credenciales copiadas'); } catch (e) { prompt('Copia las credenciales', texto); } };
   UM.$('#cImp', fondo).onclick = () => UM.imprimir('Credenciales UMBRAL', `<h1>UMBRAL · Credenciales de acceso</h1><p>${UM.esc(cr.nombre)}${plan ? ' · ' + UM.esc(plan) : ''}</p><hr><table>
     <tr><td>Enlace</td><td><b>${UM.esc(url)}</b></td></tr><tr><td>Correo</td><td><b>${UM.esc(cr.correo)}</b></td></tr><tr><td>Contraseña</td><td class="tot">${UM.esc(cr.clave)}</td></tr></table>
-    <p style="margin-top:12px">La primera vez el sistema los guía paso a paso. Soporte: 9 ONCE + AMG.</p>`);
+    <p style="margin-top:12px">La primera vez el sistema los guía paso a paso. Soporte: equipo UMBRAL.</p>`);
   UM.$('#cOk', fondo).onclick = () => { fondo.remove(); umPanelComercial('clientes'); };
 }
