@@ -40,8 +40,8 @@ UM.botonTema = () => `<button type="button" class="tema-btn">${UM.textoTema()}</
 document.addEventListener('click', (e) => { if (e.target.closest('.tema-btn')) { e.preventDefault(); localStorage.setItem('umbral_tema', UM.tema() === 'oscuro' ? 'claro' : 'oscuro'); UM.aplicarTema(); } });
 UM.aplicarTema();
 UM.MOD = {};
-// Soporte (WhatsApp oficial de 9 ONCE). Se puede cambiar en Ajustes con la clave 'soporte_whatsapp'.
-UM.SOPORTE = { whatsapp: '573102663153', nombre: 'Soporte UMBRAL · 9 ONCE + AMG' };
+// Soporte (por ahora el de Mario). Se puede cambiar en Ajustes con la clave 'soporte_whatsapp'.
+UM.SOPORTE = { whatsapp: '573234953988', nombre: 'Soporte UMBRAL · 9 ONCE + AMG' };
 UM.soporteWa = (texto) => `https://wa.me/${(UM.DB && UM.DB.conf && UM.DB.conf('soporte_whatsapp')) || UM.SOPORTE.whatsapp}?text=${encodeURIComponent(texto)}`;
 UM.GRUPOS = ['Inicio', 'Portería', 'Administración', 'Comunidad', 'Sistema'];
 UM.modulo = (def) => { UM.MOD[def.id] = def; };
