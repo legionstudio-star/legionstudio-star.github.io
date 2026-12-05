@@ -135,4 +135,4 @@
 })();
 
 // Firma del desarrollador (sutil, al final de las pantallas de ingreso y del menú)
-UM.FIRMA = '<p class="firma-dev">Desarrollado por Ing. Mario Bonilla</p>';
+Object.defineProperty(UM, 'FIRMA', { get: () => `<div class="firma-zona">${UM.botonTema()}<p class="firma-dev">Desarrollado por Ing. Mario Bonilla</p></div>` });

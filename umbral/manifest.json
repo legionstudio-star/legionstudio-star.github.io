@@ -1,7 +1,7 @@
 {
   "name": "UMBRAL Residente",
   "short_name": "UMBRAL",
-  "start_url": "residente.html",
+  "start_url": "./residente.html",
   "display": "standalone",
   "background_color": "#142B41",
   "theme_color": "#142B41",
@@ -17,5 +17,7 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "id": "./residente.html",
+  "scope": "./"
 }

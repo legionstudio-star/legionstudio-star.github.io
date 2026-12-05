@@ -1,0 +1,18 @@
+{
+  "id": "./index.html",
+  "name": "UMBRAL · Software para conjuntos",
+  "short_name": "UMBRAL",
+  "description": "Parqueadero, portería, administración y citofonía digital para conjuntos. 9 ONCE + AMG.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#142B41",
+  "theme_color": "#142B41",
+  "lang": "es-CO",
+  "icons": [
+    { "src": "icono-app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

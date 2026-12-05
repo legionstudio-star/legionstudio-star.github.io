@@ -30,6 +30,15 @@ UM.modulosDelPlan = (planId) => {
 
 // ---------- Registro de módulos ----------
 // UM.modulo({ id, nombre, grupo, icono (path SVG 24x24), render(el, ctx) })
+// Modo claro / oscuro (se guarda en el equipo; por defecto sigue al celular o computador)
+UM.tema = () => localStorage.getItem('umbral_tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
+UM.aplicarTema = () => { document.documentElement.dataset.tema = UM.tema(); UM.$$ && UM.$$('.tema-btn').forEach((b) => b.innerHTML = UM.textoTema()); };
+UM.textoTema = () => UM.tema() === 'oscuro'
+  ? '<svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>Modo claro'
+  : '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Modo oscuro';
+UM.botonTema = () => `<button type="button" class="tema-btn">${UM.textoTema()}</button>`;
+document.addEventListener('click', (e) => { if (e.target.closest('.tema-btn')) { e.preventDefault(); localStorage.setItem('umbral_tema', UM.tema() === 'oscuro' ? 'claro' : 'oscuro'); UM.aplicarTema(); } });
+UM.aplicarTema();
 UM.MOD = {};
 // Soporte (WhatsApp oficial de 9 ONCE). Se puede cambiar en Ajustes con la clave 'soporte_whatsapp'.
 UM.SOPORTE = { whatsapp: '573102663153', nombre: 'Soporte UMBRAL · 9 ONCE + AMG' };
