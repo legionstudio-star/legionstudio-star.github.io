@@ -6,14 +6,37 @@
   const NEG = {
     nombre: "MM Accesorios Tecnología",
     wa: "573138181209",                       // WhatsApp de la tienda (con 57)
-    ig: "https://www.instagram.com/",
-    fb: "https://www.facebook.com/",
-    tt: "https://www.tiktok.com/",
+    ig: "https://www.instagram.com/mymaccesorios_tecnologiamovil",
+    fb: "https://www.facebook.com/share/1BDoeYjqv9/?mibextid=wwXIfr",
+    tt: "https://www.tiktok.com/@multija1",
     catalogo: "",                             // enlace al catálogo de WhatsApp; vacío = abre chat
-    maps: "https://www.google.com/maps/search/?api=1&query=MM+Accesorios+Tecnologia",
-    direccion: "Dirección del local por confirmar",
-    horario: "Lunes a sábado · 9:00 a. m. – 8:00 p. m.",
+    sedes: [
+      { n: "MM 1", dir: "Carrera 112A # 75B-11", maps: "https://maps.app.goo.gl/VFq6tVyQXPgznqxK7" },
+      { n: "MM 2", dir: "Carrera 112A # 75B-05", maps: "https://maps.app.goo.gl/jHcPrR687YXpo2Xs7" },
+      { n: "MM 3", dir: "Carrera 113 # 77-03", maps: "https://maps.app.goo.gl/Aes2drh8akgMJRSJ7" },
+    ],
   };
+  // ====== datos editables (mini panel: doble toque en el logo) · Supabase compartido ======
+  const SB = "https://cbvzwwhdfxwlujmninov.supabase.co";
+  const SBK = "sb_publishable_o-pcQCGPXSuvRdxovVmSIA_F9qyR1-9";
+  const NSEC = 15, KED = "mm-tec-editable";
+  const vacio = () => ({ secciones: Array.from({ length: NSEC }, () => ({ n: "", d: "" })), horario: "" });
+  let ED = (() => { try { return JSON.parse(localStorage.getItem(KED)) || vacio(); } catch { return vacio(); } })();
+  async function rpc(fn, args) {
+    const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" }, body: JSON.stringify(args || {}) });
+    const t = await r.text(); const d = t ? JSON.parse(t) : null;
+    if (!r.ok) throw new Error(d && /BLOQUEADO/.test(d.message || "") ? "Demasiados intentos. Espera 10 minutos." : "No se pudo conectar. Revisa tu internet.");
+    return d;
+  }
+  function normalizar(d) {
+    const v = vacio(); if (!d || typeof d !== "object") return v;
+    (Array.isArray(d.secciones) ? d.secciones : []).slice(0, NSEC).forEach((x, i) => { v.secciones[i] = { n: String(x && x.n || "").slice(0, 40), d: String(x && x.d || "").slice(0, 80) }; });
+    v.horario = String(d.horario || "").slice(0, 120); return v;
+  }
+  async function cargarEditable() {
+    try { const r = await rpc("mm_leer"); ED = normalizar(r && r.datos); localStorage.setItem(KED, JSON.stringify(ED)); } catch { return; }
+    if (S.vista === "cliente") { const c = document.getElementById("catalogo"), u = document.getElementById("ubicacion"); if (c) c.innerHTML = catalogoHtml(); if (u) u.innerHTML = ubicacionHtml(); }
+  }
   const PIN = "1234";
   const META = 6;              // compras para el regalo
   const REGALO = "Accesorio de regalo";
@@ -170,10 +193,10 @@
         <video class="hv" src="assets/fondo.mp4" poster="assets/fondo.jpg" autoplay muted loop playsinline preload="auto"></video>
         <div class="hshade"></div>
         <div class="hin">
-          <img class="logo" src="assets/logo.webp" alt="${NEG.nombre}">
+          <div class="logo-x" id="logoX" title=""><img class="logo" src="assets/logo.webp" alt="${NEG.nombre}"><img class="gorro" src="assets/gorro.svg" alt=""></div>
           <div class="hbot">
-            <p class="kick">ACCESORIOS PREMIUM · AUDIO · CARGA · FUNDAS</p>
-            <h1 class="h">Tecnología que <span class="gold-t">se nota</span></h1>
+            <p class="kick">ACCESORIOS PREMIUM</p>
+            <h1 class="h">Bien y <span class="gold-t">mejorando</span></h1>
             <a class="btn gold block spin-btn h" href="#ruleta">Gira y gana un premio ${IC.arrow}</a>
             <div class="chips"><span class="chip"><span class="dot"></span>Atendemos por WhatsApp</span><span class="chip">${IC.star}Club MM</span></div>
           </div>
@@ -230,7 +253,7 @@
       abajo = `<button class="btn gold block spin-btn h" id="bGirar">Girar la ruleta</button>`;
     } else {
       const f = new Date(m.ultimoGiro + 7 * DIA).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
-      abajo = `<p class="s" style="margin-top:14px">Ya giraste esta semana. Tu próximo giro: <b class="gold-t">${f}</b>.</p>
+      abajo = `<p class="s" style="margin-top:14px">Ya usaste tu giro. <b class="gold-t">Por cada compra</b> en la tienda vuelves a participar en la ruleta.</p>
         <button class="btn ghost" id="bReGirar" style="margin-top:12px;font-size:12px;padding:9px 14px">Volver a girar (solo para la demo)</button>`;
     }
     const pz = ultimo ? PREMIOS[ultimo.i] : null;
@@ -240,7 +263,7 @@
         <h3 class="h" style="margin-top:6px">Ruleta de <span class="gold-t">premios</span></h3>
         <p class="s">${m ? `Hola ${esc(n1(m.name))}, gira y gana descuentos y regalos.` : "Déjanos tus datos y gira gratis. Siempre ganas algo."}</p>
         <div class="wheel-box" style="container-type:inline-size">
-          <svg class="pointer" viewBox="0 0 34 44"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#94743a"/><stop offset=".5" stop-color="#fcdfa3"/><stop offset="1" stop-color="#94743a"/></linearGradient></defs><path d="M17 43 3 14a14 14 0 1 1 28 0z" fill="url(#pg)" stroke="#050505" stroke-width="2"/><circle cx="17" cy="14" r="5" fill="#050505"/></svg>
+          <svg class="pointer" viewBox="0 0 34 44"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#9e0b16"/><stop offset=".5" stop-color="#ff3b45"/><stop offset="1" stop-color="#9e0b16"/></linearGradient></defs><path d="M17 43 3 14a14 14 0 1 1 28 0z" fill="url(#pg)" stroke="#050505" stroke-width="2"/><circle cx="17" cy="14" r="5" fill="#fff"/></svg>
           <div class="ring">${ringDots()}</div>
           <div id="wheel">${wheelSvg()}</div>
           <div class="hub"><img src="assets/simbolo.webp" alt=""></div>
@@ -272,7 +295,7 @@
     if (!m) return `${head}
       <div class="perks fade">
         <div class="perk"><span class="ic">${IC.bag}</span><div><b>Cada compra suma un sello</b><span>Al completar ${META} sellos te llevas un ${REGALO.toLowerCase()}</span></div></div>
-        <div class="perk"><span class="ic">${IC.wheel}</span><div><b>Un giro de ruleta cada semana</b><span>Descuentos, vidrios, cables y domicilios gratis</span></div></div>
+        <div class="perk"><span class="ic">${IC.wheel}</span><div><b>Por cada compra puedes participar en la ruleta de premios</b><span>Descuentos, vidrios, cables y domicilios gratis</span></div></div>
         <div class="perk"><span class="ic">${IC.cake}</span><div><b>Regalo de cumpleaños</b><span>Te esperamos con un detalle en tu mes</span></div></div>
         <div class="perk"><span class="ic">${IC.phone}</span><div><b>Tu tarjeta vive en el celular</b><span>Sin descargar aplicaciones</span></div></div>
         <a class="btn gold block" href="#ruleta">Unirme y girar gratis ${IC.arrow}</a>
@@ -298,23 +321,26 @@
   }
 
   function catalogoHtml() {
-    const cats = ["Todos", ...new Set(PRODUCTOS.map((p) => p.c))];
-    const lista = PRODUCTOS.filter((p) => S.filtro === "Todos" || p.c === S.filtro);
+    const hay = ED.secciones.some((x) => x.n.trim());
     return `<div class="sec-h"><div><span class="k">PRODUCTOS</span><h2 class="h">Catálogo</h2></div></div>
-      <div class="filters">${cats.map((c) => `<button data-f="${c}" class="${S.filtro === c ? "on" : ""}">${c}</button>`).join("")}</div>
-      <div class="cat">${lista.map((p) => `
-        <article class="prod fade"><div class="ph ${p.dk ? "dk" : ""}"><img src="assets/img/${p.img}.webp" alt="${esc(p.n)}" loading="lazy"></div>
-          <div class="inf"><b>${esc(p.n)}</b><span class="pr">${p.c}</span>
-          <a href="${waLink(`Hola MM, quiero información de: ${p.n}`)}" target="_blank" rel="noopener">${IC.wa}Preguntar precio</a></div></article>`).join("")}</div>
+      <div class="secs">${ED.secciones.map((x, i) => {
+        const num = String(i + 1).padStart(2, "0"), nom = x.n.trim();
+        return `<a class="sx ${nom ? "" : "vac"}" target="_blank" rel="noopener" href="${waLink(nom ? `Hola MM, quiero ver los productos de ${nom}` : "Hola MM, quiero ver el catálogo")}">
+          <span class="num">${num}</span><b>${nom ? esc(nom) : "Sección " + num}</b>${x.d.trim() ? `<small>${esc(x.d)}</small>` : ""}<span class="go">${IC.wa}Ver</span></a>`;
+      }).join("")}</div>
+      ${hay ? "" : `<p class="mut" style="margin-top:10px;font-size:12.5px">Muy pronto verás aquí todas nuestras secciones.</p>`}
       <a class="btn dark block" style="margin-top:12px" target="_blank" rel="noopener" href="${NEG.catalogo || waLink("Hola MM, quiero ver el catálogo completo")}">${IC.cat}Ver catálogo completo</a>`;
   }
 
   function ubicacionHtml() {
     return `<div class="sec-h"><div><span class="k">VISÍTANOS</span><h2 class="h">Ubicación</h2></div></div>
-      <div class="box stack">
-        <div class="inf-row">${IC.pin}<span>${esc(NEG.direccion)}</span></div>
-        <div class="inf-row">${IC.clock}<span>${esc(NEG.horario)}</span></div>
-        <div class="row"><a class="btn gold" href="${NEG.maps}" target="_blank" rel="noopener">${IC.pin}Cómo llegar</a><a class="btn dark" href="${waLink("Hola MM, ¿tienen disponible...?")}" target="_blank" rel="noopener">${IC.wa}Escribir</a></div>
+      <div class="sedes">${NEG.sedes.map((x) => `
+        <div class="box sede"><div class="sn">${esc(x.n)}</div>
+          <div class="inf-row">${IC.pin}<span>${esc(x.dir)}</span></div>
+          <a class="btn gold" href="${x.maps}" target="_blank" rel="noopener">${IC.pin}Cómo llegar</a></div>`).join("")}</div>
+      <div class="box stack" style="margin-top:12px">
+        <div class="inf-row">${IC.clock}<span>${ED.horario.trim() ? esc(ED.horario) : "Horario: escríbenos y te confirmamos"}</span></div>
+        <a class="btn dark" href="${waLink("Hola MM, ¿tienen disponible...?")}" target="_blank" rel="noopener">${IC.wa}Escribir por WhatsApp</a>
       </div>`;
   }
 
@@ -334,8 +360,52 @@
     };
     const g = document.getElementById("bGirar"); if (g && S.me) g.onclick = girar;
     const rg = document.getElementById("bReGirar"); if (rg) rg.onclick = () => { S.me.ultimoGiro = 0; render(); setTimeout(girar, 200); };
-    $app.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { S.filtro = b.dataset.f; const sec = document.getElementById("catalogo"); sec.innerHTML = catalogoHtml(); enlazarCliente(); guardar(); }));
+    const lx = document.getElementById("logoX");
+    if (lx) { let t0 = 0; lx.addEventListener("dblclick", (e) => { e.preventDefault(); abrirMini(); });
+      lx.addEventListener("touchend", (e) => { const t = Date.now(); if (t - t0 < 350) { e.preventDefault(); t0 = 0; abrirMini(); } else t0 = t; }); }
     document.getElementById("bTienda").onclick = () => { S.vista = "tienda"; render(); scrollTo(0, 0); };
+  }
+
+  // ====== mini panel del dueño (doble toque en el logo) ======
+  function abrirMini() {
+    if (document.getElementById("mini")) return;
+    const box = document.createElement("div"); box.id = "mini"; box.className = "mini";
+    let pin = "";
+    const cerrar = () => box.remove();
+    const vistaPinMini = (msg = "") => {
+      box.innerHTML = `<div class="mbox"><button class="mx" aria-label="Cerrar">&times;</button>
+        <h3 class="h">Editar catálogo</h3><p class="mut">Ingresa el PIN de la tienda</p>
+        <form id="mpf"><input class="inp" id="mpin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="PIN">
+        <button class="btn gold block" style="margin-top:12px">Entrar</button></form><p class="merr">${esc(msg)}</p></div>`;
+      box.querySelector(".mx").onclick = cerrar;
+      const i = box.querySelector("#mpin"); setTimeout(() => i.focus(), 50);
+      box.querySelector("#mpf").onsubmit = async (e) => { e.preventDefault(); pin = i.value.trim();
+        try { const r = await rpc("mm_entrar", { p_pin: pin }); r && r.ok ? vistaEditar() : vistaPinMini("PIN incorrecto"); } catch (er) { vistaPinMini(er.message); } };
+    };
+    const vistaEditar = (msg = "") => {
+      box.innerHTML = `<div class="mbox ed"><button class="mx" aria-label="Cerrar">&times;</button>
+        <h3 class="h">Editar catálogo</h3><p class="mut">Escribe el nombre de cada sección. Las que dejes vacías se ven como "Sección".</p>
+        <form id="mef"><label class="f" for="mh">Horario</label><input class="inp" id="mh" maxlength="120" placeholder="Ej: Lunes a sábado 9:00 a. m. a 8:00 p. m." value="${esc(ED.horario)}">
+        <div class="mrows">${ED.secciones.map((x, k) => `<div class="mrow"><span class="num">${String(k + 1).padStart(2, "0")}</span>
+          <div><input class="inp" data-n="${k}" maxlength="40" placeholder="Nombre de la sección" value="${esc(x.n)}">
+          <input class="inp sm" data-d="${k}" maxlength="80" placeholder="Descripción corta (opcional)" value="${esc(x.d)}"></div></div>`).join("")}</div>
+        <div class="mbar"><button class="btn gold block" id="mgo">Guardar cambios</button></div></form>
+        <details class="mpin"><summary>Cambiar PIN</summary><div class="row"><input class="inp" id="mnp" type="password" inputmode="numeric" maxlength="8" placeholder="PIN nuevo (4 a 8 números)"><button class="btn dark" id="mcp" type="button">Cambiar</button></div></details>
+        <p class="merr">${esc(msg)}</p></div>`;
+      box.querySelector(".mx").onclick = cerrar;
+      box.querySelector("#mef").onsubmit = async (e) => { e.preventDefault();
+        const nd = { horario: box.querySelector("#mh").value.trim(), secciones: ED.secciones.map((_, k) => ({ n: box.querySelector(`[data-n="${k}"]`).value.trim(), d: box.querySelector(`[data-d="${k}"]`).value.trim() })) };
+        const b = box.querySelector("#mgo"); b.disabled = true; b.textContent = "Guardando...";
+        try { const r = await rpc("mm_guardar", { p_pin: pin, p_datos: nd });
+          if (!r || !r.ok) { vistaEditar((r && r.error) || "No se pudo guardar"); return; }
+          ED = normalizar(nd); localStorage.setItem(KED, JSON.stringify(ED)); cerrar(); render(); toast("Catálogo actualizado");
+          setTimeout(() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }), 150);
+        } catch (er) { vistaEditar(er.message); } };
+      box.querySelector("#mcp").onclick = async () => { const nv = box.querySelector("#mnp").value.trim();
+        try { const r = await rpc("mm_cambiar_pin", { p_pin: pin, p_nuevo: nv }); if (r && r.ok) { pin = nv; toast("PIN cambiado"); box.querySelector("#mnp").value = ""; } else vistaEditar((r && r.error) || "No se pudo cambiar"); } catch (er) { vistaEditar(er.message); } };
+    };
+    box.onclick = (e) => { if (e.target === box) cerrar(); };
+    document.body.appendChild(box); vistaPinMini();
   }
 
   // ====== tienda ======
@@ -490,4 +560,5 @@
   }
 
   render();
+  cargarEditable();
 })();
