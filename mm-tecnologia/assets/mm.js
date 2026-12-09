@@ -193,7 +193,7 @@
         <video class="hv" src="assets/fondo.mp4" poster="assets/fondo.jpg" autoplay muted loop playsinline preload="auto"></video>
         <div class="hshade"></div>
         <div class="hin">
-          <div class="logo-x" id="logoX" title=""><img class="logo" src="assets/logo.webp" alt="${NEG.nombre}"><img class="gorro" src="assets/gorro.svg" alt=""></div>
+          <div class="logo-x" id="logoX" title=""><img class="logo" src="assets/logo.webp" alt="${NEG.nombre}"><img class="gorro" src="assets/gorro.webp" alt=""></div>
           <div class="hbot">
             <p class="kick">ACCESORIOS PREMIUM</p>
             <h1 class="h">Bien y <span class="gold-t">mejorando</span></h1>

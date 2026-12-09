@@ -213,7 +213,7 @@ textarea.inp{min-height:84px;resize:vertical}
 /* ===== 8-dic: correcciones del cliente ===== */
 .logo-x{position:relative;width:150px;margin:0 auto;animation:fade 1s .3s ease both;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .logo-x .logo{animation:none;margin:0}
-.logo-x .gorro{position:absolute;width:92px;left:66px;top:-26px;transform:rotate(22deg);filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));pointer-events:none}
+.logo-x .gorro{position:absolute;width:112px;left:58px;top:-30px;transform:rotate(16deg);filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));pointer-events:none}
 .btn.gold{background:url(brocha.svg) center/100% 100% no-repeat;color:#111;box-shadow:none;border-radius:0;padding:17px 26px;filter:drop-shadow(0 6px 18px rgba(255,208,0,.28))}
 .hero .spin-btn{overflow:visible}
 .hero .spin-btn::after{display:none}
