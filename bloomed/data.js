@@ -7,7 +7,7 @@ window.CONFIG = {
   brand: "Bloomed by Niky",
   instagram: "bloomed.bn",
   tiktok: "bloomedbyniky",
-  whatsapp: "573234953988", // número temporal de ejemplo, cambiar por el de Niky
+  whatsapp: "16147021402", // WhatsApp de Niky (EE. UU.)
   currency: "USD",
   sizes: ["XS", "S", "M", "L", "XL", "XXL"],
 };
