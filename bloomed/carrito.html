@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your bag · Bloomed by Niky</title>
+<meta name="theme-color" content="#0b0a09">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/marca/logo-perfil.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Pinyon+Script&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme = localStorage.getItem("bn-theme") || "dark";</script>
+<link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body data-page="cart">
+<header class="top solid" id="top"></header>
+
+<main class="bag">
+  <div class="bag-head">
+    <a class="back" href="index.html#coleccion"><svg viewBox="0 0 24 24"><path d="M20 12H5m5-5-5 5 5 5"/></svg><span data-i18n="cart.continue"></span></a>
+    <h1 data-i18n="cart.title"></h1>
+    <p class="bag-count" id="bagCount"></p>
+    <ol class="steps" id="steps">
+      <li class="on"><span>1</span><b data-i18n="cart.step1"></b></li>
+      <li><span>2</span><b data-i18n="cart.step2"></b></li>
+      <li><span>3</span><b data-i18n="cart.step3"></b></li>
+    </ol>
+  </div>
+
+  <div class="bag-grid" id="bagFull">
+    <div class="bag-main">
+      <div class="bag-lines" id="bagLines"></div>
+
+      <form class="bag-card details" id="details" autocomplete="on">
+        <h2 class="card-title"><span class="num">2</span><span data-i18n="cart.details"></span></h2>
+        <label class="field"><input id="fName" name="name" autocomplete="name" required placeholder=" "><span data-i18n="cart.name"></span></label>
+        <div class="field-row">
+          <label class="field"><input id="fCity" name="city" autocomplete="address-level2" placeholder=" "><span data-i18n="cart.city"></span></label>
+          <label class="field"><input id="fCountry" name="country" autocomplete="country-name" placeholder=" " value="United States"><span data-i18n="cart.country"></span></label>
+        </div>
+        <label class="field"><textarea id="fNotes" rows="2" placeholder=" "></textarea><span data-i18n="cart.notes"></span></label>
+        <label class="gift"><input type="checkbox" id="fGift"><span class="gift-box"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+          <svg class="gift-ico" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1.5S10 9 12 9Zm0 0c2-4 6-4 6-1.5S14 9 12 9Z"/></svg>
+          <span data-i18n="cart.gift"></span></label>
+        <label class="field gift-msg" id="giftMsgWrap" hidden><textarea id="fGiftMsg" rows="2" placeholder=" "></textarea><span data-i18n="cart.giftMsg"></span></label>
+      </form>
+    </div>
+
+    <aside class="bag-card summary" id="summary">
+      <h2 class="card-title" data-i18n="cart.summary"></h2>
+      <div class="sum-thumbs" id="sumThumbs"></div>
+      <div class="sum-row"><span data-i18n="cart.subtotal"></span><b id="sumSub"></b></div>
+      <div class="sum-row"><span data-i18n="cart.shipping"></span><b class="muted" data-i18n="cart.shippingVal"></b></div>
+      <div class="sum-total"><span data-i18n="cart.total"></span><b id="sumTotal"></b></div>
+      <button class="btn-wa" id="checkout" type="button"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7Z"/><path d="M9 9.5c.3 2.5 2.5 4.7 5 5l1.2-1.3-1.8-1-1 .8a4 4 0 0 1-2-2l.8-1-1-1.8Z"/></svg><span data-i18n="cart.checkout"></span></button>
+      <p class="need" id="need" data-i18n="cart.need" hidden></p>
+      <p class="secure"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="cart.secure"></span></p>
+    </aside>
+  </div>
+
+  <div class="bag-empty" id="bagEmpty" hidden>
+    <span class="cross big" aria-hidden="true"><i></i></span>
+    <h2 data-i18n="cart.empty"></h2>
+    <p data-i18n="cart.emptySub"></p>
+    <div class="suggest" id="suggest"></div>
+    <a class="btn-line" href="index.html#coleccion"><span data-i18n="cart.browse"></span><svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a>
+  </div>
+</main>
+
+<!-- Tarjeta de agradecimiento -->
+<div class="thanks" id="thanks" aria-hidden="true">
+  <div class="thanks-bg"></div>
+  <div class="petals" id="petals" aria-hidden="true"></div>
+  <div class="envelope">
+    <div class="env-back"></div>
+    <div class="tcard">
+      <span class="cross" aria-hidden="true"><i></i></span>
+      <p class="tc-script" data-i18n="thanks.title"></p>
+      <p class="tc-text" data-i18n="thanks.text"></p>
+      <p class="tc-order" id="thanksOrder"></p>
+      <p class="tc-verse"><span data-i18n="verse.text"></span> · Prov. 16:3</p>
+      <p class="tc-sign" data-i18n="thanks.sign"></p>
+      <div class="tc-actions"><a class="btn-line dark" href="index.html?intro=0" data-i18n="thanks.close"></a><button class="link dark" id="again" data-i18n="thanks.again"></button></div>
+    </div>
+    <div class="env-front"></div>
+    <div class="env-flap"></div>
+    <div class="seal">BN</div>
+  </div>
+</div>
+
+<button class="bot-fab" id="botFab" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg><span class="bot-fab-label" data-i18n="bot.fab"></span></button>
+<div class="bot" id="bot" aria-hidden="true">
+  <div class="bot-head"><img src="img/marca/logo-perfil.webp" alt=""><div><b>Bloomed by Niky</b><span data-i18n="bot.status"></span></div>
+    <button class="icon-btn" data-close="bot" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="bot-body" id="botBody"></div>
+  <div class="bot-quick" id="botQuick"></div>
+  <form class="bot-input" id="botForm"><input id="botText" autocomplete="off" data-i18n-ph="bot.ph"><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-2-7-8-1Z"/></svg></button></form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js?v=11"></script>
+<script src="i18n.js?v=11"></script>
+<script src="shared.js?v=11"></script>
+<script src="cart.js?v=11"></script>
+</body>
+</html>
