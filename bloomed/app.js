@@ -143,15 +143,11 @@
         '<div class="pc-media">' +
           '<span class="pc-badge">' + t("badge." + p.badge) + "</span>" +
           '<img class="pc-garment" src="' + p.img + '" alt="' + BN.pname(p) + " " + BN.cname(p) + '" loading="lazy">' +
-          (model ? '<img class="pc-model" src="' + model + '" alt="" loading="lazy">' : "") +
-          (model ? '<button class="pc-eye" aria-label="' + t("col.onModel") + '"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>' + t("col.onModel") + "</span></button>" : "") +
           '<span class="pc-quick">' + t("hero.view") + "</span>" +
         "</div>" +
         '<div class="pc-body"><div><h3>' + BN.pname(p) + "</h3><p>" + BN.cname(p) + (sib.length > 1 ? " · " + sib.length + " " + t("col.colors") : "") + "</p></div>" +
           '<span class="pc-price">' + BN.money(p.price) + "</span></div>" +
         '<div class="pc-dots">' + sib.map(function (q) { return '<i class="' + (q.id === p.id ? "on" : "") + '" style="background:' + q.swatch + '"></i>'; }).join("") + "</div>";
-      var eye = c.querySelector(".pc-eye");
-      if (eye) eye.addEventListener("click", function (e) { e.stopPropagation(); c.classList.toggle("show-model"); });
       c.addEventListener("click", function () { openProduct(p.id); });
       g.appendChild(c);
     });
