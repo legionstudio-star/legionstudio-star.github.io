@@ -147,14 +147,32 @@
     $("#ppStage").innerHTML = views.map(function (v) {
       return '<img class="' + (v[0] === "garment" ? "garment" : "") + (v[0] === view ? " on" : "") + '" data-v="' + v[0] + '" src="' + v[1] + '" alt="' + BN.pname(p) + " · " + v[2] + '">';
     }).join("");
+    function setView(v) {
+      view = v;
+      $$("#ppStage img").forEach(function (im) { im.classList.toggle("on", im.dataset.v === view); });
+      $$("#viewToggle button, #ppModel button").forEach(function (x) { x.classList.toggle("on", x.dataset.v === view); });
+    }
     var vt = $("#viewToggle"); vt.innerHTML = ""; vt.hidden = views.length < 2;
     views.forEach(function (v) {
-      var b = document.createElement("button"); b.textContent = v[2]; b.classList.toggle("on", v[0] === view);
-      b.addEventListener("click", function () {
-        view = v[0]; $$("#ppStage img").forEach(function (im) { im.classList.toggle("on", im.dataset.v === view); });
-        $$("#viewToggle button").forEach(function (x) { x.classList.toggle("on", x === b); });
-      });
+      var b = document.createElement("button"); b.textContent = v[2]; b.dataset.v = v[0]; b.classList.toggle("on", v[0] === view);
+      b.addEventListener("click", function () { setView(v[0]); });
       vt.appendChild(b);
+    });
+    var ICON = {
+      ella: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3.1-7 7-7s7 3 7 7"/><path d="M8 7.5c0 3-1.2 4.5-2.5 5.2M16 7.5c0 3 1.2 4.5 2.5 5.2"/></svg>',
+      el: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M5 21c0-4 3.1-7 7-7s7 3 7 7"/></svg>'
+    };
+    var mp = $("#ppModel"); mp.innerHTML = "";
+    [["ella", t("pp.her")], ["el", t("pp.him")]].forEach(function (v) {
+      var has = !!p[v[0]], b = document.createElement("button");
+      b.dataset.v = v[0]; b.disabled = !has; b.classList.toggle("on", v[0] === view);
+      b.innerHTML = ICON[v[0]] + "<span>" + v[1] + "</span>" + (has ? "" : "<small>" + t("pp.soon") + "</small>");
+      b.addEventListener("click", function () {
+        setView(view === v[0] ? "garment" : v[0]);
+        var panel = document.querySelector(".product-panel");
+        if (panel && panel.scrollTop > 0 && window.innerWidth < 920) panel.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      mp.appendChild(b);
     });
     $("#ppBadge").textContent = t("badge." + p.badge);
     $("#ppName").textContent = BN.pname(p);
