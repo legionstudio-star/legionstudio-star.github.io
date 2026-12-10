@@ -40,8 +40,12 @@
   var idx = 0, track = $("#rackTrack");
   P.forEach(function (p, i) {
     var h = document.createElement("div"); h.className = "hanger";
-    h.innerHTML = '<img src="' + p.img + '" alt="" draggable="false"><span class="hanger-shadow" style="background-image:url(' + p.img + ')"></span>';
-    h.addEventListener("click", function () { if (i === idx) openProduct(p.id); else go(i); });
+    var depth = "";
+    for (var k = 1; k <= 7; k++) depth += '<img class="h-depth" src="' + p.img + '" alt="" draggable="false" style="transform:translateZ(' + (-k * 1.5) + 'px)">';
+    h.innerHTML = '<span class="hanger-shadow" style="background-image:url(' + p.img + ')"></span>' +
+      '<div class="h3d">' + depth + '<img class="h-front" src="' + p.img + '" alt="" draggable="false">' +
+      '<span class="h-shine" style="-webkit-mask-image:url(' + p.img + ');mask-image:url(' + p.img + ')"></span></div>';
+    h.addEventListener("click", function () { if (dragged) return; if (i === idx) openProduct(p.id); else go(i); });
     track.appendChild(h);
     var d = document.createElement("button"); d.setAttribute("aria-label", String(i + 1)); d.addEventListener("click", function () { go(i); });
     $("#rackDots").appendChild(d);
@@ -51,7 +55,7 @@
     $$(".hanger").forEach(function (h, i) {
       var off = ((i - idx + n + Math.floor(n / 2)) % n) - Math.floor(n / 2), a = Math.abs(off);
       h.style.transform = "translateX(" + off * gap + "px) scale(" + (off === 0 ? 1 : w < 700 ? 0.74 : 0.8) + ")";
-      h.style.opacity = a > (w < 700 ? 1 : 2) ? 0 : off === 0 ? 1 : a === 1 ? 0.62 : 0.3;
+      h.style.opacity = a > 1 ? 0 : off === 0 ? 1 : a === 1 ? 0.62 : 0.3;
       
       h.style.zIndex = 10 - a; h.classList.toggle("center", off === 0);
     });
@@ -63,15 +67,64 @@
     setTimeout(function () { c.textContent = BN.cname(p); pr.textContent = BN.money(p.price); c.classList.remove("out"); pr.classList.remove("out"); }, 220);
   }
   function go(i) {
-    idx = (i + P.length) % P.length; layout(); info();
+    var old = centerEl(); if (old) old.style.transform = "";
+    idx = (i + P.length) % P.length; ry = ry * 0.3; layout(); info();
     var h = $$(".hanger")[idx]; h.classList.remove("swing"); void h.offsetWidth; h.classList.add("swing");
   }
   $("#rackPrev").addEventListener("click", function () { stopAuto(); go(idx - 1); });
   $("#rackNext").addEventListener("click", function () { stopAuto(); go(idx + 1); });
   $("#rackView").addEventListener("click", function () { openProduct(P[idx].id); });
-  var sx = null;
-  $("#rack").addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; stopAuto(); }, { passive: true });
-  $("#rack").addEventListener("touchend", function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); sx = null; });
+  /* ---------- ropero: el saco del centro se gira en 3D ---------- */
+  var ry = 0, rx = 0, vy = 0, drag = null, dragged = false, idleT = 0, hoverY = 0, lastT = 0;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function centerEl() { return $(".hanger.center .h3d"); }
+  $("#rack").addEventListener("pointerdown", function (e) {
+    if (e.button > 0 || e.target.closest(".rack-arrow")) return;
+    stopAuto(); dragged = false;
+    var onCenter = !!e.target.closest(".hanger.center");
+    drag = { x: e.clientX, y: e.clientY, ry: ry, rx: rx, t: performance.now(), center: onCenter, lx: e.clientX };
+    if (onCenter) { try { $("#rack").setPointerCapture(e.pointerId); } catch (x) {} document.body.classList.add("turning"); }
+  });
+  $("#rack").addEventListener("pointermove", function (e) {
+    if (!drag) {
+      if (e.pointerType === "mouse") { var r = $("#rack").getBoundingClientRect(); hoverY = ((e.clientX - r.left) / r.width - 0.5) * 26; }
+      return;
+    }
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) > 6) dragged = true;
+    if (!drag.center) return;
+    var now = performance.now(), raw = drag.ry + dx * 0.55;
+    vy = (e.clientX - drag.lx) * 0.55 / Math.max(8, now - drag.t) * 16; drag.lx = e.clientX; drag.t = now;
+    ry = Math.abs(raw) > 45 ? Math.sign(raw) * Math.min(62, 45 + (Math.abs(raw) - 45) * 0.3) : raw;
+    rx = Math.max(-12, Math.min(12, drag.rx - dy * 0.12));
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x;
+    if (!drag.center && Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
+    if (drag.center && dragged) { var h = $$(".hanger")[idx]; h.classList.remove("swing"); void h.offsetWidth; h.classList.add("swing"); }
+    drag = null; document.body.classList.remove("turning");
+    setTimeout(function () { dragged = false; }, 60);
+  }
+  $("#rack").addEventListener("pointerup", endDrag);
+  $("#rack").addEventListener("pointercancel", endDrag);
+  $("#rack").addEventListener("pointerleave", function () { hoverY = 0; });
+  function tick(t) {
+    var dt = Math.min(48, t - (lastT || t)) / 16; lastT = t; idleT += dt;
+    if (!drag) {
+      var target = hoverY + (reduce ? 0 : Math.sin(idleT / 70) * 9);
+      vy += ((target - ry) * 0.045 - vy * 0.16) * dt; ry += vy * dt;
+      rx += (0 - rx) * 0.08 * dt;
+    }
+    var el = centerEl();
+    if (el) {
+      el.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+      el.style.setProperty("--shine", (50 - ry * 1.1).toFixed(1) + "%");
+      el.style.setProperty("--shade", (1 - Math.min(0.32, Math.abs(ry) / 190)).toFixed(3));
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
   window.addEventListener("resize", layout);
   var auto = setInterval(function () { go(idx + 1); }, 6000);
   function stopAuto() { clearInterval(auto); }
