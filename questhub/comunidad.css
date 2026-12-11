@@ -477,3 +477,91 @@ video.pub-foto { background: #000; }
 .es-video-ic svg path { fill: #fff; stroke: #fff; }
 .mi-pub video, .novedad video { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; }
 .novedad video { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 0; }
+
+/* ---------- Tanda 4: organización tipo Instagram / Facebook ---------- */
+.com-izq, .com-der { display: none; }
+.com-cab { gap: 4px; }
+.com-cab h1 { font-size: clamp(28px, 5vw, 46px); }
+.ic-cab { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; color: var(--texto); background: none !important; border: 0 !important; }
+.ic-cab svg { width: 26px; height: 26px; }
+.ic-cab .insignia { position: absolute; top: 2px; inset-inline-end: 0; box-shadow: 0 0 0 2px var(--fondo); }
+.ic-cab:active { transform: scale(.9); }
+.compositor { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 14px; border-radius: 18px; background: var(--cvidrio); border: 1px solid var(--linea); -webkit-backdrop-filter: var(--cblur); backdrop-filter: var(--cblur); }
+.compositor .cc { width: 40px; height: 40px; }
+.compositor-txt { flex: 1; min-width: 0; justify-content: flex-start; min-height: 40px; padding: 0 14px; border-radius: 999px !important; text-align: start; font-weight: 500; font-size: .88rem; color: var(--muted) !important; background: color-mix(in srgb, var(--texto) 7%, transparent) !important; border: 0 !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block !important; line-height: 40px; }
+.compositor-ic { width: 38px; min-height: 38px; padding: 0; border-radius: 50%; flex: none; color: var(--oro); background: none !important; border: 0 !important; }
+.compositor-ic svg { width: 24px; height: 24px; }
+.compositor-ic svg path { stroke: var(--oro); }
+.compositor-ic.aa { font: 700 1rem/1 General, system-ui, sans-serif; }
+@media (max-width: 400px) { .compositor-ic[data-accion=galeria] { display: none; } }
+
+/* Publicación estilo Instagram: cabecera, foto, íconos, "N Me gusta", texto, comentarios, hora */
+.pub-cab { padding: 10px 6px 10px 14px; }
+.pub-cab b { font-size: .9rem; }
+.pub-menu { width: 40px; min-height: 40px; padding: 0; flex: none; border-radius: 50%; color: var(--texto); background: none !important; border: 0 !important; }
+.pub-menu svg { width: 22px; height: 22px; }
+.social { gap: 2px; padding: 4px 6px 0; }
+.social button { min-height: 44px; width: 44px; padding: 0; justify-content: center; }
+.social svg { width: 26px; height: 26px; }
+.pub > .pub-cuerpo:last-child { padding: 0 16px 14px; gap: 4px; }
+.likes { font-size: .9rem; margin: 0; }
+.likes b { font-weight: 700; }
+.pie-texto { font-size: .9rem; line-height: 1.45; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.pie-texto b { font-weight: 700; margin-inline-end: 2px; }
+.pie-texto.largo:not(.abierto) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; position: relative; cursor: pointer; }
+.pie-texto.abierto .ver-mas { display: none; }
+.ver-mas { color: var(--muted); }
+.pie-texto.largo:not(.abierto) .ver-mas { position: absolute; inset-inline-end: 0; bottom: 0; padding-inline-start: 18px; background: linear-gradient(90deg, transparent, var(--fondo) 30%); }
+.ver-coment { display: block; min-height: 0; padding: 2px 0; border: 0 !important; background: none !important; color: var(--muted); font-weight: 500; font-size: .86rem; text-align: start; }
+.pub-hora { display: block; color: var(--muted); font-size: .7rem; letter-spacing: .03em; text-transform: uppercase; margin-top: 2px; }
+.pub-solo-texto { padding: 6px 16px 2px !important; }
+.pub-solo-texto h3 { font-size: 1.25rem; }
+.pub-cuerpo h3 { font-size: 1.05rem; }
+.carril-pubs .pub > .pub-cuerpo:last-child { padding-bottom: 12px; }
+.menu-pub { display: grid; gap: 6px; }
+.menu-pub .peligro span { color: #ff8a80; }
+
+/* Mensajes */
+.com-mensajes { max-width: 680px; }
+.mensajes-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.mensajes-cab h1 { flex: 1; margin: 0 !important; font-size: 1.8rem; }
+.mensajes-cab .redondo { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+.buscar-chats { display: flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 44px; margin-bottom: 14px; border-radius: 12px; background: color-mix(in srgb, var(--texto) 7%, transparent); }
+.buscar-chats svg { color: var(--muted); }
+.buscar-chats input { flex: 1; min-width: 0; height: 42px; border: 0; background: transparent; color: var(--texto); outline: none; }
+.carril-linea { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: none; }
+.carril-linea a { display: grid; justify-items: center; gap: 4px; flex: none; width: 70px; }
+.carril-linea .cc.grande { width: 62px; height: 62px; }
+.carril-linea small { font-size: .72rem; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chats .cc { width: 54px; height: 54px; }
+.fila-chat.sin-leer b, .fila-chat.sin-leer small { color: var(--texto); font-weight: 700; }
+
+/* Computador: tres columnas como Instagram web */
+@media (min-width: 1100px) {
+  .com-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr) 300px; gap: 36px; align-items: start; }
+  .com-izq, .com-der { display: block; position: sticky; top: 96px; }
+  .com-izq nav { display: grid; gap: 4px; }
+  .com-izq a, .com-izq button { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; font-weight: 600; font-size: .95rem; color: var(--texto); background: none !important; border: 0 !important; }
+  .com-izq a:hover, .com-izq button:hover { background: color-mix(in srgb, var(--texto) 7%, transparent) !important; }
+  .com-izq a[aria-current] { background: color-mix(in srgb, var(--oro) 14%, transparent) !important; color: var(--oro); }
+  .com-izq svg { width: 24px; height: 24px; }
+  .com-izq .cc { width: 28px; height: 28px; }
+  .com-izq .insignia { margin-inline-start: auto; }
+  .com-cab .ic-cab, .com-cab h1 + .ic-cab { display: none; }
+  .com-pestanas { display: none; }
+  .comunidad { max-width: 640px; width: 100%; justify-self: center; }
+  .mini-yo { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .mini-yo .cc.grande { width: 56px; height: 56px; }
+  .mini-yo span { display: grid; flex: 1; min-width: 0; }
+  .der-sug h2 { font-size: .9rem; color: var(--muted); margin-bottom: 10px; }
+  .der-sug ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .der-sug li { display: flex; align-items: center; gap: 10px; }
+  .der-sug li a { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .der-sug li span { display: grid; min-width: 0; }
+  .der-sug li b { font-size: .88rem; }
+  .der-sug li small { color: var(--muted); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .der-sug .texto { min-height: 32px; padding: 0 4px; color: var(--oro); font-weight: 700; font-size: .8rem; background: none !important; border: 0 !important; }
+  .der-pie { margin-top: 26px; color: var(--muted); font-size: .72rem; line-height: 1.7; }
+  .der-pie a:hover { text-decoration: underline; }
+}
+body.en-comunidad #campana { display: none !important; } body.en-comunidad #campana + .cuenta-btn { margin-inline-start: auto !important; } @media (min-width: 681px) { body.en-comunidad #campana + .cuenta-btn { margin-inline-start: 0 !important; } }

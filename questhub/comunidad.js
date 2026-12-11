@@ -155,10 +155,13 @@ export async function paginaNotificaciones(main){
 }
 
 // ---------- Me gusta, comentarios y reportes (compartido) ----------
+const marcar=(txt,html)=>esc(txt).split('\u0001').join(html);
+const lineaGustas=o=>`<p class="likes" ${+o.megusta?'':'hidden'}>${marcar(tc('meGustaN',{n:'\u0001'}),`<b class="likes-n">${+o.megusta||0}</b>`)}</p>`;
+const lineaComent=o=>`<button type="button" class="ver-coment" ${+o.comentarios?'':'hidden'}>${marcar(tc('verComentarios',{n:'\u0001'}),`<span class="coment-n">${+o.comentarios||0}</span>`)}</button>`;
 function barraSocial(objeto,o,enlace=''){
   return `<div class="social" data-objeto="${objeto}" data-id="${esc(o.id)}" ${enlace?`data-enlace="${esc(enlace)}"`:''}>
-    <button type="button" class="s-gusta ${o.mio?'activo':''}" aria-pressed="${!!o.mio}" aria-label="${esc(tc('megusta'))}">${icon('corazon')}<span>${+o.megusta||0}</span></button>
-    <button type="button" class="s-coment" aria-label="${esc(tc('comentarios'))}">${icon('comentario')}<span>${+o.comentarios||0}</span></button>
+    <button type="button" class="s-gusta ${o.mio?'activo':''}" aria-pressed="${!!o.mio}" aria-label="${esc(tc('megusta'))}">${icon('corazon')}</button>
+    <button type="button" class="s-coment" aria-label="${esc(tc('comentarios'))}">${icon('comentario')}</button>
     ${enlace?`<button type="button" class="s-compartir" aria-label="${esc(tc('compartir'))}">${icon('enviar')}</button>`:''}</div>`;
 }
 function activarSocial(raiz){
@@ -183,11 +186,16 @@ function activarSocial(raiz){
     s.querySelector('.s-gusta').onclick=async e=>{
       const b=e.currentTarget;
       if(!(await pedirSesion()))return;
-      const si=b.getAttribute('aria-pressed')!=='true',n=b.querySelector('span');if(si)vibrar(8);
-      b.classList.toggle('activo',si);b.setAttribute('aria-pressed',si);n.textContent=+n.textContent+(si?1:-1);
-      try{const r=await api('qh_megusta',{p_objeto:objeto,p_id:id,p_si:si});n.textContent=r.megusta;}catch{b.classList.toggle('activo',!si);b.setAttribute('aria-pressed',!si);}
+      const caja=s.closest('.pub')||s.parentElement,n=caja.querySelector('.likes-n'),linea=caja.querySelector('.likes');
+      const si=b.getAttribute('aria-pressed')!=='true';if(si)vibrar(8);
+      const poner=v=>{if(n)n.textContent=v;if(linea)linea.hidden=!+v;};
+      b.classList.toggle('activo',si);b.setAttribute('aria-pressed',si);poner(Math.max(0,+(n?.textContent||0)+(si?1:-1)));
+      try{const r=await api('qh_megusta',{p_objeto:objeto,p_id:id,p_si:si});poner(r.megusta);}catch{b.classList.toggle('activo',!si);b.setAttribute('aria-pressed',!si);}
     };
-    s.querySelector('.s-coment').onclick=()=>abrirComentarios(objeto,id,s.querySelector('.s-coment span'));
+    const caja=s.closest('.pub')||s.parentElement,abrir=()=>abrirComentarios(objeto,id,caja.querySelector('.coment-n'));
+    s.querySelector('.s-coment').onclick=abrir;caja.querySelector('.ver-coment')?.addEventListener('click',abrir);
+    caja.querySelector('.pie-texto.largo')?.addEventListener('click',e=>e.currentTarget.classList.add('abierto'));
+    caja.querySelector('[data-menu]')?.addEventListener('click',()=>menuPub(caja));
     s.querySelector('.s-compartir')?.addEventListener('click',()=>compartirEnlace(s.dataset.enlace,s.closest('.pub')?.querySelector('h3,.pub-cuerpo p')?.textContent||'QuestHub'));
   });
 }
@@ -203,14 +211,14 @@ async function abrirComentarios(objeto,id,contador){
   const fila=c=>`<li data-c="${esc(c.id)}">${c.negocio?`<span class="cc cc-neg">${icon('t_negocio')}</span>`:caraDe(c.autor)}<div><b>${esc(c.autor?.nombre||'')}</b>${c.negocio?`<em class="etq-neg">${esc(tc('negocio'))}</em>`:arroba(c.autor)}
     <p>${esc(c.texto)}</p><small>${esc(hace(c.creado))}${c.mio?` · <button type="button" class="texto" data-borrar>${esc(tc('borrar'))}</button>`:''}</small></div></li>`;
   const pintar=l=>{lista.innerHTML=l.length?`<ul>${l.map(fila).join('')}</ul>`:`<p class="vacio-mini">${esc(tc('sinComentarios'))}</p>`;
-    lista.querySelectorAll('[data-borrar]').forEach(b=>b.onclick=async()=>{const li=b.closest('li');await api('qh_comentario_borrar',{p_id:li.dataset.c}).catch(()=>{});li.remove();if(contador)contador.textContent=Math.max(0,+contador.textContent-1);});};
+    lista.querySelectorAll('[data-borrar]').forEach(b=>b.onclick=async()=>{const li=b.closest('li');await api('qh_comentario_borrar',{p_id:li.dataset.c}).catch(()=>{});li.remove();if(contador){contador.textContent=Math.max(0,+contador.textContent-1);contador.closest('.ver-coment').hidden=!+contador.textContent;}});};
   try{pintar(await api('qh_comentarios_ver',{p_objeto:objeto,p_id:id}));}catch(e){lista.innerHTML=`<p class="error">${esc(mensajeError(e))}</p>`;}
   const f=d.querySelector('form');
   if(f)f.onsubmit=async e=>{
     e.preventDefault();const b=f.querySelector('button');b.disabled=true;
     try{const c=await api('qh_comentar',{p_objeto:objeto,p_id:id,p_texto:f.elements.texto.value});
       lista.querySelector('.vacio-mini')?.remove();if(!lista.querySelector('ul'))lista.innerHTML='<ul></ul>';
-      lista.querySelector('ul').insertAdjacentHTML('beforeend',fila(c));f.reset();if(contador)contador.textContent=+contador.textContent+1;pintar(await api('qh_comentarios_ver',{p_objeto:objeto,p_id:id}));}
+      lista.querySelector('ul').insertAdjacentHTML('beforeend',fila(c));f.reset();if(contador){contador.textContent=+contador.textContent+1;contador.closest('.ver-coment').hidden=false;}pintar(await api('qh_comentarios_ver',{p_objeto:objeto,p_id:id}));}
     catch(er){avisar(d,er);}finally{b.disabled=false;}
   };
 }
@@ -390,7 +398,7 @@ async function historiaTexto(texto,fondo){
   cx.shadowBlur=0;cx.font='600 34px General, system-ui, sans-serif';cx.fillStyle='rgba(255,255,255,.7)';cx.fillText('QuestHub',540,1820);
   return await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
 }
-function crear(alListo,tipoInicial='historia'){
+function crear(alListo,tipoInicial='historia',{accion=''}={}){
   const d=dialogo(tc('publicar'),`<form class="form-solicitud crear-pub">
     <div class="tipo-pub" role="radiogroup">${[['historia','nuevaHistoria','reloj'],['post','nuevoPost','camara']].map(([k,l,ic])=>`<label><input type="radio" name="tipo" value="${k}" ${k===tipoInicial?'checked':''}><span>${icon(ic)}${esc(tc(l))}</span></label>`).join('')}</div>
     <div class="modo-crear" role="tablist" data-solo="historia">${['foto','texto'].map((m,n)=>`<button type="button" role="tab" data-modo="${m}" aria-selected="${!n}">${esc(tc(n?'modoTexto':'modoFoto'))}</button>`).join('')}</div>
@@ -419,6 +427,9 @@ function crear(alListo,tipoInicial='historia'){
     if(es){v.src=m.url;v.play().catch(()=>{});}else{prev.src=m.url;v.removeAttribute('src');}
     f.querySelector('.filtros-foto').hidden=es;if(!es)f.querySelectorAll('.filtros-foto span').forEach(x=>x.style.backgroundImage=`url("${m.url}")`);
   });
+  if(accion==='texto')cambiarModo('texto');
+  else if(accion==='camara')f.querySelector('[data-cam]')?.click();
+  else if(accion==='galeria')f.querySelector('[data-gal]')?.click();
   f.querySelectorAll('[data-filtro]').forEach(b=>b.onclick=()=>{filtro=b.dataset.filtro;prev.style.filter=FILTROS[filtro];f.querySelectorAll('[data-filtro]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
   f.querySelectorAll('[data-fondo]').forEach(b=>b.onclick=()=>{fondo=+b.dataset.fondo;const l=f.querySelector('.lienzo-texto');l.style.setProperty('--a',FONDOS[fondo][0]);l.style.setProperty('--b',FONDOS[fondo][1]);
     f.querySelectorAll('[data-fondo]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
@@ -474,24 +485,46 @@ function precio(o){
   if(!o.ahora&&!o.antes)return '';
   return `<p class="precio-oferta">${o.antes?`<s>${esc(dinero(o.antes).split(' (')[0])}</s>`:''}${o.ahora?`<b>${esc(dinero(o.ahora))}</b>`:''}</p>`;
 }
+const pieTexto=(quien,txt)=>txt?`<p class="pie-texto ${txt.length>110?'largo':''}">${quien?`<b>${esc(quien)}</b> `:''}${esc(txt)}${txt.length>110?`<span class="ver-mas">… ${esc(tc('verMas'))}</span>`:''}</p>`:'';
+let miId=null;
+const botonMenu=`<button type="button" class="pub-menu" data-menu aria-label="${esc(t('mas'))}">${icon('mas')}</button>`;
 function tarjetaPub(o,{conNegocio=true}={}){
-  const n=o.negocio;
-  return `<article class="pub pub-${esc(o.tipo)}">
-    ${conNegocio&&n?`<header class="pub-cab"><a href="#/n/${esc(n.codigo)}"><span class="cc cc-neg">${icon(n.categoria)}</span><span><b>${esc(n.nombre)}</b><small>${esc([cat(n.categoria),n.ciudad].filter(Boolean).join(' · '))} · ${esc(hace(o.creado))}</small></span></a>
-      ${o.sigo===false?`<button type="button" class="texto seguir-mini" data-seguir-neg="${esc(n.codigo)}">${esc(tc('seguir'))}</button>`:''}</header>`:''}
-    ${medio(o.path,'pub-foto')}
-    <div class="pub-cuerpo"><span class="etq-tipo">${icon(o.tipo==='oferta'?'ticket':'chat')}${esc(tc(o.tipo))}</span>
-      ${o.titulo?`<h3>${esc(o.titulo)}</h3>`:''}${o.texto?`<p>${esc(o.texto)}</p>`:''}${precio(o)}
-      ${o.tipo==='oferta'?`<small class="vence">${esc(tc('hasta',{f:fechaCorta(o.vence)}))}</small>`:''}</div>
-    ${barraSocial('pub',o,n?'#/n/'+encodeURIComponent(n.codigo):'')}</article>`;
+  const n=o.negocio,enlace=n?'#/n/'+encodeURIComponent(n.codigo):'';
+  const contenido=`<span class="etq-tipo">${icon(o.tipo==='oferta'?'ticket':'chat')}${esc(tc(o.tipo))}</span>${o.titulo?`<h3>${esc(o.titulo)}</h3>`:''}${precio(o)}${pieTexto('',o.texto)}
+    ${o.tipo==='oferta'?`<small class="vence">${esc(tc('hasta',{f:fechaCorta(o.vence)}))}</small>`:''}`;
+  return `<article class="pub pub-${esc(o.tipo)}" data-enlace="${esc(enlace)}" ${n?`data-negocio="${esc(n.codigo)}" data-nombre="${esc(n.nombre)}"`:''} ${o.sigo?'data-sigo="1"':''}>
+    ${conNegocio&&n?`<header class="pub-cab"><a href="${esc(enlace)}"><span class="cc cc-neg">${icon(n.categoria)}</span><span><b>${esc(n.nombre)}</b><small>${esc([cat(n.categoria),n.ciudad].filter(Boolean).join(' · '))}</small></span></a>
+      ${o.sigo===false?`<button type="button" class="texto seguir-mini" data-seguir-neg="${esc(n.codigo)}">${esc(tc('seguir'))}</button>`:''}${botonMenu}</header>`:''}
+    ${o.path?medio(o.path,'pub-foto'):`<div class="pub-cuerpo pub-solo-texto">${contenido}</div>`}
+    ${barraSocial('pub',o,enlace)}
+    <div class="pub-cuerpo">${lineaGustas(o)}${o.path?contenido:''}${lineaComent(o)}<time class="pub-hora">${esc(hace(o.creado))}</time></div></article>`;
 }
 function tarjetaPost(o){
-  const a=o.autor||{};
-  return `<article class="pub pub-post">
-    <header class="pub-cab"><a href="#/comunidad/p/${esc(a.id)}">${caraDe(a)}<span><b>${esc(a.nombre)}</b><small>${a.usuario?'@'+esc(a.usuario)+' · ':''}${esc([o.zona,hace(o.creado)].filter(Boolean).join(' · '))}</small></span></a></header>
+  const a=o.autor||{},enlace=a.usuario?'#/comunidad/p/@'+encodeURIComponent(a.usuario):'#/comunidad/p/'+encodeURIComponent(a.id||'');
+  return `<article class="pub pub-post" data-enlace="${esc(enlace)}" data-autor="${esc(a.id||'')}" data-nombre="${esc(a.nombre||'')}" data-obj="${esc(o.id)}" ${o.sigo?'data-sigo="1"':''} ${a.id&&a.id===miId?'data-mio="1"':''}>
+    <header class="pub-cab"><a href="#/comunidad/p/${esc(a.id)}">${caraDe(a)}<span><b>${esc(a.usuario||a.nombre)}</b><small>${esc([o.zona,a.usuario?a.nombre:''].filter(Boolean).join(' · '))}</small></span></a>${botonMenu}</header>
     ${medio(o.path,'pub-foto')}
-    ${o.texto?`<div class="pub-cuerpo"><p>${esc(o.texto)}</p></div>`:''}
-    ${barraSocial('post',o,a.usuario?'#/comunidad/p/@'+encodeURIComponent(a.usuario):'')}</article>`;
+    ${barraSocial('post',o,enlace)}
+    <div class="pub-cuerpo">${lineaGustas(o)}${pieTexto(a.usuario||a.nombre,o.texto)}${lineaComent(o)}<time class="pub-hora">${esc(hace(o.creado))}</time></div></article>`;
+}
+// Menú "···" de cada publicación (hoja como en Instagram).
+function menuPub(caja){
+  const {enlace,negocio,autor,nombre,sigo,obj}=caja.dataset;
+  const filas=[
+    ['compartir','compartir',tc('compartir')],['copiar','etiqueta',tc('copiarEnlace')],
+    [negocio?'negocio':'perfil',negocio?'t_negocio':'usuario',negocio?tc('verNegocio'):tc('verPerfil')],
+    ...(sigo?[['dejar','bloquear',tc('dejarSeguir')]]:[]),
+    ...(autor&&!caja.dataset.mio?[['reportar','bandera',tc('reportar')]]:[])];
+  const d=dialogo(nombre||tc('comunidad'),`<div class="lineas menu-pub">${filas.map(([k,ic,l])=>`<button type="button" class="fila-mas ${k==='reportar'||k==='dejar'?'peligro':''}" data-op="${k}">${icon(ic)}<span>${esc(l)}</span></button>`).join('')}</div>`,'hoja');
+  d.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{
+    const op=b.dataset.op;d.close();
+    if(op==='compartir')compartirEnlace(enlace,nombre||'QuestHub');
+    else if(op==='copiar'){try{await navigator.clipboard.writeText(enlaceApp(enlace));aviso(tc('enlaceCopiado'));}catch{aviso(enlaceApp(enlace));}}
+    else if(op==='negocio')location.hash='#/n/'+encodeURIComponent(negocio);
+    else if(op==='perfil')location.hash='#/comunidad/p/'+encodeURIComponent(autor);
+    else if(op==='dejar'){await api('qh_seguir',negocio?{p_negocio:negocio,p_persona:null,p_seguir:false}:{p_negocio:null,p_persona:autor,p_seguir:false}).catch(()=>{});caja.removeAttribute('data-sigo');aviso(tc('dejarSeguir'));}
+    else if(op==='reportar')reportar(autor,obj||null);
+  });
 }
 function activarSeguirNeg(raiz){
   raiz.querySelectorAll('[data-seguir-neg]').forEach(b=>b.onclick=async()=>{
@@ -509,13 +542,13 @@ export async function paginaComunidad(main,partes=[]){
   if(vista==='negocios')return misNegocios(main);
   if(vista==='negocio')return gestionarNegocio(main,decodeURIComponent(id||''));
   let yo;
-  try{yo=await api('qh_comunidad_yo');}catch(e){main.innerHTML=vacioCom('gente',mensajeError(e));return;}
+  try{yo=await api('qh_comunidad_yo');miId=yo.id;}catch(e){main.innerHTML=vacioCom('gente',mensajeError(e));return;}
   insignia.n=yo.activa?(+yo.pendientes||0)+(+yo.sin_leer||0):0;pintarInsignia();
   if(!yo.activa||vista==='ajustes')return ajustes(main,yo);
   if(vista==='p')return perfil(main,yo,decodeURIComponent(id||''));
   if(vista==='perfil')return perfil(main,yo,yo.id);
   if(vista==='chat')return chat(main,yo,id);
-  return inicioComunidad(main,yo,['feed','cerca','solicitudes','mensajes'].includes(vista)?vista:'feed');
+  return inicioComunidad(main,yo,['feed','siguiendo','cerca','solicitudes','mensajes'].includes(vista)?vista:'feed');
 }
 
 const esqueletoFeed=()=>`<div class="feed" aria-hidden="true">${'<div class="pub pub-hueso"><div class="pub-cab"><span class="hueso cc"></span><span class="hueso linea"></span></div><div class="hueso pub-foto"></div><div class="pub-cuerpo"><span class="hueso linea"></span><span class="hueso linea corta"></span></div></div>'.repeat(2)}</div>`;
@@ -571,45 +604,73 @@ function ajustes(main,yo){
   };
 }
 
+// Pantalla principal: cabecera con íconos (crear, notificaciones, mensajes), historias, pestañas y contenido.
+// En computador: tres columnas como Instagram web (menú, contenido, perfil y sugerencias).
 async function inicioComunidad(main,yo,pestana){
-  const pest=[['feed','feed','casa',0],['cerca','cerca','pin',0],['solicitudes','solicitudes','gente',+yo.pendientes||0],['mensajes','mensajes','chat',+yo.sin_leer||0]];
-  main.innerHTML=`<section class="comunidad">
+  if(pestana==='mensajes')return pantallaMensajes(main,yo);
+  const nPend=+yo.pendientes||0,nMsj=+yo.sin_leer||0,nNot=insignia.campana||0,b9=n=>n?`<i class="insignia">${n>9?'9+':n}</i>`:'';
+  const pest=[['feed','feed',0],['siguiendo','siguiendo',0],['cerca','cerca',0],['solicitudes','solicitudes',nPend]];
+  const nombreCorto=String(yo.nombre||'').split(/\s+/)[0];
+  const izq=[['feed','#/comunidad','casa',tc('feed'),0],['siguiendo','#/comunidad/siguiendo','gente',tc('siguiendo'),0],['cerca','#/comunidad/cerca','pin',tc('cerca'),0],
+    ['solicitudes','#/comunidad/solicitudes','mas2',tc('solicitudes'),nPend],['mensajes','#/comunidad/mensajes','enviar',tc('mensajes'),nMsj],['notif','#/notificaciones','corazon',tc('notificaciones'),nNot]];
+  main.innerHTML=`<div class="com-layout">
+    <aside class="com-izq" aria-label="${esc(tc('comunidad'))}"><nav>${izq.map(([k,h,ic,l,n])=>`<a href="${h}" ${k===pestana?'aria-current="page"':''}>${icon(ic)}<span>${esc(l)}</span>${b9(n)}</a>`).join('')}
+      <button type="button" data-crear>${icon('mas2')}<span>${esc(tc('publicar'))}</span></button>
+      <a href="#/comunidad/perfil">${caraDe(yo)}<span>${esc(tc('miPerfil'))}</span></a></nav></aside>
+    <section class="comunidad">
     <div class="com-cab"><h1>${esc(tc('comunidad'))}</h1>
-      <button type="button" class="redondo primario" data-crear aria-label="${esc(tc('publicar'))}">${icon('mas2')}</button>
-      <a class="com-yo" href="#/comunidad/perfil" aria-label="${esc(tc('miPerfil'))}">${caraDe(yo)}</a></div>
+      <button type="button" class="ic-cab" data-crear aria-label="${esc(tc('publicar'))}">${icon('nuevoPost')}</button>
+      <a class="ic-cab" href="#/notificaciones" aria-label="${esc(tc('notificaciones'))}">${icon('corazon')}${b9(nNot)}</a>
+      <a class="ic-cab" href="#/comunidad/mensajes" aria-label="${esc(tc('mensajes'))}">${icon('enviar')}${b9(nMsj)}</a></div>
     <form class="buscar-gente" role="search"><label>${icon('buscar')}<input type="search" name="q" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="${esc(tc('buscarGente'))}" aria-label="${esc(tc('buscarGente'))}"></label></form>
     <div id="resultados-gente" hidden></div>
     <div id="com-cuerpo">
       <div class="historias-carril" aria-label="${esc(tc('historias'))}"><div class="hueso historia-hueso"></div></div>
-      <nav class="com-pestanas" aria-label="${esc(tc('comunidad'))}">${pest.map(([k,l,ic,n])=>`<a href="#/comunidad/${k}" ${k===pestana?'aria-current="page"':''}>${esc(tc(l))}${n?`<i class="insignia">${n>9?'9+':n}</i>`:''}</a>`).join('')}</nav>
-      <div id="com-lista">${esqueletoFeed()}</div></div></section>`;
+      <nav class="com-pestanas" aria-label="${esc(tc('comunidad'))}">${pest.map(([k,l,n])=>`<a href="#/comunidad/${k}" ${k===pestana?'aria-current="page"':''}>${esc(tc(l))}${b9(n)}</a>`).join('')}</nav>
+      ${['feed','siguiendo'].includes(pestana)?`<div class="compositor"><a href="#/comunidad/perfil" aria-label="${esc(tc('miPerfil'))}">${caraDe(yo)}</a>
+        <button type="button" class="compositor-txt" data-accion="post">${esc(tc('quePiensas',{n:nombreCorto}))}</button>
+        <button type="button" class="compositor-ic" data-accion="camara" aria-label="${esc(tc('camara'))}">${icon('camara')}</button>
+        <button type="button" class="compositor-ic" data-accion="galeria" aria-label="${esc(tc('galeria'))}">${icon('galeria')}</button>
+        <button type="button" class="compositor-ic aa" data-accion="texto" aria-label="${esc(tc('modoTexto'))}">Aa</button></div>`:''}
+      <div id="com-lista">${esqueletoFeed()}</div></div></section>
+    <aside class="com-der"><div class="mini-yo"><a href="#/comunidad/perfil">${caraDe(yo,'grande')}</a><span><b>${esc(yo.nombre||'')}</b>${arroba(yo)}</span><a class="enlace" href="#/comunidad/perfil">${esc(tc('verPerfil'))}</a></div>
+      <div class="der-sug"></div>
+      <p class="der-pie"><a href="#/como">${t('como')}</a> · <a href="#/terminos">${t('terminos')}</a> · <a href="#/privacidad">${t('privacidad')}</a><br>© ${new Date().getFullYear()} QuestHub Worldwide</p></aside></div>`;
   const recargar=()=>dispatchEvent(new HashChangeEvent('hashchange'));
-  main.querySelector('[data-crear]').onclick=()=>crear(recargar);
+  main.querySelectorAll('[data-crear]').forEach(b=>b.onclick=()=>crear(recargar));
+  main.querySelectorAll('.compositor [data-accion]').forEach(b=>b.onclick=()=>{const ac=b.dataset.accion;crear(recargar,ac==='texto'?'historia':'post',{accion:ac});});
   buscadorGente(main);
   historiasCarril(main.querySelector('.historias-carril'),recargar);
   const lista=main.querySelector('#com-lista');
+  const genteP=api('qh_comunidad_cerca',{p_zona:null}).catch(()=>[]);
+  // Columna derecha (solo computador): sugerencias.
+  genteP.then(g=>{const sug=g.filter(p=>!p.conexion).slice(0,5),el=main.querySelector('.der-sug');if(!el||!sug.length)return;
+    el.innerHTML=`<h2>${esc(tc('sugerenciasParaTi'))}</h2><ul>${sug.map(p=>`<li><a href="#/comunidad/p/${esc(p.id)}">${caraDe(p)}<span><b>${esc(p.nombre)}</b><small>${ubicacionDe(p)}</small></span></a><button type="button" class="texto" data-conectar="${esc(p.id)}">${esc(tc('conectar'))}</button></li>`).join('')}</ul>`;
+    activarConexiones(el,recargar);});
   try{
-    if(pestana==='feed'){
-      const [items,gente]=await Promise.all([api('qh_feed',{p_antes:null}),api('qh_comunidad_cerca',{p_zona:null}).catch(()=>[])]);
+    if(pestana==='feed'||pestana==='siguiendo'){
+      const [todos,gente]=await Promise.all([api('qh_feed',{p_antes:null}),genteP]);
+      const solo=o=>pestana!=='siguiendo'||o.sigo||o.autor?.id===yo.id;
+      const items=todos.filter(solo);
       const sug=gente.filter(p=>!p.conexion).slice(0,10);
-      const carrusel=sug.length?`<section class="sugeridos"><h2>${esc(tc('sugeridos'))}</h2><div class="carril-sug">${sug.map(p=>`<article class="sug">
+      const carrusel=pestana==='feed'&&sug.length?`<section class="sugeridos"><h2>${esc(tc('sugeridos'))}</h2><div class="carril-sug">${sug.map(p=>`<article class="sug">
         <a href="#/comunidad/p/${esc(p.id)}">${caraDe(p,'grande')}<b>${esc(p.nombre)}</b>${arroba(p)}<small>${ubicacionDe(p)}</small></a>${botonConexion(p)}</article>`).join('')}</div></section>`:'';
       const tarjeta=o=>o.clase==='pub'?tarjetaPub(o):tarjetaPost(o);
       lista.innerHTML=items.length?`<div class="feed">${items.slice(0,2).map(tarjeta).join('')}${carrusel}${items.slice(2).map(tarjeta).join('')}<div class="feed-fin" aria-hidden="true"></div></div>`:
-        carrusel+vacioCom('gente',tc('sinFeed'),`<a class="boton" href="#/comunidad/cerca">${esc(tc('cerca'))}</a>`);
+        carrusel+vacioCom('gente',tc(pestana==='siguiendo'?'sinSeguidos':'sinFeed'),`<a class="boton" href="#/comunidad/cerca">${esc(tc('cerca'))}</a>`);
       activarSocial(lista);activarSeguirNeg(lista);activarConexiones(lista,recargar);
       // Cargar más al llegar al final.
-      const vistos=new Set(items.map(o=>o.clase+o.id));let antes=items.at(-1)?.creado,cargando=false,fin=items.length<10;
+      const vistos=new Set(todos.map(o=>o.clase+o.id));let antes=todos.at(-1)?.creado,cargando=false,fin=todos.length<10;
       const centinela=lista.querySelector('.feed-fin');
       if(centinela&&!fin&&'IntersectionObserver' in window){
         const obs=new IntersectionObserver(async([e])=>{
           if(!e.isIntersecting||cargando||fin)return;
           if(fueraDe('#/comunidad')){obs.disconnect();return;}
           cargando=true;centinela.classList.add('cargando');
-          try{const mas=(await api('qh_feed',{p_antes:antes})).filter(o=>!vistos.has(o.clase+o.id));
-            if(!mas.length){fin=true;obs.disconnect();}
-            else{mas.forEach(o=>vistos.add(o.clase+o.id));antes=mas.at(-1).creado;
-              const tmp=document.createElement('div');tmp.innerHTML=mas.map(tarjeta).join('');activarSocial(tmp);activarSeguirNeg(tmp);centinela.before(...tmp.children);}}
+          try{const nuevos=(await api('qh_feed',{p_antes:antes})).filter(o=>!vistos.has(o.clase+o.id));
+            if(!nuevos.length){fin=true;obs.disconnect();}
+            else{nuevos.forEach(o=>vistos.add(o.clase+o.id));antes=nuevos.at(-1).creado;
+              const tmp=document.createElement('div');tmp.innerHTML=nuevos.filter(solo).map(tarjeta).join('');activarSocial(tmp);activarSeguirNeg(tmp);centinela.before(...tmp.children);}}
           catch{fin=true;}
           cargando=false;centinela.classList.remove('cargando');
         },{rootMargin:'600px'});
@@ -617,21 +678,35 @@ async function inicioComunidad(main,yo,pestana){
       }
       deslizarRecargar(main,recargar);
     }else if(pestana==='cerca'){
-      const gente=await api('qh_comunidad_cerca',{p_zona:null});
+      const gente=await genteP;
       lista.innerHTML=(!yo.con_ubicacion&&!yo.zona?`<a class="aviso-ubic" href="#/comunidad/ajustes">${icon('pin')}<span>${esc(tc('usarUbicacion'))}</span>${icon('arrow')}</a>`:'')+
         (gente.length?`<div class="personas">${gente.map(tarjetaPersona).join('')}</div>`:vacioCom('pin',tc('sinCerca')));
       activarConexiones(lista,recargar);
-    }else if(pestana==='solicitudes'){
+    }else{
       const c=await api('qh_conexiones_mias');
       const fila=(p,botones)=>`<li class="fila-persona"><a href="#/comunidad/p/${esc(p.id)}">${caraDe(p)}<span><b>${esc(p.nombre)}</b>${arroba(p)}${p.mensaje?`<em>${esc(p.mensaje)}</em>`:`<small>${ubicacionDe(p)}</small>`}</span></a><div>${botones}</div></li>`;
       lista.innerHTML=(c.recibidas.length?`<h2>${esc(tc('recibidas'))}</h2><ul class="filas-personas">${c.recibidas.map(p=>fila(p,`<button type="button" class="primario" data-aceptar="${esc(p.conexion.id)}">${esc(tc('aceptar'))}</button><button type="button" class="boton" data-rechazar="${esc(p.conexion.id)}">${esc(tc('rechazar'))}</button>`)).join('')}</ul>`:vacioCom('gente',tc('sinSolicitudes')))+
         (c.enviadas.length?`<h2>${esc(tc('enviadas'))}</h2><ul class="filas-personas">${c.enviadas.map(p=>fila(p,`<button type="button" class="boton" data-cancelar="${esc(p.conexion.id)}">${esc(tc('quitar'))}</button>`)).join('')}</ul>`:'');
       activarConexiones(lista,recargar);
-    }else{
-      const {amigos}=await api('qh_conexiones_mias');
-      lista.innerHTML=amigos.length?`<ul class="filas-personas chats">${amigos.map(p=>`<li><a class="fila-chat" href="#/comunidad/chat/${esc(p.conexion.id)}">${caraDe(p)}<span><b>${esc(p.nombre)}</b><small>${p.ultimo?esc(p.ultimo.texto):arroba(p)}</small></span>${p.ultimo?`<time>${esc(hace(p.ultimo.creado))}</time>`:''}${p.sin_leer?`<i class="insignia">${+p.sin_leer}</i>`:''}</a></li>`).join('')}</ul>`:vacioCom('chat',tc('sinMensajes'),`<a class="boton" href="#/comunidad/cerca">${esc(tc('cerca'))}</a>`);
     }
   }catch(e){lista.innerHTML=vacioCom('gente',mensajeError(e));}
+}
+
+// Mensajes (como los directos de Instagram): buscador y lista de chats.
+async function pantallaMensajes(main,yo){
+  main.innerHTML=`<section class="lectura com-mensajes"><div class="mensajes-cab"><a class="redondo boton" href="#/comunidad" aria-label="${t('volver')}">${icon('back')}</a><h1>${esc(tc('mensajes'))}</h1>
+    <a class="ic-cab" href="#/comunidad/solicitudes" aria-label="${esc(tc('solicitudes'))}">${icon('gente')}${+yo.pendientes?`<i class="insignia">${+yo.pendientes}</i>`:''}</a></div>
+    <label class="buscar-chats">${icon('buscar')}<input type="search" placeholder="${esc(tc('buscarChats'))}" aria-label="${esc(tc('buscarChats'))}"></label>
+    <div id="com-lista"><div class="hueso linea"></div></div></section>`;
+  const lista=main.querySelector('#com-lista');
+  try{
+    const {amigos}=await api('qh_conexiones_mias');
+    const enLin=amigos.filter(enLinea);
+    lista.innerHTML=(enLin.length?`<div class="carril-linea">${enLin.map(p=>`<a href="#/comunidad/chat/${esc(p.conexion.id)}">${caraDe(p,'grande')}<small>${esc(String(p.nombre).split(' ')[0])}</small></a>`).join('')}</div>`:'')+
+      (amigos.length?`<ul class="filas-personas chats">${amigos.map(p=>`<li data-nombre="${esc((p.nombre+' '+(p.usuario||'')).toLowerCase())}"><a class="fila-chat ${p.sin_leer?'sin-leer':''}" href="#/comunidad/chat/${esc(p.conexion.id)}">${caraDe(p)}<span><b>${esc(p.nombre)}</b><small>${p.ultimo?esc((p.ultimo.mio?tc('enviado')+': ':'')+p.ultimo.texto):actividad(p)||arroba(p)}</small></span>${p.ultimo?`<time>${esc(hace(p.ultimo.creado))}</time>`:''}${p.sin_leer?`<i class="insignia">${+p.sin_leer}</i>`:''}</a></li>`).join('')}</ul>`:
+      vacioCom('chat',tc('sinMensajes'),`<a class="boton" href="#/comunidad/cerca">${esc(tc('cerca'))}</a>`));
+    main.querySelector('.buscar-chats input').oninput=e=>{const q=e.target.value.trim().toLowerCase();lista.querySelectorAll('.chats li').forEach(li=>li.hidden=!!q&&!li.dataset.nombre.includes(q));};
+  }catch(e){lista.innerHTML=vacioCom('chat',mensajeError(e));}
 }
 
 // Deslizar hacia abajo desde arriba para recargar (celular).
