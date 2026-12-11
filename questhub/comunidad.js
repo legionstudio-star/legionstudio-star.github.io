@@ -42,6 +42,12 @@ function avisar(el,e){const p=el.querySelector('.error')||el.appendChild(Object.
 const vacioCom=(ic,txt,extra='')=>`<div class="vacio vacio-com">${icon(ic)}<p>${esc(txt)}</p>${extra}</div>`;
 const nombreIdioma=c=>IDIOMAS.find(([k])=>k===c)?.[1]||c;
 const fueraDe=ruta=>!location.hash.startsWith(ruta);
+const enlaceApp=h=>location.origin+location.pathname+h;
+async function compartirEnlace(hash,titulo){
+  const url=enlaceApp(hash);
+  try{if(navigator.share){await navigator.share({title:titulo.slice(0,80),url});return;}await navigator.clipboard.writeText(url);aviso(tc('enlaceCopiado'));}
+  catch(e){if(e.name!=='AbortError')aviso(url);}
+}
 // Aviso flotante corto (copiado, enviado...).
 export function aviso(txt){
   document.querySelector('.toast')?.remove();
@@ -57,7 +63,7 @@ const actividad=p=>!p?.activo?'':enLinea(p)?`<span class="activo-txt en-linea">$
 async function reducir(archivo){
   if(!archivo?.type?.startsWith('image/'))throw new Error('FOTO');
   const img=await createImageBitmap(archivo).catch(()=>{throw new Error('FOTO');});
-  const k=Math.min(1,1080/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+  const k=Math.min(1,1080/Math.min(img.width,img.height),1920/Math.max(img.width,img.height)),cv=document.createElement("canvas");
   cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
   for(const q of [.82,.7,.58,.45]){
     let b=await new Promise(r=>cv.toBlob(r,'image/webp',q));
@@ -135,10 +141,11 @@ export async function paginaNotificaciones(main){
 }
 
 // ---------- Me gusta, comentarios y reportes (compartido) ----------
-function barraSocial(objeto,o){
-  return `<div class="social" data-objeto="${objeto}" data-id="${esc(o.id)}">
+function barraSocial(objeto,o,enlace=''){
+  return `<div class="social" data-objeto="${objeto}" data-id="${esc(o.id)}" ${enlace?`data-enlace="${esc(enlace)}"`:''}>
     <button type="button" class="s-gusta ${o.mio?'activo':''}" aria-pressed="${!!o.mio}" aria-label="${esc(tc('megusta'))}">${icon('corazon')}<span>${+o.megusta||0}</span></button>
-    <button type="button" class="s-coment" aria-label="${esc(tc('comentarios'))}">${icon('comentario')}<span>${+o.comentarios||0}</span></button></div>`;
+    <button type="button" class="s-coment" aria-label="${esc(tc('comentarios'))}">${icon('comentario')}<span>${+o.comentarios||0}</span></button>
+    ${enlace?`<button type="button" class="s-compartir" aria-label="${esc(tc('compartir'))}">${icon('enviar')}</button>`:''}</div>`;
 }
 function activarSocial(raiz){
   // Doble toque en la foto = me gusta, con corazón animado (como Instagram).
@@ -166,6 +173,7 @@ function activarSocial(raiz){
       try{const r=await api('qh_megusta',{p_objeto:objeto,p_id:id,p_si:si});n.textContent=r.megusta;}catch{b.classList.toggle('activo',!si);b.setAttribute('aria-pressed',!si);}
     };
     s.querySelector('.s-coment').onclick=()=>abrirComentarios(objeto,id,s.querySelector('.s-coment span'));
+    s.querySelector('.s-compartir')?.addEventListener('click',()=>compartirEnlace(s.dataset.enlace,s.closest('.pub')?.querySelector('h3,.pub-cuerpo p')?.textContent||'QuestHub'));
   });
 }
 async function pedirSesion(){
@@ -207,7 +215,7 @@ function bloquear(personaId){
 
 // ---------- Historias (visor a pantalla completa) ----------
 function verHistorias(grupos,inicio=0,{propias=false,objeto='post'}={}){
-  let g=inicio,i=0,reloj=null;
+  let g=inicio,i=0,reloj=null,restante=6000,inicioT=0,ignorarClic=false;
   const d=dialogo(tc('historias'),`<div class="hv"><div class="hv-barras"></div><div class="hv-cab"></div><img class="hv-foto" alt=""><p class="hv-texto"></p>
     <button type="button" class="hv-ant" aria-label="${t('anterior')}"></button><button type="button" class="hv-sig" aria-label="${t('siguiente')}"></button><div class="hv-pie"></div></div>`,'pantalla historia-dialogo');
   const $=s=>d.querySelector(s);
@@ -234,31 +242,96 @@ function verHistorias(grupos,inicio=0,{propias=false,objeto='post'}={}){
     $('.hv-pie [data-borrar]')?.addEventListener('click',async()=>{await api('qh_historia_borrar',{p_id:it.id}).catch(()=>{});grupo.items.splice(i,1);mostrar();});
     $('.hv-pie [data-rep]')?.addEventListener('click',()=>{clearTimeout(reloj);reportar(a.id,it.id);});
     if(!a.yo)api(objeto==='pub'?'qh_publicacion_vista':'qh_historia_vista',{p_id:it.id}).catch(()=>{});
-    reloj=setTimeout(()=>{i++;mostrar();},6000);
+    restante=6000;arrancar();
   }
-  $('.hv-sig').onclick=()=>{i++;mostrar();};
-  $('.hv-ant').onclick=()=>{if(i>0)i--;else if(g>0){g--;i=0;}mostrar();};
+  function arrancar(){clearTimeout(reloj);inicioT=Date.now();$('.hv').classList.remove('pausado');reloj=setTimeout(()=>{i++;mostrar();},restante);}
+  function pausar(){clearTimeout(reloj);restante=Math.max(400,restante-(Date.now()-inicioT));$('.hv').classList.add('pausado');}
+  $('.hv-sig').onclick=()=>{if(ignorarClic)return;i++;mostrar();};
+  $('.hv-ant').onclick=()=>{if(ignorarClic)return;if(i>0)i--;else if(g>0){g--;i=0;}mostrar();};
+  // Mantener presionado = pausa; deslizar de lado = otra persona; deslizar hacia abajo = cerrar.
+  let t0=0,x0=0,y0=0,espera=null;
+  const zona=$('.hv');
+  zona.addEventListener('pointerdown',e=>{if(e.target.closest('.hv-pie,.dialog-head'))return;t0=Date.now();x0=e.clientX;y0=e.clientY;ignorarClic=false;espera=setTimeout(pausar,200);});
+  zona.addEventListener('pointerup',e=>{
+    if(!t0)return;clearTimeout(espera);
+    const dx=e.clientX-x0,dy=e.clientY-y0,largo=Date.now()-t0;t0=0;
+    if(dy>100&&Math.abs(dy)>Math.abs(dx)){ignorarClic=true;d.close();return;}
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)){ignorarClic=true;const sig=(dx<0)!==(document.dir==='rtl');
+      if(sig){g++;i=0;}else if(g>0){g--;i=0;}mostrar();return;}
+    if(largo>250){ignorarClic=true;arrancar();}
+    setTimeout(()=>{ignorarClic=false;},50);
+  });
+  zona.addEventListener('pointercancel',()=>{clearTimeout(espera);if(t0){t0=0;arrancar();}});
   d.addEventListener('close',()=>clearTimeout(reloj));
   d.onkeydown=e=>{if(e.key==='ArrowRight')$('.hv-sig').click();if(e.key==='ArrowLeft')$('.hv-ant').click();};
   mostrar();
 }
 
 // ---------- Crear historia o publicación ----------
-function crear(alListo){
+// Filtros de foto (se ven en vivo con CSS y se aplican al subir con el filtro del canvas).
+const FILTROS={original:'none',vivido:'saturate(1.45) contrast(1.08)',calido:'sepia(.28) saturate(1.3) hue-rotate(-8deg) brightness(1.04)',
+  frio:'saturate(1.1) hue-rotate(12deg) brightness(1.03) contrast(1.05)',bn:'grayscale(1) contrast(1.15)',retro:'sepia(.45) contrast(.92) brightness(1.06) saturate(.85)'};
+// Fondos de las historias de texto (degradados de la marca y de viaje).
+const FONDOS=[['#0b2a4a','#1a6fe8'],['#10283e','#efd197'],['#1b1b1f','#3a3a40'],['#ff7a59','#c2185b'],['#0f766e','#a3e635'],['#4c1d95','#f472b6']];
+const canvasFiltro='filter' in (CanvasRenderingContext2D?.prototype||{});
+async function fotoConFiltro(archivo,filtro){
+  if(filtro==='original'||!canvasFiltro)return archivo;
+  const img=await createImageBitmap(archivo);const k=Math.min(1,1440/Math.max(img.width,img.height));
+  const cv=Object.assign(document.createElement('canvas'),{width:Math.round(img.width*k),height:Math.round(img.height*k)});
+  const cx=cv.getContext('2d');cx.filter=FILTROS[filtro];cx.drawImage(img,0,0,cv.width,cv.height);
+  return await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
+}
+// Historia de solo texto: imagen 1080x1920 con el degradado y el texto centrado.
+async function historiaTexto(texto,fondo){
+  await document.fonts?.ready;
+  const cv=Object.assign(document.createElement('canvas'),{width:1080,height:1920}),cx=cv.getContext('2d');
+  const g=cx.createLinearGradient(0,0,1080,1920);g.addColorStop(0,fondo[0]);g.addColorStop(1,fondo[1]);cx.fillStyle=g;cx.fillRect(0,0,1080,1920);
+  const largo=texto.length,tam=largo<40?96:largo<90?78:largo<160?62:50;
+  cx.font=`600 ${tam}px General, "Segoe UI", system-ui, sans-serif`;cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';
+  cx.shadowColor='rgba(0,0,0,.25)';cx.shadowBlur=18;
+  const lineas=[];for(const parrafo of texto.split('\n')){let l='';for(const w of parrafo.split(/\s+/)){const t=l?l+' '+w:w;if(cx.measureText(t).width>880&&l){lineas.push(l);l=w;}else l=t;}lineas.push(l);}
+  const alto=tam*1.25,y0=960-(lineas.length-1)*alto/2;lineas.slice(0,14).forEach((l,i)=>cx.fillText(l,540,y0+i*alto));
+  cx.shadowBlur=0;cx.font='600 34px General, system-ui, sans-serif';cx.fillStyle='rgba(255,255,255,.7)';cx.fillText('QuestHub',540,1820);
+  return await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
+}
+function crear(alListo,tipoInicial='historia'){
   const d=dialogo(tc('publicar'),`<form class="form-solicitud crear-pub">
-    <div class="tipo-pub" role="radiogroup">${[['historia','nuevaHistoria','reloj'],['post','nuevoPost','camara']].map(([k,l,ic],n)=>`<label><input type="radio" name="tipo" value="${k}" ${n?'':'checked'}><span>${icon(ic)}${esc(tc(l))}</span></label>`).join('')}</div>
-    <label class="elegir-foto">${icon('camara')}<span>${esc(tc('elegirFoto'))}</span><input type="file" name="foto" accept="image/*" required hidden></label>
-    <img class="vista-previa" alt="" hidden>
-    <textarea name="texto" maxlength="500" rows="2" placeholder="${esc(tc('escribe'))}"></textarea>
-    <p class="error" hidden></p><button class="primario">${esc(tc('publicar'))}</button></form>`,'hoja');
+    <div class="tipo-pub" role="radiogroup">${[['historia','nuevaHistoria','reloj'],['post','nuevoPost','camara']].map(([k,l,ic])=>`<label><input type="radio" name="tipo" value="${k}" ${k===tipoInicial?'checked':''}><span>${icon(ic)}${esc(tc(l))}</span></label>`).join('')}</div>
+    <div class="modo-crear" role="tablist" data-solo="historia">${['foto','texto'].map((m,n)=>`<button type="button" role="tab" data-modo="${m}" aria-selected="${!n}">${esc(tc(n?'modoTexto':'modoFoto'))}</button>`).join('')}</div>
+    <div data-modo-panel="foto">
+      <label class="elegir-foto">${icon('camara')}<span>${esc(tc('elegirFoto'))}</span><input type="file" name="foto" accept="image/*" hidden></label>
+      <div class="previa-marco" hidden><img class="vista-previa" alt=""></div>
+      <div class="filtros-foto" hidden>${Object.keys(FILTROS).map((k,n)=>`<button type="button" data-filtro="${k}" aria-pressed="${!n}"><span style="filter:${FILTROS[k]}"></span>${esc(tc('f_'+k))}</button>`).join('')}</div>
+      <textarea name="texto" maxlength="500" rows="2" placeholder="${esc(tc('escribe'))}"></textarea>
+    </div>
+    <div data-modo-panel="texto" hidden>
+      <div class="lienzo-texto" style="--a:${FONDOS[0][0]};--b:${FONDOS[0][1]}"><textarea name="historia" maxlength="220" rows="4" placeholder="${esc(tc('escribeHistoria'))}"></textarea></div>
+      <div class="fondos">${FONDOS.map((f,n)=>`<button type="button" data-fondo="${n}" aria-pressed="${!n}" style="--a:${f[0]};--b:${f[1]}" aria-label="${n+1}"></button>`).join('')}</div>
+    </div>
+    <p class="error" hidden></p><button class="primario">${esc(tc('publicar'))}</button></form>`,'hoja dialogo-crear');
   const f=d.querySelector('form'),prev=f.querySelector('.vista-previa');
-  f.elements.foto.onchange=()=>{const a=f.elements.foto.files[0];if(a){prev.src=URL.createObjectURL(a);prev.hidden=false;f.querySelector('.elegir-foto span').textContent=a.name.slice(0,40);}};
+  let modo='foto',filtro='original',fondo=0;
+  const tipo=()=>f.elements.tipo.value;
+  const ajustar=()=>{const h=tipo()==='historia';f.querySelector('[data-solo]').hidden=!h;if(!h&&modo==='texto')cambiarModo('foto');};
+  const cambiarModo=m=>{modo=m;f.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-selected',b.dataset.modo===m));f.querySelectorAll('[data-modo-panel]').forEach(x=>x.hidden=x.dataset.modoPanel!==m);
+    if(m==='texto')f.elements.historia.focus();};
+  f.querySelectorAll('[name=tipo]').forEach(x=>x.onchange=ajustar);ajustar();
+  f.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>cambiarModo(b.dataset.modo));
+  f.elements.foto.onchange=()=>{const a=f.elements.foto.files[0];if(!a)return;const u=URL.createObjectURL(a);prev.src=u;f.querySelector('.previa-marco').hidden=false;
+    f.querySelector('.filtros-foto').hidden=false;f.querySelectorAll('.filtros-foto span').forEach(x=>x.style.backgroundImage=`url("${u}")`);f.querySelector('.elegir-foto span').textContent=a.name.slice(0,40);};
+  f.querySelectorAll('[data-filtro]').forEach(b=>b.onclick=()=>{filtro=b.dataset.filtro;prev.style.filter=FILTROS[filtro];f.querySelectorAll('[data-filtro]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+  f.querySelectorAll('[data-fondo]').forEach(b=>b.onclick=()=>{fondo=+b.dataset.fondo;const l=f.querySelector('.lienzo-texto');l.style.setProperty('--a',FONDOS[fondo][0]);l.style.setProperty('--b',FONDOS[fondo][1]);
+    f.querySelectorAll('[data-fondo]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
   f.onsubmit=async e=>{
-    e.preventDefault();const b=f.querySelector('.primario');b.disabled=true;b.textContent=tc('subiendo');
+    e.preventDefault();const b=f.querySelector('.primario');
     try{
-      const ruta=await subir(f.elements.foto.files[0]);
-      await api(f.elements.tipo.value==='post'?'qh_post_crear':'qh_historia_crear',{p_path:ruta,p_texto:f.elements.texto.value||null});
-      d.close();alListo?.();
+      let archivo,texto=null;
+      if(modo==='texto'){const t=f.elements.historia.value.trim();if(!t)throw new Error('VACIO');archivo=await historiaTexto(t,FONDOS[fondo]);}
+      else{archivo=f.elements.foto.files[0];if(!archivo)throw new Error('FOTO');archivo=await fotoConFiltro(archivo,filtro);texto=f.elements.texto.value||null;}
+      b.disabled=true;b.textContent=tc('subiendo');
+      const ruta=await subir(archivo);
+      await api(tipo()==='post'?'qh_post_crear':'qh_historia_crear',{p_path:ruta,p_texto:texto});
+      vibrar(12);d.close();aviso(tc('enviado'));alListo?.();
     }catch(er){avisar(f,er);b.disabled=false;b.textContent=tc('publicar');}
   };
 }
@@ -310,7 +383,7 @@ function tarjetaPub(o,{conNegocio=true}={}){
     <div class="pub-cuerpo"><span class="etq-tipo">${icon(o.tipo==='oferta'?'ticket':'chat')}${esc(tc(o.tipo))}</span>
       ${o.titulo?`<h3>${esc(o.titulo)}</h3>`:''}${o.texto?`<p>${esc(o.texto)}</p>`:''}${precio(o)}
       ${o.tipo==='oferta'?`<small class="vence">${esc(tc('hasta',{f:fechaCorta(o.vence)}))}</small>`:''}</div>
-    ${barraSocial('pub',o)}</article>`;
+    ${barraSocial('pub',o,n?'#/n/'+encodeURIComponent(n.codigo):'')}</article>`;
 }
 function tarjetaPost(o){
   const a=o.autor||{};
@@ -318,7 +391,7 @@ function tarjetaPost(o){
     <header class="pub-cab"><a href="#/comunidad/p/${esc(a.id)}">${caraDe(a)}<span><b>${esc(a.nombre)}</b><small>${a.usuario?'@'+esc(a.usuario)+' · ':''}${esc([o.zona,hace(o.creado)].filter(Boolean).join(' · '))}</small></span></a></header>
     ${o.path?`<img class="pub-foto" src="${esc(fotoUrl(o.path))}" alt="" loading="lazy">`:''}
     ${o.texto?`<div class="pub-cuerpo"><p>${esc(o.texto)}</p></div>`:''}
-    ${barraSocial('post',o)}</article>`;
+    ${barraSocial('post',o,a.usuario?'#/comunidad/p/@'+encodeURIComponent(a.usuario):'')}</article>`;
 }
 function activarSeguirNeg(raiz){
   raiz.querySelectorAll('[data-seguir-neg]').forEach(b=>b.onclick=async()=>{
@@ -345,6 +418,7 @@ export async function paginaComunidad(main,partes=[]){
   return inicioComunidad(main,yo,['feed','cerca','solicitudes','mensajes'].includes(vista)?vista:'feed');
 }
 
+const esqueletoFeed=()=>`<div class="feed" aria-hidden="true">${'<div class="pub pub-hueso"><div class="pub-cab"><span class="hueso cc"></span><span class="hueso linea"></span></div><div class="hueso pub-foto"></div><div class="pub-cuerpo"><span class="hueso linea"></span><span class="hueso linea corta"></span></div></div>'.repeat(2)}</div>`;
 function portada(main){
   main.innerHTML=`<section class="lectura com-portada"><div class="com-hero">${icon('gente')}</div><h1>${esc(tc('introTitulo'))}</h1><p>${esc(tc('introTexto'))}</p>
     <ul class="ventajas">${['regla2','regla3','regla4'].map(k=>`<li>${icon('seguridad')}<span>${esc(tc(k))}</span></li>`).join('')}</ul>
@@ -408,7 +482,7 @@ async function inicioComunidad(main,yo,pestana){
     <div id="com-cuerpo">
       <div class="historias-carril" aria-label="${esc(tc('historias'))}"><div class="hueso historia-hueso"></div></div>
       <nav class="com-pestanas" aria-label="${esc(tc('comunidad'))}">${pest.map(([k,l,ic,n])=>`<a href="#/comunidad/${k}" ${k===pestana?'aria-current="page"':''}>${esc(tc(l))}${n?`<i class="insignia">${n>9?'9+':n}</i>`:''}</a>`).join('')}</nav>
-      <div id="com-lista"><div class="hueso grande"></div></div></div></section>`;
+      <div id="com-lista">${esqueletoFeed()}</div></div></section>`;
   const recargar=()=>dispatchEvent(new HashChangeEvent('hashchange'));
   main.querySelector('[data-crear]').onclick=()=>crear(recargar);
   buscadorGente(main);
@@ -469,15 +543,30 @@ function deslizarRecargar(main,recargar){
   main.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);ind.style.setProperty('--d',Math.min(dy,110)+'px');ind.classList.toggle('listo',dy>80);},{passive:true});
   main.addEventListener('touchend',()=>{if(y0!=null&&dy>80){ind.classList.add('girando');vibrar(10);setTimeout(recargar,250);}else ind.style.setProperty('--d','0px');y0=null;},{passive:true});
 }
+const CLAVE_REC='qh.com.recientes';
+const recientes=()=>{try{return JSON.parse(localStorage.getItem(CLAVE_REC))||[];}catch{return [];}};
+function guardarReciente(p){const l=[{id:p.id,nombre:p.nombre,usuario:p.usuario,cara:p.cara},...recientes().filter(x=>x.id!==p.id)].slice(0,8);localStorage.setItem(CLAVE_REC,JSON.stringify(l));}
 function buscadorGente(main){
   const f=main.querySelector('.buscar-gente'),caja=main.querySelector('#resultados-gente'),cuerpo=main.querySelector('#com-cuerpo');
   let espera,ultimo='';
+  const mostrarRecientes=()=>{
+    const l=recientes();if(f.elements.q.value.trim()||!l.length)return;
+    caja.hidden=false;cuerpo.hidden=true;
+    caja.innerHTML=`<div class="rec-cab"><h2>${esc(tc('recientes'))}</h2><button type="button" class="texto" data-borrar-rec>${esc(tc('borrarTodo'))}</button></div>
+      <ul class="filas-personas recientes">${l.map(p=>`<li><a href="#/comunidad/p/${esc(p.id)}">${caraDe(p)}<span><b>${esc(p.nombre)}</b>${arroba(p)}</span></a><button type="button" class="redondo" data-quitar-rec="${esc(p.id)}" aria-label="${esc(tc('quitar'))}">${icon('cerrar')}</button></li>`).join('')}</ul>`;
+    caja.querySelector('[data-borrar-rec]').onclick=()=>{localStorage.removeItem(CLAVE_REC);caja.hidden=true;cuerpo.hidden=false;};
+    caja.querySelectorAll('[data-quitar-rec]').forEach(b=>b.onclick=()=>{localStorage.setItem(CLAVE_REC,JSON.stringify(recientes().filter(x=>x.id!==b.dataset.quitarRec)));if(recientes().length)mostrarRecientes();else{caja.hidden=true;cuerpo.hidden=false;}});
+  };
+  f.elements.q.addEventListener('focus',mostrarRecientes);
+  f.elements.q.addEventListener('blur',()=>setTimeout(()=>{if(!f.elements.q.value.trim()&&!caja.contains(document.activeElement)){caja.hidden=true;cuerpo.hidden=false;}},200));
+  caja.addEventListener('click',e=>{const a=e.target.closest('.persona-cab,.persona a.boton');if(!a)return;const id=decodeURIComponent(a.getAttribute('href').split('/').pop());const p=(caja._lista||[]).find(x=>x.id===id);if(p)guardarReciente(p);});
   const buscar=async()=>{
     const q=f.elements.q.value.trim();
     if(q===ultimo)return;ultimo=q;
-    if(q.replace(/^@/,'').length<2){caja.hidden=true;cuerpo.hidden=false;return;}
+    if(q.replace(/^@/,'').length<2){if(!q)return mostrarRecientes();caja.hidden=true;cuerpo.hidden=false;return;}
     caja.hidden=false;cuerpo.hidden=true;caja.innerHTML='<div class="hueso linea"></div>';
     try{const r=await api('qh_comunidad_buscar',{p_q:q});if(q!==ultimo)return;
+      caja._lista=r;
       caja.innerHTML=r.length?`<h2>${esc(tc('personas'))}</h2><div class="personas">${r.map(tarjetaPersona).join('')}</div>`:vacioCom('buscar',tc('sinResultados'));
       activarConexiones(caja,()=>{ultimo='';buscar();});}
     catch(e){caja.innerHTML=vacioCom('buscar',mensajeError(e));}
@@ -517,18 +606,19 @@ async function perfil(main,yo,id){
     ${p.bio?`<p class="perfil-bio">${esc(p.bio)}</p>`:''}
     ${p.idiomas?.length||p.intereses?.length?`<ul class="chips-mini">${(p.idiomas||[]).map(c=>`<li>${icon('traducir')}${esc(nombreIdioma(c))}</li>`).join('')}${(p.intereses||[]).map(k=>`<li>${icon(k)}${esc(cat(k))}</li>`).join('')}</ul>`:''}
     ${p.instagram?`<a class="chip ig" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(p.instagram)}">${icon('arroba')}${esc(p.instagram)}</a>`:''}
-    <div class="persona-acciones perfil-acciones">${mio?`<a class="boton" href="#/comunidad/ajustes">${icon('editar')}${esc(tc('ajustes'))}</a><button type="button" class="primario" data-crear>${icon('mas2')}${esc(tc('publicar'))}</button><button type="button" class="boton" data-compartir aria-label="${esc(tc('compartirPerfil'))}">${icon('compartir')}</button>`:
+    <div class="persona-acciones perfil-acciones">${mio?`<a class="boton" href="#/comunidad/ajustes">${icon('editar')}${esc(tc('ajustes'))}</a><button type="button" class="primario" data-crear>${icon('mas2')}${esc(tc('publicar'))}</button><button type="button" class="boton" data-qr aria-label="${esc(tc('miQR'))}">${icon('qr')}</button><button type="button" class="boton" data-compartir aria-label="${esc(tc('compartirPerfil'))}">${icon('compartir')}</button>`:
       `<button type="button" class="${datos.sigo?'boton':'primario'}" data-seguir aria-pressed="${!!datos.sigo}">${esc(tc(datos.sigo?'siguiendo':'seguir'))}</button>${botonConexion(p)}`}</div>
     <h2 class="titulo-posts">${icon('camara')} ${esc(tc('posts'))}</h2>
     ${datos.posts.length?`<div class="rejilla-posts">${datos.posts.map((o,n)=>`<button type="button" data-post="${n}"><img src="${esc(fotoUrl(o.path))}" alt="" loading="lazy"></button>`).join('')}</div>`:vacioCom('camara',tc('sinPosts'))}
   </section>`;
   const recargar=()=>dispatchEvent(new HashChangeEvent('hashchange'));
-  main.querySelector('[data-crear]')?.addEventListener('click',()=>crear(recargar));
+  main.querySelector('[data-crear]')?.addEventListener('click',()=>crear(recargar,'post'));
   main.querySelector('[data-compartir]')?.addEventListener('click',async()=>{
     const url=location.origin+location.pathname+'#/comunidad/p/@'+encodeURIComponent(p.usuario||'');
     try{if(navigator.share){await navigator.share({title:tc('miPerfilQH'),text:'@'+p.usuario,url});return;}await navigator.clipboard.writeText(url);aviso(tc('enlaceCopiado'));}
     catch(e){if(e.name!=='AbortError')aviso(url);}
   });
+  main.querySelector('[data-qr]')?.addEventListener('click',()=>tarjetaQR(p));
   activarConexiones(main,recargar);
   main.querySelector('[data-historias]')?.addEventListener('click',async()=>{
     const g=(await api('qh_historias_ver').catch(()=>[])).filter(x=>x.autor.id===p.id);if(g.length)verHistorias(g,0);
@@ -554,6 +644,28 @@ async function perfil(main,yo,id){
   });
 }
 
+// Tarjeta con el QR del perfil (como la "nametag" de Instagram).
+async function cargarQR(){
+  if(window.qrcode)return;
+  await new Promise((ok,mal)=>{const sc=Object.assign(document.createElement('script'),{src:new URL('assets/qrcode.js',import.meta.url).href,onload:ok,onerror:mal});document.head.append(sc);});
+}
+async function tarjetaQR(p){
+  const url=enlaceApp('#/comunidad/p/@'+encodeURIComponent(p.usuario||''));
+  const d=dialogo(tc('miQR'),`<div class="qr-tarjeta"><div class="qr-cuerpo">${caraDe(p,'grande')}<div class="qr-codigo"></div><b>@${esc(p.usuario||'')}</b><small>${esc(tc('escaneaQR'))}</small></div>
+    <div class="acciones-perfil"><button type="button" class="primario" data-compartir>${icon('compartir')}${esc(tc('compartir'))}</button><button type="button" class="boton" data-bajar>${icon('bajar')}${esc(tc('descargar'))}</button></div></div>`,'hoja');
+  try{await cargarQR();const q=qrcode(0,'M');q.addData(url);q.make();
+    d.querySelector('.qr-codigo').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});
+    d.querySelector('.qr-codigo svg')?.setAttribute('aria-label','QR @'+(p.usuario||''));
+    d.querySelector('[data-bajar]').onclick=()=>{
+      const n=q.getModuleCount(),c=14,m=4,lado=(n+m*2)*c,cv=Object.assign(document.createElement('canvas'),{width:lado,height:lado+120}),cx=cv.getContext('2d');
+      cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#0d1b2a';
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))cx.fillRect((x+m)*c,(y+m)*c,c,c);
+      cx.font='600 44px General, system-ui, sans-serif';cx.textAlign='center';cx.fillText('@'+(p.usuario||''),lado/2,lado+60);
+      cv.toBlob(b=>{const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(b),download:'questhub-'+(p.usuario||'perfil')+'.png'});a.click();});
+    };
+  }catch{d.querySelector('.qr-codigo').textContent=url;}
+  d.querySelector('[data-compartir]').onclick=()=>compartirEnlace('#/comunidad/p/@'+encodeURIComponent(p.usuario||''),tc('miPerfilQH'));
+}
 async function chat(main,yo,conexionId){
   let amigo;
   try{amigo=(await api('qh_conexiones_mias')).amigos.find(p=>p.conexion?.id===conexionId);}catch{}
