@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070707">
+<title>DíAZ Barber · Tu barbero personal a domicilio</title>
+<meta name="description" content="DíAZ Barber: la experiencia de una barbería de lujo en tu casa, oficina, hotel o evento. Reserva tu servicio privado con Diego Díaz.">
+<meta property="og:title" content="DíAZ Barber · Tu barbero personal">
+<meta property="og:description" content="La barbería de lujo, en tu casa. Reserva tu experiencia privada.">
+<meta property="og:image" content="assets/img/og-diaz.jpg">
+<link rel="icon" href="assets/img/icono-diaz.png">
+<link rel="apple-touch-icon" href="assets/img/icono-diaz.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/gb.css">
+<link rel="stylesheet" href="assets/profile.css">
+<style>
+  /* NAV */
+  header{position:fixed;top:0;left:0;right:0;z-index:60;transition:background .3s,border-color .3s;border-bottom:1px solid transparent;}
+  header.solid{background:rgba(10,9,9,.88);backdrop-filter:blur(12px);border-color:var(--line);}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;max-width:1240px;margin:0 auto;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand img{height:46px;width:auto;}
+  .nav-links{display:flex;gap:28px;align-items:center;}
+  .nav-links a{font-family:var(--display);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,238,225,.8);transition:color .2s;}
+  .nav-links a:hover{color:#fff;}
+  .nav-links .btn{color:#111;}
+  @media (max-width:820px){.nav-links a:not(.btn){display:none;}}
+
+  /* cinta */
+  .marquee{overflow:hidden;border-block:1px solid var(--line);background:var(--surface);padding:16px 0;}
+  .marquee div{display:flex;gap:40px;width:max-content;animation:marq 26s linear infinite;font-family:var(--display);font-size:20px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+  .marquee span::after{content:"✦";margin-left:40px;color:var(--red2);}
+  @keyframes marq{to{transform:translateX(-50%)}}
+
+  section{padding:96px 0;}
+  .head{margin-bottom:42px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+  .tag{font-family:var(--display);font-size:13px;color:var(--rose);text-transform:uppercase;letter-spacing:.3em;display:block;margin-bottom:10px;}
+  .title{font-family:var(--gothic);font-weight:400;font-size:clamp(44px,6.5vw,78px);line-height:.95;}
+
+  /* galería */
+  .gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+  .gallery figure{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--surface);aspect-ratio:3/4.4;}
+  .gallery figure:nth-child(even){transform:translateY(34px);}
+  .gallery img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .4s;filter:saturate(.9);}
+  .gallery figure:hover img{transform:scale(1.06);filter:saturate(1.1);}
+  .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-family:var(--gothic);font-size:28px;}
+  @media (max-width:860px){.gallery{grid-template-columns:repeat(2,1fr);} .gallery figure:nth-child(even){transform:none;}
+    .gallery figure:first-child{grid-column:span 2;aspect-ratio:4/3.6;}}
+  #trabajos{padding-bottom:130px;}
+  @media (max-width:860px){#trabajos{padding-bottom:96px;}}
+
+  /* servicios */
+  .services{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+  .svc{position:relative;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;transition:border-color .2s,transform .2s;overflow:hidden;}
+  .svc:hover{border-color:var(--rose);transform:translateY(-3px);}
+  .svc.feat{background:linear-gradient(150deg,#1d1709,var(--surface) 65%);border-color:rgba(201,162,74,.5);}
+  .svc .badge{position:absolute;top:16px;right:16px;font-size:10px;font-weight:800;letter-spacing:.12em;background:var(--red2);color:#fff;padding:4px 9px;border-radius:999px;}
+  .svc h3{font-family:var(--display);text-transform:uppercase;font-size:21px;letter-spacing:.03em;padding-right:70px;}
+  .svc p{color:var(--muted);font-size:13.5px;margin-top:6px;min-height:40px;}
+  .svc .foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);}
+  .svc .price{font-family:var(--display);font-size:22px;}
+  .svc .dur{font-size:12px;color:var(--muted);}
+  .skeleton{height:150px;border-radius:var(--radius);background:linear-gradient(90deg,var(--surface),var(--surface-2),var(--surface));background-size:200% 100%;animation:sk 1.2s infinite;}
+  @keyframes sk{to{background-position:-200% 0}}
+
+  /* barberos */
+  .barbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+  .barber{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;}
+  .barber .ph{width:120px;height:140px;border-radius:10px;overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-family:var(--gothic);font-size:64px;color:var(--rose);}
+  .barber .ph img{width:100%;height:100%;object-fit:cover;object-position:70% 20%;}
+  .barber h3{font-family:var(--gothic);font-weight:400;font-size:40px;line-height:1;}
+  .barber p{color:var(--muted);font-size:13.5px;margin:6px 0 14px;}
+
+  /* agenda: una sola columna, rápida */
+  #agenda{padding:34px 0 60px;}
+  .book-one{max-width:640px;margin:0 auto;}
+  .book-one .title{font-size:clamp(40px,7vw,62px);}
+  .book-one .sub{color:var(--muted);margin:6px 0 18px;font-size:15px;}
+  .pick-bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;}
+  .pick-bar button{position:relative;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);padding:0;text-align:left;transition:border-color .2s,transform .2s;}
+  .pick-bar button:hover{transform:translateY(-2px);}
+  .pick-bar button.on{border-color:var(--cream);box-shadow:0 0 0 3px rgba(245,238,225,.15);}
+  .pick-bar .ph{aspect-ratio:4/5;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-family:var(--gothic);font-size:70px;color:var(--rose);}
+  .pick-bar .ph img{width:100%;height:100%;object-fit:cover;object-position:60% 20%;}
+  .pick-bar .nm{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));}
+  .pick-bar .nm b{display:block;font-family:var(--gothic);font-weight:400;font-size:clamp(24px,8vw,34px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pick-bar .nm small{color:rgba(245,238,225,.75);font-size:12px;}
+  .pick-bar .ok{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--cream);color:#111;display:none;align-items:center;justify-content:center;}
+  .pick-bar button.on .ok{display:flex;}
+  .tras-barbero[hidden]{display:none!important;}
+  #svcChips{display:grid;grid-template-columns:repeat(2,1fr);}
+  #svcChips .chip{width:100%;}
+  #svcChips .hint{grid-column:1/-1;}
+  /* día y hora: campos sencillos (calendario pequeño del celular + lista de horas libres) */
+  .fecha-hora{grid-template-columns:1fr 1fr!important;}
+  .fecha-hora>*{min-width:0;}
+  @media (max-width:520px){.fecha-hora{grid-template-columns:1fr!important;gap:0;}}
+  .fecha-hora input,.fecha-hora select{min-height:50px;}
+  .fecha-hora select:disabled{opacity:.55;}
+  .day-msg{margin:-6px 0 14px;font-size:13px;color:var(--rose);}
+  .day-msg[hidden]{display:none;}
+  .req{color:var(--rose);font-weight:700;}
+  /* cuadro de horas (como al principio): todas las horas, las tomadas tachadas */
+  .daystrip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;scroll-snap-type:x proximity;}
+  .daystrip::-webkit-scrollbar{display:none;}
+  .daystrip button{flex:0 0 auto;width:62px;padding:9px 0;border-radius:12px;border:1px solid var(--line);background:transparent;text-align:center;scroll-snap-align:start;}
+  .daystrip button small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+  .daystrip button b{display:block;font-family:var(--display);font-size:22px;margin-top:2px;}
+  .daystrip button em{display:block;font-style:normal;font-size:10px;color:var(--muted);}
+  .daystrip button.on{border-color:var(--cream);background:var(--cream);color:#111;}
+  .daystrip button.on small,.daystrip button.on em{color:#444;}
+  .daystrip button:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed;}
+  .daystrip .otra{width:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--rose);position:relative;}
+  .daystrip .otra input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;}
+  .slot-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 10px;}
+  .slot-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:5px;}
+  .slot-legend i.x{background:repeating-linear-gradient(135deg,#2b2524 0 3px,transparent 3px 6px);}
+  .slot-legend i.s{background:var(--cream);border-color:var(--cream);}
+  .slots .slot.taken,.slots .slot.past,.slots .slot.short{opacity:.38;text-decoration:line-through;cursor:not-allowed;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 4px,transparent 4px 8px);}
+  .slots .slot small{display:block;font-size:9.5px;font-weight:600;color:var(--muted);text-decoration:none;}
+  /* reputación */
+  .rep{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+  .rep span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(10,9,9,.55);border:1px solid rgba(245,238,225,.2);backdrop-filter:blur(6px);font-size:13px;font-weight:600;}
+  .rep b{font-family:var(--display);font-size:16px;color:#fff;}
+  .rep svg{width:15px;height:15px;color:#f2c14e;}
+  .pick-bar .rt{display:inline-flex;align-items:center;gap:3px;color:#f2c14e;font-weight:700;}
+  .pick-bar .rt svg{width:11px;height:11px;}
+  .reviews{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,82%);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;scrollbar-width:none;}
+  .reviews::-webkit-scrollbar{display:none;}
+  @media (min-width:900px){.reviews{grid-auto-columns:calc((100% - 24px)/3);}}
+  .review{scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;}
+  .review .st{display:flex;gap:2px;color:#f2c14e;}
+  .review .st svg{width:16px;height:16px;}
+  .review p{margin:10px 0 12px;font-size:15px;color:rgba(245,238,225,.9);}
+  .review small{color:var(--muted);font-size:12.5px;}
+  .big-score{display:flex;align-items:center;gap:14px;}
+  .big-score b{font-family:var(--display);font-size:54px;line-height:1;}
+  .big-score small{display:block;color:var(--muted);font-size:13px;}
+  .rate-stars{display:flex;gap:6px;justify-content:center;margin:16px 0 8px;}
+  .rate-stars button{background:none;border:0;padding:4px;color:#4a4240;}
+  .rate-stars button svg{width:40px;height:40px;}
+  .rate-stars button.on{color:#f2c14e;}
+  .mine-row .acts2{display:flex;gap:12px;}
+  .rate-cta{background:linear-gradient(120deg,#1d1709,var(--surface));border:1px solid rgba(201,162,74,.5);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  /* agenda (estilos del ticket) */
+  .booking{background:var(--surface);border-block:1px solid var(--line);}
+  .book-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:start;}
+  @media (max-width:900px){.book-grid{grid-template-columns:1fr;}}
+  .steps{list-style:none;display:grid;gap:14px;margin-top:26px;}
+  .steps li{display:flex;gap:14px;align-items:flex-start;color:var(--muted);font-size:15px;}
+  .steps b{flex:0 0 34px;height:34px;border-radius:50%;border:1px solid var(--rose);color:var(--rose);display:flex;align-items:center;justify-content:center;font-family:var(--display);}
+  .ticket{background:var(--bg);border:1px solid var(--line);border-radius:18px;overflow:hidden;}
+  .ticket-head{background:var(--cream);color:#111;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-weight:700;letter-spacing:.14em;font-size:13px;}
+  .ticket-body{padding:22px;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{padding:11px 15px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;transition:.15s;text-align:left;}
+  .chip small{display:block;color:var(--muted);font-weight:500;font-size:12px;}
+  .chip.on{border-color:var(--cream);background:var(--cream);color:#111;}
+  .chip.on small{color:#555;}
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;}
+  .days::-webkit-scrollbar{display:none;}
+  .day{flex:0 0 auto;width:64px;padding:9px 0;border-radius:12px;border:1px solid var(--line);background:transparent;text-align:center;}
+  .day small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+  .day b{display:block;font-family:var(--display);font-size:22px;margin-top:2px;}
+  .day.on{border-color:var(--rose);background:rgba(217,181,106,.14);}
+  .day.on small{color:var(--rose);}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  @media (max-width:420px){.slots{grid-template-columns:repeat(3,1fr);}}
+  .slot{padding:11px 4px;border-radius:9px;border:1px solid var(--line);background:transparent;font-size:13.5px;font-weight:700;transition:.15s;}
+  .slot:hover:not(:disabled){border-color:var(--cream);}
+  .slot.on{background:var(--cream);color:#111;border-color:var(--cream);}
+  .slot:disabled{opacity:.28;cursor:not-allowed;text-decoration:line-through;}
+  .hint{grid-column:1/-1;color:var(--muted);font-size:13px;padding:16px;text-align:center;border:1px dashed var(--line);border-radius:10px;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:480px){.two{grid-template-columns:1fr;}}
+  .perf{border-top:2px dashed var(--line);margin:0 22px;position:relative;}
+  .perf::before,.perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--surface);}
+  .perf::before{left:-34px;} .perf::after{right:-34px;}
+  .summary{padding:16px 22px;font-size:13px;color:var(--muted);line-height:2;}
+  .summary div{display:flex;justify-content:space-between;gap:10px;}
+  .summary b{color:var(--cream);text-align:right;}
+  .summary .total b{font-family:var(--display);font-size:18px;}
+  .ticket-foot{padding:4px 22px 24px;}
+  .ticket-foot .btn{width:100%;}
+  .msg{font-size:13px;text-align:center;margin-top:12px;color:var(--danger);min-height:18px;}
+  .mine{margin-top:22px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;}
+  .mine h4{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:14px;margin-bottom:10px;}
+  .mine-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;}
+  .mine-row:first-of-type{border-top:0;}
+  .mine-row span{color:var(--muted);font-size:12.5px;display:block;}
+  .linkbtn{background:none;border:0;color:var(--rose);font-weight:700;font-size:13px;text-decoration:underline;}
+
+  /* club */
+  .club{position:relative;overflow:hidden;border-radius:24px;border:1px solid rgba(201,162,74,.45);background:linear-gradient(120deg,#1d1709 0%,#121010 55%,#0d0c0a 120%);padding:44px;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;}
+  @media (max-width:820px){.club{grid-template-columns:1fr;padding:30px 22px;}}
+  .club h2{font-family:var(--gothic);font-weight:400;font-size:clamp(46px,6vw,70px);line-height:.95;}
+  .club p{color:rgba(245,238,225,.8);margin:14px 0 24px;max-width:460px;}
+  .mini-card{background:var(--cream);color:#111;border-radius:18px;padding:20px;max-width:340px;justify-self:center;width:100%;transform:rotate(-3deg);box-shadow:0 30px 60px rgba(0,0,0,.5);}
+  .mini-card .top{display:flex;justify-content:space-between;align-items:center;}
+  .mini-card .top img{height:48px;}
+  .mini-card .top b{font-family:var(--display);letter-spacing:.14em;font-size:12px;}
+  .mini-stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+  .mini-stamps i{aspect-ratio:1;border-radius:50%;border:2px dashed #bbb;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--gothic);font-size:22px;}
+  .mini-stamps i.f{border:0;background:#111;color:var(--cream);}
+  .mini-stamps i.g{border:2px solid var(--red);color:var(--red);font-family:var(--display);font-size:10px;font-weight:700;text-align:center;line-height:1.1;}
+
+  /* visítanos */
+  .visit{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media (max-width:760px){.visit{grid-template-columns:1fr;}}
+  .visit a,.visit div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:block;transition:border-color .2s;}
+  .visit a:hover{border-color:var(--rose);}
+  .visit small{font-family:var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--rose);font-size:12px;}
+  .visit b{display:block;font-size:17px;margin-top:6px;overflow-wrap:anywhere;}
+  .visit>*{min-width:0;}
+
+  footer{padding:60px 0 46px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer img{width:150px;margin:0 auto 16px;}
+  .legion{margin-top:16px;font-size:11px;color:#5e5750;}
+  .legion a{text-decoration:underline;}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1);}
+  .reveal.in{opacity:1;transform:none;}
+  .wa-float{position:fixed;right:18px;bottom:18px;z-index:55;width:58px;height:58px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.45);}
+  .wa-float[hidden]{display:none;}
+  .wa-float svg{width:30px;height:30px;fill:#fff;}
+
+  /* ============ DíAZ Barber · experiencia privada ============ */
+  .oro{background:linear-gradient(100deg,#8a6a2b 0%,#e9cf8f 28%,#b8913f 52%,#f3dfa6 74%,#9c7a33 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .kicker{font-family:var(--display);font-size:11.5px;letter-spacing:.42em;text-transform:uppercase;color:var(--rose);display:block;margin-bottom:14px;font-weight:500;}
+  header .brand img{height:40px;}
+  .lux-hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;padding:0;isolation:isolate;}
+  .lux-hero .bg{position:absolute;inset:0;z-index:-2;background:url("assets/img/diego-retrato.webp") 62% 30%/cover no-repeat;filter:grayscale(.25) contrast(1.1) brightness(.8);transform:scale(1.06);animation:lento 18s ease-out forwards;}
+  @keyframes lento{to{transform:scale(1)}}
+  .lux-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+    radial-gradient(120% 70% at 70% 22%,transparent 0%,rgba(7,7,7,.25) 50%,rgba(7,7,7,.85) 85%),
+    linear-gradient(180deg,rgba(7,7,7,.7) 0%,rgba(7,7,7,0) 18%,rgba(7,7,7,.15) 42%,rgba(7,7,7,.88) 70%,#070707 96%);}
+  .lux-hero .inner{width:100%;max-width:1180px;margin:0 auto;padding:110px 24px 9svh;}
+  .lux-hero .logo{width:min(30vw,150px);margin-bottom:26px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6));opacity:0;animation:aparece 1.2s .2s forwards;}
+  .lux-hero h1{font-family:var(--gothic);font-weight:400;font-size:clamp(44px,8.6vw,112px);line-height:.98;letter-spacing:-.01em;max-width:13ch;opacity:0;animation:aparece 1.2s .45s forwards;}
+  .lux-hero h1 em{font-style:italic;}
+  .lux-hero p.lead{max-width:470px;margin-top:20px;font-size:clamp(16px,1.5vw,18px);color:rgba(243,236,224,.82);font-weight:300;opacity:0;animation:aparece 1.2s .7s forwards;}
+  .lux-hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;opacity:0;animation:aparece 1.2s .9s forwards;}
+  .lux-hero .meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,236,224,.6);opacity:0;animation:aparece 1.2s 1.1s forwards;}
+  .lux-hero .meta span{display:inline-flex;align-items:center;gap:8px;}
+  .lux-hero .meta svg{width:15px;height:15px;color:var(--rose);}
+  @keyframes aparece{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .invita{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:9px 16px 9px 10px;border:1px solid rgba(217,181,106,.35);border-radius:999px;font-size:13px;color:var(--cream);background:rgba(7,7,7,.45);backdrop-filter:blur(8px);opacity:0;animation:aparece 1.2s 1s forwards;}
+  .invita b{font-family:var(--display);font-weight:500;letter-spacing:.08em;}
+  .invita i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e9cf8f,#a5823a);color:#111;font-style:normal;}
+  .invita i svg{width:14px;height:14px;}
+  .btn svg{width:18px;height:18px;flex:0 0 18px;}
+  @media (max-width:520px){.lux-hero .bg{background-position:70% 18%;} .lux-hero .inner{padding-top:46svh;} .lux-hero .acts .btn{flex:1 1 auto;}}
+  .linea-oro{height:1px;background:linear-gradient(90deg,transparent,rgba(217,181,106,.6),transparent);border:0;margin:0;}
+
+  .manifiesto{padding:110px 0 90px;text-align:center;}
+  .manifiesto blockquote{font-family:var(--gothic);font-size:clamp(28px,4.4vw,52px);line-height:1.15;max-width:17ch;margin:0 auto;font-weight:400;}
+  .manifiesto blockquote em{font-style:italic;}
+  .manifiesto p{color:var(--muted);max-width:540px;margin:22px auto 0;font-weight:300;font-size:16.5px;}
+
+  .ritual{padding:30px 0 110px;}
+  .ritual-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;}
+  @media (max-width:860px){.ritual-grid{grid-template-columns:1fr;gap:34px;}}
+  .ritual-foto{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:4/5;background:#111;}
+  .ritual-foto img{width:100%;height:100%;object-fit:cover;filter:grayscale(.2) contrast(1.05) brightness(.85);}
+  .ritual-foto::after{content:"";position:absolute;inset:14px;border:1px solid rgba(217,181,106,.45);pointer-events:none;}
+  .ritual-foto figcaption{position:absolute;left:28px;bottom:26px;font-family:var(--display);font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:var(--rose);}
+  .ritual h2,.sec-title{font-family:var(--gothic);font-weight:400;font-size:clamp(36px,5vw,62px);line-height:1.02;}
+  .ritual h2 em,.sec-title em{font-style:italic;}
+  .pasos{list-style:none;margin-top:30px;display:grid;gap:0;counter-reset:p;}
+  .pasos li{counter-increment:p;display:grid;grid-template-columns:52px 1fr;gap:16px;padding:20px 0;border-top:1px solid var(--line);}
+  .pasos li:last-child{border-bottom:1px solid var(--line);}
+  .pasos li::before{content:counter(p,decimal-leading-zero);font-family:var(--gothic);font-size:28px;line-height:1;color:var(--rose);font-style:italic;}
+  .pasos b{display:block;font-family:var(--display);font-weight:500;letter-spacing:.06em;font-size:16px;margin-bottom:4px;}
+  .pasos span{color:var(--muted);font-size:14.5px;font-weight:300;}
+
+  .lugares{padding:100px 0;background:linear-gradient(180deg,#070707,#0c0b09 50%,#070707);}
+  .lugares .cab{text-align:center;margin-bottom:46px;}
+  .lugar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  @media (max-width:860px){.lugar-grid{grid-template-columns:repeat(2,1fr);}}
+  .lugar{background:#090908;padding:30px 22px 28px;min-height:190px;display:flex;flex-direction:column;gap:12px;transition:background .3s;}
+  .lugar:hover{background:#100e0a;}
+  .lugar svg{width:30px;height:30px;color:var(--rose);stroke-width:1.3;}
+  .lugar b{font-family:var(--gothic);font-weight:400;font-size:24px;line-height:1.1;}
+  .lugar span{color:var(--muted);font-size:13.5px;font-weight:300;}
+  @media (max-width:420px){.lugar{padding:24px 16px;min-height:170px;} .lugar b{font-size:21px;}}
+
+  .carta{padding:100px 0 60px;}
+  .carta .cab{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:34px;}
+  .carta-lista{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;}
+  @media (max-width:760px){.carta-lista{grid-template-columns:1fr;}}
+  .plato{display:grid;grid-template-columns:1fr auto;gap:6px 18px;padding:22px 0;border-bottom:1px solid var(--line);text-align:left;background:none;border-left:0;border-right:0;border-top:0;width:100%;color:inherit;}
+  .plato h3{font-family:var(--gothic);font-weight:400;font-size:24px;line-height:1.15;}
+  .plato .pr{font-family:var(--display);font-size:17px;letter-spacing:.04em;align-self:center;color:var(--rose);font-weight:500;}
+  .plato p{grid-column:1/-1;color:var(--muted);font-size:14px;font-weight:300;}
+  .plato small{grid-column:1/-1;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#7a7266;}
+  .plato.feat h3::after{content:"Signature";font-family:var(--display);font-size:9.5px;letter-spacing:.25em;text-transform:uppercase;color:#111;background:linear-gradient(100deg,#e9cf8f,#b8913f);padding:4px 8px;border-radius:2px;margin-left:10px;vertical-align:5px;}
+  .plato:hover h3{color:#fff;}
+
+  #agenda.booking{background:transparent;border:0;padding:90px 0 80px;}
+  .book-one{max-width:680px;}
+  .book-one .title{font-family:var(--gothic);font-size:clamp(38px,6vw,58px);}
+  .ticket{border-radius:6px;border-color:rgba(217,181,106,.28);background:#0b0a09;box-shadow:0 40px 90px rgba(0,0,0,.55);}
+  .ticket-head{background:linear-gradient(100deg,#8a6a2b,#e9cf8f 35%,#b8913f 60%,#f3dfa6 85%,#9c7a33);letter-spacing:.32em;font-size:12px;}
+  .perf::before,.perf::after{background:#070707;}
+  .dom-box{margin-top:6px;padding:18px;border:1px solid rgba(217,181,106,.25);border-radius:6px;background:linear-gradient(160deg,#14110b,#0b0a09 70%);}
+  .dom-box h4{font-family:var(--gothic);font-weight:400;font-size:22px;margin-bottom:4px;}
+  .dom-box p.n{color:var(--muted);font-size:13px;margin-bottom:14px;}
+  #barberField[hidden]{display:none;}
+
+  .contacto{padding:90px 0 40px;text-align:center;}
+  .redes{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px;}
+  .redes a{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border:1px solid var(--line);border-radius:999px;font-family:var(--display);letter-spacing:.12em;text-transform:uppercase;font-size:13px;transition:border-color .2s,background .2s;}
+  .redes a:hover{border-color:var(--rose);background:#100e0a;}
+  .redes svg{width:18px;height:18px;color:var(--rose);}
+  .horario{margin-top:22px;color:var(--muted);font-size:13.5px;letter-spacing:.06em;}
+  footer img{width:120px;}
+  .wa-float{background:linear-gradient(135deg,#e9cf8f,#a5823a);}
+  .wa-float svg{fill:#111;}
+</style>
+</head>
+<body>
+
+<body>
+
+<header id="top">
+  <nav>
+    <a href="#" class="brand" aria-label="DíAZ Barber, inicio"><img src="assets/img/logo-diaz-sm.png" alt="DíAZ Barber"></a>
+    <div class="nav-links">
+      <a href="#experiencia">La experiencia</a>
+      <a href="#carta">Servicios</a>
+      <a href="#agenda" class="btn btn-cream btn-sm">Reservar</a>
+    </div>
+  </nav>
+</header>
+
+<section class="lux-hero">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="inner">
+    <img class="logo" src="assets/img/logo-diaz.png" alt="DíAZ Barber">
+    <span class="kicker"><span class="dot" id="liveDot" style="display:inline-block;margin-right:10px;vertical-align:1px"></span><span id="liveTxt">Barbero personal · Servicio privado</span></span>
+    <h1>La barbería de lujo, <em class="oro">en tu casa.</em></h1>
+    <p class="lead">Diego Díaz lleva la experiencia completa de una barbería de autor hasta tu puerta: tu espacio, tu horario, atención solo para ti.</p>
+    <div class="acts">
+      <a href="#agenda" class="btn btn-cream">Reservar mi experiencia</a>
+      <a href="#" id="heroWa" class="btn btn-ghost" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9 8.5c.3 2.6 3.2 5.8 6.5 6.4l1-1.4-2-1-1 .8c-1-.4-2.2-1.6-2.6-2.6l.8-1-1-2z"/></svg><span>WhatsApp</span></a>
+    </div>
+    <a href="#agenda" class="invita" id="invita" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7S10.5 3 8 3.6 7.5 7 12 7zm0 0s1.5-4 4-3.4.5 3.4-4 3.4z"/></svg></i><span><b id="premioTxt">15% de descuento</b> · bienvenida en tu primer servicio</span></a>
+    <div class="rep" id="rep" hidden></div>
+    <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Casa · oficina · hotel · eventos</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="horTxt" style="font-weight:400">Con cita previa</b></span></div>
+  </div>
+</section>
+
+<section class="manifiesto" id="experiencia">
+  <div class="wrap reveal">
+    <span class="kicker">La experiencia DíAZ</span>
+    <blockquote>No vas a la barbería. <em class="oro">La barbería llega a ti.</em></blockquote>
+    <p>Como los barberos de las estrellas: llego a tu casa con todo mi equipo, preparo tu espacio y te doy un servicio de autor, sin filas, sin tráfico y sin prisa.</p>
+  </div>
+</section>
+<hr class="linea-oro">
+
+<section class="ritual">
+  <div class="wrap ritual-grid">
+    <figure class="ritual-foto reveal"><img src="assets/img/diego-retrato.webp" alt="Diego Díaz, barbero" loading="lazy"><figcaption>Diego Díaz · Barbero</figcaption></figure>
+    <div class="reveal">
+      <span class="kicker">El ritual</span>
+      <h2>Cada detalle, <em class="oro">pensado para ti.</em></h2>
+      <ol class="pasos">
+        <li><div><b>Reservas en un minuto</b><span>Eliges el servicio, el día y la hora. Me dices dónde te encuentro.</span></div></li>
+        <li><div><b>Llego con todo</b><span>Silla, herramientas profesionales y protección para tu espacio. Puntual y discreto.</span></div></li>
+        <li><div><b>Servicio de autor</b><span>Asesoría de estilo, navaja, toalla caliente y acabado impecable.</span></div></li>
+        <li><div><b>Todo queda limpio</b><span>Recojo y dejo tu espacio como lo encontré. Tú solo disfrutas el resultado.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="lugares">
+  <div class="wrap">
+    <div class="cab reveal"><span class="kicker">Donde tú estés</span><h2 class="sec-title">Tu espacio, <em class="oro">tu barbería.</em></h2></div>
+    <div class="lugar-grid reveal">
+      <div class="lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><b>En casa</b><span>La comodidad de tu hogar, a tu ritmo.</span></div>
+      <div class="lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"/></svg><b>En tu oficina</b><span>Imagen impecable sin salir de tu agenda.</span></div>
+      <div class="lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V8M21 20v-6a3 3 0 0 0-3-3H10v9M3 14h18"/><circle cx="6.5" cy="11" r="1.6"/></svg><b>En tu hotel</b><span>Listo para tu reunión, viaje o evento.</span></div>
+      <div class="lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.6 8z"/></svg><b>Ocasiones especiales</b><span>Novios, padrinos, sesiones de fotos y grupos.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="carta" id="carta">
+  <div class="wrap">
+    <div class="cab reveal"><div><span class="kicker">Servicios</span><h2 class="sec-title">La <em class="oro">carta</em></h2></div><a href="#agenda" class="btn btn-ghost btn-sm">Reservar</a></div>
+    <div class="carta-lista reveal" id="services"></div>
+  </div>
+</section>
+<hr class="linea-oro">
+
+<section id="agenda" class="booking">
+  <div class="wrap book-one">
+    <span class="kicker">Reserva privada</span>
+    <h2 class="title">Reserva tu <em class="oro">experiencia</em></h2>
+    <p class="sub">Elige el servicio, el día y la hora. Diego llega a tu puerta.</p>
+    <div class="mine" id="mine" hidden style="margin:0 0 16px"><h4>Tus próximas citas</h4><div id="mineList"></div></div>
+
+    <form class="ticket" id="form" novalidate>
+      <div class="ticket-head"><span>DÍAZ BARBER</span><span>SERVICIO PRIVADO</span></div>
+      <div class="ticket-body">
+        <div class="field" id="barberField"><label id="lblBar">1 · Elige tu barbero</label><div class="pick-bar" id="barChips" role="radiogroup" aria-labelledby="lblBar"></div></div>
+        <div class="tras-barbero" id="trasBarbero" hidden>
+          <div id="barberPortfolio" class="barber-portfolio" hidden></div>
+          <div id="bookingService" class="booking-stage" hidden><div class="field"><label id="lblSvc">1 · Servicio</label><div class="chips" id="svcChips" role="radiogroup" aria-labelledby="lblSvc"></div></div></div>
+          <div class="field"><label id="lblDay">2 · Día</label><div class="daystrip" id="dayStrip" role="radiogroup" aria-labelledby="lblDay"></div></div>
+          <p class="day-msg" id="dayMsg" role="status" hidden></p>
+          <div class="field"><label id="lblSlot">3 · Hora</label>
+            <div class="slot-legend"><span><i class="s"></i>Libre</span><span><i class="x"></i>Ocupada (tachada)</span></div>
+            <div class="slots" id="slotGrid" role="radiogroup" aria-labelledby="lblSlot"><p class="hint">Primero elige el servicio.</p></div></div>
+          <div class="two">
+            <div class="field"><label for="name">Tu nombre <span class="req">*</span></label><input id="name" autocomplete="name" placeholder="¿Cómo te llamas?" maxlength="60" required></div>
+            <div class="field"><label for="tel">Tu WhatsApp <span class="req">* obligatorio</span></label><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="300 000 0000" maxlength="14" required></div>
+          </div>
+          <div class="dom-box">
+            <h4>4 · ¿Dónde te encuentro?</h4>
+            <p class="n">Diego llega a esta dirección con todo su equipo.</p>
+            <div class="field"><label for="dir">Dirección <span class="req">*</span></label><input id="dir" autocomplete="street-address" placeholder="Calle 123 # 45-67" maxlength="160" required></div>
+            <div class="two">
+              <div class="field"><label for="barrio">Barrio / sector</label><input id="barrio" placeholder="Barrio o conjunto" maxlength="80"></div>
+              <div class="field"><label for="notas">Indicaciones</label><input id="notas" placeholder="Torre, apto, portería, hotel..." maxlength="300"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tras-barbero" id="trasBarbero2" hidden>
+      <div class="perf"></div>
+      <div class="summary" id="summary"></div>
+      <div class="ticket-foot">
+        <button class="btn btn-cream" id="submit" type="submit">Confirmar mi experiencia</button>
+        <div class="msg" id="msg" role="alert"></div>
+      </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="resenas" hidden style="padding:56px 0 40px">
+  <div class="wrap">
+    <div class="head"><div><span class="kicker">Clientes</span><h2 class="sec-title">Lo que <em class="oro">dicen</em></h2></div><div class="big-score" id="bigScore"></div></div>
+    <div class="reviews" id="reviews"></div>
+  </div>
+</section>
+
+<section class="contacto" id="contacto">
+  <div class="wrap reveal">
+    <span class="kicker">Reserva directa</span>
+    <h2 class="sec-title">Tu próxima experiencia <em class="oro">empieza aquí.</em></h2>
+    <div class="redes">
+      <a id="vWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9 8.5c.3 2.6 3.2 5.8 6.5 6.4l1-1.4-2-1-1 .8c-1-.4-2.2-1.6-2.6-2.6l.8-1-1-2z"/></svg><span id="waTxt">WhatsApp</span></a>
+      <a id="vIg" href="https://www.instagram.com/diegodiaz.barber/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span id="igTxt">@diegodiaz.barber</span></a>
+    </div>
+    <p class="horario" id="horTxt2"></p>
+  </div>
+</section>
+
+<footer>
+  <a href="admin.html" aria-label="Panel de Diego"><img src="assets/img/logo-diaz.png" alt="DíAZ Barber"></a>
+  <p>© <span id="year"></span> DíAZ Barber · Barbero personal a domicilio</p>
+  <p class="legion">Página y reservas por <a href="https://legionestudio.com" target="_blank" rel="noopener">LEGION Estudio</a></p>
+</footer>
+
+<a class="wa-float" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Escríbele a Diego por WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+</a>
+
+<script src="assets/gb.js?v=20261126"></script>
+<script src="assets/booking-model.js?v=20261126c"></script>
+<script>
+const { rpc, esc, money, toMin, fromMin, time12, addDays, parseDate, dateLong, dateShort, telFmt, waLink, alertBox, confirmBox, toast } = GB;
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---------- header sólido al bajar + animaciones de entrada ---------- */
+const header = document.getElementById('top');
+addEventListener('scroll', () => header.classList.toggle('solid', scrollY > 40), { passive: true });
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+/* ---------- estado ---------- */
+let INFO = null, CFG = {}, svc = null, bar = null, day = '', slot = '';
+let loadedAt = Date.now();
+const MINE_KEY = 'diaz_mis_turnos';
+
+function nowMinBogota() {   // hora del servidor (Bogotá) + lo que ha pasado desde que cargó
+  return toMin(INFO.ahora) + Math.floor((Date.now() - loadedAt) / 60000);
+}
+
+async function init() {
+  try {
+    INFO = await rpc('dz_info'); loadedAt = Date.now(); CFG = INFO.config || {};
+  } catch (e) {
+    document.getElementById('barChips').innerHTML = `<div class="hint">${esc(e.message)}</div>`;
+    return;
+  }
+  paintInfo(); paintRep(); paintServices(); paintBarbers(); pickBarAuto(); paintServices(); paintDays(); paintSummary(); paintMine(); prefill();
+  const q = new URLSearchParams(location.search).get('calificar');
+  if (q) calificar(q);
+}
+
+function paintInfo() {
+  const abre = toMin(CFG.hora_abre || '08:00'), cierra = toMin(CFG.hora_cierra || '20:00');
+  const dow = parseDate(INFO.hoy).getDay(), n = nowMinBogota();
+  const open = !(CFG.dias_cerrados || []).includes(String(dow)) && n >= abre && n < cierra;
+  document.getElementById('liveDot').classList.toggle('off', !open);
+  document.getElementById('liveTxt').textContent = open ? 'Agenda abierta hoy · Servicio privado' : 'Barbero personal · Reserva para tu próxima fecha';
+  const hor = CFG.horario_texto || `${time12(CFG.hora_abre)} – ${time12(CFG.hora_cierra)}`;
+  document.getElementById('horTxt').textContent = hor;
+  document.getElementById('horTxt2').textContent = hor;
+  if (CFG.premio) { document.getElementById('premioTxt').textContent = CFG.premio.replace(/ en tu primer servicio.*$/i, ''); document.getElementById('invita').hidden = false; }
+  if (CFG.instagram) {   // acepta "usuario", "@usuario" o el enlace completo de Instagram
+    const raw = String(CFG.instagram).trim(), m = raw.match(/instagram\.com\/([A-Za-z0-9_.]+)/i);
+    const user = (m ? m[1] : raw.replace(/^@/, '')).replace(/[^A-Za-z0-9_.]/g, '');
+    if (user) {
+      document.getElementById('vIg').href = `https://www.instagram.com/${user}/`;
+      document.getElementById('igTxt').textContent = '@' + user;
+    }
+  }
+  const nombre = CFG.nombre || 'DíAZ Barber';
+  if (CFG.whatsapp) {
+    const txt = `Hola Diego! Quiero reservar una experiencia con ${nombre}.`;
+    const w = document.getElementById('waFloat'); w.hidden = false; w.href = waLink(CFG.whatsapp, txt);
+    document.getElementById('heroWa').href = waLink(CFG.whatsapp, txt);
+    document.getElementById('vWa').href = waLink(CFG.whatsapp, txt);
+    document.getElementById('waTxt').textContent = telFmt(String(CFG.whatsapp).replace(/\D/g, '').slice(-10));
+  } else { document.getElementById('heroWa').hidden = true; document.getElementById('vWa').hidden = true; }
+}
+
+function paintServices() {
+  const box = document.getElementById('services') || document.createElement('div'), chips = document.getElementById('svcChips');
+  box.innerHTML = ''; chips.innerHTML = '';
+  const catalog = bar ? GhettoBooking.catalog(bar, INFO.servicios) : INFO.servicios;
+  document.getElementById('bookingService').hidden = !bar;
+  catalog.forEach((s) => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'plato' + (s.destacado ? ' feat' : '');
+    button.innerHTML = `<h3>${esc(s.nombre)}</h3><span class="pr">${s.precio != null ? money(s.precio) : 'A convenir'}</span><p>${esc(s.descripcion || '')}</p><small>${s.duracion} min · a domicilio</small>`;
+    button.onclick = () => { if (bar) pickSvc(s.id); else toast('Elige el servicio en la reserva.'); document.getElementById('agenda').scrollIntoView({ behavior: 'smooth' }); };
+    box.appendChild(button);
+    if (!bar) return;
+    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'chip'; chip.dataset.id = s.id;
+    chip.setAttribute('role', 'radio'); chip.setAttribute('aria-checked', 'false');
+    chip.innerHTML = `${esc(s.nombre)}<small>${s.precio != null ? money(s.precio) : 'Se cotiza'} · ${s.duracion} min</small>`;
+    chip.onclick = () => pickSvc(s.id); chips.appendChild(chip);
+  });
+  if (bar && !catalog.length) chips.innerHTML = '<p class="hint">Este barbero no tiene servicios disponibles por ahora.</p>';
+}
+function pickSvc(id) {
+  if (!bar) return;
+  svc = GhettoBooking.catalog(bar, INFO.servicios).find((s) => s.id === id) || null;
+  document.querySelectorAll('#svcChips .chip').forEach((c) => { const on = c.dataset.id === id; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); });
+  refreshSlots();
+}
+function paintBarbers() {
+  const box = document.getElementById('barbers') || document.createElement('div'), chips = document.getElementById('barChips');
+  box.innerHTML = ''; chips.innerHTML = '';
+  if (!INFO.barberos.length) {
+    box.innerHTML = '<p class="hint">Estamos preparando los perfiles del equipo. Pronto podrás elegir tu barbero aquí.</p>';
+    chips.innerHTML = '<p class="hint">La agenda abrirá cuando el equipo termine de configurar sus perfiles.</p>';
+  }
+  INFO.barberos.forEach((b) => {
+    const url = GhettoBooking.safeImage(b.foto), card = document.createElement('div'); card.className = 'barber reveal in';
+    card.innerHTML = `<div class="ph">${url ? `<img src="${esc(url)}" alt="${esc(b.nombre)}">` : esc(b.nombre[0])}</div><div><h3>${esc(b.nombre)}</h3><p>${esc(b.especialidad || b.biografia || '')}</p><button type="button" class="btn btn-ghost btn-sm">Ver cortes y agendar</button></div>`;
+    card.querySelector('button').onclick = () => { pickBar(b.id); document.getElementById('agenda').scrollIntoView({ behavior: 'smooth' }); }; box.appendChild(card);
+    const chip = document.createElement('button'); chip.type = 'button'; chip.dataset.id = b.id;
+    chip.innerHTML = `<div class="ph">${url ? `<img src="${esc(url)}" alt="">` : esc(b.nombre[0])}</div><div class="nm"><b>${esc(b.nombre)}</b><small>${b.num_resenas ? `<span class="rt">${STAR}${Number(b.rating).toFixed(1)}</span> (${b.num_resenas}) · ` : ''}${b.cortes ? `${b.cortes} cortes` : esc(b.especialidad || 'Ver sus cortes')}</small></div><span class="ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>`;
+    chip.setAttribute('role', 'radio'); chip.setAttribute('aria-checked', 'false'); chip.setAttribute('aria-label', b.nombre); chip.onclick = () => pickBar(b.id); chips.appendChild(chip);
+  });
+}
+function pickBarAuto() {   // un solo barbero (Diego): se elige solo y se oculta el paso
+  if (INFO.barberos.length === 1) { document.getElementById('barberField').hidden = true; pickBar(INFO.barberos[0].id, true); }
+}
+function pickBar(id, auto) {
+  bar = INFO.barberos.find((b) => b.id === id); svc = null; day = ''; slot = '';
+  document.querySelectorAll('#barChips button').forEach((c) => { const on = c.dataset.id === id; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); });
+  document.getElementById('trasBarbero').hidden = false; document.getElementById('trasBarbero2').hidden = false;
+  const host = document.getElementById('barberPortfolio');
+  let photos = GhettoBooking.portfolio(bar);
+  host.hidden = auto && !photos.length;   // con un solo barbero: el portafolio solo sale si Diego subió fotos
+  host.innerHTML = `<h3>Trabajos de ${esc(bar.nombre.split(' ')[0])}</h3>${photos.length ? `<div class="shots">${photos.map((p) => `<figure><img src="${esc(p.url)}" alt="${esc(p.titulo || 'Trabajo de ' + bar.nombre)}" loading="lazy"><figcaption>${esc(p.titulo || '')}</figcaption></figure>`).join('')}</div>` : '<p>Este barbero está preparando su portafolio.</p>'}`;
+  paintServices(); paintDays(); refreshSlots();
+  if (!auto) setTimeout(() => host.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+}
+
+/* ---------- día: tira de días (y "otra fecha" con el calendario del celular) ---------- */
+const dayStrip = document.getElementById('dayStrip'), dayMsg = document.getElementById('dayMsg'), slotGrid = document.getElementById('slotGrid');
+const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
+let dayMin = '', dayMax = '';
+function paintDays() {
+  const max = Number(CFG.dias_adelante || 21);
+  const hoyCerro = nowMinBogota() >= toMin(CFG.hora_cierra || '20:00') - 20;
+  dayMin = hoyCerro ? addDays(INFO.hoy, 1) : INFO.hoy; dayMax = addDays(INFO.hoy, max);
+  day = ''; dayMsg.hidden = true;
+  const DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  let html = '';
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(dayMin, i); if (d > dayMax) break;
+    const dt = parseDate(d), works = !bar || (GhettoBooking.workRanges(bar, d, CFG).length && !fullRest(d));
+    html += `<button type="button" data-d="${d}" role="radio" aria-checked="false" ${works ? '' : 'disabled title="No atiende"'}><small>${d === INFO.hoy ? 'Hoy' : d === addDays(INFO.hoy, 1) ? 'Mañ' : DOW[dt.getDay()]}</small><b>${dt.getDate()}</b><em>${MES[dt.getMonth()]}</em></button>`;
+  }
+  html += `<label class="otra" id="otraLbl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="otraTxt">Otra fecha</span><input type="date" id="dayInput" min="${dayMin}" max="${dayMax}" aria-label="Elegir otra fecha"></label>`;
+  dayStrip.innerHTML = html;
+  dayStrip.querySelectorAll('button[data-d]').forEach((b) => b.onclick = () => pickDay(b.dataset.d));
+  document.getElementById('dayInput').onchange = (e) => pickDay(e.target.value);
+}
+function fullRest(d) {   // descanso que cubre todo su horario (día libre)
+  const work = GhettoBooking.workRanges(bar, d, CFG), rests = GhettoBooking.breaksOf(bar, d);
+  return work.length > 0 && work.every(([a, b]) => rests.some(([x, y]) => x <= a && y >= b));
+}
+function pickDay(d) {
+  let aviso = '';
+  if (!d) return;
+  if (d < dayMin || d > dayMax) aviso = `Puedes agendar desde ${dateShort(dayMin)} hasta ${dateShort(dayMax)}.`;
+  else if (bar && (!GhettoBooking.workRanges(bar, d, CFG).length || fullRest(d))) aviso = `${bar.nombre} no atiende ese día. Elige otro.`;
+  day = aviso ? '' : d;
+  dayMsg.textContent = aviso; dayMsg.hidden = !aviso;
+  let inStrip = false;
+  dayStrip.querySelectorAll('button[data-d]').forEach((b) => { const on = b.dataset.d === day; if (on) inStrip = true; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  document.getElementById('otraLbl').classList.toggle('on', !!day && !inStrip);
+  document.getElementById('otraTxt').textContent = day && !inStrip ? dateShort(day) : 'Otra fecha';
+  refreshSlots();
+}
+
+/* ---------- hora: cuadro con TODAS las horas; las ocupadas salen tachadas ---------- */
+let slotReq = 0;
+async function refreshSlots() {
+  const my = ++slotReq;
+  slot = ''; paintSummary();
+  const off = (txt) => { slotGrid.innerHTML = `<p class="hint">${esc(txt)}</p>`; };
+  if (!svc) return off('Primero elige el servicio.');
+  if (!bar || !day) return off('Ahora elige el día.');
+  off('Buscando horas…');
+  let occ;
+  try { occ = await rpc('dz_ocupado', { p_barbero: bar.id, p_fecha: day }); }
+  catch (e) { if (my === slotReq) off(e.message); return; }
+  if (my !== slotReq) return;
+  if (occ.todo_dia) { dayMsg.textContent = `${bar.nombre} no atiende ese día. Elige otro.`; dayMsg.hidden = false; return off('Sin horas ese día.'); }
+  const grid = GhettoBooking.slotGrid({ barber: bar, duration: svc.duracion, date: day, config: CFG, busy: occ.rangos || [], now: day === INFO.hoy ? nowMinBogota() : -1 });
+  if (!grid.length) return off(`${bar.nombre} no atiende ese día.`);
+  const libres = grid.filter((g) => g.state === 'free').length;
+  const LBL = { taken: 'Ocupada', past: 'Ya pasó', short: 'No alcanza' };
+  slotGrid.innerHTML = grid.map((g) => `<button type="button" class="slot ${g.state === 'free' ? '' : g.state}" data-t="${g.t}" role="radio" aria-checked="false" ${g.state === 'free' ? '' : `disabled aria-label="${time12(g.t)} ${LBL[g.state]}"`}>${time12(g.t)}${g.state === 'free' ? '' : `<small>${LBL[g.state]}</small>`}</button>`).join('')
+    + (libres ? '' : '<p class="hint">Este día ya está lleno. Prueba otro día.</p>');
+  slotGrid.querySelectorAll('.slot:not(:disabled)').forEach((b) => b.onclick = () => {
+    slot = b.dataset.t;
+    slotGrid.querySelectorAll('.slot').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    paintSummary();
+    document.getElementById(document.getElementById('name').value.trim() ? 'submit' : 'name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+}
+
+function paintSummary() {
+  const name = document.getElementById('name').value.trim();
+  document.getElementById('summary').innerHTML = `
+    <div><span>SERVICIO</span><b>${svc ? esc(svc.nombre) : '—'}</b></div>
+    ${INFO && INFO.barberos.length > 1 ? `<div><span>BARBERO</span><b>${bar ? esc(bar.nombre) : '—'}</b></div>` : ''}
+    <div><span>DÍA</span><b>${day ? dateShort(day) : '—'}</b></div>
+    <div><span>HORA</span><b>${slot ? time12(slot) : '—'}</b></div>
+    ${svc ? `<div><span>DURACIÓN</span><b>${svc.duracion} minutos</b></div>` : ''}
+    ${bar && day && GhettoBooking.needsConfirmation(bar, day) ? '<p class="setup-notice">En esta fecha de alta demanda, el barbero debe confirmar tu reserva.</p>' : ''}
+    <div><span>CLIENTE</span><b>${esc(name) || '—'}</b></div>
+    <div class="total"><span>VALOR</span><b>${svc ? (svc.precio != null ? money(svc.precio) : 'Se cotiza') : '—'}</b></div>`;
+}
+document.getElementById('name').addEventListener('input', paintSummary);
+
+/* ---------- apartar turno ---------- */
+const form = document.getElementById('form'), msg = document.getElementById('msg'), submit = document.getElementById('submit');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (submit.disabled || !INFO) return;
+  msg.textContent = '';
+  const name = document.getElementById('name').value.trim();
+  const tel = document.getElementById('tel').value.replace(/\D/g, '').slice(-10);
+  const fail = (m, el) => { msg.textContent = m; if (el) el.focus(); };
+  if (!svc) return fail('Elige el servicio.');
+  if (!bar) return fail('Elige el barbero.');
+  if (!day) return fail('Elige el día.');
+  if (!slot) return fail('Elige una hora libre.');
+  if (name.length < 2) return fail('Escribe tu nombre.', document.getElementById('name'));
+  if (!/^3\d{9}$/.test(tel)) return fail('Tu WhatsApp es obligatorio: escribe tu celular de 10 dígitos (empieza por 3).', document.getElementById('tel'));
+  const dir = document.getElementById('dir').value.trim(), barrio = document.getElementById('barrio').value.trim(), notas = document.getElementById('notas').value.trim();
+  if (dir.length < 5) return fail('Escribe la dirección donde Diego te encuentra.', document.getElementById('dir'));
+  submit.disabled = true; submit.innerHTML = '<span class="spin"></span> Reservando…';
+  try {
+    const r = await rpc('dz_agendar_domicilio', { p_barbero: bar.id, p_servicio: svc.id, p_nombre: name, p_tel: tel, p_fecha: day, p_hora: slot, p_lugar: 'domicilio', p_direccion: dir, p_barrio: barrio, p_notas: notas });
+    const mine = JSON.parse(localStorage.getItem(MINE_KEY) || '[]');
+    mine.push({ id: r.id, tel }); localStorage.setItem(MINE_KEY, JSON.stringify(mine.slice(-10)));
+    try { localStorage.setItem('diaz_yo', JSON.stringify({ name, tel, dir, barrio, notas })); } catch (_) {}
+    if (REAG) { try { await rpc('dz_cancelar', { p_id: REAG.id, p_tel: REAG.tel }); } catch (_) {} REAG = null; }
+    const resumen = `${dateLong(day)} · ${time12(slot)}`;
+    const btns = [{ label: 'Listo', value: true, primary: true }, { label: 'Agregar a mi calendario', value: true, href: calLink(day, slot, svc, bar) }];
+    if (CFG.whatsapp) btns.push({ label: 'Avisar por WhatsApp', value: true, cls: 'btn-wa',
+      href: waLink(CFG.whatsapp, `Hola Diego! Soy ${name}. Reservé mi experiencia ${CFG.nombre || 'DíAZ Barber'}:\n${resumen}\n${svc.nombre}\nDirección: ${dir}${barrio ? ', ' + barrio : ''}${notas ? '\n' + notas : ''}`) });
+    await GB.modal(`<h3>${r.estado === 'confirmado' ? 'Experiencia confirmada' : r.estado === 'pendiente' ? 'Solicitud recibida' : 'Reserva registrada'}</h3><p><b>${esc(svc.nombre)}</b> con <b>${esc(bar.nombre)}</b></p>
+      <p style="font-size:18px;margin:8px 0">${esc(resumen)}</p>
+      <p class="muted">Diego llegará a: <b>${esc(dir)}${barrio ? ', ' + esc(barrio) : ''}</b>. Si necesitas cambiarla o cancelarla, hazlo aquí mismo en "Tus próximas citas".</p>`, btns);
+    if (INFO.stats) { INFO.stats.reservas++; paintRep(); }
+    refreshSlots(); paintMine();
+  } catch (err) {
+    fail(err.message); refreshSlots();
+  } finally {
+    submit.disabled = false; submit.textContent = 'Confirmar mi experiencia';
+  }
+});
+
+/* ---------- mis turnos (guardados en este celular): cancelar, cambiar hora y calificar ---------- */
+let REAG = null;
+async function paintMine() {
+  const mine = JSON.parse(localStorage.getItem(MINE_KEY) || '[]');
+  const box = document.getElementById('mine');
+  if (!mine.length) { box.hidden = true; return; }
+  const byTel = {};
+  mine.forEach((m) => { (byTel[m.tel] = byTel[m.tel] || []).push(m.id); });
+  let rows = [];
+  try {
+    for (const tel of Object.keys(byTel)) {
+      const r = await rpc('dz_mis_turnos', { p_ids: byTel[tel], p_tel: tel });
+      r.forEach((x) => rows.push({ ...x, tel }));
+    }
+  } catch (e) { return; }
+  const porCalificar = rows.filter((r) => r.estado === 'completado' && !r.calificado);
+  rows = rows.filter((r) => (r.estado === 'pendiente' || r.estado === 'confirmado') && r.fecha >= INFO.hoy);
+  const keep = new Set([...rows, ...porCalificar].map((r) => r.id));
+  localStorage.setItem(MINE_KEY, JSON.stringify(mine.filter((m) => keep.has(m.id))));
+  if (!rows.length && !porCalificar.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.querySelector('h4').textContent = rows.length ? 'Tus próximas citas' : 'Tu último corte';
+  document.getElementById('mineList').innerHTML = porCalificar.map((r) => `<div class="rate-cta"><div><b>¿Cómo te fue con ${esc(r.barbero)}?</b><span class="muted" style="display:block;font-size:12.5px">${esc(r.servicio)} · ${esc(dateShort(r.fecha))}</span></div><button type="button" class="btn btn-cream btn-sm" data-rate="${r.id}">Calificar</button></div>`).join('')
+    + rows.map((r) => `<div class="mine-row"><div><b>${esc(dateShort(r.fecha))} · ${time12(r.hora)}</b>
+    <span>${esc(r.servicio)} · ${esc(r.barbero)}</span></div><div class="acts2"><button type="button" class="linkbtn" data-mv="${r.id}">Cambiar hora</button><button type="button" class="linkbtn" data-id="${r.id}" data-tel="${r.tel}">Cancelar</button></div></div>`).join('');
+  document.querySelectorAll('#mineList [data-rate]').forEach((b) => b.onclick = () => calificar(b.dataset.rate));
+  document.querySelectorAll('#mineList [data-id]').forEach((b) => b.onclick = async () => {
+    if (!(await confirmBox('¿Seguro que quieres cancelar este turno?', 'Sí, cancelar', 'No', true))) return;
+    try { await rpc('dz_cancelar', { p_id: b.dataset.id, p_tel: b.dataset.tel }); toast('Turno cancelado'); paintMine(); refreshSlots(); }
+    catch (e) { alertBox(esc(e.message)); }
+  });
+  document.querySelectorAll('#mineList [data-mv]').forEach((b) => b.onclick = () => {
+    const r = rows.find((x) => x.id === b.dataset.mv), br = INFO.barberos.find((x) => x.nombre === r.barbero);
+    REAG = { id: r.id, tel: r.tel };
+    if (br) { pickBar(br.id); const s2 = GhettoBooking.catalog(br, INFO.servicios).find((x) => x.nombre === r.servicio); if (s2) pickSvc(s2.id); }
+    toast('Elige el nuevo día y hora. Al apartar, el turno anterior se cancela solo.');
+  });
+}
+
+/* ---------- reputación: estrellas + turnos agendados en el banner, y reseñas ---------- */
+function starsHtml(n) { return Array.from({ length: 5 }, (_, i) => `<span style="opacity:${i < n ? 1 : .2}">${STAR}</span>`).join(''); }
+function paintRep() {
+  const st = INFO.stats || {}, rep = document.getElementById('rep');
+  const parts = [];
+  if (st.resenas) parts.push(`<span>${STAR}<b>${Number(st.promedio).toFixed(1)}</b> · ${st.resenas} reseña${st.resenas === 1 ? '' : 's'}</span>`);
+  if (st.reservas) parts.push(`<span><b>${st.reservas}</b> turnos agendados</span>`);
+  if (st.atendidos) parts.push(`<span><b>${st.atendidos}</b> cortes hechos</span>`);
+  rep.innerHTML = parts.join(''); rep.hidden = !parts.length;
+  const sec = document.getElementById('resenas');
+  if (!st.resenas) { sec.hidden = true; return; }
+  sec.hidden = false;
+  document.getElementById('bigScore').innerHTML = `<b>${Number(st.promedio).toFixed(1)}</b><div><div class="review" style="background:none;border:0;padding:0"><div class="st">${starsHtml(Math.round(st.promedio))}</div></div><small>${st.resenas} reseña${st.resenas === 1 ? '' : 's'} de clientes que vinieron</small></div>`;
+  document.getElementById('reviews').innerHTML = (st.ultimas || []).map((r) => `<article class="review"><div class="st">${starsHtml(r.estrellas)}</div>
+    <p>${r.comentario ? '“' + esc(r.comentario) + '”' : 'Calificó su corte con ' + r.estrellas + ' estrella' + (r.estrellas === 1 ? '' : 's') + '.'}</p>
+    <small><b style="color:var(--cream)">${esc(r.cliente || 'Cliente')}</b> · con ${esc(r.barbero)} · ${esc(dateShort(String(r.creado).slice(0, 10)))}</small></article>`).join('');
+}
+
+/* ---------- calificar el corte (link ?calificar=ID o botón en "Tu último corte") ---------- */
+async function calificar(id) {
+  const limpiar = () => { if (new URLSearchParams(location.search).has('calificar')) history.replaceState(null, '', location.pathname); };
+  let t;
+  try { t = await rpc('dz_resena_info', { p_turno: id }); } catch (e) { limpiar(); return alertBox('No encontramos ese corte.'); }
+  if (!t.ok) { limpiar(); return alertBox('No encontramos ese corte.'); }
+  if (t.calificado) { limpiar(); paintMine(); return alertBox('<h3>Ya calificaste este corte</h3><p>¡Gracias por tu opinión!</p>'); }
+  if (t.estado !== 'completado') { limpiar(); return alertBox('Podrás calificar cuando el barbero marque tu corte como terminado.'); }
+  if (t.vencido) { limpiar(); return alertBox('Ya pasó el tiempo para calificar este corte.'); }
+  document.getElementById('preloader')?.classList.add('hidden');
+  let n = 0;
+  const foto = GhettoBooking.safeImage(t.foto);
+  const p = GB.modal(`<div style="text-align:center">${foto ? `<img src="${esc(foto)}" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;margin:0 auto 10px">` : ''}
+    <h3>¿Cómo te fue con ${esc(t.barbero)}?</h3><p class="muted">${esc(t.servicio)} · ${esc(dateShort(t.fecha))}</p>
+    <div class="rate-stars" id="rateStars">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-n="${i}" aria-label="${i} estrella${i > 1 ? 's' : ''}">${STAR}</button>`).join('')}</div>
+    <div class="field" style="text-align:left"><label for="rateTxt">Cuéntanos (opcional)</label><textarea id="rateTxt" maxlength="300" rows="3" placeholder="¿Qué tal el corte y la atención?" style="width:100%;resize:vertical"></textarea></div></div>`,
+    [{ label: 'Ahora no', value: false }, { label: 'Enviar calificación', value: true, primary: true }]);
+  const box = document.getElementById('rateStars');
+  box.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; n = Number(b.dataset.n); box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', Number(x.dataset.n) <= n)); };
+  let txt = '';
+  document.getElementById('rateTxt').oninput = (e) => { txt = e.target.value; };
+  const ok = await p;
+  limpiar();
+  if (!ok) return;
+  if (!n) { await alertBox('Toca las estrellas para calificar.'); return calificar(id); }
+  try {
+    await rpc('dz_calificar', { p_turno: id, p_estrellas: n, p_comentario: txt });
+    INFO = await rpc('dz_info'); loadedAt = Date.now(); paintRep(); paintBarbers(); paintMine();
+    await GB.modal('<h3>¡Gracias!</h3><p>Tu calificación ya sale en la página de DíAZ Barber.</p>', [{ label: 'Listo', value: true, primary: true }]);
+  } catch (e) { alertBox(esc(e.message)); }
+}
+
+/* ---------- utilidades: calendario y datos recordados ---------- */
+function calLink(d, h, s, b) {
+  const st = d.replace(/-/g, '') + 'T' + h.replace(':', '') + '00';
+  const en = d.replace(/-/g, '') + 'T' + fromMin(toMin(h) + Number(s.duracion)).replace(':', '') + '00';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(`Experiencia DíAZ Barber con ${b.nombre}`)
+    + `&dates=${st}/${en}&ctz=America/Bogota&details=` + encodeURIComponent(`${s.nombre} a domicilio.\n${location.origin + location.pathname}`)
+    + '&location=' + encodeURIComponent(((document.getElementById('dir') || {}).value || '') + ' ' + ((document.getElementById('barrio') || {}).value || ''));
+}
+function prefill() {
+  try {
+    const y = JSON.parse(localStorage.getItem('diaz_yo') || 'null'); if (!y) return;
+    ['dir', 'barrio', 'notas'].forEach((k) => { const el = document.getElementById(k); if (y[k] && el && !el.value) el.value = y[k]; });
+    const n = document.getElementById('name'), t = document.getElementById('tel');
+    if (!n.value) n.value = y.name || '';
+    if (!t.value) t.value = telFmt(y.tel || '');
+  } catch (_) {}
+}
+
+init();
+</script>
+</body>
+</html>
