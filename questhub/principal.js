@@ -259,7 +259,7 @@ async function ruta(){
   const [,parte,id]=path.split('/'),page=parte||'inicio';
   const p=new URLSearchParams(query);
   const f=Object.fromEntries(['ciudad','categoria','buscar','vista','orden','abiertos'].map(k=>[k,p.get(k)||'']));
-  marco(page,f.vista==='mapa');document.body.classList.toggle('con-reserva',page==='n');
+  marco(page,f.vista==='mapa');document.body.classList.toggle('con-reserva',page==='n');document.body.classList.toggle('en-chat',location.hash.startsWith('#/comunidad/chat/'));
   window.scrollTo(0,0);
   const pais=paisActual();
   meta('QuestHub App · '+nombrePais(pais),t('verificados')+'. '+t('gratis')+'.');

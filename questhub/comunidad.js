@@ -22,7 +22,7 @@ async function api(nombre,args={}){
 const fotoUrl=p=>!p?'':/^(https?:|blob:|assets\/)/.test(p)?p:URL_API+'/storage/v1/object/public/qh-historias/'+p.split('/').map(encodeURIComponent).join('/');
 const iniciales=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'Q';
 export function caraDe(p,clase=''){
-  const c=p?.cara;
+  const c=p?.cara;clase+=enLinea(p)?' online':'';
   if(typeof c==='string'&&/^data:image\/(webp|jpeg|png);base64,/.test(c))return `<span class="cc ${clase}"><img src="${esc(c)}" alt=""></span>`;
   if(esAvatar(c))return `<span class="cc ${clase}">${avatarSVG(c)}</span>`;
   return `<span class="cc cc-ini ${clase}">${esc(iniciales(p?.nombre))}</span>`;
@@ -42,6 +42,16 @@ function avisar(el,e){const p=el.querySelector('.error')||el.appendChild(Object.
 const vacioCom=(ic,txt,extra='')=>`<div class="vacio vacio-com">${icon(ic)}<p>${esc(txt)}</p>${extra}</div>`;
 const nombreIdioma=c=>IDIOMAS.find(([k])=>k===c)?.[1]||c;
 const fueraDe=ruta=>!location.hash.startsWith(ruta);
+// Aviso flotante corto (copiado, enviado...).
+export function aviso(txt){
+  document.querySelector('.toast')?.remove();
+  const el=Object.assign(document.createElement('div'),{className:'toast',textContent:txt});el.setAttribute('role','status');
+  document.body.append(el);setTimeout(()=>el.classList.add('fuera'),1800);setTimeout(()=>el.remove(),2300);
+}
+const vibrar=ms=>{try{navigator.vibrate?.(ms);}catch{}};
+// Actividad (solo la ven las conexiones): en línea si estuvo en los últimos 5 minutos.
+const enLinea=p=>!!p?.activo&&Date.now()-new Date(p.activo)<5*60000;
+const actividad=p=>!p?.activo?'':enLinea(p)?`<span class="activo-txt en-linea">${esc(tc('enLinea'))}</span>`:`<span class="activo-txt">${esc(tc('activoHace',{t:hace(p.activo)}))}</span>`;
 
 // Reduce la foto: lado mayor 1080 px, WebP (o JPEG), menos de 700 KB.
 async function reducir(archivo){
@@ -83,6 +93,8 @@ export function pintarInsignia(){
     c.classList.toggle('sonando',n>0);
     insignia.antes=n;
   }
+  const total=(insignia.n||0)+(insignia.campana||0);
+  try{total?navigator.setAppBadge?.(total):navigator.clearAppBadge?.();}catch{}
   if(hay&&Date.now()-insignia.cuando>60000){
     insignia.cuando=Date.now();
     Promise.all([api('qh_comunidad_yo'),api('qh_notificaciones').catch(()=>null)]).then(([y,nt])=>{
@@ -129,11 +141,27 @@ function barraSocial(objeto,o){
     <button type="button" class="s-coment" aria-label="${esc(tc('comentarios'))}">${icon('comentario')}<span>${+o.comentarios||0}</span></button></div>`;
 }
 function activarSocial(raiz){
+  // Doble toque en la foto = me gusta, con corazón animado (como Instagram).
+  raiz.querySelectorAll('.pub').forEach(pub=>{
+    const foto=pub.querySelector('.pub-foto'),boton=pub.querySelector('.s-gusta');if(!foto||!boton||foto.dataset.dt)return;
+    foto.dataset.dt='1';let ultimo=0;
+    const corazon=()=>{
+      const marco=foto.parentElement.classList.contains('foto-marco')?foto.parentElement:(()=>{const m=document.createElement('div');m.className='foto-marco';foto.before(m);m.append(foto);return m;})();
+      marco.querySelector('.corazon-grande')?.remove();
+      marco.insertAdjacentHTML('beforeend',`<span class="corazon-grande" aria-hidden="true">${icon('corazon')}</span>`);
+      setTimeout(()=>marco.querySelector('.corazon-grande')?.remove(),900);
+      vibrar(12);
+      if(boton.getAttribute('aria-pressed')!=='true')boton.click();
+    };
+    foto.addEventListener('dblclick',e=>{e.preventDefault();corazon();});
+    foto.addEventListener('touchend',e=>{const ahora=Date.now();if(ahora-ultimo<300){e.preventDefault();corazon();ultimo=0;}else ultimo=ahora;},{passive:false});
+  });
   raiz.querySelectorAll('.social').forEach(s=>{
     const {objeto,id}=s.dataset;
     s.querySelector('.s-gusta').onclick=async e=>{
+      const b=e.currentTarget;
       if(!(await pedirSesion()))return;
-      const b=e.currentTarget,si=b.getAttribute('aria-pressed')!=='true',n=b.querySelector('span');
+      const si=b.getAttribute('aria-pressed')!=='true',n=b.querySelector('span');if(si)vibrar(8);
       b.classList.toggle('activo',si);b.setAttribute('aria-pressed',si);n.textContent=+n.textContent+(si?1:-1);
       try{const r=await api('qh_megusta',{p_objeto:objeto,p_id:id,p_si:si});n.textContent=r.megusta;}catch{b.classList.toggle('activo',!si);b.setAttribute('aria-pressed',!si);}
     };
@@ -192,7 +220,17 @@ function verHistorias(grupos,inicio=0,{propias=false,objeto='post'}={}){
     $('.hv-cab').innerHTML=`${a.negocio?`<span class="cc cc-neg">${icon('t_negocio')}</span>`:caraDe(a)}<span><b>${esc(a.nombre)}</b><small>${esc(hace(it.creado))}</small></span>`;
     $('.hv-foto').src=fotoUrl(it.path);
     $('.hv-texto').textContent=it.texto||'';$('.hv-texto').hidden=!it.texto;
-    $('.hv-pie').innerHTML=(propias||a.yo)&&!a.negocio?`<button type="button" class="boton" data-borrar>${icon('quitar')}${esc(tc('borrar'))}</button>`:a.negocio?'':`<button type="button" class="texto" data-rep>${icon('bandera')}${esc(tc('reportar'))}</button>`;
+    const puedeResponder=!a.yo&&!a.negocio&&a.conexion?.estado==='aceptada';
+    $('.hv-pie').innerHTML=(propias||a.yo)&&!a.negocio?`${it.vistas!=null?`<span class="hv-vistas">${icon('ojo')}${esc(tc('vistasN',{n:+it.vistas||0}))}</span>`:''}<button type="button" class="boton" data-borrar>${icon('quitar')}${esc(tc('borrar'))}</button>`:a.negocio?'':
+      `${puedeResponder?`<form class="hv-responder"><input name="r" maxlength="500" autocomplete="off" placeholder="${esc(tc('responderA',{n:a.nombre}))}"><button class="redondo" aria-label="${esc(tc('enviar'))}">${icon('enviar')}</button></form>`:''}<button type="button" class="texto hv-rep" data-rep aria-label="${esc(tc('reportar'))}">${icon('bandera')}</button>`;
+    const fr=$('.hv-responder');
+    if(fr){
+      fr.elements.r.onfocus=()=>clearTimeout(reloj);
+      fr.elements.r.onblur=()=>{if(!fr.elements.r.value)reloj=setTimeout(()=>{i++;mostrar();},4000);};
+      fr.onsubmit=async e=>{e.preventDefault();const txt=fr.elements.r.value.trim();if(!txt)return;
+        try{await api('qh_mensaje_enviar',{p_conexion:a.conexion.id,p_texto:tc('respondioHistoria')+(it.texto?' «'+it.texto.slice(0,60)+'»':'')+': '+txt});fr.reset();aviso(tc('enviado'));vibrar(10);}
+        catch(er){aviso(mensajeError(er));}};
+    }
     $('.hv-pie [data-borrar]')?.addEventListener('click',async()=>{await api('qh_historia_borrar',{p_id:it.id}).catch(()=>{});grupo.items.splice(i,1);mostrar();});
     $('.hv-pie [data-rep]')?.addEventListener('click',()=>{clearTimeout(reloj);reportar(a.id,it.id);});
     if(!a.yo)api(objeto==='pub'?'qh_publicacion_vista':'qh_historia_vista',{p_id:it.id}).catch(()=>{});
@@ -378,9 +416,32 @@ async function inicioComunidad(main,yo,pestana){
   const lista=main.querySelector('#com-lista');
   try{
     if(pestana==='feed'){
-      const items=await api('qh_feed',{p_antes:null});
-      lista.innerHTML=items.length?`<div class="feed">${items.map(o=>o.clase==='pub'?tarjetaPub(o):tarjetaPost(o)).join('')}</div>`:vacioCom('gente',tc('sinFeed'),`<a class="boton" href="#/comunidad/cerca">${esc(tc('cerca'))}</a>`);
-      activarSocial(lista);activarSeguirNeg(lista);
+      const [items,gente]=await Promise.all([api('qh_feed',{p_antes:null}),api('qh_comunidad_cerca',{p_zona:null}).catch(()=>[])]);
+      const sug=gente.filter(p=>!p.conexion).slice(0,10);
+      const carrusel=sug.length?`<section class="sugeridos"><h2>${esc(tc('sugeridos'))}</h2><div class="carril-sug">${sug.map(p=>`<article class="sug">
+        <a href="#/comunidad/p/${esc(p.id)}">${caraDe(p,'grande')}<b>${esc(p.nombre)}</b>${arroba(p)}<small>${ubicacionDe(p)}</small></a>${botonConexion(p)}</article>`).join('')}</div></section>`:'';
+      const tarjeta=o=>o.clase==='pub'?tarjetaPub(o):tarjetaPost(o);
+      lista.innerHTML=items.length?`<div class="feed">${items.slice(0,2).map(tarjeta).join('')}${carrusel}${items.slice(2).map(tarjeta).join('')}<div class="feed-fin" aria-hidden="true"></div></div>`:
+        carrusel+vacioCom('gente',tc('sinFeed'),`<a class="boton" href="#/comunidad/cerca">${esc(tc('cerca'))}</a>`);
+      activarSocial(lista);activarSeguirNeg(lista);activarConexiones(lista,recargar);
+      // Cargar más al llegar al final.
+      const vistos=new Set(items.map(o=>o.clase+o.id));let antes=items.at(-1)?.creado,cargando=false,fin=items.length<10;
+      const centinela=lista.querySelector('.feed-fin');
+      if(centinela&&!fin&&'IntersectionObserver' in window){
+        const obs=new IntersectionObserver(async([e])=>{
+          if(!e.isIntersecting||cargando||fin)return;
+          if(fueraDe('#/comunidad')){obs.disconnect();return;}
+          cargando=true;centinela.classList.add('cargando');
+          try{const mas=(await api('qh_feed',{p_antes:antes})).filter(o=>!vistos.has(o.clase+o.id));
+            if(!mas.length){fin=true;obs.disconnect();}
+            else{mas.forEach(o=>vistos.add(o.clase+o.id));antes=mas.at(-1).creado;
+              const tmp=document.createElement('div');tmp.innerHTML=mas.map(tarjeta).join('');activarSocial(tmp);activarSeguirNeg(tmp);centinela.before(...tmp.children);}}
+          catch{fin=true;}
+          cargando=false;centinela.classList.remove('cargando');
+        },{rootMargin:'600px'});
+        obs.observe(centinela);
+      }
+      deslizarRecargar(main,recargar);
     }else if(pestana==='cerca'){
       const gente=await api('qh_comunidad_cerca',{p_zona:null});
       lista.innerHTML=(!yo.con_ubicacion&&!yo.zona?`<a class="aviso-ubic" href="#/comunidad/ajustes">${icon('pin')}<span>${esc(tc('usarUbicacion'))}</span>${icon('arrow')}</a>`:'')+
@@ -394,11 +455,20 @@ async function inicioComunidad(main,yo,pestana){
       activarConexiones(lista,recargar);
     }else{
       const {amigos}=await api('qh_conexiones_mias');
-      lista.innerHTML=amigos.length?`<ul class="filas-personas chats">${amigos.map(p=>`<li><a class="fila-chat" href="#/comunidad/chat/${esc(p.conexion.id)}">${caraDe(p)}<span><b>${esc(p.nombre)}</b><small>${p.ultimo?esc((p.ultimo.mio?'✓ ':'')+p.ultimo.texto):arroba(p)}</small></span>${p.ultimo?`<time>${esc(hace(p.ultimo.creado))}</time>`:''}${p.sin_leer?`<i class="insignia">${+p.sin_leer}</i>`:''}</a></li>`).join('')}</ul>`:vacioCom('chat',tc('sinMensajes'),`<a class="boton" href="#/comunidad/cerca">${esc(tc('cerca'))}</a>`);
+      lista.innerHTML=amigos.length?`<ul class="filas-personas chats">${amigos.map(p=>`<li><a class="fila-chat" href="#/comunidad/chat/${esc(p.conexion.id)}">${caraDe(p)}<span><b>${esc(p.nombre)}</b><small>${p.ultimo?esc(p.ultimo.texto):arroba(p)}</small></span>${p.ultimo?`<time>${esc(hace(p.ultimo.creado))}</time>`:''}${p.sin_leer?`<i class="insignia">${+p.sin_leer}</i>`:''}</a></li>`).join('')}</ul>`:vacioCom('chat',tc('sinMensajes'),`<a class="boton" href="#/comunidad/cerca">${esc(tc('cerca'))}</a>`);
     }
   }catch(e){lista.innerHTML=vacioCom('gente',mensajeError(e));}
 }
 
+// Deslizar hacia abajo desde arriba para recargar (celular).
+function deslizarRecargar(main,recargar){
+  if(!matchMedia('(pointer:coarse)').matches)return;
+  const ind=document.createElement('div');ind.className='ptr';ind.innerHTML=icon('nuevo');main.prepend(ind);
+  let y0=null,dy=0;
+  main.addEventListener('touchstart',e=>{y0=scrollY<=0?e.touches[0].clientY:null;dy=0;},{passive:true});
+  main.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);ind.style.setProperty('--d',Math.min(dy,110)+'px');ind.classList.toggle('listo',dy>80);},{passive:true});
+  main.addEventListener('touchend',()=>{if(y0!=null&&dy>80){ind.classList.add('girando');vibrar(10);setTimeout(recargar,250);}else ind.style.setProperty('--d','0px');y0=null;},{passive:true});
+}
 function buscadorGente(main){
   const f=main.querySelector('.buscar-gente'),caja=main.querySelector('#resultados-gente'),cuerpo=main.querySelector('#com-cuerpo');
   let espera,ultimo='';
@@ -443,17 +513,22 @@ async function perfil(main,yo,id){
       <div class="perfil-cifras">${[[datos.posts.length,'posts'],[datos.seguidores,'seguidores'],[p.conexiones||0,'conexiones']].map(([n,k])=>`<span><b>${+n||0}</b><small>${esc(tc(k))}</small></span>`).join('')}</div>
     </header>
     <h1>${esc(p.nombre)}</h1>${arroba(p)}
-    <p class="perfil-donde">${ubicacionDe(p)}</p>
+    <p class="perfil-donde">${ubicacionDe(p)}${p.activo?' · '+actividad(p):''}</p>
     ${p.bio?`<p class="perfil-bio">${esc(p.bio)}</p>`:''}
     ${p.idiomas?.length||p.intereses?.length?`<ul class="chips-mini">${(p.idiomas||[]).map(c=>`<li>${icon('traducir')}${esc(nombreIdioma(c))}</li>`).join('')}${(p.intereses||[]).map(k=>`<li>${icon(k)}${esc(cat(k))}</li>`).join('')}</ul>`:''}
     ${p.instagram?`<a class="chip ig" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(p.instagram)}">${icon('arroba')}${esc(p.instagram)}</a>`:''}
-    <div class="persona-acciones perfil-acciones">${mio?`<a class="boton" href="#/comunidad/ajustes">${icon('editar')}${esc(tc('ajustes'))}</a><button type="button" class="primario" data-crear>${icon('mas2')}${esc(tc('publicar'))}</button>`:
+    <div class="persona-acciones perfil-acciones">${mio?`<a class="boton" href="#/comunidad/ajustes">${icon('editar')}${esc(tc('ajustes'))}</a><button type="button" class="primario" data-crear>${icon('mas2')}${esc(tc('publicar'))}</button><button type="button" class="boton" data-compartir aria-label="${esc(tc('compartirPerfil'))}">${icon('compartir')}</button>`:
       `<button type="button" class="${datos.sigo?'boton':'primario'}" data-seguir aria-pressed="${!!datos.sigo}">${esc(tc(datos.sigo?'siguiendo':'seguir'))}</button>${botonConexion(p)}`}</div>
     <h2 class="titulo-posts">${icon('camara')} ${esc(tc('posts'))}</h2>
     ${datos.posts.length?`<div class="rejilla-posts">${datos.posts.map((o,n)=>`<button type="button" data-post="${n}"><img src="${esc(fotoUrl(o.path))}" alt="" loading="lazy"></button>`).join('')}</div>`:vacioCom('camara',tc('sinPosts'))}
   </section>`;
   const recargar=()=>dispatchEvent(new HashChangeEvent('hashchange'));
   main.querySelector('[data-crear]')?.addEventListener('click',()=>crear(recargar));
+  main.querySelector('[data-compartir]')?.addEventListener('click',async()=>{
+    const url=location.origin+location.pathname+'#/comunidad/p/@'+encodeURIComponent(p.usuario||'');
+    try{if(navigator.share){await navigator.share({title:tc('miPerfilQH'),text:'@'+p.usuario,url});return;}await navigator.clipboard.writeText(url);aviso(tc('enlaceCopiado'));}
+    catch(e){if(e.name!=='AbortError')aviso(url);}
+  });
   activarConexiones(main,recargar);
   main.querySelector('[data-historias]')?.addEventListener('click',async()=>{
     const g=(await api('qh_historias_ver').catch(()=>[])).filter(x=>x.autor.id===p.id);if(g.length)verHistorias(g,0);
@@ -485,17 +560,25 @@ async function chat(main,yo,conexionId){
   if(!amigo){main.innerHTML=vacioCom('chat',tc('noVisible'),`<a class="boton" href="#/comunidad/mensajes">${esc(tc('mensajes'))}</a>`);return;}
   main.innerHTML=`<section class="com-chat">
     <header><a class="redondo boton" href="#/comunidad/mensajes" aria-label="${t('volver')}">${icon('back')}</a>
-      <a class="chat-quien" href="#/comunidad/p/${esc(amigo.id)}">${caraDe(amigo)}<span><b>${esc(amigo.nombre)}</b>${arroba(amigo)}</span></a></header>
+      <a class="chat-quien" href="#/comunidad/p/${esc(amigo.id)}">${caraDe(amigo)}<span><b>${esc(amigo.nombre)}</b>${amigo.activo?actividad(amigo):arroba(amigo)}</span></a></header>
     <p class="aviso-seg">${icon('seguridad')}<span>${esc(tc('avisoChat'))}</span></p>
     <ol class="burbujas" aria-live="polite"></ol>
     <form class="chat-escribir"><textarea name="texto" rows="1" maxlength="1000" required placeholder="${esc(tc('escribeMensaje'))}"></textarea><button class="primario redondo" aria-label="${esc(tc('enviar'))}">${icon('enviar')}</button></form></section>`;
   const lista=main.querySelector('.burbujas'),f=main.querySelector('form');
-  let desde=0,reloj;
+  let desde=0,reloj,ultimoMio=null;
+  const marcarVisto=()=>{lista.querySelectorAll('.visto-txt').forEach(x=>x.remove());
+    const mios=[...lista.querySelectorAll('li.mio')],ult=mios.at(-1);
+    if(ult&&ult.dataset.leido==='1'&&ult===lista.lastElementChild)ult.insertAdjacentHTML('beforeend',`<span class="visto-txt">${esc(tc('visto'))}</span>`);};
   const hora=f=>new Intl.DateTimeFormat(locale,{hour:'numeric',minute:'2-digit'}).format(new Date(f));
   async function leer(){
     try{const nuevos=await api('qh_mensajes_leer',{p_conexion:conexionId,p_desde:desde});
-      if(nuevos.length){lista.insertAdjacentHTML('beforeend',nuevos.map(m=>`<li class="${m.mio?'mio':''}"><p>${esc(m.texto)}</p><time>${esc(hora(m.creado))}</time></li>`).join(''));
-        desde=nuevos.at(-1).id;lista.lastElementChild.scrollIntoView({block:'end'});insignia.cuando=0;}}catch{}
+      if(nuevos.length){lista.insertAdjacentHTML('beforeend',nuevos.map(m=>`<li class="${m.mio?'mio':''}" data-m="${+m.id}" data-leido="${m.leido?1:0}"><p>${esc(m.texto)}</p><time>${esc(hora(m.creado))}</time></li>`).join(''));
+        desde=nuevos.at(-1).id;lista.lastElementChild.scrollIntoView({block:'end'});insignia.cuando=0;
+        const m=[...nuevos].reverse().find(x=>x.mio);if(m)ultimoMio=m.leido?null:m.id;}
+      // ¿Ya leyó mi último mensaje?
+      if(ultimoMio){const r=await api('qh_mensajes_leer',{p_conexion:conexionId,p_desde:ultimoMio-1});const m=r.find(x=>x.id===ultimoMio);
+        if(m?.leido){const li=lista.querySelector(`li[data-m="${ultimoMio}"]`);if(li)li.dataset.leido='1';ultimoMio=null;}}
+      marcarVisto();}catch{}
   }
   const ciclo=async()=>{if(fueraDe('#/comunidad/chat/'+conexionId))return;await leer();reloj=setTimeout(ciclo,document.hidden?15000:4000);};
   ciclo();
@@ -582,8 +665,9 @@ export async function socialNegocio(el,f){
   barra.querySelector('.historia-negocio')?.addEventListener('click',()=>verHistorias([{autor:{nombre:f.nombre,negocio:true},items:hist}],0,{objeto:'pub'}));
   barra.querySelector('[data-ir-resenas]')?.addEventListener('click',e=>{e.preventDefault();caja.querySelector('#resenas')?.scrollIntoView({behavior:'smooth',block:'start'});});
   barra.querySelector('[data-seguir]')?.addEventListener('click',async e=>{
+    const b=e.currentTarget;
     if(!(await pedirSesion()))return;
-    const b=e.currentTarget,si=b.getAttribute('aria-pressed')!=='true';b.disabled=true;
+    const si=b.getAttribute('aria-pressed')!=='true';b.disabled=true;
     try{const r=await api('qh_seguir',{p_negocio:f.codigo,p_persona:null,p_seguir:si});b.setAttribute('aria-pressed',si);b.className=si?'boton':'primario';b.textContent=tc(si?'siguiendo':'seguir');barra.querySelector('.seguidores b').textContent=r.seguidores;}catch{}
     b.disabled=false;
   });

@@ -61,6 +61,7 @@ const S={
   mensajes:{c1:[{id:1,de:gente[0].id,texto:'Hola, ¿vas al Tayrona el sábado?',creado:hace(70)},{id:2,de:YO,texto:'Estoy mirando opciones. ¿Tú vas en bus?',creado:hace(65)},{id:3,de:gente[0].id,texto:'Sí, sale a las 6 a. m. de la terminal. Podemos ir juntos.',creado:hace(60)}]},
   bloqueados:new Set()
 };
+gente[0].activo=hace(2);gente[1].activo=hace(40);
 S.megusta={p1:23,p3:11,p4:6,p5:9,x1:34,x2:18,x3:4,x4:12};
 S.comentarios={p1:[{id:'k1',autor:gente[2].id,texto:'¿Aplica también en enero?',creado:hace(70)},{id:'k2',autor:'NEG:QH-CTG-0002',texto:'Por ahora solo diciembre, Kenji. En enero tendremos otra promoción.',creado:hace(60),negocio:true}],
   x1:[{id:'k3',autor:gente[0].id,texto:'Te recomiendo el Café del Mar para el atardecer.',creado:hace(150)}]};
@@ -71,7 +72,7 @@ const con=id=>S.conex.find(c=>(c.de===id&&c.para===YO)||(c.para===id&&c.de===YO)
 function tarjeta(p){
   if(!p)return null;
   const c=con(p.id);
-  return {...p,cara:p.cara,conexion:c?{id:c.id,estado:c.estado,mia:c.de===YO}:null,instagram:c?.estado==='aceptada'||p.id===YO?p.instagram:null,
+  return {...p,cara:p.cara,activo:c?.estado==='aceptada'?p.activo||null:null,conexion:c?{id:c.id,estado:c.estado,mia:c.de===YO}:null,instagram:c?.estado==='aceptada'||p.id===YO?p.instagram:null,
     historias:S.posts.filter(h=>h.autor===p.id&&h.tipo==='historia').length,
     conexiones:S.conex.filter(x=>x.estado==='aceptada'&&(x.de===p.id||x.para===p.id)).length+ (p.id===YO?0:3),yo:p.id===YO};
 }
@@ -112,7 +113,7 @@ export async function demoApi(nombre,a={}){
     case 'qh_historias_ver':{
       const grupos=new Map();
       for(const h of S.posts.filter(h=>h.tipo==='historia'&&!S.bloqueados.has(h.autor)).sort((x,y)=>x.creado.localeCompare(y.creado))){
-        if(!grupos.has(h.autor))grupos.set(h.autor,[]);grupos.get(h.autor).push({id:h.id,path:h.path,texto:h.texto,creado:h.creado});}
+        if(!grupos.has(h.autor))grupos.set(h.autor,[]);grupos.get(h.autor).push({id:h.id,path:h.path,texto:h.texto,creado:h.creado,vistas:h.autor===YO?14:null});}
       return [...grupos].map(([id,items])=>({autor:tarjeta(persona(id)),items})).sort((x,y)=>(y.autor.yo-x.autor.yo));}
     case 'qh_mis_historias':return S.posts.filter(h=>h.autor===YO).map(h=>({...h,vistas:7}));
     case 'qh_historia_crear':case 'qh_post_crear':{const h={id:nuevoId(),autor:YO,tipo:nombre==='qh_post_crear'?'post':'historia',path:a.p_path,texto:a.p_texto,creado:new Date().toISOString()};S.posts.push(h);return {id:h.id};}
