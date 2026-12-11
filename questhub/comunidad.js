@@ -20,6 +20,11 @@ async function api(nombre,args={}){
   return d;
 }
 const fotoUrl=p=>!p?'':/^(https?:|blob:|assets\/)/.test(p)?p:URL_API+'/storage/v1/object/public/qh-historias/'+p.split('/').map(encodeURIComponent).join('/');
+const esVideo=p=>/\.(mp4|webm|mov)($|#)|#v\./i.test(String(p||''));
+// Foto o video (los videos del feed se reproducen solos, sin sonido, al verse en pantalla).
+const medio=(path,clase='',extra='')=>!path?'':esVideo(path)?`<video class="${clase} es-video" src="${esc(fotoUrl(path))}" muted loop playsinline preload="metadata" ${extra}></video>`:`<img class="${clase}" src="${esc(fotoUrl(path))}" alt="" loading="lazy" ${extra}>`;
+const autoplay='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play?.().catch(()=>{});else v.pause?.();}),{threshold:.6}):null;
+const vigilarVideos=raiz=>raiz.querySelectorAll('video.es-video:not([data-v])').forEach(v=>{v.dataset.v='1';autoplay?.observe(v);});
 const iniciales=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'Q';
 export function caraDe(p,clase=''){
   const c=p?.cara;clase+=enLinea(p)?' online':'';
@@ -37,7 +42,7 @@ function hace(f){
   return new Intl.DateTimeFormat(locale,{day:'numeric',month:'short'}).format(new Date(f));
 }
 const fechaCorta=f=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'long'}).format(new Date(f));
-const mensajeError=e=>tc({LIMITE:'limite',FOTO:'errFoto',PROPIO:'propio',USUARIO:'usuarioInvalido',USUARIO_TOMADO:'usuarioTomado',NO_EXISTE:'noVisible'}[e?.message]||'error');
+const mensajeError=e=>tc({VIDEO_LARGO:'videoLargo',VIDEO_NO:'videoNoDisponible',LIMITE:'limite',FOTO:'errFoto',PROPIO:'propio',USUARIO:'usuarioInvalido',USUARIO_TOMADO:'usuarioTomado',NO_EXISTE:'noVisible'}[e?.message]||'error');
 function avisar(el,e){const p=el.querySelector('.error')||el.appendChild(Object.assign(document.createElement('p'),{className:'error'}));p.setAttribute('role','alert');p.textContent=mensajeError(e);p.hidden=false;}
 const vacioCom=(ic,txt,extra='')=>`<div class="vacio vacio-com">${icon(ic)}<p>${esc(txt)}</p>${extra}</div>`;
 const nombreIdioma=c=>IDIOMAS.find(([k])=>k===c)?.[1]||c;
@@ -73,6 +78,15 @@ async function reducir(archivo){
   throw new Error('FOTO');
 }
 async function subir(archivo,prefijo=''){
+  if(archivo?.type?.startsWith('video/')){
+    if(archivo.size>20*1024*1024)throw new Error('VIDEO_LARGO');
+    const tipo=archivo.type.split(';')[0],ext=tipo==='video/mp4'?'mp4':tipo==='video/quicktime'?'mov':'webm';
+    if(demo)return URL.createObjectURL(archivo)+'#v.'+ext;
+    const ruta=usuario().id+'/'+prefijo+crypto.randomUUID()+'.'+ext;
+    const r=await fetch(URL_API+'/storage/v1/object/qh-historias/'+ruta,{method:'POST',headers:{apikey:LLAVE_PUBLICA,Authorization:'Bearer '+token(),'Content-Type':tipo},body:archivo});
+    if(!r.ok)throw new Error('VIDEO_NO');
+    return ruta;
+  }
   const blob=await reducir(archivo);
   if(demo)return URL.createObjectURL(blob);
   const ext=blob.type==='image/webp'?'webp':'jpg', ruta=usuario().id+'/'+prefijo+crypto.randomUUID()+'.'+ext;
@@ -148,6 +162,7 @@ function barraSocial(objeto,o,enlace=''){
     ${enlace?`<button type="button" class="s-compartir" aria-label="${esc(tc('compartir'))}">${icon('enviar')}</button>`:''}</div>`;
 }
 function activarSocial(raiz){
+  vigilarVideos(raiz);
   // Doble toque en la foto = me gusta, con corazón animado (como Instagram).
   raiz.querySelectorAll('.pub').forEach(pub=>{
     const foto=pub.querySelector('.pub-foto'),boton=pub.querySelector('.s-gusta');if(!foto||!boton||foto.dataset.dt)return;
@@ -216,7 +231,7 @@ function bloquear(personaId){
 // ---------- Historias (visor a pantalla completa) ----------
 function verHistorias(grupos,inicio=0,{propias=false,objeto='post'}={}){
   let g=inicio,i=0,reloj=null,restante=6000,inicioT=0,ignorarClic=false;
-  const d=dialogo(tc('historias'),`<div class="hv"><div class="hv-barras"></div><div class="hv-cab"></div><img class="hv-foto" alt=""><p class="hv-texto"></p>
+  const d=dialogo(tc('historias'),`<div class="hv"><div class="hv-barras"></div><div class="hv-cab"></div><img class="hv-foto" alt=""><video class="hv-video" playsinline hidden></video><p class="hv-texto"></p>
     <button type="button" class="hv-ant" aria-label="${t('anterior')}"></button><button type="button" class="hv-sig" aria-label="${t('siguiente')}"></button><div class="hv-pie"></div></div>`,'pantalla historia-dialogo');
   const $=s=>d.querySelector(s);
   function mostrar(){
@@ -226,7 +241,9 @@ function verHistorias(grupos,inicio=0,{propias=false,objeto='post'}={}){
     $('.hv-barras').innerHTML=grupo.items.map((_,n)=>`<i class="${n<i?'vista':n===i?'actual':''}"></i>`).join('');
     const a=grupo.autor;
     $('.hv-cab').innerHTML=`${a.negocio?`<span class="cc cc-neg">${icon('t_negocio')}</span>`:caraDe(a)}<span><b>${esc(a.nombre)}</b><small>${esc(hace(it.creado))}</small></span>`;
-    $('.hv-foto').src=fotoUrl(it.path);
+    const vid=$('.hv-video'),esV=esVideo(it.path);
+    $('.hv-foto').hidden=esV;vid.hidden=!esV;vid.pause();
+    if(esV){vid.src=fotoUrl(it.path);vid.muted=false;vid.currentTime=0;}else{$('.hv-foto').src=fotoUrl(it.path);vid.removeAttribute('src');}
     $('.hv-texto').textContent=it.texto||'';$('.hv-texto').hidden=!it.texto;
     const puedeResponder=!a.yo&&!a.negocio&&a.conexion?.estado==='aceptada';
     $('.hv-pie').innerHTML=(propias||a.yo)&&!a.negocio?`${it.vistas!=null?`<span class="hv-vistas">${icon('ojo')}${esc(tc('vistasN',{n:+it.vistas||0}))}</span>`:''}<button type="button" class="boton" data-borrar>${icon('quitar')}${esc(tc('borrar'))}</button>`:a.negocio?'':
@@ -242,10 +259,16 @@ function verHistorias(grupos,inicio=0,{propias=false,objeto='post'}={}){
     $('.hv-pie [data-borrar]')?.addEventListener('click',async()=>{await api('qh_historia_borrar',{p_id:it.id}).catch(()=>{});grupo.items.splice(i,1);mostrar();});
     $('.hv-pie [data-rep]')?.addEventListener('click',()=>{clearTimeout(reloj);reportar(a.id,it.id);});
     if(!a.yo)api(objeto==='pub'?'qh_publicacion_vista':'qh_historia_vista',{p_id:it.id}).catch(()=>{});
-    restante=6000;arrancar();
+    restante=6000;$('.hv').style.setProperty('--dur','6s');
+    if(esV){
+      const listo=()=>{restante=Math.min(60,vid.duration||6)*1000;$('.hv').style.setProperty('--dur',restante/1000+'s');
+        $('.hv-barras i.actual')?.replaceWith(Object.assign(document.createElement('i'),{className:'actual'}));arrancar();};
+      let hecho=false;const una=()=>{if(!hecho){hecho=true;listo();}};
+      vid.onloadedmetadata=una;setTimeout(una,4000);vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{});});
+    }else arrancar();
   }
-  function arrancar(){clearTimeout(reloj);inicioT=Date.now();$('.hv').classList.remove('pausado');reloj=setTimeout(()=>{i++;mostrar();},restante);}
-  function pausar(){clearTimeout(reloj);restante=Math.max(400,restante-(Date.now()-inicioT));$('.hv').classList.add('pausado');}
+  function arrancar(){clearTimeout(reloj);inicioT=Date.now();$('.hv').classList.remove('pausado');if(!$('.hv-video').hidden)$('.hv-video').play().catch(()=>{});reloj=setTimeout(()=>{i++;mostrar();},restante);}
+  function pausar(){clearTimeout(reloj);$('.hv-video').pause();restante=Math.max(400,restante-(Date.now()-inicioT));$('.hv').classList.add('pausado');}
   $('.hv-sig').onclick=()=>{if(ignorarClic)return;i++;mostrar();};
   $('.hv-ant').onclick=()=>{if(ignorarClic)return;if(i>0)i--;else if(g>0){g--;i=0;}mostrar();};
   // Mantener presionado = pausa; deslizar de lado = otra persona; deslizar hacia abajo = cerrar.
@@ -262,12 +285,85 @@ function verHistorias(grupos,inicio=0,{propias=false,objeto='post'}={}){
     setTimeout(()=>{ignorarClic=false;},50);
   });
   zona.addEventListener('pointercancel',()=>{clearTimeout(espera);if(t0){t0=0;arrancar();}});
-  d.addEventListener('close',()=>clearTimeout(reloj));
+  d.addEventListener('close',()=>{clearTimeout(reloj);$('.hv-video').pause();});
   d.onkeydown=e=>{if(e.key==='ArrowRight')$('.hv-sig').click();if(e.key==='ArrowLeft')$('.hv-ant').click();};
   mostrar();
 }
 
 // ---------- Crear historia o publicación ----------
+// ---------- Cámara: toca para foto, mantén para video (máx. 15 s) ----------
+function abrirCamara(){
+  if(!navigator.mediaDevices?.getUserMedia)return Promise.resolve('ERROR');
+  return new Promise(resolve=>{
+    let stream=null,frente='environment',rec=null,partes=[],espera=null,limite=null,resultado=null;
+    const d=dialogo(tc('camara'),`<div class="cam"><video class="cam-vivo" playsinline muted autoplay></video><div class="cam-previa" hidden></div>
+      <p class="cam-ayuda">${esc(tc('tocaMantén'))}</p>
+      <div class="cam-controles"><span></span><button type="button" class="cam-disparo" aria-label="${esc(tc('camara'))}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg></button>
+        <button type="button" class="redondo cam-girar" aria-label="${esc(tc('girar'))}">${icon('nuevo')}</button></div>
+      <div class="cam-decision" hidden><button type="button" class="boton" data-repetir>${icon('nuevo')}${esc(tc('repetir'))}</button><button type="button" class="primario" data-usar>${icon('ok')}${esc(tc('usar'))}</button></div></div>`,'pantalla camara-dialogo');
+    const $=x=>d.querySelector(x),vivo=$('.cam-vivo'),cam=$('.cam');
+    const parar=()=>stream?.getTracks().forEach(t=>t.stop());
+    async function iniciar(){
+      parar();
+      try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:frente,width:{ideal:1080},height:{ideal:1920}},audio:true});}
+      catch{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:frente},audio:false});}catch{resultado='ERROR';d.close();return;}}
+      vivo.srcObject=stream;cam.classList.toggle('espejo',frente==='user');
+    }
+    function previa(blob,tipo){
+      resultado={blob,tipo};const u=URL.createObjectURL(blob);
+      $('.cam-previa').innerHTML=tipo==='video'?`<video src="${u}" autoplay loop playsinline></video>`:`<img src="${u}" alt="">`;
+      $('.cam-previa').hidden=false;$('.cam-controles').hidden=true;$('.cam-ayuda').hidden=true;$('.cam-decision').hidden=false;vivo.pause();
+    }
+    function foto(){
+      const w=vivo.videoWidth,h=vivo.videoHeight;if(!w)return;
+      const cv=Object.assign(document.createElement('canvas'),{width:w,height:h}),cx=cv.getContext('2d');
+      if(frente==='user'){cx.translate(w,0);cx.scale(-1,1);}
+      cx.drawImage(vivo,0,0,w,h);vibrar(15);cv.toBlob(b=>b&&previa(b,'imagen'),'image/jpeg',.92);
+    }
+    function grabar(){
+      if(!window.MediaRecorder)return foto();
+      const tipo=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported?.(x))||'';
+      try{rec=new MediaRecorder(stream,{...(tipo?{mimeType:tipo}:{}),videoBitsPerSecond:2500000});}catch{return foto();}
+      partes=[];rec.ondataavailable=e=>e.data.size&&partes.push(e.data);
+      rec.onstop=()=>{cam.classList.remove('grabando');clearTimeout(limite);const b=new Blob(partes,{type:(rec.mimeType||tipo||'video/webm').split(';')[0]});rec=null;if(b.size)previa(b,'video');};
+      rec.start(250);cam.classList.add('grabando');vibrar(20);limite=setTimeout(()=>rec?.state==='recording'&&rec.stop(),15000);
+    }
+    const disparo=$('.cam-disparo');
+    disparo.addEventListener('pointerdown',e=>{e.preventDefault();espera=setTimeout(()=>{espera=null;grabar();},350);});
+    const soltar=()=>{if(espera){clearTimeout(espera);espera=null;foto();}else if(rec?.state==='recording')rec.stop();};
+    disparo.addEventListener('pointerup',soltar);disparo.addEventListener('pointerleave',()=>{if(rec?.state==='recording')rec.stop();});
+    disparo.addEventListener('contextmenu',e=>e.preventDefault());
+    $('.cam-girar').onclick=()=>{frente=frente==='user'?'environment':'user';iniciar();};
+    $('[data-repetir]').onclick=()=>{resultado=null;$('.cam-previa').hidden=true;$('.cam-previa').innerHTML='';$('.cam-controles').hidden=false;$('.cam-ayuda').hidden=false;$('.cam-decision').hidden=true;vivo.play();};
+    $('[data-usar]').onclick=()=>d.close();
+    d.addEventListener('close',()=>{clearTimeout(limite);if(rec?.state==='recording'){rec.onstop=null;rec.stop();}parar();resolve(resultado==='ERROR'?'ERROR':resultado?.blob?resultado:null);});
+    iniciar();
+  });
+}
+// Botones "Cámara" y "Galería". alElegir recibe {blob, tipo:'imagen'|'video', url}.
+function selectorMedio(raiz,alElegir,{conVideo=true}={}){
+  const acepta=conVideo?'image/*,video/*':'image/*';
+  raiz.innerHTML=`<div class="selector-medio"><button type="button" class="medio-btn" data-cam>${icon('camara')}<span>${esc(tc('camara'))}</span></button>
+    <label class="medio-btn">${icon('galeria')}<span>${esc(tc('galeria'))}</span><input type="file" accept="${acepta}" hidden data-gal></label>
+    <input type="file" accept="${acepta}" capture="environment" hidden data-cap></div>`;
+  const elegir=async archivo=>{
+    if(!archivo)return;
+    const tipo=archivo.type.startsWith('video/')?'video':'imagen';
+    if(tipo==='video'){
+      if(archivo.size>20*1024*1024)return aviso(tc('videoLargo'));
+      const dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(0);v.src=URL.createObjectURL(archivo);});
+      if(dur>61)return aviso(tc('videoLargo'));
+    }
+    alElegir({blob:archivo,tipo,url:URL.createObjectURL(archivo)});
+  };
+  raiz.querySelector('[data-gal]').onchange=e=>elegir(e.target.files[0]);
+  raiz.querySelector('[data-cap]').onchange=e=>elegir(e.target.files[0]);
+  raiz.querySelector('[data-cam]').onclick=async()=>{
+    const r=await abrirCamara();
+    if(r==='ERROR'){aviso(tc('sinCamara'));raiz.querySelector('[data-cap]').click();return;}
+    if(r)alElegir({...r,url:URL.createObjectURL(r.blob)});
+  };
+}
 // Filtros de foto (se ven en vivo con CSS y se aplican al subir con el filtro del canvas).
 const FILTROS={original:'none',vivido:'saturate(1.45) contrast(1.08)',calido:'sepia(.28) saturate(1.3) hue-rotate(-8deg) brightness(1.04)',
   frio:'saturate(1.1) hue-rotate(12deg) brightness(1.03) contrast(1.05)',bn:'grayscale(1) contrast(1.15)',retro:'sepia(.45) contrast(.92) brightness(1.06) saturate(.85)'};
@@ -299,8 +395,8 @@ function crear(alListo,tipoInicial='historia'){
     <div class="tipo-pub" role="radiogroup">${[['historia','nuevaHistoria','reloj'],['post','nuevoPost','camara']].map(([k,l,ic])=>`<label><input type="radio" name="tipo" value="${k}" ${k===tipoInicial?'checked':''}><span>${icon(ic)}${esc(tc(l))}</span></label>`).join('')}</div>
     <div class="modo-crear" role="tablist" data-solo="historia">${['foto','texto'].map((m,n)=>`<button type="button" role="tab" data-modo="${m}" aria-selected="${!n}">${esc(tc(n?'modoTexto':'modoFoto'))}</button>`).join('')}</div>
     <div data-modo-panel="foto">
-      <label class="elegir-foto">${icon('camara')}<span>${esc(tc('elegirFoto'))}</span><input type="file" name="foto" accept="image/*" hidden></label>
-      <div class="previa-marco" hidden><img class="vista-previa" alt=""></div>
+      <div class="sitio-medio"></div>
+      <div class="previa-marco" hidden><img class="vista-previa" alt=""><video class="vista-video" playsinline loop muted autoplay hidden></video></div>
       <div class="filtros-foto" hidden>${Object.keys(FILTROS).map((k,n)=>`<button type="button" data-filtro="${k}" aria-pressed="${!n}"><span style="filter:${FILTROS[k]}"></span>${esc(tc('f_'+k))}</button>`).join('')}</div>
       <textarea name="texto" maxlength="500" rows="2" placeholder="${esc(tc('escribe'))}"></textarea>
     </div>
@@ -310,15 +406,19 @@ function crear(alListo,tipoInicial='historia'){
     </div>
     <p class="error" hidden></p><button class="primario">${esc(tc('publicar'))}</button></form>`,'hoja dialogo-crear');
   const f=d.querySelector('form'),prev=f.querySelector('.vista-previa');
-  let modo='foto',filtro='original',fondo=0;
+  let modo='foto',filtro='original',fondo=0,elegido=null;
   const tipo=()=>f.elements.tipo.value;
   const ajustar=()=>{const h=tipo()==='historia';f.querySelector('[data-solo]').hidden=!h;if(!h&&modo==='texto')cambiarModo('foto');};
   const cambiarModo=m=>{modo=m;f.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-selected',b.dataset.modo===m));f.querySelectorAll('[data-modo-panel]').forEach(x=>x.hidden=x.dataset.modoPanel!==m);
     if(m==='texto')f.elements.historia.focus();};
   f.querySelectorAll('[name=tipo]').forEach(x=>x.onchange=ajustar);ajustar();
   f.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>cambiarModo(b.dataset.modo));
-  f.elements.foto.onchange=()=>{const a=f.elements.foto.files[0];if(!a)return;const u=URL.createObjectURL(a);prev.src=u;f.querySelector('.previa-marco').hidden=false;
-    f.querySelector('.filtros-foto').hidden=false;f.querySelectorAll('.filtros-foto span').forEach(x=>x.style.backgroundImage=`url("${u}")`);f.querySelector('.elegir-foto span').textContent=a.name.slice(0,40);};
+  selectorMedio(f.querySelector('.sitio-medio'),m=>{
+    elegido=m;const v=f.querySelector('.vista-video'),es=m.tipo==='video';
+    f.querySelector('.previa-marco').hidden=false;prev.hidden=es;v.hidden=!es;
+    if(es){v.src=m.url;v.play().catch(()=>{});}else{prev.src=m.url;v.removeAttribute('src');}
+    f.querySelector('.filtros-foto').hidden=es;if(!es)f.querySelectorAll('.filtros-foto span').forEach(x=>x.style.backgroundImage=`url("${m.url}")`);
+  });
   f.querySelectorAll('[data-filtro]').forEach(b=>b.onclick=()=>{filtro=b.dataset.filtro;prev.style.filter=FILTROS[filtro];f.querySelectorAll('[data-filtro]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
   f.querySelectorAll('[data-fondo]').forEach(b=>b.onclick=()=>{fondo=+b.dataset.fondo;const l=f.querySelector('.lienzo-texto');l.style.setProperty('--a',FONDOS[fondo][0]);l.style.setProperty('--b',FONDOS[fondo][1]);
     f.querySelectorAll('[data-fondo]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
@@ -327,7 +427,7 @@ function crear(alListo,tipoInicial='historia'){
     try{
       let archivo,texto=null;
       if(modo==='texto'){const t=f.elements.historia.value.trim();if(!t)throw new Error('VACIO');archivo=await historiaTexto(t,FONDOS[fondo]);}
-      else{archivo=f.elements.foto.files[0];if(!archivo)throw new Error('FOTO');archivo=await fotoConFiltro(archivo,filtro);texto=f.elements.texto.value||null;}
+      else{if(!elegido)throw new Error('FOTO');archivo=elegido.tipo==='video'?elegido.blob:await fotoConFiltro(elegido.blob,filtro);texto=f.elements.texto.value||null;}
       b.disabled=true;b.textContent=tc('subiendo');
       const ruta=await subir(archivo);
       await api(tipo()==='post'?'qh_post_crear':'qh_historia_crear',{p_path:ruta,p_texto:texto});
@@ -379,7 +479,7 @@ function tarjetaPub(o,{conNegocio=true}={}){
   return `<article class="pub pub-${esc(o.tipo)}">
     ${conNegocio&&n?`<header class="pub-cab"><a href="#/n/${esc(n.codigo)}"><span class="cc cc-neg">${icon(n.categoria)}</span><span><b>${esc(n.nombre)}</b><small>${esc([cat(n.categoria),n.ciudad].filter(Boolean).join(' · '))} · ${esc(hace(o.creado))}</small></span></a>
       ${o.sigo===false?`<button type="button" class="texto seguir-mini" data-seguir-neg="${esc(n.codigo)}">${esc(tc('seguir'))}</button>`:''}</header>`:''}
-    ${o.path?`<img class="pub-foto" src="${esc(fotoUrl(o.path))}" alt="" loading="lazy">`:''}
+    ${medio(o.path,'pub-foto')}
     <div class="pub-cuerpo"><span class="etq-tipo">${icon(o.tipo==='oferta'?'ticket':'chat')}${esc(tc(o.tipo))}</span>
       ${o.titulo?`<h3>${esc(o.titulo)}</h3>`:''}${o.texto?`<p>${esc(o.texto)}</p>`:''}${precio(o)}
       ${o.tipo==='oferta'?`<small class="vence">${esc(tc('hasta',{f:fechaCorta(o.vence)}))}</small>`:''}</div>
@@ -389,7 +489,7 @@ function tarjetaPost(o){
   const a=o.autor||{};
   return `<article class="pub pub-post">
     <header class="pub-cab"><a href="#/comunidad/p/${esc(a.id)}">${caraDe(a)}<span><b>${esc(a.nombre)}</b><small>${a.usuario?'@'+esc(a.usuario)+' · ':''}${esc([o.zona,hace(o.creado)].filter(Boolean).join(' · '))}</small></span></a></header>
-    ${o.path?`<img class="pub-foto" src="${esc(fotoUrl(o.path))}" alt="" loading="lazy">`:''}
+    ${medio(o.path,'pub-foto')}
     ${o.texto?`<div class="pub-cuerpo"><p>${esc(o.texto)}</p></div>`:''}
     ${barraSocial('post',o,a.usuario?'#/comunidad/p/@'+encodeURIComponent(a.usuario):'')}</article>`;
 }
@@ -609,7 +709,7 @@ async function perfil(main,yo,id){
     <div class="persona-acciones perfil-acciones">${mio?`<a class="boton" href="#/comunidad/ajustes">${icon('editar')}${esc(tc('ajustes'))}</a><button type="button" class="primario" data-crear>${icon('mas2')}${esc(tc('publicar'))}</button><button type="button" class="boton" data-qr aria-label="${esc(tc('miQR'))}">${icon('qr')}</button><button type="button" class="boton" data-compartir aria-label="${esc(tc('compartirPerfil'))}">${icon('compartir')}</button>`:
       `<button type="button" class="${datos.sigo?'boton':'primario'}" data-seguir aria-pressed="${!!datos.sigo}">${esc(tc(datos.sigo?'siguiendo':'seguir'))}</button>${botonConexion(p)}`}</div>
     <h2 class="titulo-posts">${icon('camara')} ${esc(tc('posts'))}</h2>
-    ${datos.posts.length?`<div class="rejilla-posts">${datos.posts.map((o,n)=>`<button type="button" data-post="${n}"><img src="${esc(fotoUrl(o.path))}" alt="" loading="lazy"></button>`).join('')}</div>`:vacioCom('camara',tc('sinPosts'))}
+    ${datos.posts.length?`<div class="rejilla-posts">${datos.posts.map((o,n)=>`<button type="button" data-post="${n}">${esVideo(o.path)?`<video src="${esc(fotoUrl(o.path))}#t=0.5" muted playsinline preload="metadata"></video><i class="es-video-ic">${icon('play')}</i>`:`<img src="${esc(fotoUrl(o.path))}" alt="" loading="lazy">`}</button>`).join('')}</div>`:vacioCom('camara',tc('sinPosts'))}
   </section>`;
   const recargar=()=>dispatchEvent(new HashChangeEvent('hashchange'));
   main.querySelector('[data-crear]')?.addEventListener('click',()=>crear(recargar,'post'));
@@ -724,14 +824,14 @@ async function gestionarNegocio(main,codigo,unico=false){
     <h1>${esc(neg.nombre)}</h1><p>${esc([cat(neg.categoria),neg.ciudad].filter(Boolean).join(' · '))} · <a href="#/n/${esc(codigo)}">${esc(tc('verNegocio'))}</a></p>
     <form class="form-solicitud publicar-negocio" id="f-pub"><h2>${esc(tc('publicarNegocio'))}</h2>
       <div class="tipo-pub tres" role="radiogroup" aria-label="${esc(tc('tipoPub'))}">${[['oferta','ticket','dOferta'],['nota','chat','dNota'],['historia','reloj','dHistoria']].map(([k,ic,dk],n)=>`<label><input type="radio" name="tipo" value="${k}" ${n?'':'checked'}><span>${icon(ic)}<b>${esc(tc(k))}</b><small>${esc(tc(dk))}</small></span></label>`).join('')}</div>
-      <label class="elegir-foto">${icon('camara')}<span>${esc(tc('elegirFoto'))}</span><input type="file" name="foto" accept="image/*" hidden></label><img class="vista-previa" alt="" hidden>
+      <div class="sitio-medio"></div><div class="previa-marco" hidden><img class="vista-previa" alt=""><video class="vista-video" playsinline loop muted autoplay hidden></video></div>
       <label data-para="oferta">${esc(tc('titulo'))}<input name="titulo" maxlength="80"></label>
       <label data-para="oferta nota">${esc(tc('escribe'))}<textarea name="texto" maxlength="500" rows="3"></textarea></label>
       <div class="par" data-para="oferta"><label>${esc(tc('antes'))}<input name="antes" inputmode="numeric" placeholder="40000"></label><label>${esc(tc('ahora'))}<input name="ahora" inputmode="numeric" placeholder="20000"></label></div>
       <label data-para="oferta">${esc(tc('validaHasta'))}<input type="date" name="vence" min="${manana}" max="${max}"></label>
       <p class="error" hidden></p><button class="primario">${esc(tc('publicar'))}</button></form>
     <h2>${esc(tc('activas'))} <small>${pubs.length}</small></h2>
-    ${pubs.length?`<div class="mis-pubs">${pubs.map(o=>`<article class="mi-pub">${o.path?`<img src="${esc(fotoUrl(o.path))}" alt="" loading="lazy">`:`<span class="sin-foto">${icon(o.tipo==='oferta'?'ticket':'chat')}</span>`}
+    ${pubs.length?`<div class="mis-pubs">${pubs.map(o=>`<article class="mi-pub">${o.path?medio(o.path):`<span class="sin-foto">${icon(o.tipo==='oferta'?'ticket':'chat')}</span>`}
       <div><span class="etq-tipo">${esc(tc(o.tipo))}</span><b>${esc(o.titulo||o.texto||'')}</b><small>${esc(tc('hasta',{f:fechaCorta(o.vence)}))} · ${+o.vistas||0} ${esc(tc('vistas'))} · ${+o.megusta||0} ${icon('corazon')} · ${+o.comentarios||0} ${icon('comentario')}</small></div>
       <button type="button" class="redondo" data-ver="${esc(o.id)}" aria-label="${esc(tc('comentarios'))}">${icon('comentario')}</button><button type="button" class="redondo" data-quitar="${esc(o.id)}" aria-label="${esc(tc('quitar'))}">${icon('quitar')}</button></article>`).join('')}</div>`:''}
   </section>`;
@@ -739,11 +839,15 @@ async function gestionarNegocio(main,codigo,unico=false){
   const tipo=()=>f.elements.tipo.value;
   const mostrar=()=>f.querySelectorAll('[data-para]').forEach(x=>x.hidden=!x.dataset.para.split(' ').includes(tipo()));
   f.querySelectorAll('[name=tipo]').forEach(x=>x.onchange=mostrar);mostrar();
-  f.elements.foto.onchange=()=>{const a=f.elements.foto.files[0];if(a){prev.src=URL.createObjectURL(a);prev.hidden=false;}};
+  let elegido=null;
+  selectorMedio(f.querySelector('.sitio-medio'),m=>{
+    elegido=m;const v=f.querySelector('.vista-video'),es=m.tipo==='video';f.querySelector('.previa-marco').hidden=false;prev.hidden=es;v.hidden=!es;
+    if(es){v.src=m.url;v.play().catch(()=>{});}else prev.src=m.url;
+  });
   f.onsubmit=async e=>{
     e.preventDefault();const b=f.querySelector('.primario');b.disabled=true;b.textContent=tc('subiendo');
     try{
-      const archivo=f.elements.foto.files[0];
+      const archivo=elegido?.blob;
       if(tipo()==='historia'&&!archivo)throw new Error('FOTO');
       if(tipo()==='oferta'&&!f.elements.titulo.value.trim())throw new Error('VACIO');
       const p={tipo:tipo(),titulo:f.elements.titulo.value,texto:f.elements.texto.value,antes:f.elements.antes.value.replace(/\D/g,''),ahora:f.elements.ahora.value.replace(/\D/g,''),vence:f.elements.vence.value||null};
@@ -829,7 +933,7 @@ export async function novedadesInicio(el){
     const l=await api('qh_publico_novedades',{p_ciudad:null});
     if(!l.length||!el.isConnected)return;
     el.innerHTML=`<div class="seccion-titulo"><h2>${esc(tc('ofertas'))}</h2><a href="#/comunidad" class="enlace">${esc(tc('comunidad'))} ${icon('arrow')}</a></div>
-      <div class="carril-novedades">${l.map(o=>`<a class="novedad" href="#/n/${esc(o.negocio.codigo)}">${o.path?`<img src="${esc(fotoUrl(o.path))}" alt="" loading="lazy">`:`<span class="sin-foto">${icon(o.negocio.categoria)}</span>`}
+      <div class="carril-novedades">${l.map(o=>`<a class="novedad" href="#/n/${esc(o.negocio.codigo)}">${o.path?medio(o.path,'','autoplay'):`<span class="sin-foto">${icon(o.negocio.categoria)}</span>`}
         <span class="novedad-cuerpo"><em class="etq-tipo">${esc(tc(o.tipo))}</em><b>${esc(o.titulo||o.texto||'')}</b>${o.ahora?`<strong>${esc(dinero(o.ahora).split(' (')[0])}</strong>`:''}<small>${esc(o.negocio.nombre)} · ${esc(o.negocio.ciudad||'')}</small></span></a>`).join('')}</div>`;
     el.hidden=false;
   }catch{}
