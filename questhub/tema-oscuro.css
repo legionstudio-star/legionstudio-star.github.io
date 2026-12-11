@@ -193,3 +193,118 @@ html[data-tema=oscuro] .cuenta-btn .iniciales, html[data-tema=oscuro] .perfil-ca
   html[data-tema=oscuro] .nota, html[data-tema=oscuro] .corazon, html[data-tema=oscuro] .horita { background: rgba(0, 0, 0, .82); }
   html[data-tema=oscuro] dialog, html[data-tema=oscuro] .chat { background: #1c1c1e; }
 }
+
+/* ---------- Tema azul: el mismo vidrio tipo iPhone, en azul profundo con dorado ---------- */
+html[data-tema=claro] {
+  --superficie: rgba(28, 62, 92, .5);
+  --linea: rgba(255, 255, 255, .14);
+  --borde-oro: rgba(239, 209, 151, .22);
+  --vidrio: rgba(24, 56, 84, .48);
+  --vidrio-fuerte: rgba(14, 36, 58, .74);
+  --blur: blur(26px) saturate(170%);
+  --sombra: 0 1px 0 rgba(255, 255, 255, .09) inset, 0 18px 40px -20px rgba(2, 10, 20, .85);
+  background: #0c2135;
+}
+html[data-tema=claro] body { background: #0c2135; }
+/* Luces de fondo (azul, cian y un toque dorado) para que el vidrio tenga qué difuminar */
+html[data-tema=claro] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vmax 42vmax at 8% -6%, rgba(70, 140, 220, .42), transparent 62%),
+    radial-gradient(48vmax 36vmax at 108% 26%, rgba(239, 209, 151, .16), transparent 60%),
+    radial-gradient(60vmax 44vmax at 30% 70%, rgba(40, 110, 160, .28), transparent 62%),
+    radial-gradient(70vmax 50vmax at 80% 118%, rgba(20, 60, 120, .5), transparent 60%);
+}
+
+:where(html[data-tema=claro]) button, :where(html[data-tema=claro]) .boton {
+  background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .14); border-radius: 14px;
+}
+:where(html[data-tema=claro]) button:hover, :where(html[data-tema=claro]) .boton:hover { background: rgba(255, 255, 255, .15); border-color: rgba(239, 209, 151, .55); }
+html[data-tema=claro] .primario, html[data-tema=claro] .primario:hover { border-radius: 14px; }
+html[data-tema=claro] .primario:hover { box-shadow: 0 8px 30px -8px rgba(239, 209, 151, .55); }
+
+/* Barras de vidrio */
+html[data-tema=claro] .barra { background: rgba(12, 33, 53, .52); border-bottom: 1px solid rgba(255, 255, 255, .1); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+html[data-tema=claro] #idioma, html[data-tema=claro] .cuenta-btn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); }
+html[data-tema=claro] #demo { background: rgba(255, 255, 255, .06); border-bottom: 1px solid rgba(255, 255, 255, .06); }
+html[data-tema=claro] .abajo {
+  background: rgba(10, 30, 50, .55); border-top: 1px solid rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+
+/* Portada */
+html[data-tema=claro] .postal, html[data-tema=claro] .postal-francia { border-radius: 26px; box-shadow: var(--sombra); }
+html[data-tema=claro] .postal .lugar, html[data-tema=claro] .lugar, html[data-tema=claro] .postal-francia p {
+  background: rgba(10, 30, 50, .4); border: 1px solid rgba(255, 255, 255, .18); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=claro] .paises {
+  background: rgba(12, 36, 58, .42); border: 1px solid rgba(255, 255, 255, .18); border-radius: 14px;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=claro] .paises button { border-radius: 11px; }
+html[data-tema=claro] .paises button[aria-pressed=true] { box-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
+html[data-tema=claro] .buscador {
+  background: rgba(255, 255, 255, .8); border: 1px solid rgba(255, 255, 255, .6); border-radius: 18px;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 14px 40px -18px rgba(0, 0, 0, .6);
+}
+
+/* Tarjetas de vidrio */
+html[data-tema=claro] .mini-postal, html[data-tema=claro] .experiencia, html[data-tema=claro] .fila-mas,
+html[data-tema=claro] .carril a, html[data-tema=claro] .idiomas button, html[data-tema=claro] .linea, html[data-tema=claro] .beneficio {
+  background: var(--vidrio); border: 1px solid rgba(255, 255, 255, .12); box-shadow: var(--sombra);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=claro] .mini-postal { border-radius: 20px; }
+html[data-tema=claro] .experiencia { border-radius: 22px; }
+html[data-tema=claro] .fila-mas { border-radius: 16px; }
+html[data-tema=claro] .mini-postal:hover, html[data-tema=claro] .experiencia:hover, html[data-tema=claro] .fila-mas:hover,
+html[data-tema=claro] .carril a:hover, html[data-tema=claro] .idiomas button:hover {
+  background: rgba(40, 80, 115, .58); border-color: rgba(239, 209, 151, .45);
+}
+html[data-tema=claro] .idiomas button[aria-current] { background: rgba(239, 209, 151, .14); border-color: var(--oro); }
+html[data-tema=claro] .arte-experiencia > span, html[data-tema=claro] .nota, html[data-tema=claro] .corazon, html[data-tema=claro] .horita {
+  background: rgba(8, 24, 40, .45); border: 1px solid rgba(255, 255, 255, .18); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=claro] .arte-experiencia > span { border-radius: 999px; padding: 3px 11px; }
+html[data-tema=claro] .solicitar-exp { border-radius: 999px; }
+html[data-tema=claro] .filtros-exp a, html[data-tema=claro] .chip, html[data-tema=claro] .dato {
+  background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); border-radius: 999px;
+}
+html[data-tema=claro] .portada, html[data-tema=claro] .foto, html[data-tema=claro] .mapa { border-radius: 18px; }
+html[data-tema=claro] .linea em { background: rgba(255, 255, 255, .1); }
+html[data-tema=claro] .conmutador { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .14); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+html[data-tema=claro] .conmutador a[aria-current=true] { background: rgba(255, 255, 255, .16); }
+html[data-tema=claro] .vacio { background: var(--vidrio); border: 1px solid rgba(255, 255, 255, .1); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+
+/* Hojas y diálogos tipo iOS */
+html[data-tema=claro] dialog {
+  background: rgba(18, 46, 72, .8); border: 1px solid rgba(255, 255, 255, .14); border-radius: 24px;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 30px 80px rgba(0, 8, 18, .7);
+}
+html[data-tema=claro] dialog.hoja { border-radius: 26px 26px 0 0; }
+html[data-tema=claro] dialog::backdrop { background: rgba(2, 10, 20, .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html[data-tema=claro] .form-solicitud input:not([type=checkbox]), html[data-tema=claro] .form-solicitud textarea,
+html[data-tema=claro] .form-solicitud select, html[data-tema=claro] dialog > input {
+  background: rgba(4, 16, 30, .38); border-color: rgba(255, 255, 255, .12); border-radius: 12px;
+}
+html[data-tema=claro] .reserva-fija { background: rgba(10, 30, 50, .62); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-top: 1px solid rgba(255, 255, 255, .1); }
+
+/* Chat con el guía */
+html[data-tema=claro] .chat {
+  background: rgba(16, 42, 66, .78); border: 1px solid rgba(255, 255, 255, .14); border-radius: 24px;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=claro] .chat header, html[data-tema=claro] .chat-form { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); }
+html[data-tema=claro] .chat-form textarea { background: rgba(4, 16, 30, .4); }
+html[data-tema=claro] .chat-sug button { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); border-radius: 999px; }
+html[data-tema=claro] .chat-ficha { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); }
+html[data-tema=claro] .chat-boton, html[data-tema=claro] .chat-avatar { background: rgba(14, 40, 64, .7); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+html[data-tema=claro] .mi-ubicacion { background: rgba(14, 40, 64, .75); border-color: rgba(255, 255, 255, .16); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+
+/* Sin backdrop-filter: azul casi opaco */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-tema=claro] { --vidrio: #19374e; }
+  html[data-tema=claro] .barra, html[data-tema=claro] .abajo, html[data-tema=claro] .reserva-fija { background: rgba(16, 40, 62, .97); }
+  html[data-tema=claro] .buscador { background: #f4f5f6; }
+  html[data-tema=claro] dialog, html[data-tema=claro] .chat { background: #183249; }
+}
