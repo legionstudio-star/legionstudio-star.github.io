@@ -310,4 +310,5 @@ iniciarCuenta();
 ruta();
 import('./chat.js').catch(()=>{});
 import('./vida.js').catch(()=>{});
+import('./pulido.js').catch(e=>console.warn('[qh] pulido',e));
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});

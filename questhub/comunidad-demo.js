@@ -174,6 +174,8 @@ export async function demoApi(nombre,a={}){
       ].map(x=>({...x,nueva:nueva(x.fecha)}));
       return {lista:l,sin_ver:l.filter(x=>x.nueva).length,mensajes:1};}
     case 'qh_notificaciones_vistas':S.notifVistas=new Date().toISOString();return {ok:true};
+    case 'qh_post_editar':{const h=S.posts.find(x=>x.id===a.p_id&&x.autor===YO);if(!h)err('NO_EXISTE');h.texto=a.p_texto;return {id:h.id,texto:h.texto};}
+    case 'qh_negocio_publicacion_editar':{const r=S.pubs.find(x=>x.id===a.p_id);if(!r)err('NO_EXISTE');Object.assign(r,{titulo:a.p.titulo??r.titulo,texto:a.p.texto??r.texto,antes:a.p.antes?+a.p.antes:r.antes,ahora:a.p.ahora?+a.p.ahora:r.ahora});return pubJson(r);}
     case 'qh_bloquear':S.bloqueados.add(a.p_id);return {ok:true};
     case 'qh_reportar':return {ok:true};
   }

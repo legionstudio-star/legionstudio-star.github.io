@@ -16,7 +16,7 @@ async function api(nombre,args={}){
   if(demo)return demoApi(nombre,args);
   const r=await fetch(URL_API+'/rest/v1/rpc/'+nombre,{method:'POST',headers:{apikey:LLAVE_PUBLICA,Authorization:'Bearer '+(token()||LLAVE_PUBLICA),'Content-Type':'application/json'},body:JSON.stringify(args)});
   const d=r.status===204?null:await r.json().catch(()=>null);
-  if(!r.ok)throw new Error(d?.message||'fallo');
+  if(!r.ok)throw new Error(d?.code==='PGRST202'?'PRONTO':d?.message||'fallo');
   return d;
 }
 const fotoUrl=p=>!p?'':/^(https?:|blob:|assets\/)/.test(p)?p:URL_API+'/storage/v1/object/public/qh-historias/'+p.split('/').map(encodeURIComponent).join('/');
@@ -42,7 +42,7 @@ function hace(f){
   return new Intl.DateTimeFormat(locale,{day:'numeric',month:'short'}).format(new Date(f));
 }
 const fechaCorta=f=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'long'}).format(new Date(f));
-const mensajeError=e=>tc({VIDEO_LARGO:'videoLargo',VIDEO_NO:'videoNoDisponible',LIMITE:'limite',FOTO:'errFoto',PROPIO:'propio',USUARIO:'usuarioInvalido',USUARIO_TOMADO:'usuarioTomado',NO_EXISTE:'noVisible'}[e?.message]||'error');
+const mensajeError=e=>tc({PRONTO:'pronto',VIDEO_LARGO:'videoLargo',VIDEO_NO:'videoNoDisponible',LIMITE:'limite',FOTO:'errFoto',PROPIO:'propio',USUARIO:'usuarioInvalido',USUARIO_TOMADO:'usuarioTomado',NO_EXISTE:'noVisible'}[e?.message]||'error');
 function avisar(el,e){const p=el.querySelector('.error')||el.appendChild(Object.assign(document.createElement('p'),{className:'error'}));p.setAttribute('role','alert');p.textContent=mensajeError(e);p.hidden=false;}
 const vacioCom=(ic,txt,extra='')=>`<div class="vacio vacio-com">${icon(ic)}<p>${esc(txt)}</p>${extra}</div>`;
 const nombreIdioma=c=>IDIOMAS.find(([k])=>k===c)?.[1]||c;
@@ -546,7 +546,7 @@ function tarjetaPub(o,{conNegocio=true}={}){
 }
 function tarjetaPost(o){
   const a=o.autor||{},enlace=a.usuario?'#/comunidad/p/@'+encodeURIComponent(a.usuario):'#/comunidad/p/'+encodeURIComponent(a.id||'');
-  return `<article class="pub pub-post" data-enlace="${esc(enlace)}" data-autor="${esc(a.id||'')}" data-nombre="${esc(a.nombre||'')}" data-obj="${esc(o.id)}" ${o.sigo?'data-sigo="1"':''} ${a.id&&a.id===miId?'data-mio="1"':''}>
+  return `<article class="pub pub-post" data-enlace="${esc(enlace)}" data-autor="${esc(a.id||'')}" data-nombre="${esc(a.nombre||'')}" data-nombre-usuario="${esc(a.usuario||a.nombre||'')}" data-obj="${esc(o.id)}" ${o.sigo?'data-sigo="1"':''} ${a.id&&(a.id===miId||a.id===usuario()?.id)?'data-mio="1"':''} data-texto="${esc(o.texto||'')}">
     <header class="pub-cab"><a href="#/comunidad/p/${esc(a.id)}">${caraDe(a)}<span><b>${esc(a.usuario||a.nombre)}</b><small>${esc([o.zona,a.usuario?a.nombre:''].filter(Boolean).join(' · '))}</small></span></a>${botonMenu}</header>
     ${medio(o.path,'pub-foto')}
     ${barraSocial('post',o,enlace)}
@@ -560,7 +560,7 @@ function menuPub(caja){
     [negocio?'negocio':'perfil',negocio?'t_negocio':'usuario',negocio?tc('verNegocio'):tc('verPerfil')],
     ...(sigo?[['dejar','bloquear',tc('dejarSeguir')]]:[]),
     ...(autor&&!caja.dataset.mio?[['reportar','bandera',tc('reportar')]]:[]),
-    ...(caja.dataset.mio?[['borrar','quitar',tc('borrar')]]:[])];
+    ...(caja.dataset.mio?[['editar','editar',tc('editar')],['borrar','quitar',tc('borrar')]]:[])];
   const d=dialogo(nombre||tc('comunidad'),`<div class="lineas menu-pub">${filas.map(([k,ic,l])=>`<button type="button" class="fila-mas ${['reportar','dejar','borrar'].includes(k)?'peligro':''}" data-op="${k}">${icon(ic)}<span>${esc(l)}</span></button>`).join('')}</div>`,'hoja');
   d.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{
     const op=b.dataset.op;d.close();
@@ -570,6 +570,16 @@ function menuPub(caja){
     else if(op==='perfil')location.hash='#/comunidad/p/'+encodeURIComponent(autor);
     else if(op==='dejar'){await api('qh_seguir',negocio?{p_negocio:negocio,p_persona:null,p_seguir:false}:{p_negocio:null,p_persona:autor,p_seguir:false}).catch(()=>{});caja.removeAttribute('data-sigo');aviso(tc('dejarSeguir'));}
     else if(op==='reportar')reportar(autor,obj||null);
+    else if(op==='editar'){
+      const de=dialogo(tc('editar'),`<form class="form-solicitud"><textarea name="t" maxlength="500" rows="5">${esc(caja.dataset.texto||'')}</textarea><p class="error" hidden></p><button class="primario">${esc(tc('guardar'))}</button></form>`,'hoja');
+      const fe=de.querySelector('form');fe.elements.t.focus();
+      fe.onsubmit=async ev=>{ev.preventDefault();const txt=fe.elements.t.value.trim();
+        try{await api('qh_post_editar',{p_id:obj,p_texto:txt||null});caja.dataset.texto=txt;
+          const cuerpo=caja.querySelector('.pub-cuerpo:last-child'),viejo=cuerpo.querySelector('.pie-texto'),nuevo=pieTexto(caja.dataset.nombreUsuario||nombre,txt);
+          if(viejo)viejo.outerHTML=nuevo;else cuerpo.querySelector('.likes')?.insertAdjacentHTML('afterend',nuevo);
+          de.close();aviso(tc('guardado'));}
+        catch(er){avisar(fe,er);}};
+    }
     else if(op==='borrar'){await api('qh_historia_borrar',{p_id:obj}).catch(()=>{});caja.remove();aviso(tc('borrar'));}
   });
 }
@@ -963,7 +973,7 @@ async function gestionarNegocio(main,codigo,unico=false){
     <h2>${esc(tc('activas'))} <small>${pubs.length}</small></h2>
     ${pubs.length?`<div class="mis-pubs">${pubs.map(o=>`<article class="mi-pub">${o.path?medio(o.path):`<span class="sin-foto">${icon(o.tipo==='oferta'?'ticket':'chat')}</span>`}
       <div><span class="etq-tipo">${esc(tc(o.tipo))}</span><b>${esc(o.titulo||o.texto||'')}</b><small>${esc(tc('hasta',{f:fechaCorta(o.vence)}))} · ${+o.vistas||0} ${esc(tc('vistas'))} · ${+o.megusta||0} ${icon('corazon')} · ${+o.comentarios||0} ${icon('comentario')}</small></div>
-      <button type="button" class="redondo" data-ver="${esc(o.id)}" aria-label="${esc(tc('comentarios'))}">${icon('comentario')}</button><button type="button" class="redondo" data-quitar="${esc(o.id)}" aria-label="${esc(tc('quitar'))}">${icon('quitar')}</button></article>`).join('')}</div>`:''}
+      <button type="button" class="redondo" data-editar-pub="${esc(o.id)}" aria-label="${esc(tc('editar'))}">${icon('editar')}</button><button type="button" class="redondo" data-ver="${esc(o.id)}" aria-label="${esc(tc('comentarios'))}">${icon('comentario')}</button><button type="button" class="redondo" data-quitar="${esc(o.id)}" aria-label="${esc(tc('quitar'))}">${icon('quitar')}</button></article>`).join('')}</div>`:''}
   </section>`;
   const f=main.querySelector('#f-pub'),prev=f.querySelector('.vista-previa');
   const tipo=()=>f.elements.tipo.value;
@@ -988,6 +998,17 @@ async function gestionarNegocio(main,codigo,unico=false){
   };
   main.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=async()=>{b.disabled=true;await api('qh_negocio_publicacion_borrar',{p_id:b.dataset.quitar}).catch(()=>{});b.closest('.mi-pub').remove();});
   main.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>abrirComentarios('pub',b.dataset.ver));
+  main.querySelectorAll('[data-editar-pub]').forEach(b=>b.onclick=()=>{
+    const o=pubs.find(x=>x.id===b.dataset.editarPub);if(!o)return;
+    const de=dialogo(tc('editar'),`<form class="form-solicitud">${o.tipo==='oferta'?`<label>${esc(tc('titulo'))}<input name="titulo" maxlength="80" value="${esc(o.titulo||'')}" required></label>`:''}
+      <label>${esc(tc('escribe'))}<textarea name="texto" maxlength="500" rows="4">${esc(o.texto||'')}</textarea></label>
+      ${o.tipo==='oferta'?`<div class="par"><label>${esc(tc('antes'))}<input name="antes" inputmode="numeric" value="${o.antes?+o.antes:''}"></label><label>${esc(tc('ahora'))}<input name="ahora" inputmode="numeric" value="${o.ahora?+o.ahora:''}"></label></div>`:''}
+      <p class="error" hidden></p><button class="primario">${esc(tc('guardar'))}</button></form>`,'hoja');
+    const fe=de.querySelector('form');
+    fe.onsubmit=async ev=>{ev.preventDefault();const el=fe.elements,p={texto:el.texto.value};
+      if(el.titulo){p.titulo=el.titulo.value;p.antes=el.antes.value.replace(/\D/g,'');p.ahora=el.ahora.value.replace(/\D/g,'');}
+      try{await api('qh_negocio_publicacion_editar',{p_id:o.id,p});de.close();aviso(tc('guardado'));dispatchEvent(new HashChangeEvent('hashchange'));}catch(er){avisar(fe,er);}};
+  });
 }
 
 // ---------- Ficha del negocio: historias, novedades, seguir y reseñas ----------

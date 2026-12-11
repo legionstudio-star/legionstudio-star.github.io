@@ -345,5 +345,36 @@ nl:{flash:'Flitser',nuevasPub:'Nieuwe berichten'},zh:{flash:'闪光灯',nuevasPu
 ko:{flash:'플래시',nuevasPub:'새 게시물'},ru:{flash:'Вспышка',nuevasPub:'Новые публикации'},ar:{flash:'الفلاش',nuevasPub:'منشورات جديدة'}
 };
 for(const k of Object.keys(T))Object.assign(T[k],Q[k]);
+// App general: saludos, buscador con sugerencias, volver arriba.
+const G={
+es:{bDias:'Buenos días',bTardes:'Buenas tardes',bNoches:'Buenas noches',sugLugares:'Lugares',sugCategorias:'Categorías',sugCiudades:'Ciudades',verResultados:'Ver todos los resultados de «{q}»',volverArriba:'Volver arriba',fotoN:'{i} de {n}'},
+en:{bDias:'Good morning',bTardes:'Good afternoon',bNoches:'Good evening',sugLugares:'Places',sugCategorias:'Categories',sugCiudades:'Cities',verResultados:'See all results for “{q}”',volverArriba:'Back to top',fotoN:'{i} of {n}'},
+fr:{bDias:'Bonjour',bTardes:'Bon après-midi',bNoches:'Bonsoir',sugLugares:'Lieux',sugCategorias:'Catégories',sugCiudades:'Villes',verResultados:'Voir tous les résultats pour « {q} »',volverArriba:'Haut de page',fotoN:'{i} sur {n}'},
+pt:{bDias:'Bom dia',bTardes:'Boa tarde',bNoches:'Boa noite',sugLugares:'Lugares',sugCategorias:'Categorias',sugCiudades:'Cidades',verResultados:'Ver todos os resultados de “{q}”',volverArriba:'Voltar ao topo',fotoN:'{i} de {n}'},
+de:{bDias:'Guten Morgen',bTardes:'Guten Tag',bNoches:'Guten Abend',sugLugares:'Orte',sugCategorias:'Kategorien',sugCiudades:'Städte',verResultados:'Alle Ergebnisse für „{q}“',volverArriba:'Nach oben',fotoN:'{i} von {n}'},
+it:{bDias:'Buongiorno',bTardes:'Buon pomeriggio',bNoches:'Buonasera',sugLugares:'Luoghi',sugCategorias:'Categorie',sugCiudades:'Città',verResultados:'Vedi tutti i risultati per «{q}»',volverArriba:'Torna su',fotoN:'{i} di {n}'},
+nl:{bDias:'Goedemorgen',bTardes:'Goedemiddag',bNoches:'Goedenavond',sugLugares:'Plekken',sugCategorias:'Categorieën',sugCiudades:'Steden',verResultados:'Alle resultaten voor “{q}”',volverArriba:'Naar boven',fotoN:'{i} van {n}'},
+zh:{bDias:'早上好',bTardes:'下午好',bNoches:'晚上好',sugLugares:'地点',sugCategorias:'类别',sugCiudades:'城市',verResultados:'查看“{q}”的全部结果',volverArriba:'回到顶部',fotoN:'{i} / {n}'},
+ja:{bDias:'おはようございます',bTardes:'こんにちは',bNoches:'こんばんは',sugLugares:'スポット',sugCategorias:'カテゴリー',sugCiudades:'都市',verResultados:'「{q}」の結果をすべて見る',volverArriba:'トップへ戻る',fotoN:'{i} / {n}'},
+ko:{bDias:'좋은 아침이에요',bTardes:'좋은 오후예요',bNoches:'좋은 저녁이에요',sugLugares:'장소',sugCategorias:'카테고리',sugCiudades:'도시',verResultados:'“{q}” 결과 모두 보기',volverArriba:'맨 위로',fotoN:'{i} / {n}'},
+ru:{bDias:'Доброе утро',bTardes:'Добрый день',bNoches:'Добрый вечер',sugLugares:'Места',sugCategorias:'Категории',sugCiudades:'Города',verResultados:'Все результаты по запросу «{q}»',volverArriba:'Наверх',fotoN:'{i} из {n}'},
+ar:{bDias:'صباح الخير',bTardes:'نهارك سعيد',bNoches:'مساء الخير',sugLugares:'أماكن',sugCategorias:'فئات',sugCiudades:'مدن',verResultados:'عرض كل نتائج «{q}»',volverArriba:'العودة إلى الأعلى',fotoN:'{i} من {n}'}
+};
+for(const k of Object.keys(T))Object.assign(T[k],G[k]);
+const E={
+es:{editar:'Editar',guardado:'Cambios guardados',pronto:'Esta opción se está activando. Intenta de nuevo en un rato.'},
+en:{editar:'Edit',guardado:'Changes saved',pronto:'This option is being enabled. Please try again soon.'},
+fr:{editar:'Modifier',guardado:'Modifications enregistrées',pronto:'Cette option est en cours d\'activation. Réessayez bientôt.'},
+pt:{editar:'Editar',guardado:'Alterações salvas',pronto:'Esta opção está sendo ativada. Tente novamente em breve.'},
+de:{editar:'Bearbeiten',guardado:'Änderungen gespeichert',pronto:'Diese Funktion wird gerade aktiviert. Versuch es bald noch einmal.'},
+it:{editar:'Modifica',guardado:'Modifiche salvate',pronto:'Questa opzione è in attivazione. Riprova tra poco.'},
+nl:{editar:'Bewerken',guardado:'Wijzigingen opgeslagen',pronto:'Deze optie wordt geactiveerd. Probeer het straks opnieuw.'},
+zh:{editar:'编辑',guardado:'已保存',pronto:'此功能正在开通，请稍后再试。'},
+ja:{editar:'編集',guardado:'保存しました',pronto:'この機能は準備中です。しばらくしてからお試しください。'},
+ko:{editar:'수정',guardado:'저장되었습니다',pronto:'이 기능을 준비 중입니다. 잠시 후 다시 시도하세요.'},
+ru:{editar:'Изменить',guardado:'Изменения сохранены',pronto:'Эта функция скоро заработает. Попробуйте позже.'},
+ar:{editar:'تعديل',guardado:'تم حفظ التغييرات',pronto:'يجري تفعيل هذا الخيار. حاول مرة أخرى بعد قليل.'}
+};
+for(const k of Object.keys(T))Object.assign(T[k],E[k]);
 const dic=T[idioma]||T.en;
 export const tc=(k,vars)=>{let s=dic[k]??T.en[k]??T.es[k]??'';if(vars)for(const[n,v]of Object.entries(vars))s=s.replaceAll('{'+n+'}',v);return s;};

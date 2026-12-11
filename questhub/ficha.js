@@ -100,6 +100,10 @@ function abrirFotos(fotos,i){
   function mover(n){i=(i+n+fotos.length)%fotos.length;d.querySelector('.visor').innerHTML=imagen(fotos[i].url,fotos[i].alt);d.querySelector('.paginador span').textContent=(i+1)+' / '+fotos.length;}
   d.querySelector('[data-ant]').onclick=()=>mover(-1);d.querySelector('[data-sig]').onclick=()=>mover(1);
   d.onkeydown=e=>{if(e.key==='ArrowRight')mover(1);if(e.key==='ArrowLeft')mover(-1);};
+  // Deslizar con el dedo para pasar de foto.
+  let x0=null;const visor=d.querySelector('.visor');
+  visor.addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null;},{passive:true});
+  visor.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45)mover((dx<0)!==(document.dir==='rtl')?1:-1);},{passive:true});
   mover(0);
 }
 
