@@ -209,8 +209,9 @@ async function abrirComentarios(objeto,id,contador){
     `<a class="boton" href="#/cuenta">${t('entrar')}</a>`}`,'hoja');
   const lista=d.querySelector('.comentarios');
   const fila=c=>`<li data-c="${esc(c.id)}">${c.negocio?`<span class="cc cc-neg">${icon('t_negocio')}</span>`:caraDe(c.autor)}<div><b>${esc(c.autor?.nombre||'')}</b>${c.negocio?`<em class="etq-neg">${esc(tc('negocio'))}</em>`:arroba(c.autor)}
-    <p>${esc(c.texto)}</p><small>${esc(hace(c.creado))}${c.mio?` · <button type="button" class="texto" data-borrar>${esc(tc('borrar'))}</button>`:''}</small></div></li>`;
+    <p>${esc(c.texto)}</p><small>${esc(hace(c.creado))}${c.autor?.usuario&&!c.mio?` · <button type="button" class="texto" data-resp="${esc(c.autor.usuario)}">${esc(tc('responder'))}</button>`:''}${c.mio?` · <button type="button" class="texto" data-borrar>${esc(tc('borrar'))}</button>`:''}</small></div></li>`;
   const pintar=l=>{lista.innerHTML=l.length?`<ul>${l.map(fila).join('')}</ul>`:`<p class="vacio-mini">${esc(tc('sinComentarios'))}</p>`;
+    lista.querySelectorAll('[data-resp]').forEach(b=>b.onclick=()=>{const i=d.querySelector('.form-comentar input');if(i){i.value='@'+b.dataset.resp+' ';i.focus();}});
     lista.querySelectorAll('[data-borrar]').forEach(b=>b.onclick=async()=>{const li=b.closest('li');await api('qh_comentario_borrar',{p_id:li.dataset.c}).catch(()=>{});li.remove();if(contador){contador.textContent=Math.max(0,+contador.textContent-1);contador.closest('.ver-coment').hidden=!+contador.textContent;}});};
   try{pintar(await api('qh_comentarios_ver',{p_objeto:objeto,p_id:id}));}catch(e){lista.innerHTML=`<p class="error">${esc(mensajeError(e))}</p>`;}
   const f=d.querySelector('form');
@@ -249,6 +250,7 @@ function verHistorias(grupos,inicio=0,{propias=false,objeto='post'}={}){
     $('.hv-barras').innerHTML=grupo.items.map((_,n)=>`<i class="${n<i?'vista':n===i?'actual':''}"></i>`).join('');
     const a=grupo.autor;
     $('.hv-cab').innerHTML=`${a.negocio?`<span class="cc cc-neg">${icon('t_negocio')}</span>`:caraDe(a)}<span><b>${esc(a.nombre)}</b><small>${esc(hace(it.creado))}</small></span>`;
+    if(a.id&&!a.negocio){$('.hv-cab').onclick=()=>{d.close();location.hash='#/comunidad/p/'+encodeURIComponent(a.id);};$('.hv-cab').classList.add('enlazable');}
     const vid=$('.hv-video'),esV=esVideo(it.path);
     $('.hv-foto').hidden=esV;vid.hidden=!esV;vid.pause();
     if(esV){vid.src=fotoUrl(it.path);vid.muted=false;vid.currentTime=0;}else{$('.hv-foto').src=fotoUrl(it.path);vid.removeAttribute('src');}
@@ -303,35 +305,78 @@ function verHistorias(grupos,inicio=0,{propias=false,objeto='post'}={}){
 function abrirCamara(){
   if(!navigator.mediaDevices?.getUserMedia)return Promise.resolve('ERROR');
   return new Promise(resolve=>{
-    let stream=null,frente='environment',rec=null,partes=[],espera=null,limite=null,resultado=null;
+    let stream=null,pista=null,cap={},frente='environment',rec=null,partes=[],espera=null,limite=null,resultado=null,flash=false,zoom=1;
     const d=dialogo(tc('camara'),`<div class="cam"><video class="cam-vivo" playsinline muted autoplay></video><div class="cam-previa" hidden></div>
+      <div class="cam-arriba"><button type="button" class="redondo cam-flash" hidden aria-pressed="false" aria-label="${esc(tc('flash'))}">${icon('rayo')}</button></div>
+      <div class="cam-zoom" hidden></div>
       <p class="cam-ayuda">${esc(tc('tocaMantén'))}</p>
       <div class="cam-controles"><span></span><button type="button" class="cam-disparo" aria-label="${esc(tc('camara'))}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg></button>
         <button type="button" class="redondo cam-girar" aria-label="${esc(tc('girar'))}">${icon('nuevo')}</button></div>
       <div class="cam-decision" hidden><button type="button" class="boton" data-repetir>${icon('nuevo')}${esc(tc('repetir'))}</button><button type="button" class="primario" data-usar>${icon('ok')}${esc(tc('usar'))}</button></div></div>`,'pantalla camara-dialogo');
     const $=x=>d.querySelector(x),vivo=$('.cam-vivo'),cam=$('.cam');
     const parar=()=>stream?.getTracks().forEach(t=>t.stop());
+    // Se pide Full HD en el formato nativo del sensor (horizontal); el celular lo gira solo.
+    // Pedir 1080x1920 "vertical" hacía que muchos celulares entregaran 640x480 estirado (zoom y pixelado).
     async function iniciar(){
       parar();
-      try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:frente,width:{ideal:1080},height:{ideal:1920}},audio:true});}
-      catch{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:frente},audio:false});}catch{resultado='ERROR';d.close();return;}}
+      const video={facingMode:{ideal:frente},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
+      try{stream=await navigator.mediaDevices.getUserMedia({video,audio:true});}
+      catch{try{stream=await navigator.mediaDevices.getUserMedia({video,audio:false});}
+        catch{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:frente},audio:false});}catch{resultado='ERROR';d.close();return;}}}
       vivo.srcObject=stream;cam.classList.toggle('espejo',frente==='user');
+      // Si la imagen llega horizontal se muestra completa (sin recorte = sin efecto de zoom).
+      vivo.onloadedmetadata=()=>cam.classList.toggle('horizontal',vivo.videoWidth>vivo.videoHeight&&innerHeight>innerWidth);
+      pista=stream.getVideoTracks()[0];cap=pista?.getCapabilities?.()||{};flash=false;zoom=1;
+      // Flash (linterna) y zoom solo si la cámara los tiene.
+      const bf=$('.cam-flash');bf.hidden=!cap.torch&&!(window.ImageCapture&&frente==='environment');bf.setAttribute('aria-pressed','false');
+      const z=$('.cam-zoom');
+      if(cap.zoom&&cap.zoom.max>1){
+        zoom=Math.max(cap.zoom.min,Math.min(1,cap.zoom.max));
+        const pasos=[...new Set([cap.zoom.min<1?cap.zoom.min:null,1,Math.min(2,cap.zoom.max),cap.zoom.max>=5?5:null].filter(x=>x!=null&&x>=cap.zoom.min&&x<=cap.zoom.max))];
+        z.innerHTML=pasos.map(v=>`<button type="button" data-z="${v}" aria-pressed="${v===zoom}">${String(+v.toFixed(1)).replace(/^0\./,'.')}×</button>`).join('');z.hidden=false;
+        z.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>ponerZoom(+b.dataset.z));
+      }else{z.hidden=true;z.innerHTML='';}
     }
+    function ponerZoom(v){
+      if(!cap.zoom)return;zoom=Math.max(cap.zoom.min,Math.min(cap.zoom.max,v));
+      pista.applyConstraints({advanced:[{zoom}]}).catch(()=>{});
+      $('.cam-zoom').querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.z-zoom)<.05));
+    }
+    $('.cam-flash').onclick=e=>{
+      flash=!flash;e.currentTarget.setAttribute('aria-pressed',flash);
+      if(cap.torch)pista.applyConstraints({advanced:[{torch:flash}]}).catch(()=>{});
+    };
+    // Pellizcar para hacer zoom.
+    let dist0=0,zoom0=1;
+    cam.addEventListener('touchstart',e=>{if(e.touches.length===2&&cap.zoom){dist0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zoom0=zoom;}},{passive:true});
+    cam.addEventListener('touchmove',e=>{if(e.touches.length===2&&dist0){const dd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);ponerZoom(zoom0*dd/dist0);}},{passive:true});
+    cam.addEventListener('touchend',()=>{dist0=0;},{passive:true});
     function previa(blob,tipo){
       resultado={blob,tipo};const u=URL.createObjectURL(blob);
       $('.cam-previa').innerHTML=tipo==='video'?`<video src="${u}" autoplay loop playsinline></video>`:`<img src="${u}" alt="">`;
-      $('.cam-previa').hidden=false;$('.cam-controles').hidden=true;$('.cam-ayuda').hidden=true;$('.cam-decision').hidden=false;vivo.pause();
+      $('.cam-previa').hidden=false;['.cam-controles','.cam-ayuda','.cam-zoom','.cam-arriba'].forEach(x=>$(x).classList.add('oculto'));$('.cam-decision').hidden=false;vivo.pause();
     }
-    function foto(){
+    function cuadro(){
       const w=vivo.videoWidth,h=vivo.videoHeight;if(!w)return;
       const cv=Object.assign(document.createElement('canvas'),{width:w,height:h}),cx=cv.getContext('2d');
       if(frente==='user'){cx.translate(w,0);cx.scale(-1,1);}
-      cx.drawImage(vivo,0,0,w,h);vibrar(15);cv.toBlob(b=>b&&previa(b,'imagen'),'image/jpeg',.92);
+      cx.drawImage(vivo,0,0,w,h);cv.toBlob(b=>b&&previa(b,'imagen'),'image/jpeg',.95);
+    }
+    // Foto: la captura real del celular a resolución completa (ImageCapture); si no existe, el cuadro del video.
+    async function foto(){
+      vibrar(15);cam.classList.add('destello');setTimeout(()=>cam.classList.remove('destello'),250);
+      if(window.ImageCapture&&pista&&frente==='environment'){
+        try{const ic=new ImageCapture(pista);let ajustes={};
+          try{const pc=await ic.getPhotoCapabilities();if(flash&&pc.fillLightMode?.includes('flash'))ajustes.fillLightMode='flash';
+            if(pc.imageWidth?.max)ajustes.imageWidth=Math.min(pc.imageWidth.max,4032);}catch{}
+          const b=await ic.takePhoto(ajustes);if(b?.size){previa(b,'imagen');return;}}catch{}
+      }
+      cuadro();
     }
     function grabar(){
       if(!window.MediaRecorder)return foto();
       const tipo=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported?.(x))||'';
-      try{rec=new MediaRecorder(stream,{...(tipo?{mimeType:tipo}:{}),videoBitsPerSecond:2500000});}catch{return foto();}
+      try{rec=new MediaRecorder(stream,{...(tipo?{mimeType:tipo}:{}),videoBitsPerSecond:6000000});}catch{return foto();}
       partes=[];rec.ondataavailable=e=>e.data.size&&partes.push(e.data);
       rec.onstop=()=>{cam.classList.remove('grabando');clearTimeout(limite);const b=new Blob(partes,{type:(rec.mimeType||tipo||'video/webm').split(';')[0]});rec=null;if(b.size)previa(b,'video');};
       rec.start(250);cam.classList.add('grabando');vibrar(20);limite=setTimeout(()=>rec?.state==='recording'&&rec.stop(),15000);
@@ -342,7 +387,7 @@ function abrirCamara(){
     disparo.addEventListener('pointerup',soltar);disparo.addEventListener('pointerleave',()=>{if(rec?.state==='recording')rec.stop();});
     disparo.addEventListener('contextmenu',e=>e.preventDefault());
     $('.cam-girar').onclick=()=>{frente=frente==='user'?'environment':'user';iniciar();};
-    $('[data-repetir]').onclick=()=>{resultado=null;$('.cam-previa').hidden=true;$('.cam-previa').innerHTML='';$('.cam-controles').hidden=false;$('.cam-ayuda').hidden=false;$('.cam-decision').hidden=true;vivo.play();};
+    $('[data-repetir]').onclick=()=>{resultado=null;$('.cam-previa').hidden=true;$('.cam-previa').innerHTML='';['.cam-controles','.cam-ayuda','.cam-zoom','.cam-arriba'].forEach(x=>$(x).classList.remove('oculto'));$('.cam-decision').hidden=true;vivo.play();};
     $('[data-usar]').onclick=()=>d.close();
     d.addEventListener('close',()=>{clearTimeout(limite);if(rec?.state==='recording'){rec.onstop=null;rec.stop();}parar();resolve(resultado==='ERROR'?'ERROR':resultado?.blob?resultado:null);});
     iniciar();
@@ -514,8 +559,9 @@ function menuPub(caja){
     ['compartir','compartir',tc('compartir')],['copiar','etiqueta',tc('copiarEnlace')],
     [negocio?'negocio':'perfil',negocio?'t_negocio':'usuario',negocio?tc('verNegocio'):tc('verPerfil')],
     ...(sigo?[['dejar','bloquear',tc('dejarSeguir')]]:[]),
-    ...(autor&&!caja.dataset.mio?[['reportar','bandera',tc('reportar')]]:[])];
-  const d=dialogo(nombre||tc('comunidad'),`<div class="lineas menu-pub">${filas.map(([k,ic,l])=>`<button type="button" class="fila-mas ${k==='reportar'||k==='dejar'?'peligro':''}" data-op="${k}">${icon(ic)}<span>${esc(l)}</span></button>`).join('')}</div>`,'hoja');
+    ...(autor&&!caja.dataset.mio?[['reportar','bandera',tc('reportar')]]:[]),
+    ...(caja.dataset.mio?[['borrar','quitar',tc('borrar')]]:[])];
+  const d=dialogo(nombre||tc('comunidad'),`<div class="lineas menu-pub">${filas.map(([k,ic,l])=>`<button type="button" class="fila-mas ${['reportar','dejar','borrar'].includes(k)?'peligro':''}" data-op="${k}">${icon(ic)}<span>${esc(l)}</span></button>`).join('')}</div>`,'hoja');
   d.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{
     const op=b.dataset.op;d.close();
     if(op==='compartir')compartirEnlace(enlace,nombre||'QuestHub');
@@ -524,6 +570,7 @@ function menuPub(caja){
     else if(op==='perfil')location.hash='#/comunidad/p/'+encodeURIComponent(autor);
     else if(op==='dejar'){await api('qh_seguir',negocio?{p_negocio:negocio,p_persona:null,p_seguir:false}:{p_negocio:null,p_persona:autor,p_seguir:false}).catch(()=>{});caja.removeAttribute('data-sigo');aviso(tc('dejarSeguir'));}
     else if(op==='reportar')reportar(autor,obj||null);
+    else if(op==='borrar'){await api('qh_historia_borrar',{p_id:obj}).catch(()=>{});caja.remove();aviso(tc('borrar'));}
   });
 }
 function activarSeguirNeg(raiz){
@@ -677,6 +724,14 @@ async function inicioComunidad(main,yo,pestana){
         obs.observe(centinela);
       }
       deslizarRecargar(main,recargar);
+      // Cada minuto revisa si hay publicaciones nuevas y muestra el aviso arriba (como Instagram).
+      const revisar=setInterval(async()=>{
+        if(fueraDe('#/comunidad')||!main.contains(lista)){clearInterval(revisar);return;}
+        if(document.visibilityState!=='visible'||main.querySelector('.pildora-nuevas'))return;
+        try{const ult=await api('qh_feed',{p_antes:null});if(ult.some(o=>!vistos.has(o.clase+o.id))){
+          const b=Object.assign(document.createElement('button'),{type:'button',className:'pildora-nuevas',innerHTML:icon('arrow')+esc(tc('nuevasPub'))});
+          b.onclick=()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(recargar,300);};main.append(b);}}catch{}
+      },60000);
     }else if(pestana==='cerca'){
       const gente=await genteP;
       lista.innerHTML=(!yo.con_ubicacion&&!yo.zona?`<a class="aviso-ubic" href="#/comunidad/ajustes">${icon('pin')}<span>${esc(tc('usarUbicacion'))}</span>${icon('arrow')}</a>`:'')+

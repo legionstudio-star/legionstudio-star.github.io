@@ -565,3 +565,25 @@ video.pub-foto { background: #000; }
   .der-pie a:hover { text-decoration: underline; }
 }
 body.en-comunidad #campana { display: none !important; } body.en-comunidad #campana + .cuenta-btn { margin-inline-start: auto !important; } @media (min-width: 681px) { body.en-comunidad #campana + .cuenta-btn { margin-inline-start: 0 !important; } }
+
+/* ---------- Cámara HD: flash, zoom, destello ---------- */
+.cam-vivo { background: #000; }
+.cam-previa img { object-fit: contain; }
+.cam-arriba { position: absolute; z-index: 4; top: max(12px, env(safe-area-inset-top)); inset-inline-start: 12px; display: flex; gap: 8px; }
+.cam-flash { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: rgba(0, 0, 0, .35) !important; border-color: rgba(255, 255, 255, .3) !important; color: #fff; }
+.cam-flash svg path { stroke: #fff; }
+.cam-flash[aria-pressed=true] { background: #ffd60a !important; border-color: #ffd60a !important; }
+.cam-flash[aria-pressed=true] svg path { stroke: #000; fill: #000; }
+.cam-zoom { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(190px + env(safe-area-inset-bottom)); display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(0, 0, 0, .35); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cam-zoom button { width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; font-size: .74rem; font-weight: 700; color: #fff; background: transparent !important; border: 0 !important; }
+.cam-zoom button[aria-pressed=true] { background: rgba(255, 255, 255, .22) !important; color: #ffd60a; font-size: .8rem; }
+.cam .oculto { display: none !important; }
+.cam.destello::after { content: ""; position: absolute; inset: 0; z-index: 6; background: #fff; animation: qh-destello .25s ease-out forwards; pointer-events: none; }
+@keyframes qh-destello { from { opacity: .85; } to { opacity: 0; } }
+@media (min-width: 681px) { .cam { aspect-ratio: 9 / 16; height: min(100dvh, 900px); max-width: none; } }
+.hv-cab.enlazable { cursor: pointer; }
+.pildora-nuevas { position: fixed; z-index: 30; top: 84px; left: 50%; transform: translateX(-50%); display: inline-flex; gap: 6px; min-height: 40px; padding: 0 18px; border-radius: 999px; font-size: .85rem; font-weight: 700; color: #0d1b2a; background: var(--oro) !important; border: 0 !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); animation: qh-entra .4s ease both; }
+.pildora-nuevas svg { transform: rotate(-90deg); width: 16px; height: 16px; }
+html[data-tema=oscuro] .pildora-nuevas { background: #f5f5f7 !important; color: #000; }
+.comentarios small .texto[data-resp] { text-decoration: none; font-weight: 700; }
+.cam.horizontal .cam-vivo { object-fit: contain; }

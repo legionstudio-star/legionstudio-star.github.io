@@ -34,6 +34,7 @@ const lineas = {
   galeria:'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5h.01',
   play:'M7 4l13 8-13 8z',
   nuevoPost:'M4 4h16v16H4z M12 8v8 M8 12h8',
+  rayo:'M13 2 4 14h7l-1 8 9-12h-7z',
   t_viajero:'M6 8h12v12H6z M9 8V5h6v3 M9 20v1 M15 20v1 M10 12h4',
   t_profesional:'M3 8h18v12H3z M9 8V5h6v3 M3 13h18 M11 13v2h2v-2',
   t_negocio:'M3 21h18 M4 21V10l8-6 8 6v11 M9 21v-6h6v6 M3 10h18',

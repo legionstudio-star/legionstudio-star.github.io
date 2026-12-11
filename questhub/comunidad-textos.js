@@ -338,5 +338,12 @@ ru:{quePiensas:'Что у вас нового, {n}?',verComentarios:'Смотр�
 ar:{quePiensas:'بماذا تفكر يا {n}؟',verComentarios:'عرض كل التعليقات ({n})',meGustaN:'{n} إعجاب',verMas:'المزيد',copiarEnlace:'نسخ الرابط',dejarSeguir:'إلغاء المتابعة',sugerenciasParaTi:'مقترحات لك',buscarChats:'البحث في الرسائل',sinSeguidos:'لا تتابع أحداً بعد. اكتشف أشخاصاً بالقرب منك أو تابع الأنشطة التجارية من صفحاتها.',anadirComentario:'أضف تعليقاً…'}
 };
 for(const k of Object.keys(T))Object.assign(T[k],O[k]);
+const Q={
+es:{flash:'Flash',nuevasPub:'Nuevas publicaciones'},en:{flash:'Flash',nuevasPub:'New posts'},fr:{flash:'Flash',nuevasPub:'Nouvelles publications'},
+pt:{flash:'Flash',nuevasPub:'Novas publicações'},de:{flash:'Blitz',nuevasPub:'Neue Beiträge'},it:{flash:'Flash',nuevasPub:'Nuovi post'},
+nl:{flash:'Flitser',nuevasPub:'Nieuwe berichten'},zh:{flash:'闪光灯',nuevasPub:'新帖子'},ja:{flash:'フラッシュ',nuevasPub:'新しい投稿'},
+ko:{flash:'플래시',nuevasPub:'새 게시물'},ru:{flash:'Вспышка',nuevasPub:'Новые публикации'},ar:{flash:'الفلاش',nuevasPub:'منشورات جديدة'}
+};
+for(const k of Object.keys(T))Object.assign(T[k],Q[k]);
 const dic=T[idioma]||T.en;
 export const tc=(k,vars)=>{let s=dic[k]??T.en[k]??T.es[k]??'';if(vars)for(const[n,v]of Object.entries(vars))s=s.replaceAll('{'+n+'}',v);return s;};
