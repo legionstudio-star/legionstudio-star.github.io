@@ -46,6 +46,13 @@
   .tabs button.on{color:var(--cream);}
   .tabs button.on svg{color:var(--rose);}
 
+  .portada-prev{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b0b0b;border:1px solid var(--line);margin:4px 0 12px;}
+  .portada-prev img,.portada-prev video{width:100%;height:100%;object-fit:cover;display:block;}
+  .portada-prev .tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);color:#f3ece0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px;}
+  .portada-acts{display:flex;gap:8px;flex-wrap:wrap;}
+  .portada-acts label.btn{cursor:pointer;}
+  .portada-acts input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+  .portada-msg{font-size:13px;color:var(--muted,#b9b1a4);margin-top:8px;min-height:18px;}
   h2.sec{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:24px;margin:22px 0 12px;}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
   .spacer{flex:1;}
@@ -716,6 +723,56 @@ async function cargarNumeros(year) {
   } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 
+/* ---------- portada de la página (foto o video) ---------- */
+function pintarPortada(p) {
+  const box = document.getElementById('pPrev'); if (!box) return;
+  const ok = p && /^https:\/\/cbvzwwhdfxwlujmninov\.supabase\.co\//.test(p.url || '');
+  box.innerHTML = ok
+    ? (p.tipo === 'video' ? `<video src="${esc(p.url)}" autoplay muted loop playsinline></video><span class="tag">Video</span>` : `<img src="${esc(p.url)}" alt="Portada actual"><span class="tag">Foto</span>`)
+    : `<img src="assets/img/diego-retrato.webp" alt="Portada de siempre"><span class="tag">La de siempre</span>`;
+  document.getElementById('pQuitar').hidden = !ok;
+  const msg = (t) => { document.getElementById('pMsg').textContent = t; };
+  const guardar = async (valor) => {
+    await call('dz_admin_config', { p_cambios: { portada: valor } });
+    INFO = await rpc('dz_info'); loadedAt = Date.now(); pintarPortada(valor);
+  };
+  document.getElementById('pVid').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 40 * 1024 * 1024) { alertBox('El video pesa más de 40 MB. Usa uno más corto (10 a 20 segundos).'); return; }
+    msg('Subiendo video… no cierres esta pantalla.');
+    try { const r = await GB.subirVideo(TOKEN, ME.id, f); await guardar({ tipo: 'video', url: r.url }); msg(''); toast('Portada actualizada'); }
+    catch (err) { msg(''); if (/sesión se cerró/i.test(err.message)) return logout(true); alertBox(esc(err.message)); }
+  };
+  document.getElementById('pFoto').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    msg('Preparando foto…');
+    try {
+      const base64 = await fotoLiviana(f);
+      msg('Subiendo foto…');
+      const r = await call('dz_perfil_subir_foto', { p_barbero: ME.id, p_tipo: 'portada', p_mime: 'image/jpeg', p_archivo: base64 });
+      await guardar({ tipo: 'foto', url: r.url }); msg(''); toast('Portada actualizada');
+    } catch (err) { msg(''); alertBox(esc(err.message)); }
+  };
+  document.getElementById('pQuitar').onclick = async () => {
+    if (!(await confirmBox('Tu página vuelve a mostrar la portada de siempre.', 'Sí, cambiar', 'Cancelar'))) return;
+    try { await guardar(null); toast('Listo'); } catch (err) { alertBox(esc(err.message)); }
+  };
+}
+// Reduce la foto a 1920 px de ancho (JPG) para que cargue rápido y no pase de 4 MB.
+function fotoLiviana(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1920 / img.naturalWidth), cv = document.createElement('canvas');
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      resolve(cv.toDataURL('image/jpeg', 0.86).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('No se pudo leer la foto. Usa JPG, PNG o WebP.')); };
+    img.src = url;
+  });
+}
+
 /* ================= AJUSTES (dueño) ================= */
 async function vistaAjustes() {
   const v = view();
@@ -726,6 +783,18 @@ async function vistaAjustes() {
   v.innerHTML = `
     ${d.ejemplos ? `<div class="card" style="margin-top:18px;border-color:#5a4a2a"><b>Hay ${d.ejemplos} datos de ejemplo</b> (turnos para mostrar el sistema).
       <p class="note">Cuando empiecen a usarlo de verdad, bórralos con este botón.</p><button class="btn btn-red btn-sm" id="delEj" style="margin-top:10px">Borrar datos de ejemplo</button></div>` : ''}
+    <h2 class="sec">Portada de tu página</h2>
+    <div class="card" id="cPortada">
+      <p class="note" style="margin-top:0">Es lo primero que ven tus clientes. Sube un video corto (10 a 20 segundos, sin música importante: se ve sin sonido) o una foto horizontal de tu trabajo.</p>
+      <div class="portada-prev" id="pPrev"></div>
+      <div class="portada-acts">
+        <label class="btn btn-cream btn-sm">Subir video<input type="file" id="pVid" accept="video/mp4,video/quicktime,video/webm"></label>
+        <label class="btn btn-ghost btn-sm">Subir foto<input type="file" id="pFoto" accept="image/jpeg,image/png,image/webp"></label>
+        <button type="button" class="btn btn-ghost btn-sm" id="pQuitar" hidden>Volver a la de siempre</button>
+      </div>
+      <div class="portada-msg" id="pMsg" role="status"></div>
+      <p class="note">Las fotos de tus cortes se suben en <b>Mi perfil</b> &gt; Tu portafolio de cortes y salen en la página.</p>
+    </div>
     <h2 class="sec">Negocio</h2>
     <form class="card" id="fCfg">
       <div class="grid2"><div class="field"><label for="c_abre">Abre</label><input id="c_abre" type="time" value="${esc(c.hora_abre)}"></div><div class="field"><label for="c_cierra">Cierra</label><input id="c_cierra" type="time" value="${esc(c.hora_cierra)}"></div></div>
@@ -752,6 +821,7 @@ async function vistaAjustes() {
     if (!(await confirmBox('Se borran los turnos y miembros de ejemplo. Lo real no se toca.', 'Borrar', 'Cancelar', true))) return;
     try { await call('dz_admin_borrar_ejemplos'); toast('Datos de ejemplo borrados'); vistaAjustes(); } catch (e) { alertBox(esc(e.message)); }
   };
+  pintarPortada(c.portada);
   document.getElementById('fCfg').onsubmit = async (e) => {
     e.preventDefault();
     const g = (id) => document.getElementById(id).value.trim();

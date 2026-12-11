@@ -83,5 +83,16 @@
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2800);
   }
 
-  window.GB = { rpc, pad, esc, money, toMin, fromMin, time12, parseDate, dateStr, addDays, dateLong, dateShort, telFmt, waLink, modal, alertBox, confirmBox, toast };
+  // Video de portada: se manda el archivo crudo (no cabe en base64 por su tamaño).
+  async function subirVideo(token, barbero, file) {
+    let r;
+    try {
+      r = await fetch(`${URL}/functions/v1/dz-portada-video`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': file.type || 'application/octet-stream', 'x-dz-token': token, 'x-dz-barbero': barbero }, body: file });
+    } catch (e) { throw new Error('Sin conexión. Revisa tu internet e intenta de nuevo.'); }
+    const txt = await r.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (_) {}
+    if (!r.ok || (data && data.error)) throw new Error((data && (data.error || data.message)) || 'No se pudo subir el video.');
+    return data;
+  }
+
+  window.GB = { rpc, subirVideo, pad, esc, money, toMin, fromMin, time12, parseDate, dateStr, addDays, dateLong, dateShort, telFmt, waLink, modal, alertBox, confirmBox, toast };
 })();

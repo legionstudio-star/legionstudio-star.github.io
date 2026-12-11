@@ -343,6 +343,29 @@
   .manifiesto blockquote,.ritual h2,.sec-title,.book-one .title,.plato h3,.lugar b,.dom-box h4{font-weight:800!important;}
   .lux-hero .kicker{display:block;padding-left:0;}
   .daystrip button b,.day b,.summary .total b{font-family:var(--display);font-stretch:75%;font-weight:800;}
+
+  /* ---- v3: página más limpia (reserva primero) + portada desde el panel ---- */
+  .lux-hero .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .lux-hero .bg.con-video{background:none!important;animation:none;transform:none;}
+  @media (max-width:520px){
+    .lux-hero{min-height:88svh;}
+    .lux-hero .inner{padding-top:30svh;padding-bottom:6svh;}
+    .lux-hero .logo{display:none;}
+    .lux-hero p.lead{font-size:15px;margin-top:14px;}
+    .lux-hero .meta{margin-top:22px;gap:12px;}
+  }
+  .exp{padding:70px 0 30px;}
+  .exp-cab .sec-title{font-size:clamp(30px,4.4vw,52px);max-width:16ch;}
+  .exp-pasos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;padding:0;}
+  .exp-pasos li{border-top:1px solid rgba(217,181,106,.35);padding-top:14px;}
+  .exp-pasos b{display:block;font-size:15px;letter-spacing:.02em;}
+  .exp-pasos span{display:block;font-size:14px;color:rgba(243,236,224,.68);margin-top:4px;}
+  @media (max-width:640px){.exp-pasos{grid-template-columns:1fr;gap:10px;}}
+  .trabajos{padding:40px 0 30px;}
+  .tira{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px max(24px,calc((100vw - 1180px)/2 + 24px)) 6px;scrollbar-width:none;}
+  .tira::-webkit-scrollbar{display:none;}
+  .tira figure{flex:0 0 min(62vw,260px);aspect-ratio:4/5;border-radius:4px;overflow:hidden;scroll-snap-align:start;background:#111;margin:0;}
+  .tira img{width:100%;height:100%;object-fit:cover;display:block;}
 </style>
 </head>
 <body>
@@ -354,7 +377,6 @@
     <a href="#" class="brand" aria-label="DíAZ Barber, inicio"><img src="assets/img/logo-diaz-sm.png" alt="DíAZ Barber"></a>
     <div class="nav-links">
       <a href="#experiencia">La experiencia</a>
-      <a href="#carta">Servicios</a>
       <a href="#agenda" class="btn btn-cream btn-sm">Reservar</a>
     </div>
   </nav>
@@ -376,51 +398,6 @@
     <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Bogotá · casa · oficina · hotel · eventos</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="horTxt" style="font-weight:400">Con cita previa</b></span></div>
   </div>
 </section>
-
-<section class="manifiesto" id="experiencia">
-  <div class="wrap reveal">
-    <span class="kicker">La experiencia DíAZ</span>
-    <blockquote>No vas a la barbería. <em class="oro">La barbería llega a ti.</em></blockquote>
-    <p>Como los barberos de las estrellas: llego a tu casa con todo mi equipo, preparo tu espacio y te doy un servicio de autor, sin filas, sin tráfico y sin prisa.</p>
-  </div>
-</section>
-<hr class="linea-oro">
-
-<section class="ritual">
-  <div class="wrap ritual-grid">
-    <figure class="ritual-foto reveal"><img src="assets/img/diego-retrato.webp" alt="Diego Díaz, barbero" loading="lazy"><figcaption>Diego Díaz · Barbero</figcaption></figure>
-    <div class="reveal">
-      <span class="kicker">El ritual</span>
-      <h2>Cada detalle, <em class="oro">pensado para ti.</em></h2>
-      <ol class="pasos">
-        <li><div><b>Reservas en un minuto</b><span>Eliges el servicio, el día y la hora. Me dices dónde te encuentro.</span></div></li>
-        <li><div><b>Llego con todo</b><span>Silla, herramientas profesionales y protección para tu espacio. Puntual y discreto.</span></div></li>
-        <li><div><b>Servicio de autor</b><span>Asesoría de estilo, navaja, toalla caliente y acabado impecable.</span></div></li>
-        <li><div><b>Todo queda limpio</b><span>Recojo y dejo tu espacio como lo encontré. Tú solo disfrutas el resultado.</span></div></li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<section class="lugares">
-  <div class="wrap">
-    <div class="cab reveal"><span class="kicker">Donde tú estés</span><h2 class="sec-title">Tu espacio, <em class="oro">tu barbería.</em></h2></div>
-    <div class="lugar-grid reveal">
-      <div class="lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><b>En casa</b><span>La comodidad de tu hogar, a tu ritmo.</span></div>
-      <div class="lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"/></svg><b>En tu oficina</b><span>Imagen impecable sin salir de tu agenda.</span></div>
-      <div class="lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V8M21 20v-6a3 3 0 0 0-3-3H10v9M3 14h18"/><circle cx="6.5" cy="11" r="1.6"/></svg><b>En tu hotel</b><span>Listo para tu reunión, viaje o evento.</span></div>
-      <div class="lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.6 8z"/></svg><b>Ocasiones especiales</b><span>Novios, padrinos, sesiones de fotos y grupos.</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="carta" id="carta">
-  <div class="wrap">
-    <div class="cab reveal"><div><span class="kicker">Servicios</span><h2 class="sec-title">La <em class="oro">carta</em></h2></div><a href="#agenda" class="btn btn-ghost btn-sm">Reservar</a></div>
-    <div class="carta-lista reveal" id="services"></div>
-  </div>
-</section>
-<hr class="linea-oro">
 
 <section id="agenda" class="booking">
   <div class="wrap book-one">
@@ -466,6 +443,27 @@
       </div>
     </form>
   </div>
+</section>
+
+<section class="exp" id="experiencia">
+  <div class="wrap">
+    <div class="exp-cab reveal">
+      <span class="kicker">La experiencia DíAZ</span>
+      <h2 class="sec-title">No vas a la barbería. <em class="oro">La barbería llega a ti.</em></h2>
+    </div>
+    <ol class="exp-pasos reveal">
+      <li><b>Llego con todo</b><span>Silla, herramientas y protección para tu espacio.</span></li>
+      <li><b>Servicio de autor</b><span>Asesoría, navaja y toalla caliente.</span></li>
+      <li><b>Todo queda limpio</b><span>Dejo tu espacio como lo encontré.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="trabajos" id="trabajos" hidden>
+  <div class="wrap">
+    <div class="exp-cab reveal"><span class="kicker">Trabajos</span><h2 class="sec-title">Hecho por <em class="oro">Diego.</em></h2></div>
+  </div>
+  <div class="tira" id="tira"></div>
 </section>
 
 <section id="resenas" hidden style="padding:56px 0 40px">
@@ -518,6 +516,27 @@ function nowMinBogota() {   // hora del servidor (Bogotá) + lo que ha pasado de
   return toMin(INFO.ahora) + Math.floor((Date.now() - loadedAt) / 60000);
 }
 
+const FOTO_OK = /^https:\/\/cbvzwwhdfxwlujmninov\.supabase\.co\/storage\/v1\/object\/public\/diaz-perfiles\//;
+function paintPortada() {   // la portada la elige Diego en su panel (Ajustes > Portada)
+  const p = CFG.portada, bg = document.querySelector('.lux-hero .bg');
+  if (!p || !FOTO_OK.test(p.url || '')) return;
+  if (p.tipo === 'video') {
+    const v = document.createElement('video');
+    Object.assign(v, { src: p.url, muted: true, loop: true, autoplay: true, playsInline: true, preload: 'auto' });
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    bg.classList.add('con-video'); bg.appendChild(v); v.play().catch(() => {});
+  } else {
+    const img = new Image(); img.onload = () => { bg.style.backgroundImage = `url("${p.url}")`; }; img.src = p.url;
+  }
+}
+function paintTrabajos() {   // fotos de cortes que Diego sube en Mi perfil > portafolio
+  const fotos = INFO.barberos.flatMap((b) => GhettoBooking.portfolio(b)).filter((f) => FOTO_OK.test(f.url || '')).slice(0, 12);
+  const sec = document.getElementById('trabajos');
+  if (!fotos.length) { sec.hidden = true; return; }
+  document.getElementById('tira').innerHTML = fotos.map((f) => `<figure><img src="${esc(f.url)}" alt="${esc(f.titulo || 'Trabajo de Diego Díaz')}" loading="lazy"></figure>`).join('');
+  sec.hidden = false;
+}
+
 async function init() {
   try {
     INFO = await rpc('dz_info'); loadedAt = Date.now(); CFG = INFO.config || {};
@@ -525,7 +544,7 @@ async function init() {
     document.getElementById('barChips').innerHTML = `<div class="hint">${esc(e.message)}</div>`;
     return;
   }
-  paintInfo(); paintRep(); paintServices(); paintBarbers(); pickBarAuto(); paintServices(); paintDays(); paintSummary(); paintMine(); prefill();
+  paintPortada(); paintTrabajos(); paintInfo(); paintRep(); paintServices(); paintBarbers(); pickBarAuto(); paintServices(); paintDays(); paintSummary(); paintMine(); prefill();
   const q = new URLSearchParams(location.search).get('calificar');
   if (q) calificar(q);
 }
@@ -608,7 +627,7 @@ function pickBar(id, auto) {
   document.getElementById('trasBarbero').hidden = false; document.getElementById('trasBarbero2').hidden = false;
   const host = document.getElementById('barberPortfolio');
   let photos = GhettoBooking.portfolio(bar);
-  host.hidden = auto && !photos.length;   // con un solo barbero: el portafolio solo sale si Diego subió fotos
+  host.hidden = auto;   // con un solo barbero los trabajos salen en la tira de la página, no dentro de la reserva
   host.innerHTML = `<h3>Trabajos de ${esc(bar.nombre.split(' ')[0])}</h3>${photos.length ? `<div class="shots">${photos.map((p) => `<figure><img src="${esc(p.url)}" alt="${esc(p.titulo || 'Trabajo de ' + bar.nombre)}" loading="lazy"><figcaption>${esc(p.titulo || '')}</figcaption></figure>`).join('')}</div>` : '<p>Este barbero está preparando su portafolio.</p>'}`;
   paintServices(); paintDays(); refreshSlots();
   if (!auto) setTimeout(() => host.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
