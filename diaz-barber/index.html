@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#070707">
 <title>DíAZ Barber · Tu barbero personal a domicilio</title>
-<meta name="description" content="DíAZ Barber: la experiencia de una barbería de lujo en tu casa, oficina, hotel o evento. Reserva tu servicio privado con Diego Díaz.">
+<meta name="description" content="DíAZ Barber: la experiencia de una barbería de lujo en tu casa, oficina, hotel o evento en Bogotá. Reserva tu servicio privado con Diego Díaz.">
 <meta property="og:title" content="DíAZ Barber · Tu barbero personal">
 <meta property="og:description" content="La barbería de lujo, en tu casa. Reserva tu experiencia privada.">
 <meta property="og:image" content="assets/img/og-diaz.jpg">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/img/icono-diaz.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/gb.css">
 <link rel="stylesheet" href="assets/profile.css">
 <style>
@@ -319,6 +319,30 @@
   footer img{width:120px;}
   .wa-float{background:linear-gradient(135deg,#e9cf8f,#a5823a);}
   .wa-float svg{fill:#111;}
+
+  /* ===== Tipografía v2: Archivo condensada + Inter (sin look IA) ===== */
+  h1,h2,h3,.title,.sec-title,blockquote,.plato h3,.lugar b,.dom-box h4,.barber h3{font-stretch:68%;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;font-style:normal;}
+  .lux-hero h1{font-size:clamp(52px,10vw,138px);line-height:.86;max-width:11ch;font-weight:850;}
+  .ritual h2,.sec-title{font-size:clamp(40px,6vw,76px);line-height:.9;}
+  .manifiesto blockquote{font-size:clamp(36px,5.8vw,72px);line-height:.92;max-width:14ch;}
+  .plato h3{font-size:clamp(22px,2.4vw,28px);line-height:1;font-weight:750;}
+  .lugar b{font-size:26px;line-height:.95;}
+  .dom-box h4{font-size:22px;}
+  .book-one .title{font-size:clamp(42px,7vw,68px);line-height:.9;}
+  em.oro,.oro{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--rose);font-style:normal;}
+  .kicker{font-family:var(--body);font-weight:600;font-size:11px;letter-spacing:.24em;}
+  .pasos li::before{font-family:var(--display);font-style:normal;font-stretch:68%;font-weight:800;font-size:30px;}
+  .pasos b{font-family:var(--body);font-weight:600;letter-spacing:0;font-size:15.5px;}
+  .plato .pr{font-family:var(--body);font-weight:600;font-size:16px;letter-spacing:0;}
+  .plato.feat h3::after{font-family:var(--body);font-weight:700;letter-spacing:.14em;}
+  .btn{font-family:var(--body);font-weight:600;letter-spacing:.02em;}
+  .nav-links a,.redes a{font-family:var(--body);font-weight:500;letter-spacing:.08em;}
+  .ticket-head{font-family:var(--body);}
+  .lux-hero p.lead,.manifiesto p,.pasos span,.lugar span,.plato p{font-weight:400;}
+  .lux-hero h1 em,.manifiesto blockquote em,.ritual h2 em,.sec-title em,.title em{font-style:normal!important;}
+  .manifiesto blockquote,.ritual h2,.sec-title,.book-one .title,.plato h3,.lugar b,.dom-box h4{font-weight:800!important;}
+  .lux-hero .kicker{display:block;padding-left:0;}
+  .daystrip button b,.day b,.summary .total b{font-family:var(--display);font-stretch:75%;font-weight:800;}
 </style>
 </head>
 <body>
@@ -349,7 +373,7 @@
     </div>
     <a href="#agenda" class="invita" id="invita" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7S10.5 3 8 3.6 7.5 7 12 7zm0 0s1.5-4 4-3.4.5 3.4-4 3.4z"/></svg></i><span><b id="premioTxt">15% de descuento</b> · bienvenida en tu primer servicio</span></a>
     <div class="rep" id="rep" hidden></div>
-    <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Casa · oficina · hotel · eventos</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="horTxt" style="font-weight:400">Con cita previa</b></span></div>
+    <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Bogotá · casa · oficina · hotel · eventos</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="horTxt" style="font-weight:400">Con cita previa</b></span></div>
   </div>
 </section>
 

@@ -4,7 +4,7 @@
   --cream:#f3ece0; --muted:#9d9486; --rose:#d9b56a; --red:#a5823a; --red2:#e3c27a;
   --blue:#4459b0; --gold:#c9a24a; --green:#25d366; --danger:#e5484d;
   --radius:10px;
-  --gothic:'Bodoni Moda',serif; --display:'Jost',sans-serif; --body:'Jost',system-ui,sans-serif;
+  --gothic:'Archivo',sans-serif; --display:'Archivo',sans-serif; --body:'Inter',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
