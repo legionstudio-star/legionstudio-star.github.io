@@ -45,7 +45,7 @@ function iniciar(){
   <h2 class="sub">Idioma de los visitantes</h2><div id="idiomas"></div>
   <h2 class="sub">Por quester</h2><div id="questers"></div>
   ${agente.rol==='admin'?`<article class="peticion" id="ia"><h2>Asistente de la app (IA)</h2>
-    <p>El chat "Pregúntale a QH" usa primero Gemini (gratis y muy bueno en idiomas) y, si se llena o falla, Groq (la misma IA de ARGOS). Basta con una de las dos.</p>
+    <p>El chat "Pregúntale a QuestHub" usa primero Gemini (gratis y muy bueno en idiomas) y, si se llena o falla, Groq (la misma IA de ARGOS). Basta con una de las dos.</p>
     <p id="ia-estado">Consultando…</p>
     <form id="ia-form" autocomplete="off"><label>Clave de Gemini <small>(aistudio.google.com, botón "Get API key")</small><input type="password" name="gemini" autocomplete="new-password" placeholder="Pégala aquí para cambiarla"></label>
     <label>Clave de Groq <small>(la misma de OLIMPO / ARGOS)</small><input type="password" name="groq" autocomplete="new-password" placeholder="Pégala aquí para cambiarla"></label>

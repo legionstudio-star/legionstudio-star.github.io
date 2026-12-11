@@ -21,10 +21,6 @@ js.onload=()=>{
   QHIntro.logoEsquina(document.querySelector('#qhLogo'),MARCA.href);
   // La intro de cine sale una vez por sesión y nunca en enlaces directos a una ficha ni con movimiento reducido.
   // La intro de cine quedó reemplazada por la apertura del logo (apertura.js); se conserva con ?cine=1.
-  if(new URLSearchParams(location.search).has('cine')&&!sinMovimiento){
-    QHIntro.iniciarVideo({base:MARCA.href});
-    const skip=document.querySelector('.qh-saltar');if(skip)skip.textContent=t('saltar');
-  }
 };
 document.head.append(js);
 import('./apertura.js').catch(()=>{});

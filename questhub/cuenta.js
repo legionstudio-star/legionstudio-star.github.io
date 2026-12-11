@@ -33,7 +33,7 @@ const avisar=()=>dispatchEvent(new CustomEvent('qh:cuenta'));
 // ---------- Foto de perfil o avatar ----------
 // Se guardan en los datos de la cuenta (user_metadata): qh_avatar = id del avatar, qh_foto = foto propia reducida a 128 px.
 const metaCuenta=()=>sesion?.user?.user_metadata||{};
-const inicialesDe=p=>(p?.nombre||sesion?.user?.email||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'QH';
+const inicialesDe=p=>(p?.nombre||sesion?.user?.email||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'Q';
 export function caraPerfil(p=perfil){
   const m=metaCuenta();
   if(typeof m.qh_foto==='string'&&/^data:image\/(webp|jpeg|png);base64,/.test(m.qh_foto))return `<img class="cara" src="${esc(m.qh_foto)}" alt="">`;

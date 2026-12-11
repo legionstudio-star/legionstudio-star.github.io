@@ -40,7 +40,7 @@ async function peticion(ruta, headers, body){
   try {data = raw ? JSON.parse(raw) : null;} catch {throw new Error('El servidor no pudo responder. Vuelve a intentar.');}
   const mensaje = data?.error || data?.message;
   if(mensaje==='SESION'){if(dueno)throw new Error('Tu sesión terminó. Entra de nuevo con tu cuenta.');cerrarSesion();throw new Error('Tu sesión venció. Ingresa de nuevo.');}
-  if(dueno&&mensaje==='REVISADO')throw new Error('Este negocio ya fue revisado por QH. Para cambiarlo escríbenos por WhatsApp.');
+  if(dueno&&mensaje==='REVISADO')throw new Error('Este negocio ya fue revisado por QuestHub. Para cambiarlo escríbenos por WhatsApp.');
   if(dueno&&mensaje==='LIMITE')throw new Error('Ya registraste el máximo de negocios desde esta cuenta. Escríbenos por WhatsApp.');
   if(!respuesta.ok || data?.error) throw new Error(mensaje || 'No se pudo completar la solicitud.');
   return data;

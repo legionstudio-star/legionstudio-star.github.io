@@ -1,5 +1,5 @@
 // Apertura de marca. El casco es el protagonista: aparecen guías de construcción, el casco se forja con un
-// barrido de luz, estalla la pintura roja detrás, debajo sale "QH QuestHub" y al final el casco vuela al logo
+// barrido de luz, estalla la pintura roja detrás, debajo sale "Q QuestHub" y al final el casco vuela al logo
 // de la esquina. Una vez por sesión, se salta tocando o con una tecla; no sale con movimiento reducido (index.html).
 const raiz = document.documentElement;
 if (raiz.classList.contains('con-apertura')) iniciar();
@@ -27,7 +27,7 @@ async function iniciar() {
       <svg class="ap-svg" direction="ltr" aria-hidden="true">
         <defs><clipPath id="apSalida"><rect x="-2000" y="0" width="5000" height="400"/></clipPath></defs>
         <g clip-path="url(#apSalida)"><g class="ap-linea">
-          <text class="ap-marca" x="0" y="100">QH</text>
+          <image class="ap-marca" href="${new URL('assets/q-azul.webp', import.meta.url).href}" x="0" y="6" width="104" height="104"/>
           <text class="ap-palabra" y="96">QuestHub</text>
         </g></g>
       </svg>
@@ -35,13 +35,13 @@ async function iniciar() {
   document.body.append(capa);
   raiz.classList.remove('con-apertura');
 
-  // Mide los textos para armar la línea "QH QuestHub" centrada.
+  // Mide los textos para armar la línea "Q QuestHub" centrada.
   const svg = capa.querySelector('svg'), marca = capa.querySelector('.ap-marca'), palabra = capa.querySelector('.ap-palabra');
   const bm = marca.getBBox(), sep = 24;
   palabra.setAttribute('x', bm.x + bm.width + sep);
   const bp = palabra.getBBox(), ancho = bp.x + bp.width - bm.x;
   svg.setAttribute('viewBox', `${bm.x - 10} 0 ${ancho + 20} 128`);
-  [marca, palabra].forEach(t => t.style.setProperty('--trazo', Math.ceil(t.getComputedTextLength() * 4)));
+  [palabra].forEach(t => t.style.setProperty('--trazo', Math.ceil(t.getComputedTextLength() * 4)));
   capa.classList.add('corre');
 
   let fuera = false;

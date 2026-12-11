@@ -449,3 +449,8 @@ html.con-apertura::after{content:'';position:fixed;inset:0;background:var(--fond
 @keyframes apTrazo{to{stroke-dashoffset:0}}
 @keyframes apRelleno{to{fill-opacity:1;stroke-width:0}}
 @media (prefers-reduced-motion:reduce){.apertura{display:none}}
+
+/* La Q de QuestHub Worldwide reemplaza el texto QH en la apertura (11-dic-2026). */
+image.ap-marca{opacity:0;transform-box:fill-box;transform-origin:center}
+.corre image.ap-marca{animation:apQ .6s 1.55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes apQ{from{opacity:0;transform:scale(.55) rotate(-25deg)}to{opacity:1;transform:none}}
