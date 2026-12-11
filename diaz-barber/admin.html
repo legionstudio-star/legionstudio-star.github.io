@@ -729,7 +729,7 @@ function pintarPortada(p) {
   const ok = p && /^https:\/\/cbvzwwhdfxwlujmninov\.supabase\.co\//.test(p.url || '');
   box.innerHTML = ok
     ? (p.tipo === 'video' ? `<video src="${esc(p.url)}" autoplay muted loop playsinline></video><span class="tag">Video</span>` : `<img src="${esc(p.url)}" alt="Portada actual"><span class="tag">Foto</span>`)
-    : `<img src="assets/img/diego-retrato.webp" alt="Portada de siempre"><span class="tag">La de siempre</span>`;
+    : `<video src="assets/video/portada-generica.mp4" poster="assets/video/portada-generica.jpg" autoplay muted loop playsinline></video><span class="tag">Video genérico (sube el tuyo)</span>`;
   document.getElementById('pQuitar').hidden = !ok;
   const msg = (t) => { document.getElementById('pMsg').textContent = t; };
   const guardar = async (valor) => {
@@ -754,7 +754,7 @@ function pintarPortada(p) {
     } catch (err) { msg(''); alertBox(esc(err.message)); }
   };
   document.getElementById('pQuitar').onclick = async () => {
-    if (!(await confirmBox('Tu página vuelve a mostrar la portada de siempre.', 'Sí, cambiar', 'Cancelar'))) return;
+    if (!(await confirmBox('Tu página vuelve a mostrar el video genérico de barbería.', 'Sí, cambiar', 'Cancelar'))) return;
     try { await guardar(null); toast('Listo'); } catch (err) { alertBox(esc(err.message)); }
   };
 }
@@ -790,7 +790,7 @@ async function vistaAjustes() {
       <div class="portada-acts">
         <label class="btn btn-cream btn-sm">Subir video<input type="file" id="pVid" accept="video/mp4,video/quicktime,video/webm"></label>
         <label class="btn btn-ghost btn-sm">Subir foto<input type="file" id="pFoto" accept="image/jpeg,image/png,image/webp"></label>
-        <button type="button" class="btn btn-ghost btn-sm" id="pQuitar" hidden>Volver a la de siempre</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="pQuitar" hidden>Quitar la mía</button>
       </div>
       <div class="portada-msg" id="pMsg" role="status"></div>
       <p class="note">Las fotos de tus cortes se suben en <b>Mi perfil</b> &gt; Tu portafolio de cortes y salen en la página.</p>

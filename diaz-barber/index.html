@@ -345,7 +345,7 @@
   .daystrip button b,.day b,.summary .total b{font-family:var(--display);font-stretch:75%;font-weight:800;}
 
   /* ---- v3: página más limpia (reserva primero) + portada desde el panel ---- */
-  .lux-hero .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .lux-hero .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 50%;filter:brightness(.78) contrast(1.05);}
   .lux-hero .bg.con-video{background:none!important;animation:none;transform:none;}
   @media (max-width:520px){
     .lux-hero{min-height:88svh;}
@@ -517,17 +517,22 @@ function nowMinBogota() {   // hora del servidor (Bogotá) + lo que ha pasado de
 }
 
 const FOTO_OK = /^https:\/\/cbvzwwhdfxwlujmninov\.supabase\.co\/storage\/v1\/object\/public\/diaz-perfiles\//;
-function paintPortada() {   // la portada la elige Diego en su panel (Ajustes > Portada)
+function paintPortada() {   // la portada la elige Diego en su panel (Ajustes > Portada); si no ha subido nada, va el video genérico
   const p = CFG.portada, bg = document.querySelector('.lux-hero .bg');
-  if (!p || !FOTO_OK.test(p.url || '')) return;
-  if (p.tipo === 'video') {
-    const v = document.createElement('video');
-    Object.assign(v, { src: p.url, muted: true, loop: true, autoplay: true, playsInline: true, preload: 'auto' });
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    bg.classList.add('con-video'); bg.appendChild(v); v.play().catch(() => {});
-  } else {
+  const propia = p && FOTO_OK.test(p.url || '');
+  if (propia && p.tipo !== 'video') {
     const img = new Image(); img.onload = () => { bg.style.backgroundImage = `url("${p.url}")`; }; img.src = p.url;
+    return;
   }
+  const src = propia ? p.url : 'assets/video/portada-generica.mp4';
+  if (!propia) bg.style.backgroundImage = 'url("assets/video/portada-generica.jpg")';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const v = document.createElement('video');
+  Object.assign(v, { src, muted: true, loop: true, autoplay: true, playsInline: true, preload: 'auto' });
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+  if (!propia) v.poster = 'assets/video/portada-generica.jpg';
+  v.addEventListener('playing', () => bg.classList.add('con-video'), { once: true });
+  bg.appendChild(v); v.play().catch(() => {});
 }
 function paintTrabajos() {   // fotos de cortes que Diego sube en Mi perfil > portafolio
   const fotos = INFO.barberos.flatMap((b) => GhettoBooking.portfolio(b)).filter((f) => FOTO_OK.test(f.url || '')).slice(0, 12);
