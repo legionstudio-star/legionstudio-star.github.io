@@ -7,6 +7,7 @@ import {demo,quester} from './datos.js';
 import {esc,icon,dialogo} from './interfaz.js';
 import {favoritos,reemplazarFavoritos} from './extras.js';
 import {AVATARES,avatarSVG,esAvatar} from './avatares.js';
+import {tc} from './comunidad-textos.js';
 const {URL_API,LLAVE_PUBLICA} = await import(new URL('config.js', REGISTRO));
 const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
 const REF=new URL(URL_API).hostname.split('.')[0];
@@ -45,8 +46,16 @@ export function caraPerfil(p=perfil){
 async function guardarCara(datos){
   const {data,error}=await cliente.auth.updateUser({data:datos});if(error)throw error;
   if(data?.user&&sesion)sesion={...sesion,user:data.user};
+  // La comunidad ve la misma cara: se copia a la base (avatar o foto de 128 px).
+  if(!demo)rpc('qh_turista_cara',{p_cara:datos.qh_foto||datos.qh_avatar||null}).catch(()=>{});
   avisar();
 }
+// Para la comunidad: abre la sesión guardada si existe y devuelve el usuario.
+export async function asegurarSesion(){
+  if(!sesion&&localStorage.getItem('sb-'+REF+'-auth-token')){await conectar();if(sesion&&!perfil)await alEntrar();}
+  return usuario();
+}
+export const caraCuenta=()=>{const m=metaCuenta();return m.qh_foto||m.qh_avatar||null;};
 // Recorta al centro y reduce a 128x128 para que pese poco (unos 4-8 KB).
 async function reducirFoto(archivo){
   if(!archivo.type.startsWith('image/'))throw new Error('FOTO');
@@ -111,6 +120,8 @@ function alEntrar(){
           visitante:localStorage.getItem('qh.publico.visitante'),origen:document.referrer?new URL(document.referrer).hostname:'directo',
           dispositivo:navigator.userAgent.slice(0,120)}}).then(p=>({...perfil,...p}));
       }
+      const cara=metaCuenta().qh_foto||metaCuenta().qh_avatar;
+      if(!demo&&cara&&!sessionStorage.getItem('qh.caraSync')){sessionStorage.setItem('qh.caraSync','1');rpc('qh_turista_cara',{p_cara:cara}).catch(()=>{});}
       if(!demo){
         // Une los guardados del celular con los de la cuenta.
         const lista=await rpc('qh_turista_guardados',{p_agregar:favoritos().map(f=>f.codigo),p_quitar:null});
@@ -305,7 +316,7 @@ function pantallaPerfil(main,p){
       ${p.pais&&p.pais!=='ZZ'?`<div><dt>${t('pais')}</dt><dd>${esc(nombrePais(p.pais))}</dd></div>`:''}
       ${p.destino||p.viaje_desde?`<div><dt>${t('miViaje')}</dt><dd>${esc([p.destino,[fecha(p.viaje_desde),fecha(p.viaje_hasta)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '))}</dd></div>`:''}
     </dl>
-    <div class="acciones-perfil"><a class="boton" href="#/cuenta/editar">${icon('editar')}${t('editarPerfil')}</a><a class="boton" href="#/guardados">${icon('corazon')}${t('guardados')} <small>${p.guardados||0}</small></a>${p.tipos?.some(k=>k!=='viajero')?`<button type="button" class="boton" data-registrar>${icon('t_negocio')}${t('publicarNegocio')}</button>`:''}</div>
+    <div class="acciones-perfil"><a class="boton" href="#/cuenta/editar">${icon('editar')}${t('editarPerfil')}</a><a class="boton" href="#/guardados">${icon('corazon')}${t('guardados')} <small>${p.guardados||0}</small></a><a class="boton" href="#/comunidad/perfil">${icon('gente')}${tc('miComunidad')}</a>${p.negocios?`<a class="boton" href="#/comunidad/negocios">${icon('t_negocio')}${tc('misNegocios')} <small>${p.negocios}</small></a>`:''}${p.tipos?.some(k=>k!=='viajero')?`<button type="button" class="boton" data-registrar>${icon('t_negocio')}${t('publicarNegocio')}</button>`:''}</div>
     <h2>${t('misSolicitudes')}</h2>
     ${p.solicitudes?.length?`<ul class="mis-solicitudes">${p.solicitudes.map(s=>`<li><a href="#/n/${esc(s.codigo)}"><b>${esc(s.negocio)}</b><small>#${esc(s.numero)} · ${fecha(s.creado)}${s.fecha?' · '+t('fecha')+': '+fecha(s.fecha):''}</small></a><span class="estado-sol ${esc(s.estado)}">${t('est_'+s.estado)}</span></li>`).join('')}</ul>`:`<p class="vacio-mini">${t('sinSolicitudes')}</p>`}
     <div class="acciones-perfil fin"><button type="button" data-salir>${icon('salir')}${t('cerrarSesion')}</button><button type="button" class="texto peligro" data-borrar>${t('borrarCuenta')}</button></div>
