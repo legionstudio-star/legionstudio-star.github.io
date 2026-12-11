@@ -15,7 +15,7 @@
     if (!el || el.dataset.listo) return;
     el.dataset.listo = '1';
     el.innerHTML = `<canvas class="qh-aura"></canvas><div class="qh-flota"><div class="qh-giro">
-      <img class="qh-cara" src="${base}qh-letras-mini.webp" alt="QH">
+      <img class="qh-cara" src="${base}qh-letras-mini.webp" alt="Q">
       <img class="qh-cara qh-atras" src="${base}qh-casco-mini.webp" alt="">
     </div></div>`;
     llamasEsquina(el.querySelector('.qh-aura'));
