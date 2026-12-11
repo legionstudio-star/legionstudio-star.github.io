@@ -2,8 +2,10 @@
 // buscador con sugerencias en vivo, fotos que aparecen suave, píldora animada en la barra inferior,
 // botón "volver arriba", saludo según la hora y cabecera fija en la ficha del negocio.
 import {t,cat,CATEGORIAS} from './idiomas.js';
-import {esc,icon,enlaceFicha,enlaceExplorar,urlSegura} from './interfaz.js';
-import {listar} from './datos.js';
+import {esc,icon,enlaceFicha,enlaceExplorar,urlSegura,dialogo,vistos,imagen} from './interfaz.js';
+import {listar,leer,demo} from './datos.js';
+import {esFavorito,alternarFavorito,estadoHorario} from './extras.js';
+import {aviso} from './comunidad.js';
 import {datosPerfil} from './cuenta.js';
 import {tc} from './comunidad-textos.js';
 
@@ -117,6 +119,62 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('focusout',e=>{if(e.target.matches?.('#buscar input[name=buscar]'))setTimeout(()=>cerrarSug(e.target.closest('form')),150);});
 document.addEventListener('submit',e=>{if(e.target.id==='buscar')cerrarSug(e.target);},true);
+
+// ---------- Rapidez: la ficha se precarga al poner el dedo o el mouse encima ----------
+const precargadas=new Set();
+const precargar=e=>{const a=e.target.closest?.('a[href^="#/n/"]');if(!a)return;const cod=decodeURIComponent(a.getAttribute('href').slice(4));
+  if(!cod||precargadas.has(cod)||precargadas.size>40)return;precargadas.add(cod);leer(cod).catch(()=>precargadas.delete(cod));};
+document.addEventListener('pointerover',precargar,{passive:true});document.addEventListener('touchstart',precargar,{passive:true});
+
+// ---------- Conexión: avisos al perderla y al recuperarla ----------
+addEventListener('offline',()=>aviso(tc('sinRed')));
+addEventListener('online',()=>aviso(tc('conexionOk')));
+
+// ---------- Vista previa al mantener presionada una tarjeta (como "peek" de Instagram) ----------
+let presion=null,sinClic=false;
+document.addEventListener('touchstart',e=>{
+  const a=e.target.closest?.('.tarjeta');if(!a||e.touches.length>1)return;
+  const x=e.touches[0].clientX,y=e.touches[0].clientY;
+  presion=setTimeout(()=>{presion=null;sinClic=true;vibrar(12);vistaPrevia(a);},480);
+  a.addEventListener('touchmove',function mover(ev){if(Math.hypot(ev.touches[0].clientX-x,ev.touches[0].clientY-y)>10){clearTimeout(presion);presion=null;a.removeEventListener('touchmove',mover);}},{passive:true});
+},{passive:true});
+document.addEventListener('touchend',()=>{clearTimeout(presion);presion=null;},{passive:true});
+document.addEventListener('click',e=>{if(sinClic&&e.target.closest('.tarjeta')){e.preventDefault();e.stopPropagation();}sinClic=false;},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.tarjeta')&&matchMedia('(pointer:coarse)').matches)e.preventDefault();});
+function vistaPrevia(a){
+  const cod=decodeURIComponent(a.getAttribute('href').slice(4)),f=vistos.get(cod);if(!f)return;
+  const est=estadoHorario(f.horarios),fav=esFavorito(f.codigo);
+  const d=dialogo(f.nombre,`<div class="peek">${imagen(f.portada,f.nombre)||`<span class="peek-sin">${icon(f.categoria)}</span>`}
+    <div class="peek-datos"><small>${esc(cat(f.categoria))}</small><b>${esc(f.nombre)}</b><p>${esc([f.subtipo,f.barrio,f.ciudad].filter(Boolean).join(' · '))}</p>
+    <p class="peek-chips">${f.calificacion?`<span>${icon('estrella')} ${esc(f.calificacion)}</span>`:''}${est?`<span class="${est.abierto?'si':'no'}">${esc(est.abierto?t('abierto'):t('cerrado'))}</span>`:''}</p></div>
+    <div class="peek-acciones"><a class="primario boton" href="${enlaceFicha(f.codigo)}">${icon('arrow')}${esc(tc('verNegocio'))}</a>
+      <button type="button" class="boton ${fav?'activo':''}" data-pfav aria-pressed="${fav}">${icon('corazon')}</button>
+      <button type="button" class="boton" data-pcomp aria-label="${esc(tc('compartir'))}">${icon('compartir')}</button></div></div>`,'hoja peek-dialogo');
+  d.querySelector('[data-pfav]').onclick=e=>{const si=alternarFavorito(f);e.currentTarget.classList.toggle('activo',si);e.currentTarget.setAttribute('aria-pressed',si);vibrar(10);
+    document.querySelectorAll(`[data-fav="${CSS.escape(f.codigo)}"]`).forEach(b=>{b.classList.toggle('activo',si);b.setAttribute('aria-pressed',si);});};
+  d.querySelector('[data-pcomp]').onclick=async()=>{const url=location.origin+location.pathname+(demo?'?demo=1':'')+enlaceFicha(f.codigo);
+    try{if(navigator.share)await navigator.share({title:f.nombre,url});else{await navigator.clipboard.writeText(url);aviso(tc('enlaceCopiado'));}}catch{}};
+}
+
+// ---------- Atajo "/" para buscar (computador) ----------
+document.addEventListener('keydown',e=>{
+  if(e.key!=='/'||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)||document.querySelector('dialog[open]'))return;
+  const i=document.querySelector('#buscar input[name=buscar],.buscar-gente input');if(!i)return;e.preventDefault();i.focus();i.select?.();
+});
+
+// ---------- Deslizar hacia abajo para recargar (inicio, explorar, guardados, experiencias) ----------
+if(matchMedia('(pointer:coarse)').matches){
+  const ind=document.createElement('div');ind.className='ptr ptr-app';ind.innerHTML=icon('nuevo');document.body.append(ind);
+  let y0=null,dy=0;
+  const aplica=()=>/^#\/(explorar|guardados|experiencias)?(\?|$)/.test(location.hash||'#/')&&!document.querySelector('dialog[open]');
+  document.addEventListener('touchstart',e=>{y0=scrollY<=0&&aplica()&&!e.target.closest('.carril,.carril-tarjetas,.galeria,.mapa,.sugerencias')?e.touches[0].clientY:null;dy=0;},{passive:true});
+  document.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);ind.style.setProperty('--d',Math.min(dy,110)+'px');ind.classList.toggle('listo',dy>85);},{passive:true});
+  document.addEventListener('touchend',()=>{if(y0!=null&&dy>85){ind.classList.add('girando');vibrar(10);setTimeout(()=>{dispatchEvent(new HashChangeEvent('hashchange'));setTimeout(()=>{ind.classList.remove('girando');ind.style.setProperty('--d','0px');},700);},200);}
+    else ind.style.setProperty('--d','0px');y0=null;},{passive:true});
+}
+
+// ---------- Vibración leve en botones principales ----------
+document.addEventListener('click',e=>{if(e.target.closest('.primario,.solicitar-exp,[data-fav],.corazon-ficha'))vibrar(8);},{passive:true});
 
 // ---------- Vigilar cambios de pantalla ----------
 let pendiente=false;

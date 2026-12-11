@@ -107,6 +107,9 @@ document.addEventListener('click',e=>{
     return;
   }
   const pre=e.target.closest('[data-tipo-pre]');if(pre){sessionStorage.setItem('qh.tipoPre',pre.dataset.tipoPre);return;}
+  const inv=e.target.closest('[data-invitar]');
+  if(inv){const url=location.origin+location.pathname;
+    (navigator.share?navigator.share({title:'QuestHub',text:tc('invitarTexto'),url}):navigator.clipboard.writeText(tc('invitarTexto')+' '+url).then(()=>import('./comunidad.js').then(m=>m.aviso(tc('enlaceCopiado'))))).catch(()=>{});return;}
   const b=e.target.closest('[data-hablar],[data-registrar],[data-idiomas],[data-fav],[data-moneda-abrir],[data-instalar],[data-tema-abrir]');
   if(!b)return;
   if(b.dataset.fav!==undefined){
@@ -165,6 +168,8 @@ function inicio(s,filas){
     <section class="categorias"><div class="seccion-titulo"><h2>${t('categorias')}</h2><a href="#/explorar" class="enlace">${t('explorar')} ${icon('arrow')}</a></div>
       <div class="carril">${categorias.map(k=>`<a href="${enlaceExplorar({categoria:k})}">${icon(k)}<span>${esc(cat(k))}</span><small>${s.categorias[k]||0}</small></a>`).join('')}</div></section>
     ${vistosAntes().length?`<section class="coleccion"><div class="seccion-titulo"><h2>${t('recientes')}</h2></div><div class="carril-tarjetas">${vistosAntes().map(tarjeta).join('')}</div></section>`:''}
+    ${(()=>{const int=datosPerfil()?.intereses||[];const mios=int.length?destacados.filter(f=>int.includes(f.categoria)):[];
+      return mios.length?`<section class="coleccion para-ti"><div class="seccion-titulo"><h2>${icon('estrella')} ${esc(tc('paraTiInicio'))}</h2></div><div class="carril-tarjetas">${mios.slice(0,8).map(tarjeta).join('')}</div></section>`:'';})()}
     ${filas.length?grupo('destacados',destacados)+grupo('soloAbiertos',abiertos,enlaceExplorar({abiertos:'1'}))+grupo('nuevos',recientes):vacio()}
     <aside class="confianza">${[['seguridad','verificados'],['globo','atencion'],['ticket','gratis']].map(([i,k])=>`<span>${icon(i)}${t(k)}</span>`).join('')}</aside>
     <section class="como-mini"><h2>${t('como')}</h2><ol>${[1,2,3].map(n=>`<li><b>${t('paso'+n+'t')}</b><p>${t('paso'+n)}</p></li>`).join('')}</ol>
@@ -200,15 +205,22 @@ function explorar(s,todas,f){
   if(mapa)mostrarMapa(main.querySelector('#mapa'),filas);
 }
 function guardados(){
-  const lista=favoritos();
-  main.innerHTML=`<section class="explora"><h1>${t('guardados')}</h1>${lista.length?`<div class="rejilla">${lista.map(tarjeta).join('')}</div>`:
+  const lista=favoritos(),cats=[...new Set(lista.map(f=>f.categoria).filter(Boolean))];
+  const filtro=cats.length>1?`<div class="carril chips-cat filtro-guardados"><a href="#/guardados" aria-current="true" data-gcat=""><span>${esc(t('todas'))}</span><small>${lista.length}</small></a>${cats.map(k=>`<a href="#/guardados" data-gcat="${esc(k)}">${icon(k)}<span>${esc(cat(k))}</span><small>${lista.filter(f=>f.categoria===k).length}</small></a>`).join('')}</div>`:'';
+  setTimeout(()=>main.querySelectorAll('[data-gcat]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.gcat;
+    main.querySelectorAll('[data-gcat]').forEach(x=>x.toggleAttribute('aria-current',x===a));
+    main.querySelectorAll('.rejilla .tarjeta-caja').forEach((c,i)=>c.hidden=!!k&&lista[i]?.categoria!==k);}));
+  main.innerHTML=`<section class="explora"><h1>${t('guardados')}</h1>${filtro}${lista.length?`<div class="rejilla">${lista.map(tarjeta).join('')}</div>`:
     `<div class="vacio">${icon('corazon')}<h3>${t('sinGuardados')}</h3><p>${t('sinGuardadosTexto')}</p><a class="boton" href="#/explorar">${t('explorar')}</a></div>`}</section>`;
 }
 function mas(){
-  const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${k==="notifTitulo"?tc("notificaciones"):t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
-  main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1><ul class="menu-mas">
-    ${fila('href="#/cuenta"','usuario',usuario()?'cuenta':'entrar',usuario()&&datosPerfil()?.nombre?`<small>${esc(datosPerfil().nombre)}</small>`:'')}${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
-    ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
+  const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${k==="notifTitulo"?tc("notificaciones"):k==="invitarAmigos"?tc("invitar"):t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
+  const p=datosPerfil(),u=usuario();
+  const cab=u?`<a class="mas-perfil" href="#/cuenta">${caraPerfil(p)}<span><b>${esc(p?.nombre||t('cuenta'))}</b><small>${esc(t('editarPerfil')||'')}</small></span>${icon('arrow')}</a>`:
+    `<a class="mas-perfil invitado" href="#/cuenta"><span class="mas-ic">${icon('usuario')}</span><span><b>${esc(t('entrar'))}</b><small>${esc(t('cuentaTexto')||'')}</small></span>${icon('arrow')}</a>`;
+  main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1>${cab}<ul class="menu-mas">
+${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
+    ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-invitar','gente','invitarAmigos')}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
     ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul>
     <a class="emergencia" href="tel:123">${icon('ayuda')}<span><b>${t('emergencia')}</b><small>${t('emergenciaTexto')}</small></span></a></section>`;
 }
@@ -311,4 +323,16 @@ ruta();
 import('./chat.js').catch(()=>{});
 import('./vida.js').catch(()=>{});
 import('./pulido.js').catch(e=>console.warn('[qh] pulido',e));
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  const habiaControl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+    // Revisa si hay versión nueva cada vez que se vuelve a la app.
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!habiaControl||document.querySelector('.aviso-version'))return;
+    const a=document.createElement('div');a.className='aviso-version';a.setAttribute('role','status');
+    a.innerHTML=`${icon('nuevo')}<span>${esc(tc('nuevaVersion'))}</span><button type="button" class="primario">${esc(tc('actualizar'))}</button>`;
+    a.querySelector('button').onclick=()=>location.reload();document.body.append(a);
+  });
+}

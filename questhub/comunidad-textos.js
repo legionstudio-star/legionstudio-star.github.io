@@ -376,5 +376,20 @@ ru:{editar:'Изменить',guardado:'Изменения сохранены',p
 ar:{editar:'تعديل',guardado:'تم حفظ التغييرات',pronto:'يجري تفعيل هذا الخيار. حاول مرة أخرى بعد قليل.'}
 };
 for(const k of Object.keys(T))Object.assign(T[k],E[k]);
+const V={
+es:{nuevaVersion:'Hay una versión nueva de QuestHub',actualizar:'Actualizar',conexionOk:'Conexión recuperada',sinRed:'Sin conexión. Te mostramos lo último guardado.',invitar:'Invitar amigos',invitarTexto:'Te invito a QuestHub: lugares verificados, experiencias y una comunidad de viajeros.',paraTiInicio:'Para ti'},
+en:{nuevaVersion:'A new version of QuestHub is available',actualizar:'Update',conexionOk:'Back online',sinRed:'You are offline. Showing the latest saved content.',invitar:'Invite friends',invitarTexto:'Join me on QuestHub: verified places, experiences and a community of travelers.',paraTiInicio:'For you'},
+fr:{nuevaVersion:'Une nouvelle version de QuestHub est disponible',actualizar:'Mettre à jour',conexionOk:'Connexion rétablie',sinRed:'Hors ligne. Voici le dernier contenu enregistré.',invitar:'Inviter des amis',invitarTexto:'Rejoins-moi sur QuestHub : lieux vérifiés, expériences et une communauté de voyageurs.',paraTiInicio:'Pour vous'},
+pt:{nuevaVersion:'Há uma nova versão do QuestHub',actualizar:'Atualizar',conexionOk:'Conexão restabelecida',sinRed:'Sem conexão. Mostrando o último conteúdo salvo.',invitar:'Convidar amigos',invitarTexto:'Venha para o QuestHub: lugares verificados, experiências e uma comunidade de viajantes.',paraTiInicio:'Para você'},
+de:{nuevaVersion:'Eine neue Version von QuestHub ist da',actualizar:'Aktualisieren',conexionOk:'Wieder online',sinRed:'Offline. Wir zeigen die zuletzt gespeicherten Inhalte.',invitar:'Freunde einladen',invitarTexto:'Komm zu QuestHub: geprüfte Orte, Erlebnisse und eine Community von Reisenden.',paraTiInicio:'Für dich'},
+it:{nuevaVersion:'È disponibile una nuova versione di QuestHub',actualizar:'Aggiorna',conexionOk:'Connessione ripristinata',sinRed:'Sei offline. Mostriamo gli ultimi contenuti salvati.',invitar:'Invita amici',invitarTexto:'Unisciti a me su QuestHub: luoghi verificati, esperienze e una community di viaggiatori.',paraTiInicio:'Per te'},
+nl:{nuevaVersion:'Er is een nieuwe versie van QuestHub',actualizar:'Bijwerken',conexionOk:'Weer online',sinRed:'Offline. We tonen de laatst opgeslagen inhoud.',invitar:'Vrienden uitnodigen',invitarTexto:'Kom ook naar QuestHub: geverifieerde plekken, ervaringen en een community van reizigers.',paraTiInicio:'Voor jou'},
+zh:{nuevaVersion:'QuestHub 有新版本',actualizar:'更新',conexionOk:'网络已恢复',sinRed:'当前离线，显示最近保存的内容。',invitar:'邀请好友',invitarTexto:'一起来用 QuestHub：认证商家、精彩体验和旅行者社区。',paraTiInicio:'为你推荐'},
+ja:{nuevaVersion:'QuestHub の新しいバージョンがあります',actualizar:'更新',conexionOk:'オンラインに戻りました',sinRed:'オフラインです。最後に保存した内容を表示しています。',invitar:'友だちを招待',invitarTexto:'QuestHub に参加しよう：認証済みのスポット、体験、旅行者コミュニティ。',paraTiInicio:'おすすめ'},
+ko:{nuevaVersion:'QuestHub 새 버전이 있습니다',actualizar:'업데이트',conexionOk:'다시 연결되었습니다',sinRed:'오프라인입니다. 마지막으로 저장된 내용을 보여 드립니다.',invitar:'친구 초대',invitarTexto:'QuestHub에 함께해요: 인증된 장소, 체험, 여행자 커뮤니티.',paraTiInicio:'추천'},
+ru:{nuevaVersion:'Доступна новая версия QuestHub',actualizar:'Обновить',conexionOk:'Соединение восстановлено',sinRed:'Нет сети. Показываем последние сохранённые данные.',invitar:'Пригласить друзей',invitarTexto:'Присоединяйся к QuestHub: проверенные места, впечатления и сообщество путешественников.',paraTiInicio:'Для вас'},
+ar:{nuevaVersion:'يتوفر إصدار جديد من QuestHub',actualizar:'تحديث',conexionOk:'عاد الاتصال',sinRed:'لا يوجد اتصال. نعرض آخر محتوى محفوظ.',invitar:'دعوة الأصدقاء',invitarTexto:'انضم إليّ في QuestHub: أماكن موثّقة وتجارب ومجتمع من المسافرين.',paraTiInicio:'لك'}
+};
+for(const k of Object.keys(T))Object.assign(T[k],V[k]);
 const dic=T[idioma]||T.en;
 export const tc=(k,vars)=>{let s=dic[k]??T.en[k]??T.es[k]??'';if(vars)for(const[n,v]of Object.entries(vars))s=s.replaceAll('{'+n+'}',v);return s;};
