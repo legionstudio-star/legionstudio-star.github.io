@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "QuestHub App · Colombia",
+  "name": "QuestHub App",
   "short_name": "QuestHub",
   "lang": "es",
   "description": "Lugares y servicios verificados por QuestHub Worldwide en Colombia.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#080a0e",
-  "theme_color": "#080a0e",
+  "background_color": "#10283e",
+  "theme_color": "#10283e",
   "icons": [
     {
       "src": "assets/qh-192.png",

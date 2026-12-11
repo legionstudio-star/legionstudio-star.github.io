@@ -1,3 +1,5 @@
+import {paisActual, guardarPais, nombrePais, selectorPais, destinoProximo, destacadoExperiencias, catalogoExperiencias} from './experiencias.js';
+import {logoViajero} from './marca.js';
 import {REGISTRO,MARCA} from './config.js';
 import {idioma,rtl,IDIOMAS,nombreIdioma,cambiarIdioma,t,cat,CATEGORIAS} from './idiomas.js';
 import {demo,resumen,listar,leer,quester,sinConexion} from './datos.js';
@@ -12,17 +14,10 @@ document.documentElement.lang=idioma;document.documentElement.dir=rtl?'rtl':'ltr
 function estilo(url){const link=document.createElement('link');link.rel='stylesheet';link.href=url;document.head.append(link);}
 estilo(new URL('qh-intro.css',MARCA));estilo(new URL('assets/leaflet.css',REGISTRO));
 const fuentes=document.createElement('style');
-fuentes.textContent=[['Clash','clash-600',600],['General','general-sans-400',400],['General','general-sans-600',600]]
+fuentes.textContent=[['General','general-sans-400',400],['General','general-sans-600',600]]
   .map(([familia,archivo,peso])=>`@font-face{font-family:${familia};src:url("${new URL('assets/'+archivo+'.woff2',REGISTRO)}") format("woff2");font-weight:${peso};font-display:swap}`).join('\n');
 document.head.append(fuentes);
-const sinMovimiento=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const js=document.createElement('script');js.src=new URL('qh-intro.js',MARCA);
-js.onload=()=>{
-  QHIntro.logoEsquina(document.querySelector('#qhLogo'),MARCA.href);
-  // La intro de cine sale una vez por sesión y nunca en enlaces directos a una ficha ni con movimiento reducido.
-  // La intro de cine quedó reemplazada por la apertura del logo (apertura.js); se conserva con ?cine=1.
-};
-document.head.append(js);
+logoViajero(document.querySelector('#qhLogo'));
 import('./apertura.js').catch(()=>{});
 quester();
 visita('inicio');
@@ -43,22 +38,26 @@ function elegirMoneda(){
   d.querySelectorAll('[data-moneda]').forEach(b=>b.onclick=()=>{localStorage.setItem('qh.publico.moneda',b.dataset.moneda);location.reload();});
 }
 
-// ---------- Apariencia: automática, clara u oscura (como Instagram) ----------
+// ---------- Apariencia: clara (azul con dorado) u oscura (negro de vidrio) ----------
 const TEMAS=['auto','claro','oscuro'];
 const temaGuardado=()=>TEMAS.includes(localStorage.getItem('qh.publico.tema'))?localStorage.getItem('qh.publico.tema'):'auto';
 function aplicarTema(){
-  const t0=temaGuardado(), c=t0==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'claro':'oscuro'):t0;
+  const t0=temaGuardado(), c=t0==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro'):t0;
   document.documentElement.dataset.tema=c;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content',c==='claro'?'#ffffff':'#080a0e');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',c==='oscuro'?'#000000':'#10283e');
 }
-matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(temaGuardado()==='auto')aplicarTema();});
+aplicarTema();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(temaGuardado()==='auto')aplicarTema();});
 const nombreTema=k=>t(k==='auto'?'temaAuto':k==='claro'?'temaClaro':'temaOscuro');
 function elegirTema(){
-  const d=dialogo(t('tema'),`<div class="idiomas">${TEMAS.map(k=>`<button type="button" data-tema-op="${k}" ${k===temaGuardado()?'aria-current="true"':''}><b>${esc(nombreTema(k))}</b></button>`).join('')}</div>`,'hoja');
+  const muestra=k=>`<i class="muestra-tema muestra-${k}" aria-hidden="true"></i>`;
+  const d=dialogo(t('tema'),`<div class="idiomas temas">${TEMAS.map(k=>`<button type="button" data-tema-op="${k}" ${k===temaGuardado()?'aria-current="true"':''}>${muestra(k)}<b>${esc(nombreTema(k))}</b></button>`).join('')}</div>`,'hoja');
   d.querySelectorAll('[data-tema-op]').forEach(b=>b.onclick=()=>{
-    localStorage.setItem('qh.publico.tema',b.dataset.temaOp);aplicarTema();
+    localStorage.setItem('qh.publico.tema',b.dataset.temaOp);
+    const cambiar=()=>{aplicarTema();if(location.hash==='#/mas')ruta();};
+    // Transición suave entre temas donde el navegador la soporta.
+    document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(cambiar):cambiar();
     d.querySelectorAll('[data-tema-op]').forEach(x=>x.toggleAttribute('aria-current',x===b));
-    if(location.hash==='#/mas')ruta();
   });
 }
 
@@ -83,13 +82,13 @@ function pintarCuentaBtn(page){
   b.classList.toggle('con-sesion',!!u);
 }
 addEventListener('qh:cuenta',()=>{pintarCuentaBtn();if(location.hash.startsWith('#/cuenta')||location.hash==='#/mas'||location.hash==='#/guardados'||location.hash==='#/registrar')ruta();});
-const PAGINAS=[['inicio','#/','casa'],['explorar','#/explorar','buscar'],['mapa','#/explorar?vista=mapa','mapa'],['guardados','#/guardados','corazon'],['mas','#/mas','mas']];
+const PAGINAS=[['inicio','#/','casa'],['explorar','#/explorar','buscar'],['experiencias','#/experiencias','brujula'],['guardados','#/guardados','corazon'],['mas','#/mas','mas']];
 function marco(page,mapa){
   idiomaBtn.innerHTML=icon('globo')+'<span>'+idioma.toUpperCase()+'</span>';idiomaBtn.setAttribute('aria-label',t('idioma')+': '+nombreIdioma(idioma));
   pintarCuentaBtn(page);
-  const activo=k=>k==='mapa'?page==='explorar'&&mapa:k==='explorar'?(page==='explorar'&&!mapa)||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta'].includes(page):page===k;
+  const activo=k=>k==='explorar'?page==='explorar'||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta'].includes(page):page===k;
   const enlaces=lista=>lista.map(([k,url,ic])=>`<a ${activo(k)?'aria-current="page"':''} href="${url}">${icon(ic)}<span>${t(k)}</span></a>`).join('');
-  document.querySelector('#nav').innerHTML=enlaces(PAGINAS.slice(0,4));
+  document.querySelector('#nav').innerHTML=enlaces(PAGINAS);
   document.querySelector('#abajo').innerHTML=enlaces(PAGINAS);
   const demoEl=document.querySelector('#demo');
   demoEl.textContent=demo?t('demo'):sinConexion?t('sinConexion'):'';demoEl.hidden=!demo&&!sinConexion;
@@ -99,6 +98,11 @@ function marco(page,mapa){
     <small>© ${new Date().getFullYear()} QuestHub Worldwide · ${lineasQH().map(l=>t(l.region)+' '+esc(l.visible)).join(' · ')}</small>`;
 }
 document.addEventListener('click',e=>{
+  const botonPais=e.target.closest('[data-pais]');
+  if(botonPais){
+    if(botonPais.dataset.pais!==paisActual().codigo){guardarPais(botonPais.dataset.pais);ruta();}
+    return;
+  }
   const pre=e.target.closest('[data-tipo-pre]');if(pre){sessionStorage.setItem('qh.tipoPre',pre.dataset.tipoPre);return;}
   const b=e.target.closest('[data-hablar],[data-registrar],[data-idiomas],[data-fav],[data-moneda-abrir],[data-instalar],[data-tema-abrir]');
   if(!b)return;
@@ -112,8 +116,8 @@ document.addEventListener('click',e=>{
   }
   if(b.dataset.idiomas!==undefined)return elegirIdioma();
   if(b.dataset.monedaAbrir!==undefined)return elegirMoneda();
-  if(b.dataset.instalar!==undefined)return instalar();
   if(b.dataset.temaAbrir!==undefined)return elegirTema();
+  if(b.dataset.instalar!==undefined)return instalar();
   if(b.dataset.registrar!==undefined){location.hash='#/registrar';return;}
   hablarQH('waHola');
 });
@@ -151,7 +155,8 @@ function inicio(s,filas){
   const abiertos=filas.filter(f=>abiertoAhora(f.horarios));
   const grupo=(k,lista,url='#/explorar')=>lista.length?`<section class="coleccion"><div class="seccion-titulo"><h2>${t(k)}</h2><a href="${url}" class="enlace">${t('verTodo')} ${icon('arrow')}</a></div><div class="rejilla">${lista.slice(0,4).map(tarjeta).join('')}</div></section>`:'';
   const categorias=Object.keys(CATEGORIAS).sort((a,b)=>(s.categorias[b]||0)-(s.categorias[a]||0));
-  main.innerHTML=`<section class="postal"><div class="postal-int"><h1>${t('titulo')}</h1>${buscador(s,{},true)}</div><small class="lugar">${icon('pin')} Cartagena de Indias</small></section>
+  main.innerHTML=`<section class="postal">${selectorPais(paisActual())}<div class="postal-int"><h1>${t('titulo')}</h1>${buscador(s,{},true)}</div><small class="lugar">${icon('pin')} Cartagena de Indias</small></section>
+    ${destacadoExperiencias(paisActual())}
     <section class="secciones-tipo"><h2>${t('tipoPregunta')}</h2><div class="tipos-inicio">${['viajero','profesional','negocio','digital'].map(k=>`<a href="${k==='viajero'?'#/explorar':k==='negocio'?'#/registrar':usuario()&&datosPerfil()?.completo?'#/cuenta/editar':'#/cuenta'}" data-tipo-pre="${k}">${icon('t_'+k)}<b>${t('t_'+k)}</b><small>${t('d_'+k)}</small></a>`).join('')}</div></section>
     <section class="categorias"><div class="seccion-titulo"><h2>${t('categorias')}</h2><a href="#/explorar" class="enlace">${t('explorar')} ${icon('arrow')}</a></div>
       <div class="carril">${categorias.map(k=>`<a href="${enlaceExplorar({categoria:k})}">${icon(k)}<span>${esc(cat(k))}</span><small>${s.categorias[k]||0}</small></a>`).join('')}</div></section>
@@ -197,7 +202,7 @@ function guardados(){
 function mas(){
   const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
   main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1><ul class="menu-mas">
-    ${fila('href="#/cuenta"','usuario',usuario()?'cuenta':'entrar',usuario()&&datosPerfil()?.nombre?`<small>${esc(datosPerfil().nombre)}</small>`:'')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}
+    ${fila('href="#/cuenta"','usuario',usuario()?'cuenta':'entrar',usuario()&&datosPerfil()?.nombre?`<small>${esc(datosPerfil().nombre)}</small>`:'')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
     ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
     ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul>
     <a class="emergencia" href="tel:123">${icon('ayuda')}<span><b>${t('emergencia')}</b><small>${t('emergenciaTexto')}</small></span></a></section>`;
@@ -251,9 +256,15 @@ async function ruta(){
   const f=Object.fromEntries(['ciudad','categoria','buscar','vista','orden','abiertos'].map(k=>[k,p.get(k)||'']));
   marco(page,f.vista==='mapa');document.body.classList.toggle('con-reserva',page==='n');
   window.scrollTo(0,0);
-  meta('QuestHub App · Colombia',t('verificados')+'. '+t('gratis')+'.');
+  const pais=paisActual();
+  meta('QuestHub App · '+nombrePais(pais),t('verificados')+'. '+t('gratis')+'.');
   try{
-    if(page==='n'){
+    if(!pais.activo && ['inicio','experiencias','explorar'].includes(page)){
+      main.innerHTML=destinoProximo(pais);
+    }else if(page==='experiencias'){
+      meta(t('experiencias')+' · '+nombrePais(pais)+' · QuestHub',t('experiencias'));
+      main.innerHTML=catalogoExperiencias(pais,f.categoria);
+    }else if(page==='n'){
       main.innerHTML=esqueleto();
       const ficha=await leer(decodeURIComponent(id||''),signal);if(actual!==turno)return;
       if(!ficha?.codigo)throw new Error('NO_EXISTE');
@@ -273,6 +284,7 @@ async function ruta(){
       else{anterior='#/explorar';inicio(s,filas);}
     }else throw new Error('PAGINA');
   }catch(e){
+    if(actual!==turno)return;
     if(!['NO_EXISTE','PAGINA'].includes(e.message))console.error('[qh] ruta',e);
     if(actual!==turno||e.name==='AbortError'&&controlador.signal.aborted)return;
     const noEsta=e.message==='NO_EXISTE'||e.message==='PAGINA';

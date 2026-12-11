@@ -1,5 +1,6 @@
 // "Pregúntale a QH": chat con IA (Gemini y, si falla, Groq) en la Edge Function qh-asistente.
-import {REGISTRO,MARCA} from './config.js';
+import {logoViajero} from './marca.js';
+import {REGISTRO} from './config.js';
 import {idioma,t,cat} from './idiomas.js';
 import {demo,listar,leer} from './datos.js';
 import {esc,icon,imagen,enlaceFicha} from './interfaz.js';
@@ -11,11 +12,6 @@ const COMPLETO=NOMBRES[3];
 const alAzar=()=>NOMBRES[Math.floor(Math.random()*NOMBRES.length)];
 let nombreSaludo=sessionStorage.getItem('qh.chat.nombre');
 if(!NOMBRES.includes(nombreSaludo)){nombreSaludo=alAzar();sessionStorage.setItem('qh.chat.nombre',nombreSaludo);}
-// Logo con el casco girando en 3D (el mismo de la barra superior).
-function logo3d(el){
-  const poner=()=>window.QHIntro?.logoEsquina?(QHIntro.logoEsquina(el,MARCA.href),true):false;
-  if(!poner()){let n=0;const r=setInterval(()=>{if(poner()||++n>40)clearInterval(r);},250);}
-}
 let historial=[];try{historial=JSON.parse(sessionStorage.getItem(CLAVE))||[];}catch{}
 let enviando=false, panel, lista, campo;
 const guardar=()=>sessionStorage.setItem(CLAVE,JSON.stringify(historial.slice(-20)));
@@ -98,7 +94,7 @@ function crear(){
     <form class="chat-form"><textarea rows="1" maxlength="800" aria-label="${esc(t('chatEscribe'))}" placeholder="${esc(t('chatEscribe'))}" enterkeyhint="send"></textarea><button class="primario" type="submit" aria-label="${esc(t('chatEnviar'))}">${icon('arrow')}</button></form>`;
   document.body.append(panel);
   lista=panel.querySelector('.chat-lista');campo=panel.querySelector('textarea');
-  logo3d(panel.querySelector('.chat-logo'));
+  logoViajero(panel.querySelector('.chat-logo'));
   panel.querySelector('[data-cerrar]').onclick=cerrar;
   panel.querySelector('[data-nuevo]').onclick=()=>{historial=[];guardar();pintar();campo.focus();};
   panel.querySelector('form').onsubmit=e=>{e.preventDefault();enviar(campo.value);};
@@ -113,4 +109,4 @@ boton.type='button';boton.className='chat-boton';boton.setAttribute('aria-label'
 boton.innerHTML=`<span class="qh-logo3d chat-logo"></span><span>${esc(t('chatAbrir',{n:COMPLETO}))}</span>`;
 boton.onclick=abrir;
 document.body.append(boton);
-logo3d(boton.querySelector('.chat-logo'));
+logoViajero(boton.querySelector('.chat-logo'));

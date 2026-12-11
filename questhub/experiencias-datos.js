@@ -1,0 +1,268 @@
+// Catálogo de experiencias de QuestHub (fuente: QHC/EXPERIENCIAS/Experiencias-QuestHub.xlsx, 11-dic-2026).
+// Sin proveedor ni comisión: eso es interno. desde=null -> 'Precio a consultar'. precioReferencial -> se confirma al solicitar.
+export const PAISES=[
+ {
+  "codigo": "CO",
+  "nombre": "Colombia",
+  "activo": true,
+  "categorias": [
+   "moto",
+   "aereo",
+   "vip",
+   "naturaleza",
+   "cafe",
+   "playa",
+   "noche"
+  ]
+ },
+ {
+  "codigo": "FR",
+  "nombre": "Francia",
+  "activo": false,
+  "categorias": [
+   "yates",
+   "vino",
+   "vip",
+   "cultura",
+   "aereo",
+   "lujo",
+   "eventos"
+  ]
+ }
+];
+export const EXPERIENCIAS=[
+ {
+  "id": "EXP-001",
+  "pais": "CO",
+  "ciudad": "Bogotá",
+  "categoria": "moto",
+  "nombre": "Alquiler de moto Honda XR190L",
+  "dias": 1,
+  "desde": 65,
+  "moneda": "USD",
+  "unidad": "día",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-002",
+  "pais": "CO",
+  "ciudad": "Bogotá",
+  "categoria": "moto",
+  "nombre": "Alquiler de moto Honda XRE300",
+  "dias": 1,
+  "desde": 75,
+  "moneda": "USD",
+  "unidad": "día",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-003",
+  "pais": "CO",
+  "ciudad": "Cundinamarca",
+  "categoria": "moto",
+  "nombre": "Tour en moto a la Cascada La Chorrera",
+  "dias": 1,
+  "desde": 145,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-004",
+  "pais": "CO",
+  "ciudad": "Cundinamarca",
+  "categoria": "moto",
+  "nombre": "Montañas y valles por trocha",
+  "dias": 1,
+  "desde": 125,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-005",
+  "pais": "CO",
+  "ciudad": "Bogotá · Villa de Leyva",
+  "categoria": "moto",
+  "nombre": "Ruta en moto Bogotá – Villa de Leyva",
+  "dias": 1,
+  "desde": 180,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-006",
+  "pais": "CO",
+  "ciudad": "Boyacá",
+  "categoria": "moto",
+  "nombre": "Circuito Villa de Leyva",
+  "dias": 2,
+  "desde": 375,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-007",
+  "pais": "CO",
+  "ciudad": "Bogotá · San Gil",
+  "categoria": "moto",
+  "nombre": "Ruta en moto Bogotá – San Gil",
+  "dias": 3,
+  "desde": 650,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-008",
+  "pais": "CO",
+  "ciudad": "Quindío",
+  "categoria": "moto",
+  "nombre": "Bosques de Palmas de Cera",
+  "dias": 4,
+  "desde": 750,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-009",
+  "pais": "CO",
+  "ciudad": "Cundinamarca",
+  "categoria": "moto",
+  "nombre": "Bosques de Pandora y rappel",
+  "dias": 4,
+  "desde": 800,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-010",
+  "pais": "CO",
+  "ciudad": "Huila",
+  "categoria": "moto",
+  "nombre": "Desierto de la Tatacoa en moto",
+  "dias": 4,
+  "desde": 750,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-011",
+  "pais": "CO",
+  "ciudad": "Andes",
+  "categoria": "moto",
+  "nombre": "Termales y volcán",
+  "dias": 4,
+  "desde": 750,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-012",
+  "pais": "CO",
+  "ciudad": "Bogotá · San Gil",
+  "categoria": "moto",
+  "nombre": "Gran ruta Bogotá – San Gil",
+  "dias": 5,
+  "desde": 999,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-013",
+  "pais": "CO",
+  "ciudad": "Bogotá · Medellín",
+  "categoria": "moto",
+  "nombre": "Ruta en moto Bogotá – Medellín",
+  "dias": 6,
+  "desde": 1400,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-014",
+  "pais": "CO",
+  "ciudad": "Eje Cafetero",
+  "categoria": "moto",
+  "nombre": "Eje Cafetero y aguas termales",
+  "dias": 7,
+  "desde": 1750,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-015",
+  "pais": "CO",
+  "ciudad": "Andes",
+  "categoria": "moto",
+  "nombre": "Aventura extrema en los Andes",
+  "dias": 8,
+  "desde": 2000,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-016",
+  "pais": "CO",
+  "ciudad": "Bogotá · Caribe",
+  "categoria": "moto",
+  "nombre": "¡Costa Caribeña o nada!",
+  "dias": 21,
+  "desde": 4650,
+  "moneda": "USD",
+  "unidad": "piloto",
+  "requisitos": "Mayores de 20 años con licencia de moto, pasaporte y experiencia",
+  "precioReferencial": true
+ },
+ {
+  "id": "EXP-017",
+  "pais": "CO",
+  "ciudad": "Guatapé",
+  "categoria": "aereo",
+  "nombre": "Sobrevuelo en helicóptero por Guatapé y la Piedra del Peñol",
+  "dias": null,
+  "desde": null,
+  "moneda": "COP",
+  "unidad": "persona",
+  "requisitos": "",
+  "precioReferencial": false
+ },
+ {
+  "id": "EXP-018",
+  "pais": "CO",
+  "ciudad": "Medellín",
+  "categoria": "vip",
+  "nombre": "Tours y servicios VIP en Medellín",
+  "dias": null,
+  "desde": null,
+  "moneda": "USD",
+  "unidad": "persona",
+  "requisitos": "",
+  "precioReferencial": false
+ }
+];

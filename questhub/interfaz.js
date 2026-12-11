@@ -41,6 +41,18 @@ export const moneda=MONEDAS.includes(localStorage.getItem('qh.publico.moneda'))?
 const extra=moneda==='auto'?(idioma==='es'?null:['fr','de','it','nl'].includes(idioma)?'EUR':'USD'):moneda==='COP'?null:moneda;
 const aprox=n=>{const tasa=extra==='EUR'?COP_POR_EUR:COP_POR_USD;return new Intl.NumberFormat(locale,{style:'currency',currency:extra,maximumFractionDigits:n/tasa<100?2:0}).format(n/tasa);};
 const cop=n=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}).format(n)+' COP';
+// En automático, las experiencias conservan su moneda de origen salvo en los idiomas que usan euros.
+export function precioExperiencia(valor, origen) {
+  const destino = moneda === 'auto' ? (extra || origen) : moneda;
+  const tasas = {COP:1, USD:COP_POR_USD, EUR:COP_POR_EUR};
+  const importe = valor * tasas[origen] / tasas[destino];
+  const formato = new Intl.NumberFormat(locale, {style:'currency', currency:destino, maximumFractionDigits:0});
+  return formato.formatToParts(importe).map(p => {
+    if (p.type === 'currency' && destino === 'USD' && idioma === 'es') return 'US$';
+    if (p.type === 'currency' && destino === 'COP') return 'COP ';
+    return p.value;
+  }).join('');
+}
 export function dinero(v){
   if(v == null || v === '' || !Number.isFinite(Number(v))) return '';
   const n=Number(v);

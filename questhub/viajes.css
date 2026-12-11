@@ -1,0 +1,98 @@
+/* La fotografía de Cartagena abre el destino. Las postales ilustradas identifican cada tipo de experiencia. */
+:root { --borde-oro: #82785f; --ancho: 1280px; }
+body { background: var(--fondo); }
+.barra { background: #10283ef5; }
+.barra .marca { letter-spacing: -.045em; }
+.barra .qh-cara:not(.qh-atras) { object-fit: contain; }
+.barra nav a[aria-current], .barra nav a[aria-current] svg path { color: var(--oro); stroke: currentColor; }
+#demo { background: #18344a; color: #d3dfe7; }
+.postal { min-height: clamp(350px, 32vw, 455px); border-radius: 14px; background-color: #234159; }
+.postal::before { background: linear-gradient(0deg, #06192bea 0%, #0b20315c 64%, #0b20310a); }
+.postal h1 { max-width: 18ch; font-size: clamp(50px, 6.1vw, 88px); line-height: 1.01; letter-spacing: -.055em; }
+.postal .lugar { inset-block-start: auto; top: auto; bottom: 24px; inset-inline-end: 22px; background: #0d253bf0; }
+.postal-int { padding: clamp(22px, 3.1vw, 46px); }
+.en-inicio { max-width: min(780px, 76%); }
+.paises { display: inline-flex; flex-wrap: wrap; gap: 3px; max-width: 100%; padding: 3px; background: #122c43; border: 1px solid var(--borde-oro); border-radius: 7px; }
+.postal > .paises { position: absolute; inset-block-start: 20px; inset-inline-start: clamp(22px, 3.1vw, 46px); }
+.paises button { min-height: 40px; border: 0; padding: 5px 12px; border-radius: 4px; color: #f1f4f6; background: transparent; gap: 7px; font-size: .9rem; }
+.paises button[aria-pressed=true] { background: var(--oro); color: #122b40; }
+.paises small { font-size: .72rem; font-weight: 400; }
+.codigo-pais { border: 1px solid currentColor; border-radius: 2px; padding: 0 3px; font: 600 .63rem/1.4 General, sans-serif; letter-spacing: .03em; }
+.paises button:hover, .filtros-exp a:hover { box-shadow: inset 0 0 0 1px var(--borde-oro); }
+.seleccion, .secciones-tipo { margin-block-start: clamp(28px, 3.4vw, 50px); }
+.seleccion h2, .seccion-titulo h2 { margin: 0; }
+.postales, .rejilla-exp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); }
+.mini-postal { display: block; overflow: hidden; background: #1a384e; border-radius: 9px; border: 1px solid var(--borde-oro); }
+.mini-postal img { display: block; width: 100%; aspect-ratio: 3.4; object-fit: cover; }
+.mini-postal span { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 8px 16px; }
+.mini-postal b { font-size: 1.18rem; }
+.mini-postal svg, .itinerario svg { color: var(--oro); }
+.mini-postal svg path, .itinerario svg path { stroke: currentColor; }
+.mini-postal:hover, .solicitar-exp:hover { border-color: var(--oro); background: #23455d; }
+.catalogo, .proximo { padding-block: clamp(18px, 3vw, 42px); }
+.catalogo h1 { font-size: clamp(39px, 5vw, 72px); margin: 24px 0 20px; overflow-wrap: anywhere; }
+.filtros-exp { display: flex; flex-wrap: wrap; gap: 7px; margin-block-end: 24px; }
+.filtros-exp a, .categorias-futuras li { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 7px 15px; border: 1px solid var(--linea); border-radius: 24px; font-size: .9rem; }
+.filtros-exp a[aria-current] { color: var(--oro); border-color: var(--oro); background: #203c50; }
+.experiencia { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--borde-oro); border-radius: 10px; overflow: hidden; background: #17344b; }
+.arte-experiencia { position: relative; }
+.arte-experiencia img { display: block; width: 100%; aspect-ratio: 2.6; object-fit: cover; }
+.arte-experiencia > span { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; padding: 3px 9px; color: #f6e2ba; background: #142f43; border-radius: 3px; font-size: .8rem; }
+.detalle-experiencia { display: flex; flex-direction: column; flex: 1; gap: 12px; padding: clamp(14px, 1.45vw, 21px); text-align: start; }
+.detalle-experiencia h2 { font-size: clamp(21px, 1.7vw, 27px); line-height: 1.16; letter-spacing: -.025em; text-align: match-parent; }
+.itinerario { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: .84rem; color: var(--muted); }
+.itinerario span { display: inline-flex; align-items: center; gap: 5px; }
+.itinerario svg { width: 15px; height: 15px; }
+.tarifa { display: grid; gap: 3px; margin-block-start: auto; border-block-start: 1px solid #476077; padding-block-start: 12px; }
+.tarifa strong, .tarjeta-pie span:first-child { color: var(--oro); }
+.tarifa small { font-size: .79rem; color: var(--muted); }
+.solicitar-exp { align-self: start; color: var(--oro); border-color: var(--borde-oro); border-radius: 5px; gap: 12px; }
+.solicitar-exp svg { width: 17px; }
+.postal-francia { position: relative; margin-block: 20px 24px; overflow: hidden; border-radius: 12px; background: #27465e; }
+.postal-francia img { display: block; width: 100%; height: clamp(230px, 30vw, 400px); object-fit: cover; }
+.postal-francia > div { position: absolute; inset-inline: 0; bottom: 0; padding: clamp(22px, 4vw, 50px); background: linear-gradient(transparent, #10283ef5); }
+.postal-francia h1 { margin-top: 4px; color: white; }
+.postal-francia p { display: inline-block; padding: 3px 9px; background: #17344b; border: 1px solid var(--borde-oro); color: var(--oro); border-radius: 3px; }
+.apertura-pais { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(24px, 6vw, 90px); padding-block: 10px 20px; }
+.apertura-pais p { color: var(--muted); max-width: 44ch; margin-bottom: 16px; font-size: 1.05rem; }
+.categorias-futuras { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 16px 0 0; list-style: none; }
+[dir=rtl] .mini-postal svg { transform: scaleX(-1); }
+.barra .marca, #pie nav a, .lectura summary { min-height: 40px; align-content: center; }
+#pie nav a { display: inline-flex; align-items: center; }
+button:not(.foto), #idioma, .cuenta-btn, .cuenta-btn.con-sesion, .enlace, .conmutador a, .en-inicio .primario, .chat header .redondo, .chat-sug button, #metodo .texto, .cuenta-perfil .texto, .corazon, .chat-form button { min-width: 40px; min-height: 40px; }
+.barra #idioma { margin-inline-start: 0; }
+.cuenta-btn .iniciales, .perfil-cab .iniciales, .cara-actual .iniciales { color: #10283e; }
+:focus-visible { outline-color: #ffe2a8; }
+@media (min-width: 681px) and (max-width: 1100px) {
+  .barra .ancho { gap: 12px; }
+  .barra nav { gap: 10px; }
+  .barra nav a { font-size: .84rem; }
+  .barra nav a svg, .cuenta-btn .entrar-txt { display: none; }
+  .barra nav a { overflow-wrap: anywhere; }
+  .rejilla-exp { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .postal { min-height: 344px; align-items: end; }
+  .postal h1 { font-size: clamp(44px, 11.8vw, 62px); max-width: 12ch; margin-bottom: 14px; }
+  .postal-int { padding: 112px 16px 18px; }
+  .postal > .paises { inset-block-start: 12px; inset-inline: 12px auto; max-width: calc(100% - 24px); }
+  .paises button { padding-inline: 8px; font-size: .82rem; gap: 5px; }
+  .paises small { font-size: .66rem; }
+  .postal .lugar { top: 72px; inset-inline: 16px auto; bottom: auto; font-size: .7rem; }
+  .en-inicio { max-width: none; }
+  .postales { gap: 7px; }
+  .mini-postal img { aspect-ratio: 1.35; }
+  .mini-postal span { min-height: 40px; padding: 5px 8px; gap: 3px; }
+  .mini-postal b { font-size: .84rem; overflow-wrap: anywhere; }
+  .mini-postal svg { width: 13px; }
+  .rejilla-exp, .apertura-pais { grid-template-columns: minmax(0, 1fr); }
+  .apertura-pais { gap: 20px; }
+  .catalogo h1 { margin: 20px 0 14px; }
+  .filtros-exp { gap: 6px; margin-bottom: 18px; }
+  .filtros-exp a { padding: 6px 12px; }
+  .abajo { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .abajo a { min-width: 0; overflow-wrap: anywhere; }
+  .abajo a[aria-current] { color: var(--oro); }
+  .chat-boton { width: 48px; min-height: 48px; }
+  .chat-boton .chat-logo { width: 32px; height: 32px; }
+}

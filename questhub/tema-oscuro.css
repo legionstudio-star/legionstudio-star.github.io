@@ -1,0 +1,195 @@
+/* QuestHub App · tema OSCURO: negro de vidrio tipo iPhone (blur + saturación, bordes de 1 px, sombras suaves).
+   El tema claro (azul profundo con dorado) es el de estilos.css + viajes.css; este archivo solo aplica con
+   html[data-tema=oscuro]. Dorado solo como acento mínimo. */
+
+/* ---------- Detalles compartidos por los dos temas ---------- */
+@keyframes qh-entra { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .mini-postal, .experiencia, .rejilla .tarjeta, .fila-mas, .carril a { animation: qh-entra .6s cubic-bezier(.2, .9, .25, 1.12) both; }
+  .postales > :nth-child(2), .rejilla-exp > :nth-child(2), .rejilla > :nth-child(2) { animation-delay: .05s; }
+  .postales > :nth-child(3), .rejilla-exp > :nth-child(3), .rejilla > :nth-child(3) { animation-delay: .1s; }
+  .rejilla-exp > :nth-child(4), .rejilla > :nth-child(4) { animation-delay: .15s; }
+  .rejilla-exp > :nth-child(n+5), .rejilla > :nth-child(n+5) { animation-delay: .2s; }
+  .mini-postal, .experiencia, .tarjeta, .fila-mas, button, .boton, .filtros-exp a, .paises button {
+    transition: transform .35s cubic-bezier(.2, .9, .25, 1.25), background-color .2s, border-color .2s, box-shadow .3s, color .2s;
+  }
+  .mini-postal:active, .experiencia:active, .fila-mas:active, button:active, .boton:active, .filtros-exp a:active { transform: scale(.97); }
+  .mini-postal img, .arte-experiencia img { transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+  .mini-postal:hover img, .experiencia:hover .arte-experiencia img { transform: scale(1.04); }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
+
+/* Muestras del selector de Apariencia */
+.temas button { justify-content: flex-start; gap: 12px; }
+.muestra-tema { display: inline-block; width: 34px; height: 34px; border-radius: 10px; flex: none; border: 1px solid #ffffff2e; }
+.muestra-claro { background: linear-gradient(135deg, #10283e 55%, #efd197 56%); }
+.muestra-oscuro { background: linear-gradient(135deg, #000 55%, #2c2c2e 56%); }
+.muestra-auto { background: linear-gradient(135deg, #10283e 50%, #000 50%); }
+.temas { grid-template-columns: 1fr; }
+
+/* ---------- Tema oscuro ---------- */
+html[data-tema=oscuro] {
+  --fondo: #000;
+  --superficie: rgba(28, 28, 30, .72);
+  --linea: rgba(255, 255, 255, .11);
+  --oro: #e6c98f;
+  --borde-oro: rgba(255, 255, 255, .12);
+  --texto: #f5f5f7;
+  --muted: #a1a1a6;
+  --vidrio: rgba(22, 22, 24, .62);
+  --vidrio-fuerte: rgba(18, 18, 20, .78);
+  --blur: blur(28px) saturate(180%);
+  --sombra: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 18px 40px -18px rgba(0, 0, 0, .9);
+  background: #000;
+}
+html[data-tema=oscuro] body { background: #000; }
+/* Luz de fondo muy tenue para que el vidrio tenga algo que difuminar */
+html[data-tema=oscuro] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vmax 40vmax at 12% -8%, rgba(46, 84, 150, .28), transparent 60%),
+    radial-gradient(50vmax 36vmax at 105% 30%, rgba(230, 201, 143, .09), transparent 60%),
+    radial-gradient(70vmax 50vmax at 50% 120%, rgba(60, 60, 90, .22), transparent 60%);
+}
+html[data-tema=oscuro] h1, html[data-tema=oscuro] h2, html[data-tema=oscuro] h3 { letter-spacing: -.04em; }
+
+/* Controles: estilo iOS */
+:where(html[data-tema=oscuro]) button, :where(html[data-tema=oscuro]) .boton {
+  background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .1); border-radius: 14px; color: var(--texto);
+}
+:where(html[data-tema=oscuro]) button:hover, :where(html[data-tema=oscuro]) .boton:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .22); }
+html[data-tema=oscuro] .primario, html[data-tema=oscuro] .primario:hover {
+  background: #f5f5f7; border-color: #f5f5f7; color: #000; border-radius: 14px;
+}
+html[data-tema=oscuro] .primario:hover { background: #fff; box-shadow: 0 8px 30px -8px rgba(255, 255, 255, .35); }
+html[data-tema=oscuro] :focus-visible { outline-color: #8ab4ff; }
+html[data-tema=oscuro] .enlace { color: var(--texto); }
+html[data-tema=oscuro] .enlace svg { color: var(--oro); }
+
+/* Barra superior, aviso demo y barra inferior: vidrio */
+html[data-tema=oscuro] .barra { background: rgba(0, 0, 0, .55); border-bottom: 1px solid rgba(255, 255, 255, .08); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+html[data-tema=oscuro] .barra nav a[aria-current], html[data-tema=oscuro] .barra nav a[aria-current] svg path { color: #fff; text-decoration-color: var(--oro); }
+html[data-tema=oscuro] #idioma, html[data-tema=oscuro] .cuenta-btn { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .12); }
+html[data-tema=oscuro] #demo { background: rgba(255, 255, 255, .05); color: var(--muted); border-bottom: 1px solid rgba(255, 255, 255, .06); }
+html[data-tema=oscuro] .abajo {
+  background: rgba(10, 10, 12, .6); border-top: 1px solid rgba(255, 255, 255, .09);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=oscuro] .abajo a { color: #8e8e93; }
+html[data-tema=oscuro] .abajo a[aria-current] { color: #fff; }
+html[data-tema=oscuro] .abajo a[aria-current] svg, html[data-tema=oscuro] .abajo a[aria-current] svg path { color: #fff; stroke: #fff; }
+
+/* Portada */
+html[data-tema=oscuro] .postal { border-radius: 26px; background-color: #111; box-shadow: var(--sombra); }
+html[data-tema=oscuro] .postal::before { background: linear-gradient(0deg, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .35) 60%, rgba(0, 0, 0, .05)); }
+html[data-tema=oscuro] .postal .lugar, html[data-tema=oscuro] .lugar { background: rgba(0, 0, 0, .42); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid rgba(255, 255, 255, .14); }
+html[data-tema=oscuro] .paises {
+  background: rgba(0, 0, 0, .38); border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=oscuro] .paises button { border-radius: 11px; background: transparent; border: 0; }
+html[data-tema=oscuro] .paises button[aria-pressed=true] { background: rgba(255, 255, 255, .92); color: #000; box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
+html[data-tema=oscuro] .paises button:hover { box-shadow: none; background: rgba(255, 255, 255, .12); }
+html[data-tema=oscuro] .paises button[aria-pressed=true]:hover { background: #fff; }
+html[data-tema=oscuro] .buscador {
+  background: rgba(30, 30, 32, .55); color: var(--texto); color-scheme: dark; border: 1px solid rgba(255, 255, 255, .16); border-radius: 18px;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=oscuro] .buscador select, html[data-tema=oscuro] .buscador input { color: var(--texto); }
+html[data-tema=oscuro] .buscador select option { background: #1c1c1e; color: var(--texto); }
+html[data-tema=oscuro] .buscador input::placeholder { color: #98989f; }
+html[data-tema=oscuro] .buscador svg { color: #98989f; }
+html[data-tema=oscuro] .elegir { border-left-color: rgba(255, 255, 255, .14); }
+html[data-tema=oscuro] [dir=rtl] .elegir { border-right-color: rgba(255, 255, 255, .14); }
+html[data-tema=oscuro] .en-inicio .texto-busca, html[data-tema=oscuro] .explora .texto-busca { border-bottom-color: rgba(255, 255, 255, .12); }
+
+/* Tarjetas de vidrio */
+html[data-tema=oscuro] .mini-postal, html[data-tema=oscuro] .experiencia, html[data-tema=oscuro] .fila-mas,
+html[data-tema=oscuro] .carril a, html[data-tema=oscuro] .idiomas button, html[data-tema=oscuro] .linea, html[data-tema=oscuro] .beneficio {
+  background: var(--vidrio); border: 1px solid rgba(255, 255, 255, .09); box-shadow: var(--sombra);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=oscuro] .mini-postal { border-radius: 20px; }
+html[data-tema=oscuro] .experiencia { border-radius: 22px; }
+html[data-tema=oscuro] .fila-mas { border-radius: 16px; }
+html[data-tema=oscuro] .mini-postal:hover, html[data-tema=oscuro] .experiencia:hover, html[data-tema=oscuro] .fila-mas:hover,
+html[data-tema=oscuro] .carril a:hover, html[data-tema=oscuro] .idiomas button:hover {
+  background: rgba(44, 44, 48, .7); border-color: rgba(255, 255, 255, .18);
+}
+html[data-tema=oscuro] .mini-postal img, html[data-tema=oscuro] .arte-experiencia img { filter: saturate(.75) brightness(.82) contrast(1.05); }
+html[data-tema=oscuro] .arte-experiencia > span {
+  background: rgba(0, 0, 0, .45); color: #fff; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; padding: 3px 11px;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=oscuro] .tarifa { border-block-start-color: rgba(255, 255, 255, .1); }
+html[data-tema=oscuro] .tarifa strong { color: var(--oro); }
+html[data-tema=oscuro] .solicitar-exp { color: #000; background: #f5f5f7; border-color: #f5f5f7; border-radius: 999px; padding-inline: 1.2rem; }
+html[data-tema=oscuro] .solicitar-exp:hover { background: #fff; color: #000; }
+html[data-tema=oscuro] .filtros-exp a, html[data-tema=oscuro] .categorias-futuras li, html[data-tema=oscuro] .chip, html[data-tema=oscuro] .dato {
+  background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .1); border-radius: 999px;
+}
+html[data-tema=oscuro] .filtros-exp a[aria-current], html[data-tema=oscuro] .chips-cat a[aria-current] { background: #f5f5f7; color: #000; border-color: #f5f5f7; }
+html[data-tema=oscuro] .filtros-exp a:hover { box-shadow: none; background: rgba(255, 255, 255, .14); }
+html[data-tema=oscuro] .filtros-exp a[aria-current]:hover { background: #fff; }
+html[data-tema=oscuro] .carril svg, html[data-tema=oscuro] .fila-mas svg path { color: var(--oro); stroke: var(--oro); }
+html[data-tema=oscuro] .carril small { color: var(--muted); }
+html[data-tema=oscuro] .portada, html[data-tema=oscuro] .foto, html[data-tema=oscuro] .mapa { background: #1c1c1e; border-radius: 18px; }
+html[data-tema=oscuro] .portada { border-radius: 18px; }
+html[data-tema=oscuro] .nota, html[data-tema=oscuro] .corazon, html[data-tema=oscuro] .horita {
+  background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=oscuro] .sustituto svg { color: #5a5a60; }
+html[data-tema=oscuro] .confianza { border-block-color: rgba(255, 255, 255, .08); }
+
+/* Francia (próximamente) */
+html[data-tema=oscuro] .postal-francia { border-radius: 26px; background: #111; box-shadow: var(--sombra); }
+html[data-tema=oscuro] .postal-francia > div { background: linear-gradient(transparent, rgba(0, 0, 0, .92)); }
+html[data-tema=oscuro] .postal-francia p { background: rgba(0, 0, 0, .45); border-color: rgba(255, 255, 255, .18); color: #fff; border-radius: 999px; padding: 3px 12px; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+
+/* Hojas y diálogos: como las hojas de iOS */
+html[data-tema=oscuro] dialog {
+  background: rgba(28, 28, 30, .82); border: 1px solid rgba(255, 255, 255, .1); border-radius: 24px;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 30px 80px rgba(0, 0, 0, .7);
+}
+html[data-tema=oscuro] dialog.hoja { border-radius: 26px 26px 0 0; }
+html[data-tema=oscuro] dialog::backdrop { background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html[data-tema=oscuro] .idiomas button[aria-current] { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .5); }
+html[data-tema=oscuro] .form-solicitud input:not([type=checkbox]), html[data-tema=oscuro] .form-solicitud textarea,
+html[data-tema=oscuro] .form-solicitud select, html[data-tema=oscuro] dialog > input {
+  background: rgba(118, 118, 128, .18); border-color: rgba(255, 255, 255, .08); border-radius: 12px;
+}
+html[data-tema=oscuro] .reserva-fija { background: rgba(10, 10, 12, .7); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-top: 1px solid rgba(255, 255, 255, .08); }
+html[data-tema=oscuro] .conmutador a[aria-current=true] { background: rgba(255, 255, 255, .16); }
+html[data-tema=oscuro] .pasos-como li:before, html[data-tema=oscuro] .como-mini li:before { background: rgba(255, 255, 255, .1); }
+html[data-tema=oscuro] .linea em { background: rgba(255, 255, 255, .08); }
+html[data-tema=oscuro] .dia, html[data-tema=oscuro] .plato { border-bottom-color: rgba(255, 255, 255, .08); }
+html[data-tema=oscuro] .estado-sol { background: rgba(255, 255, 255, .1); }
+html[data-tema=oscuro] .hueso { background: linear-gradient(90deg, #111 25%, #1c1c1e 50%, #111 75%); background-size: 200% 100%; }
+html[data-tema=oscuro] #pie { border-top-color: rgba(255, 255, 255, .08); }
+html[data-tema=oscuro] #pie > small { color: #8e8e93; }
+
+/* Chat con el guía */
+html[data-tema=oscuro] .chat {
+  background: rgba(22, 22, 24, .8); border: 1px solid rgba(255, 255, 255, .1); border-radius: 24px;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+html[data-tema=oscuro] .chat header, html[data-tema=oscuro] .chat-form { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .08); }
+html[data-tema=oscuro] .msg.qh { background: rgba(255, 255, 255, .09); }
+html[data-tema=oscuro] .msg.yo { background: #f5f5f7; color: #000; }
+html[data-tema=oscuro] .chat-form textarea { background: rgba(118, 118, 128, .18); }
+html[data-tema=oscuro] .chat-sug button { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .12); color: var(--texto); border-radius: 999px; }
+html[data-tema=oscuro] .chat-ficha { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); }
+html[data-tema=oscuro] .chat-boton, html[data-tema=oscuro] .chat-avatar { background: rgba(28, 28, 30, .75); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+html[data-tema=oscuro] .chat-boton { box-shadow: 0 10px 30px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .14); }
+html[data-tema=oscuro] .mi-ubicacion { background: rgba(28, 28, 30, .8); border-color: rgba(255, 255, 255, .14); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+html[data-tema=oscuro] .cuenta-btn .iniciales, html[data-tema=oscuro] .perfil-cab .iniciales, html[data-tema=oscuro] .cara-actual .iniciales { color: #000; }
+
+/* Sin backdrop-filter: capas sólidas casi opacas para mantener el contraste */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-tema=oscuro] { --vidrio: #1c1c1e; }
+  html[data-tema=oscuro] .barra, html[data-tema=oscuro] .abajo, html[data-tema=oscuro] .reserva-fija { background: rgba(10, 10, 12, .97); }
+  html[data-tema=oscuro] .buscador { background: #1c1c1e; }
+  html[data-tema=oscuro] .paises, html[data-tema=oscuro] .lugar, html[data-tema=oscuro] .arte-experiencia > span,
+  html[data-tema=oscuro] .nota, html[data-tema=oscuro] .corazon, html[data-tema=oscuro] .horita { background: rgba(0, 0, 0, .82); }
+  html[data-tema=oscuro] dialog, html[data-tema=oscuro] .chat { background: #1c1c1e; }
+}

@@ -1,3 +1,4 @@
+import {logoViajero} from './marca.js';
 // Cuentas de turistas: Google, Facebook, celular (SMS) o correo, con Supabase Auth.
 // Los botones aparecen solo para los métodos que estén activados en Supabase.
 import {REGISTRO} from './config.js';
@@ -156,7 +157,7 @@ function pantallaEntrar(main,m){
     ${botones.length?`<div class="botones-entrar">${botones.join('')}</div>`:`<p class="aviso">${t('sinMetodos')}</p>`}
     <div id="metodo"></div>
     <p class="legal">${t('alContinuar')} <a href="#/terminos">${t('terminos')}</a> · <a href="#/privacidad">${t('privacidad')}</a></p></section>`;
-  if(window.QHIntro?.logoEsquina)QHIntro.logoEsquina(main.querySelector('.cuenta-logo'),new URL('assets/marca/',REGISTRO).href);
+  logoViajero(main.querySelector('.cuenta-logo'));
   main.querySelectorAll('[data-prov]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
     try{

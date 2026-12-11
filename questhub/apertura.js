@@ -10,7 +10,7 @@ async function iniciar() {
   sessionStorage.setItem('qh.apertura', '1');
   const casco = new URL('assets/ap-casco.webp', import.meta.url).href, pintura = new URL('assets/ap-salpicon.webp', import.meta.url).href;
   // Espera la letra y las dos capas sin pasar de 900 ms.
-  await Promise.race([Promise.all([document.fonts.load('600 80px Clash').catch(() => {}), cargar(casco), cargar(pintura)]), new Promise(r => setTimeout(r, 900))]);
+  await Promise.race([Promise.all([document.fonts.load('600 80px General').catch(() => {}), cargar(casco), cargar(pintura)]), new Promise(r => setTimeout(r, 900))]);
   const capa = document.createElement('div');
   capa.className = 'apertura';
   capa.setAttribute('role', 'presentation');

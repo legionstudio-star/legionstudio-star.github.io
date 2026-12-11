@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#080a0e">
-  <script>(function(){var t=localStorage.getItem('qh.publico.tema')||'auto';var c=t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'claro':'oscuro'):t;document.documentElement.dataset.tema=c;document.querySelector('meta[name=theme-color]').content=c==='claro'?'#ffffff':'#080a0e';if(!sessionStorage.getItem('qh.apertura')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&location.hash.indexOf('#/n/')!==0)document.documentElement.classList.add('con-apertura');})();</script>
+  <meta name="theme-color" content="#10283e">
+  <script>(function(){var t=localStorage.getItem('qh.publico.tema')||'auto';var c=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro'):t;document.documentElement.dataset.tema=c;document.querySelector('meta[name=theme-color]').content=c==='oscuro'?'#000000':'#10283e';})();</script>
+  <script>(function(){if(!sessionStorage.getItem('qh.apertura')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&location.hash.indexOf('#/n/')!==0)document.documentElement.classList.add('con-apertura');})();</script>
   <meta name="robots" content="index,follow">
   <meta name="description" content="QuestHub App: restaurants, hotels, tours, transport and services in Colombia, visited and verified by QuestHub Worldwide. Request your booking for free in your language.">
   <meta property="og:site_name" content="QuestHub App">
@@ -18,12 +19,12 @@
   <link rel="canonical" href="https://legionestudio.com/questhub/">
   <title>QuestHub App · Colombia</title>
   <link rel="icon" href="assets/qh-192.png"><link rel="apple-touch-icon" href="assets/qh-192.png">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="estilos.css">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="estilos.css"><link rel="stylesheet" href="viajes.css"><link rel="stylesheet" href="tema-oscuro.css">
   <script type="module" src="principal.js"></script>
 </head>
 <body>
   <a class="saltar-contenido" href="#contenido">QuestHub App</a>
-  <header class="barra"><div class="ancho"><a href="#/" class="marca" aria-label="QuestHub App"><span id="qhLogo" class="qh-logo3d"></span>QuestHub App</a><nav id="nav"></nav><a id="cuentaBtn" class="cuenta-btn" href="#/cuenta"></a><button type="button" id="idioma"></button></div></header>
+  <header class="barra"><div class="ancho"><a href="#/" class="marca" aria-label="QuestHub App"><span id="qhLogo" class="qh-logo3d"></span>QuestHub</a><nav id="nav"></nav><a id="cuentaBtn" class="cuenta-btn" href="#/cuenta"></a><button type="button" id="idioma"></button></div></header>
   <div id="demo" role="status" hidden></div>
   <main id="contenido" class="ancho" tabindex="-1"><div class="esqueleto"><div class="hueso grande"></div></div></main>
   <footer class="ancho" id="pie"></footer>
