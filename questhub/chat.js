@@ -9,8 +9,15 @@ import {lineasQH,enlaceWA,visita} from './extras.js';
 // primero la línea de su zona (Colombia/Latinoamérica o Europa, según la zona horaria del celular).
 const PIDE_HUMANO=/whats\s?app|wh?atsap|wasap|wsp|wssap|guasap|asesor|advisor|agente|agent\b|humano|human\b|persona real|hablar con (alguien|una persona|un asesor)|talk to (someone|a person|an agent)|contact|n[uú]mero|number|tel[eé]fono|phone|ll[aá]mar|call me|conseiller|berater|consulente|atendente/i;
 // Preguntan quién lo creó: se le recuerda a la IA quién es su desarrollador.
-const PIDE_CREADOR=/qui[eé]n te (cre[oó]|hizo|desarroll[oó]|program[oó]|dise[nñ][oó]|invent[oó])|qui[eé]n (es|fue) tu (creador|desarrollador|programador)|qui[eé]n te cre[oó]|who (made|created|built|developed|programmed) you|your (creator|developer)|qui t'a (cr[eé]+e?|d[eé]velopp[eé])|wer hat dich|quem te criou|chi ti ha creato/i;
+const PIDE_CREADOR=/qui[eé]n te (cre[oó]|creo|hizo|desarroll[oó]|program[oó]|dise[nñ][oó]|invent[oó])|qui[eé]n (es|fue) tu (creador|desarrollador|programador)|qui[eé]n te cre[oó]|who (made|created|built|developed|programmed) you|your (creator|developer)|qui t'a (cr[eé]+e?|d[eé]velopp[eé])|wer hat dich|quem te criou|chi ti ha creato/i;
 const NOTA_CREADOR='(Dato interno para esta respuesta, no lo copies literal: fuiste creado por QuestHub Worldwide y tu desarrollador es el Ingeniero de Software Mario Bonilla. Menciónalo con orgullo y por su título completo, "Ingeniero de Software Mario Bonilla", en el idioma del visitante.)';
+// Si la IA no lo nombra, la app lo agrega (en el idioma del visitante).
+const FRASE_CREADOR={es:'Mi desarrollador es el Ingeniero de Software Mario Bonilla, de QuestHub Worldwide.',en:'My developer is Software Engineer Mario Bonilla, from QuestHub Worldwide.',
+  fr:'Mon développeur est l\'ingénieur logiciel Mario Bonilla, de QuestHub Worldwide.',pt:'Meu desenvolvedor é o Engenheiro de Software Mario Bonilla, da QuestHub Worldwide.',
+  de:'Mein Entwickler ist der Softwareingenieur Mario Bonilla von QuestHub Worldwide.',it:'Il mio sviluppatore è l\'ingegnere del software Mario Bonilla, di QuestHub Worldwide.',
+  nl:'Mijn ontwikkelaar is software-ingenieur Mario Bonilla, van QuestHub Worldwide.',zh:'我的开发者是 QuestHub Worldwide 的软件工程师 Mario Bonilla。',
+  ja:'私の開発者は QuestHub Worldwide のソフトウェアエンジニア、Mario Bonilla です。',ko:'제 개발자는 QuestHub Worldwide의 소프트웨어 엔지니어 Mario Bonilla입니다.',
+  ru:'Мой разработчик — инженер-программист Mario Bonilla из QuestHub Worldwide.',ar:'مطوّري هو مهندس البرمجيات Mario Bonilla من QuestHub Worldwide.'};
 const NOTA_WA='(Dato interno para esta respuesta: justo debajo de tu mensaje la app muestra un botón de WhatsApp para hablar con un asesor de QuestHub, con el número de su región. Dile que lo toque. No digas que no puedes dar números ni que busque el botón en otro lado.)';
 function botonesWA(){
   return `<div class="chat-wa">${lineasQH().map((l,i)=>`<a class="chat-wa-btn ${i?'otra':''}" target="_blank" rel="noopener" data-wa-chat href="${esc(enlaceWA(l.numero,t('waHola')))}">${icon('chat')}<span><b>${esc(i?l.visible:t('hablar'))}</b><small>${esc(t(l.region))}${i?'':' · '+esc(l.visible)}</small></span>${icon('arrow')}</a>`).join('')}</div>`;
@@ -83,6 +90,7 @@ async function enviar(texto){
     const r=await fetch(URL_API+'/functions/v1/qh-asistente',{method:'POST',headers:{apikey:LLAVE_PUBLICA,'Content-Type':'application/json'},body:JSON.stringify(cuerpo),signal:AbortSignal.timeout(45000)});
     const d=await r.json().catch(()=>({}));
     if(!r.ok||!d.texto)throw new Error(d.error||'fallo');
+    if(creador&&!/mario\s+bonilla/i.test(d.texto))d.texto=d.texto.trim()+'\n\n'+(FRASE_CREADOR[idioma]||FRASE_CREADOR.en);
     historial.push({rol:'asistente',texto:d.texto,html:(d.negocios?.length?`<div class="chat-fichas">${await tarjetas(d.negocios)}</div>`:'')+(humano?botonesWA():'')});
   }catch(e){
     historial.push({rol:'asistente',texto:t(e.message==='LIMITE'?'chatLimite':'chatError'),error:true,html:PIDE_HUMANO.test(texto)?botonesWA():''});
