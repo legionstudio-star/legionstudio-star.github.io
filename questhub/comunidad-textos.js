@@ -391,5 +391,20 @@ ru:{nuevaVersion:'Доступна новая версия QuestHub',actualizar:
 ar:{nuevaVersion:'يتوفر إصدار جديد من QuestHub',actualizar:'تحديث',conexionOk:'عاد الاتصال',sinRed:'لا يوجد اتصال. نعرض آخر محتوى محفوظ.',invitar:'دعوة الأصدقاء',invitarTexto:'انضم إليّ في QuestHub: أماكن موثّقة وتجارب ومجتمع من المسافرين.',paraTiInicio:'لك'}
 };
 for(const k of Object.keys(T))Object.assign(T[k],V[k]);
+const MP={
+es:{mapaDia:'Día',mapaNoche:'Noche',mapa3d:'3D',mapaTodos:'Ver todos',mapaEnZona:'{n} lugares en esta zona',mapaUno:'1 lugar en esta zona'},
+en:{mapaDia:'Day',mapaNoche:'Night',mapa3d:'3D',mapaTodos:'Show all',mapaEnZona:'{n} places in this area',mapaUno:'1 place in this area'},
+fr:{mapaDia:'Jour',mapaNoche:'Nuit',mapa3d:'3D',mapaTodos:'Tout voir',mapaEnZona:'{n} lieux dans cette zone',mapaUno:'1 lieu dans cette zone'},
+pt:{mapaDia:'Dia',mapaNoche:'Noite',mapa3d:'3D',mapaTodos:'Ver todos',mapaEnZona:'{n} lugares nesta área',mapaUno:'1 lugar nesta área'},
+de:{mapaDia:'Tag',mapaNoche:'Nacht',mapa3d:'3D',mapaTodos:'Alle zeigen',mapaEnZona:'{n} Orte in diesem Bereich',mapaUno:'1 Ort in diesem Bereich'},
+it:{mapaDia:'Giorno',mapaNoche:'Notte',mapa3d:'3D',mapaTodos:'Vedi tutti',mapaEnZona:'{n} luoghi in questa zona',mapaUno:'1 luogo in questa zona'},
+nl:{mapaDia:'Dag',mapaNoche:'Nacht',mapa3d:'3D',mapaTodos:'Alles tonen',mapaEnZona:'{n} plekken in dit gebied',mapaUno:'1 plek in dit gebied'},
+zh:{mapaDia:'白天',mapaNoche:'夜间',mapa3d:'3D',mapaTodos:'查看全部',mapaEnZona:'此区域有 {n} 个地点',mapaUno:'此区域有 1 个地点'},
+ja:{mapaDia:'昼',mapaNoche:'夜',mapa3d:'3D',mapaTodos:'すべて表示',mapaEnZona:'このエリアに {n} か所',mapaUno:'このエリアに 1 か所'},
+ko:{mapaDia:'낮',mapaNoche:'밤',mapa3d:'3D',mapaTodos:'전체 보기',mapaEnZona:'이 지역에 {n}곳',mapaUno:'이 지역에 1곳'},
+ru:{mapaDia:'День',mapaNoche:'Ночь',mapa3d:'3D',mapaTodos:'Показать все',mapaEnZona:'Мест в этой зоне: {n}',mapaUno:'В этой зоне 1 место'},
+ar:{mapaDia:'نهار',mapaNoche:'ليل',mapa3d:'ثلاثي الأبعاد',mapaTodos:'عرض الكل',mapaEnZona:'{n} أماكن في هذه المنطقة',mapaUno:'مكان واحد في هذه المنطقة'}
+};
+for(const k of Object.keys(T))Object.assign(T[k],MP[k]);
 const dic=T[idioma]||T.en;
 export const tc=(k,vars)=>{let s=dic[k]??T.en[k]??T.es[k]??'';if(vars)for(const[n,v]of Object.entries(vars))s=s.replaceAll('{'+n+'}',v);return s;};
