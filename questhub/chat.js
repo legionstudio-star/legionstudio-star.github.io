@@ -4,6 +4,17 @@ import {REGISTRO} from './config.js';
 import {idioma,t,cat} from './idiomas.js';
 import {demo,listar,leer} from './datos.js';
 import {esc,icon,imagen,enlaceFicha} from './interfaz.js';
+import {lineasQH,enlaceWA,visita} from './extras.js';
+// Piden hablar con una persona (WhatsApp, asesor, número...): debajo de la respuesta sale el botón de WhatsApp,
+// primero la línea de su zona (Colombia/Latinoamérica o Europa, según la zona horaria del celular).
+const PIDE_HUMANO=/whats\s?app|wh?atsap|wasap|wsp|wssap|guasap|asesor|advisor|agente|agent\b|humano|human\b|persona real|hablar con (alguien|una persona|un asesor)|talk to (someone|a person|an agent)|contact|n[uú]mero|number|tel[eé]fono|phone|ll[aá]mar|call me|conseiller|berater|consulente|atendente/i;
+// Preguntan quién lo creó: se le recuerda a la IA quién es su desarrollador.
+const PIDE_CREADOR=/qui[eé]n te (cre[oó]|hizo|desarroll[oó]|program[oó]|dise[nñ][oó]|invent[oó])|qui[eé]n (es|fue) tu (creador|desarrollador|programador)|qui[eé]n te cre[oó]|who (made|created|built|developed|programmed) you|your (creator|developer)|qui t'a (cr[eé]+e?|d[eé]velopp[eé])|wer hat dich|quem te criou|chi ti ha creato/i;
+const NOTA_CREADOR='(Dato interno para esta respuesta, no lo copies literal: fuiste creado por QuestHub Worldwide y tu desarrollador es el Ingeniero de Software Mario Bonilla. Menciónalo con orgullo y por su título completo, "Ingeniero de Software Mario Bonilla", en el idioma del visitante.)';
+const NOTA_WA='(Dato interno para esta respuesta: justo debajo de tu mensaje la app muestra un botón de WhatsApp para hablar con un asesor de QuestHub, con el número de su región. Dile que lo toque. No digas que no puedes dar números ni que busque el botón en otro lado.)';
+function botonesWA(){
+  return `<div class="chat-wa">${lineasQH().map((l,i)=>`<a class="chat-wa-btn ${i?'otra':''}" target="_blank" rel="noopener" data-wa-chat href="${esc(enlaceWA(l.numero,t('waHola')))}">${icon('chat')}<span><b>${esc(i?l.visible:t('hablar'))}</b><small>${esc(t(l.region))}${i?'':' · '+esc(l.visible)}</small></span>${icon('arrow')}</a>`).join('')}</div>`;
+}
 const {URL_API,LLAVE_PUBLICA} = await import(new URL('config.js', REGISTRO));
 const CLAVE='qh.chat.'+(demo?'demo':'real');
 // El asistente se llama Legión Quester; se nombra al azar con cualquiera de sus formas.
@@ -63,14 +74,18 @@ async function enviar(texto){
   const escribiendo=document.createElement('div');escribiendo.className='msg qh pensando';escribiendo.innerHTML=`<p><i></i><i></i><i></i> ${esc(t('chatPensando',{n:alAzar()}))}</p>`;
   lista.append(escribiendo);lista.scrollTop=lista.scrollHeight;
   try{
-    const cuerpo={mensajes:historial.slice(-10).map(({rol,texto})=>({rol,texto})),idioma,visitante:visitante(),codigo:codigoActual()||undefined,nombres:NOMBRES,botones:{reservar:t('reserva'),hablar:t('hablar')}};
+    const humano=PIDE_HUMANO.test(texto),creador=PIDE_CREADOR.test(texto);
+    const mensajes=historial.slice(-10).map(({rol,texto})=>({rol,texto}));
+    const ultimo=mensajes[mensajes.length-1];
+    if(ultimo&&(humano||creador))ultimo.texto+='\n\n'+[creador?NOTA_CREADOR:'',humano?NOTA_WA:''].filter(Boolean).join('\n');
+    const cuerpo={mensajes,idioma,visitante:visitante(),codigo:codigoActual()||undefined,nombres:NOMBRES,botones:{reservar:t('reserva'),hablar:t('hablar')}};
     if(demo)cuerpo.demo=await contextoDemo();
     const r=await fetch(URL_API+'/functions/v1/qh-asistente',{method:'POST',headers:{apikey:LLAVE_PUBLICA,'Content-Type':'application/json'},body:JSON.stringify(cuerpo),signal:AbortSignal.timeout(45000)});
     const d=await r.json().catch(()=>({}));
     if(!r.ok||!d.texto)throw new Error(d.error||'fallo');
-    historial.push({rol:'asistente',texto:d.texto,html:d.negocios?.length?`<div class="chat-fichas">${await tarjetas(d.negocios)}</div>`:''});
+    historial.push({rol:'asistente',texto:d.texto,html:(d.negocios?.length?`<div class="chat-fichas">${await tarjetas(d.negocios)}</div>`:'')+(humano?botonesWA():'')});
   }catch(e){
-    historial.push({rol:'asistente',texto:t(e.message==='LIMITE'?'chatLimite':'chatError'),error:true});
+    historial.push({rol:'asistente',texto:t(e.message==='LIMITE'?'chatLimite':'chatError'),error:true,html:PIDE_HUMANO.test(texto)?botonesWA():''});
   }finally{
     enviando=false;
     // Los mensajes de error no se mandan a la IA en la siguiente pregunta.
@@ -101,6 +116,7 @@ function crear(){
   campo.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar(campo.value);}});
   campo.addEventListener('input',()=>{campo.style.height='auto';campo.style.height=Math.min(campo.scrollHeight,120)+'px';});
   panel.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar();});
+  panel.addEventListener('click',e=>{if(e.target.closest('[data-wa-chat]'))visita('whatsapp');});
   // Al tocar una tarjeta del chat en el celular se cierra para ver la ficha.
   lista.addEventListener('click',e=>{if(e.target.closest('.chat-ficha')&&matchMedia('(max-width:680px)').matches)cerrar();});
 }

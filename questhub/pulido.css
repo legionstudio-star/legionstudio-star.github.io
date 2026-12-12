@@ -105,3 +105,16 @@ body.en-chat .arriba-btn { display: none; }
 .filtro-guardados { margin-bottom: 16px; }
 .filtro-guardados a[aria-current] { border-color: var(--oro) !important; color: var(--oro); }
 .ptr-app { top: 76px; }
+
+/* Chat: botón de WhatsApp con la línea de su región */
+.chat-wa { display: grid; gap: 8px; margin-top: 10px; }
+.chat-wa-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; color: #fff; background: #1faa53; border: 1px solid #25d366; box-shadow: 0 8px 20px -10px rgba(37, 211, 102, .7); transition: transform .2s; }
+.chat-wa-btn:active { transform: scale(.97); }
+.chat-wa-btn svg { width: 22px; height: 22px; color: #fff; flex: none; }
+.chat-wa-btn svg path { stroke: #fff; }
+.chat-wa-btn span { display: grid; flex: 1; min-width: 0; }
+.chat-wa-btn b { font-size: .92rem; }
+.chat-wa-btn small { font-size: .74rem; opacity: .9; }
+.chat-wa-btn.otra { background: transparent; color: var(--texto); border-color: color-mix(in srgb, #25d366 50%, transparent); box-shadow: none; padding: 8px 12px; }
+.chat-wa-btn.otra svg, .chat-wa-btn.otra svg path { color: #25d366; stroke: #25d366; }
+.chat-wa-btn.otra b { font-size: .85rem; }
