@@ -25,6 +25,7 @@ async function conectar(){
   cliente=createClient(URL_API,LLAVE_PUBLICA,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-'+REF+'-auth-token'}});
   cliente.auth.onAuthStateChange((evento,s)=>{
     const antes=sesion?.user?.id;sesion=s;
+    if(evento==='PASSWORD_RECOVERY'){sessionStorage.setItem('qh.recuperar','1');location.hash='#/configuracion/seguridad';}
     if(evento==='SIGNED_OUT'){perfil=null;avisar();}
     else if(s&&s.user.id!==antes)alEntrar();
   });
@@ -233,14 +234,50 @@ function formCelular(caja){
     }catch(er){btn.disabled=false;mostrarError(caja.parentElement,{message:codigoError(er)});}
   };
 }
+// Correos mal escritos más comunes (gmial.com, hotmal.com...).
+const DOMINIOS=['gmail.com','hotmail.com','outlook.com','yahoo.com','icloud.com','live.com','hotmail.es','yahoo.es','outlook.es','protonmail.com'];
+function distancia(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let prev=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t;}}return m[b.length];}
+export function sugerirCorreo(correo){
+  const [u,d]=String(correo).trim().toLowerCase().split('@');if(!u||!d||DOMINIOS.includes(d))return '';
+  const mejor=DOMINIOS.map(x=>[x,distancia(d,x)]).sort((a,b)=>a[1]-b[1])[0];
+  return mejor&&mejor[1]>0&&mejor[1]<=2?u+'@'+mejor[0]:'';
+}
+export function nivelClave(c){
+  if(!c)return 0;let p=0;
+  if(c.length>=8)p++;if(c.length>=12)p++;
+  if(/[a-z]/.test(c)&&/[A-Z]/.test(c))p++;if(/\d/.test(c))p++;if(/[^A-Za-z0-9]/.test(c))p++;
+  if(/^(.)\1+$/.test(c)||/^(12345678|password|contrase|qwerty|11111111)/i.test(c))p=1;
+  return c.length<8?1:p<=2?1:p<=3?2:3;
+}
+function ayudasCorreo(caja,nuevo){
+  const f=caja.querySelector('form'),correo=f.elements.email,sug=f.querySelector('.sugerencia-correo');
+  const revisar=()=>{const s=sugerirCorreo(correo.value);sug.hidden=!s;if(s)sug.innerHTML=`${esc(tf('quisisteDecir'))} <button type="button" class="texto" data-usar-correo>${esc(s)}</button>`;};
+  correo.addEventListener('blur',revisar);
+  sug.addEventListener('click',e=>{if(!e.target.closest('[data-usar-correo]'))return;correo.value=e.target.textContent;sug.hidden=true;f.elements.clave.focus();});
+  f.querySelector('[data-ver-clave]').onclick=e=>{const b=e.currentTarget,ver=f.elements.clave.type==='password';f.elements.clave.type=ver?'text':'password';b.setAttribute('aria-pressed',ver);b.setAttribute('aria-label',tf(ver?'ocultarClave':'verClave'));};
+  const fuerza=f.querySelector('.fuerza-clave');
+  if(fuerza)f.elements.clave.addEventListener('input',()=>{const n=nivelClave(f.elements.clave.value);fuerza.dataset.nivel=n;fuerza.querySelector('small').textContent=n?tf(['','claveDebil','claveMedia','claveFuerte'][n]):'';});
+  f.querySelector('[data-olvide]')?.addEventListener('click',async e=>{
+    const b=e.currentTarget,email=correo.value.trim();
+    if(!correo.checkValidity()||!email){correo.focus();correo.reportValidity();return;}
+    b.disabled=true;
+    try{await conectar();const {error}=await cliente.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;
+      caja.innerHTML=`<p class="aviso-ok">${icon('correo')}<span>${esc(tf('enlaceClaveEnviado'))}</span></p>`;}
+    catch(er){b.disabled=false;mostrarError(caja.parentElement,{message:codigoError(er)});}
+  });
+}
 function formCorreo(caja,m,nuevo=true){
   caja.innerHTML=`<form class="form-solicitud" id="f-correo">
     ${nuevo?`<label>${t('nombreCompleto')}<input name="nombre" autocomplete="name" maxlength="120" required></label>`:''}
     <label>${t('correo')}<input name="email" type="email" autocomplete="email" required></label>
-    <label>${t('clave')}<input name="clave" type="password" autocomplete="${nuevo?'new-password':'current-password'}" minlength="8" required></label>
+    <p class="sugerencia-correo" hidden></p>
+    <label>${t('clave')}<span class="campo-clave"><input name="clave" type="password" autocomplete="${nuevo?'new-password':'current-password'}" minlength="8" required><button type="button" class="ver-clave" data-ver-clave aria-pressed="false" aria-label="${esc(tf('verClave'))}">${icon('ojo')}</button></span></label>
+    ${nuevo?`<div class="fuerza-clave" data-nivel="0" aria-live="polite"><span></span><span></span><span></span><small></small></div>`:''}
     <button class="primario" type="submit">${t(nuevo?'registrarme':'entrarCorreo')}</button>
+    ${nuevo?'':`<button class="texto" type="button" data-olvide>${esc(tf('olvideClave'))}</button>`}
     <button class="texto" type="button" data-cambiar>${t(nuevo?'yaTengo':'noTengo')}</button></form>`;
   caja.querySelector('[data-cambiar]').onclick=()=>formCorreo(caja,m,!nuevo);
+  ayudasCorreo(caja,nuevo);
   caja.querySelector('form').onsubmit=async e=>{
     e.preventDefault();const f=e.target,btn=f.querySelector('.primario');btn.disabled=true;
     try{

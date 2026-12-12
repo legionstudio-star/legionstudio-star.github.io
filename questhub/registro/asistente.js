@@ -1,6 +1,6 @@
 import {T,campos,OFERTA,CATEGORIAS,COBERTURA,DIAS,FOTOS,DOCS} from './campos.js';
 import {app,esc,btn,icon,marco,base,aviso,dialogo,control,fecha,camposHTML,nombreCategoria} from './ui.js';
-import {sesion,guardarLocal,guardarAdjunto,normalizarPortada,referencias,sincronizar,ficha,refrescarFicha,crearFicha,llamada,esPropio} from './datos.js';
+import {rpc,sesion,guardarLocal,guardarAdjunto,normalizarPortada,referencias,sincronizar,ficha,refrescarFicha,crearFicha,llamada,esPropio} from './datos.js';
 import {guiaHTML,abrirChat} from './guia.js';
 // Textos del modo dueño (el negocio se registra solo).
 const AYUDAS_DUENO=['Elige la actividad principal de tu negocio.','Así aparecerá tu negocio en QuestHub.','Tus datos de contacto. Son privados.','Indica dónde te encuentran los clientes.','Define cuándo atiendes al público.','Cuenta lo que podrá encontrar el visitante.','Indica cómo te pueden pagar.','Elige las imágenes que presentarán tu negocio.','Agrega los soportes que quieras compartir. Son opcionales.','Lee el acuerdo y firma.','Revisa tus datos antes de terminar.'];
@@ -129,6 +129,32 @@ app.addEventListener('input',e=>{
   if(el.dataset.choice)v=Array.from(el.closest('fieldset').querySelectorAll(':checked'),x=>x.value);
   set(f.datos,p,v);persistir();
   if(['contacto.otro','contacto.idiomas','pagos.medios','ubicacion.cobertura','ubicacion.nacional','horarios.festivos'].includes(p)||p.endsWith('.modo')||p.endsWith('.doble'))pintar(false);
+});
+// Al salir de un campo: ordena redes y enlaces, y avisa si el negocio ya parece estar en QuestHub.
+const RED={'redes.instagram':'instagram.com','redes.facebook':'facebook.com','redes.tiktok':'tiktok.com'};
+function ordenar(path,v){
+  v=v.trim();if(!v)return v;
+  if(RED[path]){const m=v.match(new RegExp(RED[path].replace('.','\\.')+'/(@?[^/?#\\s]+)','i'));const u=(m?m[1]:v).replace(/^@+/,'').replace(/\s+/g,'');return u?'@'+u:'';}
+  if(['redes.web','redes.maps'].includes(path)&&!/^https?:\/\//i.test(v))return 'https://'+v.replace(/^\/+/,'');
+  if(path==='contacto.correo')return v.toLowerCase().replace(/\s+/g,'');
+  if(path==='contacto.whatsapp'){const d=v.replace(/[^\d+]/g,'');return d.startsWith('+')?d:(d.length===10&&d.startsWith('3')?'+57'+d:'+'+d);}
+  return v;
+}
+let ultimoRepetido='';
+async function revisarRepetido(el){
+  const nombre=el.value.trim(),clave=nombre.toLowerCase()+'|'+(f.datos.ubicacion?.ciudad||'');
+  el.parentElement.querySelector('.aviso-repetido')?.remove();
+  if(nombre.length<3||clave===ultimoRepetido)return;ultimoRepetido=clave;
+  let r;try{r=await rpc('qh_negocio_parecidos',{p_nombre:nombre,p_ciudad:f.datos.ubicacion?.ciudad||null,p_cliente_id:f.cliente_id||null});}catch{return;}
+  if(!r||(!r.publicados?.length&&!r.en_curso)||el.value.trim()!==nombre)return;
+  const lista=(r.publicados||[]).map(n=>`<li><b>${esc(n.nombre)}</b>${n.ciudad?' · '+esc(n.ciudad):''}</li>`).join('');
+  el.insertAdjacentHTML('afterend',`<div class="aviso-repetido" role="status"><b>Este negocio podría estar ya en QuestHub.</b>${lista?`<ul>${lista}</ul>`:''}${r.en_curso?`<p>Hay ${r.en_curso===1?'un registro':r.en_curso+' registros'} en curso con este mismo nombre.</p>`:''}<p>Si es el mismo negocio, no lo registres dos veces: escríbenos y lo unimos a tu cuenta. Si es otro, sigue sin problema.</p></div>`);
+}
+app.addEventListener('focusout',e=>{
+  if(!f)return;const el=e.target,p=el.dataset?.path;if(!p||!('value' in el))return;
+  const v=ordenar(p,el.value);
+  if(v!==el.value){el.value=v;set(f.datos,p,v);persistir();}
+  if(p==='negocio.nombre_comercial')revisarRepetido(el);
 });
 app.addEventListener('change',async e=>{
   const input=e.target,tag=input.dataset.upload;if(!tag||!f)return;

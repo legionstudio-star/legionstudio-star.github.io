@@ -122,3 +122,18 @@ html.contraste body { -webkit-font-smoothing: auto; }
 html.contraste :is(small, .pub-hora, .cfg-ayuda, .cfg-txt small) { opacity: 1; color: inherit; }
 html.contraste :is(.boton, .cfg-grupo, .pub, input, textarea, select) { border-color: currentColor; }
 html.contraste a:not(.boton) { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Registro de personas: ver clave, fuerza de la clave y sugerencia de correo */
+.campo-clave { position: relative; display: block; }
+.campo-clave input { width: 100%; padding-inline-end: 48px; }
+.ver-clave { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; color: inherit; opacity: .7; cursor: pointer; border-radius: 10px; }
+.ver-clave[aria-pressed=true] { opacity: 1; color: var(--oro, #d4af37); }
+.ver-clave svg { width: 20px; height: 20px; }
+.fuerza-clave { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 6px; align-items: center; margin: -4px 0 4px; }
+.fuerza-clave span { height: 4px; border-radius: 4px; background: rgba(127,127,127,.25); transition: background .2s; }
+.fuerza-clave small { min-width: 56px; text-align: end; font-size: .8rem; opacity: .85; }
+.fuerza-clave[data-nivel="1"] span:nth-child(1) { background: #e5484d; }
+.fuerza-clave[data-nivel="2"] span:nth-child(-n+2) { background: #f0b43c; }
+.fuerza-clave[data-nivel="3"] span:nth-child(-n+3) { background: #30a46c; }
+.sugerencia-correo { margin: -6px 0 4px; font-size: .9rem; }
+.sugerencia-correo .texto { font-weight: 700; text-decoration: underline; padding: 0; }

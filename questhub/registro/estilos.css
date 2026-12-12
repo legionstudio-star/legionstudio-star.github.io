@@ -43,3 +43,9 @@ dialog.guia-chat:not([open]){display:none}
 .guia-form{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}.guia-form input{flex:1;min-width:0}
 .pasos-propio ol{margin:8px 0 0;padding-inline-start:20px;line-height:1.6}.volver-app{margin-top:24px}
 @media (prefers-reduced-motion:reduce){.guia,.guia-cara{animation:none}}
+
+/* Aviso de negocio posiblemente repetido */
+.aviso-repetido{margin-top:8px;padding:12px 14px;border-radius:12px;border:1px solid rgba(240,180,60,.45);background:rgba(240,180,60,.1);font-size:.92rem;line-height:1.45}
+.aviso-repetido b{display:block;margin-bottom:4px}
+.aviso-repetido ul{margin:4px 0 6px;padding-inline-start:18px}
+.aviso-repetido p{margin:4px 0 0}

@@ -257,6 +257,7 @@ function seguridad(main,cfg){
       try{await cambiarClave(a);d.close();aviso(tf('claveCambiada'));}catch{btn.disabled=false;err.textContent=tf('errorGuardar');err.hidden=false;}
     };
   });
+  if(sessionStorage.getItem('qh.recuperar')){sessionStorage.removeItem('qh.recuperar');main.querySelector('[data-clave]')?.click();}
   main.querySelector('[data-salir]').onclick=async()=>{await salir();location.hash='#/';};
   main.querySelector('[data-salir-todo]').onclick=async e=>{e.currentTarget.disabled=true;await salir(true);location.hash='#/';};
 }
