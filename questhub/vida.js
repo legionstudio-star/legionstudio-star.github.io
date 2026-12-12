@@ -1,6 +1,6 @@
 // Interacciones: aparición al hacer scroll, inclinación 3D de tarjetas, parallax de la postal,
 // rebote del corazón y contadores animados. Todo se apaga con "reducir movimiento".
-const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('qh.quieto') === '1';
 const fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const main = document.querySelector('#contenido');
 

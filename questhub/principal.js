@@ -9,6 +9,10 @@ import {dibujarFicha} from './ficha.js';
 import {iniciar as iniciarCuenta,paginaCuenta,usuario,datosPerfil,caraPerfil} from './cuenta.js';
 import {paginaComunidad,paginaNotificaciones,socialNegocio,novedadesInicio,pintarInsignia} from './comunidad.js';
 import {tc} from './comunidad-textos.js';
+import {paginaConfiguracion,aplicarPreferenciasLocales,ico} from './configuracion.js';
+import {tf} from './configuracion-textos.js';
+aplicarPreferenciasLocales();
+const enAjustes=()=>location.hash==='#/mas'||location.hash.startsWith('#/configuracion');
 import {elegirAppRuta,nombreApp} from './rutas.js';
 import {favoritos,alternarFavorito,visita,lineasQH,enlaceWA,abiertoAhora,pedirUbicacion,posicionActual,km,recientes as vistosAntes} from './extras.js';
 const main=document.querySelector('#contenido');
@@ -57,7 +61,7 @@ function elegirTema(){
   const d=dialogo(t('tema'),`<div class="idiomas temas">${TEMAS.map(k=>`<button type="button" data-tema-op="${k}" ${k===temaGuardado()?'aria-current="true"':''}>${muestra(k)}<b>${esc(nombreTema(k))}</b></button>`).join('')}</div>`,'hoja');
   d.querySelectorAll('[data-tema-op]').forEach(b=>b.onclick=()=>{
     localStorage.setItem('qh.publico.tema',b.dataset.temaOp);
-    const cambiar=()=>{aplicarTema();if(location.hash==='#/mas')ruta();};
+    const cambiar=()=>{aplicarTema();if(enAjustes())ruta();};
     // Transición suave entre temas donde el navegador la soporta.
     document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(cambiar):cambiar();
     d.querySelectorAll('[data-tema-op]').forEach(x=>x.toggleAttribute('aria-current',x===b));
@@ -84,12 +88,12 @@ function pintarCuentaBtn(page){
   b.innerHTML=u?caraPerfil(p):icon('usuario')+`<span class="entrar-txt">${t('entrar')}</span>`;
   b.classList.toggle('con-sesion',!!u);
 }
-addEventListener('qh:cuenta',()=>{pintarCuentaBtn();pintarInsignia();if(location.hash.startsWith('#/cuenta')||location.hash.startsWith('#/comunidad')||location.hash.startsWith('#/notificaciones')||location.hash==='#/mas'||location.hash==='#/guardados'||location.hash==='#/registrar')ruta();});
+addEventListener('qh:cuenta',()=>{pintarCuentaBtn();pintarInsignia();if(location.hash.startsWith('#/cuenta')||location.hash.startsWith('#/comunidad')||location.hash.startsWith('#/notificaciones')||enAjustes()||location.hash==='#/guardados'||location.hash==='#/registrar')ruta();});
 const PAGINAS=[['inicio','#/','casa'],['explorar','#/explorar','buscar'],['experiencias','#/experiencias','brujula'],['comunidad','#/comunidad','gente'],['mas','#/mas','mas']];
 function marco(page,mapa){
   idiomaBtn.innerHTML=icon('globo')+'<span>'+idioma.toUpperCase()+'</span>';idiomaBtn.setAttribute('aria-label',t('idioma')+': '+nombreIdioma(idioma));
   pintarCuentaBtn(page);
-  const activo=k=>k==='explorar'?page==='explorar'||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta','guardados'].includes(page):page===k;
+  const activo=k=>k==='explorar'?page==='explorar'||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta','guardados','configuracion'].includes(page):page===k;
   const enlaces=lista=>lista.map(([k,url,ic])=>`<a ${activo(k)?'aria-current="page"':''} href="${url}">${icon(ic)}<span>${k==='comunidad'?tc('comunidad'):t(k)}</span></a>`).join('');
   document.querySelector('#nav').innerHTML=enlaces(PAGINAS);
   document.querySelector('#abajo').innerHTML=enlaces(PAGINAS);
@@ -108,7 +112,7 @@ document.addEventListener('click',e=>{
     return;
   }
   const pre=e.target.closest('[data-tipo-pre]');if(pre){sessionStorage.setItem('qh.tipoPre',pre.dataset.tipoPre);return;}
-  if(e.target.closest('[data-ruta-app]')){elegirAppRuta(()=>{if(location.hash==='#/mas')ruta();});return;}
+  if(e.target.closest('[data-ruta-app]')){elegirAppRuta(()=>{if(enAjustes())ruta();});return;}
   const inv=e.target.closest('[data-invitar]');
   if(inv){const url=location.origin+location.pathname;
     (navigator.share?navigator.share({title:'QuestHub',text:tc('invitarTexto'),url}):navigator.clipboard.writeText(tc('invitarTexto')+' '+url).then(()=>import('./comunidad.js').then(m=>m.aviso(tc('enlaceCopiado'))))).catch(()=>{});return;}
@@ -221,7 +225,7 @@ function mas(){
   const cab=u?`<a class="mas-perfil" href="#/cuenta">${caraPerfil(p)}<span><b>${esc(p?.nombre||t('cuenta'))}</b><small>${esc(t('editarPerfil')||'')}</small></span>${icon('arrow')}</a>`:
     `<a class="mas-perfil invitado" href="#/cuenta"><span class="mas-ic">${icon('usuario')}</span><span><b>${esc(t('entrar'))}</b><small>${esc(t('cuentaTexto')||'')}</small></span>${icon('arrow')}</a>`;
   main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1>${cab}<ul class="menu-mas">
-${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('data-ruta-app','pin','appRutaFila',`<small>${esc(nombreApp())}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
+<li><a class="fila-mas fila-config" href="#/configuracion">${ico('engrane')}<span>${esc(tf('configYPrivacidad'))}</span>${icon('arrow')}</a></li>${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('data-ruta-app','pin','appRutaFila',`<small>${esc(nombreApp())}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
     ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-invitar','gente','invitarAmigos')}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
     ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul>
     <a class="emergencia" href="tel:123">${icon('ayuda')}<span><b>${t('emergencia')}</b><small>${t('emergenciaTexto')}</small></span></a></section>`;
@@ -292,6 +296,7 @@ async function ruta(){
     }else if(['como','terminos','privacidad'].includes(page)){meta(t(page)+' · QuestHub App',t('verificados'));lectura(page);}
     else if(page==='guardados'){meta(t('guardados')+' · QuestHub App',t('sinGuardadosTexto'));guardados();}
     else if(page==='mas')mas();
+    else if(page==='configuracion'){meta(tf('configYPrivacidad')+' · QuestHub App',tf('configYPrivacidad'));await paginaConfiguracion(main,path.split('/').slice(2));}
     else if(page==='comunidad'){meta(tc('comunidad')+' · QuestHub App',tc('introTexto'));await paginaComunidad(main,path.split('/').slice(2));}
     else if(page==='notificaciones'){meta(tc('notificaciones')+' · QuestHub App',tc('sinNotif'));await paginaNotificaciones(main);}
     else if(page==='registrar'){meta(t('regTitulo')+' · QuestHub App',t('regTexto'));await paginaRegistrar();}

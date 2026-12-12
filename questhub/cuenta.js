@@ -8,6 +8,7 @@ import {esc,icon,dialogo} from './interfaz.js';
 import {favoritos,reemplazarFavoritos} from './extras.js';
 import {AVATARES,avatarSVG,esAvatar} from './avatares.js';
 import {tc} from './comunidad-textos.js';
+import {tf} from './configuracion-textos.js';
 const {URL_API,LLAVE_PUBLICA} = await import(new URL('config.js', REGISTRO));
 const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
 const REF=new URL(URL_API).hostname.split('.')[0];
@@ -56,6 +57,19 @@ export async function asegurarSesion(){
   return usuario();
 }
 export const caraCuenta=()=>{const m=metaCuenta();return m.qh_foto||m.qh_avatar||null;};
+// ---------- Para Configuración ----------
+export const proveedores=()=>{const a=sesion?.user?.app_metadata||{};return [...new Set([...(a.providers||[]),a.provider].filter(Boolean))];};
+export async function salir(global=false){
+  await conectar();await cliente.auth.signOut(global?{scope:'global'}:undefined).catch(()=>cliente.auth.signOut({scope:'local'}));
+  sesion=null;perfil=null;avisar();
+}
+export async function cambiarClave(clave){
+  await conectar();const {error}=await cliente.auth.updateUser({password:clave});if(error)throw error;
+}
+export async function eliminarCuenta(){
+  await conectar();await rpc('qh_turista_borrar');await cliente.auth.signOut({scope:'local'}).catch(()=>{});sesion=null;perfil=null;avisar();
+}
+export const abrirCara=()=>elegirCara();
 // Recorta al centro y reduce a 128x128 para que pese poco (unos 4-8 KB).
 async function reducirFoto(archivo){
   if(!archivo.type.startsWith('image/'))throw new Error('FOTO');
@@ -319,7 +333,7 @@ function pantallaPerfil(main,p){
       ${p.pais&&p.pais!=='ZZ'?`<div><dt>${t('pais')}</dt><dd>${esc(nombrePais(p.pais))}</dd></div>`:''}
       ${p.destino||p.viaje_desde?`<div><dt>${t('miViaje')}</dt><dd>${esc([p.destino,[fecha(p.viaje_desde),fecha(p.viaje_hasta)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '))}</dd></div>`:''}
     </dl>
-    <div class="acciones-perfil"><a class="boton" href="#/cuenta/editar">${icon('editar')}${t('editarPerfil')}</a><a class="boton" href="#/guardados">${icon('corazon')}${t('guardados')} <small>${p.guardados||0}</small></a><a class="boton" href="#/comunidad/perfil">${icon('gente')}${tc('miComunidad')}</a>${p.negocios?`<a class="boton" href="#/comunidad/negocios">${icon('t_negocio')}${tc('misNegocios')} <small>${p.negocios}</small></a>`:''}${p.tipos?.some(k=>k!=='viajero')?`<button type="button" class="boton" data-registrar>${icon('t_negocio')}${t('publicarNegocio')}</button>`:''}</div>
+    <div class="acciones-perfil"><a class="boton" href="#/configuracion">${icon('seguridad')}${tf('configYPrivacidad')}</a><a class="boton" href="#/cuenta/editar">${icon('editar')}${t('editarPerfil')}</a><a class="boton" href="#/guardados">${icon('corazon')}${t('guardados')} <small>${p.guardados||0}</small></a><a class="boton" href="#/comunidad/perfil">${icon('gente')}${tc('miComunidad')}</a>${p.negocios?`<a class="boton" href="#/comunidad/negocios">${icon('t_negocio')}${tc('misNegocios')} <small>${p.negocios}</small></a>`:''}${p.tipos?.some(k=>k!=='viajero')?`<button type="button" class="boton" data-registrar>${icon('t_negocio')}${t('publicarNegocio')}</button>`:''}</div>
     <h2>${t('misSolicitudes')}</h2>
     ${p.solicitudes?.length?`<ul class="mis-solicitudes">${p.solicitudes.map(s=>`<li><a href="#/n/${esc(s.codigo)}"><b>${esc(s.negocio)}</b><small>#${esc(s.numero)} · ${fecha(s.creado)}${s.fecha?' · '+t('fecha')+': '+fecha(s.fecha):''}</small></a><span class="estado-sol ${esc(s.estado)}">${t('est_'+s.estado)}</span></li>`).join('')}</ul>`:`<p class="vacio-mini">${t('sinSolicitudes')}</p>`}
     <div class="acciones-perfil fin"><button type="button" data-salir>${icon('salir')}${t('cerrarSesion')}</button><button type="button" class="texto peligro" data-borrar>${t('borrarCuenta')}</button></div>

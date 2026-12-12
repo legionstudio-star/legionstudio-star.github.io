@@ -8,6 +8,7 @@ import {demo} from './datos.js';
 import {token,usuario,asegurarSesion,paginaCuenta} from './cuenta.js';
 import {avatarSVG,esAvatar} from './avatares.js';
 import {tc} from './comunidad-textos.js';
+import {tf} from './configuracion-textos.js';
 const {URL_API,LLAVE_PUBLICA}=await import(new URL('config.js',REGISTRO));
 const demoApi=demo?(await import('./comunidad-demo.js')).demoApi:null;
 
@@ -24,7 +25,7 @@ const esVideo=p=>/\.(mp4|webm|mov)($|#)|#v\./i.test(String(p||''));
 // Foto o video (los videos del feed se reproducen solos, sin sonido, al verse en pantalla).
 const medio=(path,clase='',extra='')=>!path?'':esVideo(path)?`<video class="${clase} es-video" src="${esc(fotoUrl(path))}" muted loop playsinline preload="metadata" ${extra}></video>`:`<img class="${clase}" src="${esc(fotoUrl(path))}" alt="" loading="lazy" ${extra}>`;
 const autoplay='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play?.().catch(()=>{});else v.pause?.();}),{threshold:.6}):null;
-const vigilarVideos=raiz=>raiz.querySelectorAll('video.es-video:not([data-v])').forEach(v=>{v.dataset.v='1';autoplay?.observe(v);});
+const vigilarVideos=raiz=>localStorage.getItem('qh.ahorro')==='1'?raiz.querySelectorAll('video.es-video:not([data-v])').forEach(v=>{v.dataset.v='1';v.controls=true;}):raiz.querySelectorAll('video.es-video:not([data-v])').forEach(v=>{v.dataset.v='1';autoplay?.observe(v);});
 const iniciales=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'Q';
 export function caraDe(p,clase=''){
   const c=p?.cara;clase+=enLinea(p)?' online':'';
@@ -42,7 +43,7 @@ function hace(f){
   return new Intl.DateTimeFormat(locale,{day:'numeric',month:'short'}).format(new Date(f));
 }
 const fechaCorta=f=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'long'}).format(new Date(f));
-const mensajeError=e=>tc({PRONTO:'pronto',VIDEO_LARGO:'videoLargo',VIDEO_NO:'videoNoDisponible',LIMITE:'limite',FOTO:'errFoto',PROPIO:'propio',USUARIO:'usuarioInvalido',USUARIO_TOMADO:'usuarioTomado',NO_EXISTE:'noVisible'}[e?.message]||'error');
+const mensajeError=e=>e?.message==='NO_ACEPTA'?tf('noAceptaError'):tc({PRONTO:'pronto',VIDEO_LARGO:'videoLargo',VIDEO_NO:'videoNoDisponible',LIMITE:'limite',FOTO:'errFoto',PROPIO:'propio',USUARIO:'usuarioInvalido',USUARIO_TOMADO:'usuarioTomado',NO_EXISTE:'noVisible'}[e?.message]||'error');
 function avisar(el,e){const p=el.querySelector('.error')||el.appendChild(Object.assign(document.createElement('p'),{className:'error'}));p.setAttribute('role','alert');p.textContent=mensajeError(e);p.hidden=false;}
 const vacioCom=(ic,txt,extra='')=>`<div class="vacio vacio-com">${icon(ic)}<p>${esc(txt)}</p>${extra}</div>`;
 const nombreIdioma=c=>IDIOMAS.find(([k])=>k===c)?.[1]||c;
@@ -59,7 +60,7 @@ export function aviso(txt){
   const el=Object.assign(document.createElement('div'),{className:'toast',textContent:txt});el.setAttribute('role','status');
   document.body.append(el);setTimeout(()=>el.classList.add('fuera'),1800);setTimeout(()=>el.remove(),2300);
 }
-const vibrar=ms=>{try{navigator.vibrate?.(ms);}catch{}};
+const vibrar=ms=>{if(localStorage.getItem('qh.vibrar')==='0')return;try{navigator.vibrate?.(ms);}catch{}};
 // Actividad (solo la ven las conexiones): en línea si estuvo en los últimos 5 minutos.
 const enLinea=p=>!!p?.activo&&Date.now()-new Date(p.activo)<5*60000;
 const actividad=p=>!p?.activo?'':enLinea(p)?`<span class="activo-txt en-linea">${esc(tc('enLinea'))}</span>`:`<span class="activo-txt">${esc(tc('activoHace',{t:hace(p.activo)}))}</span>`;
@@ -114,7 +115,7 @@ export function pintarInsignia(){
     insignia.antes=n;
   }
   const total=(insignia.n||0)+(insignia.campana||0);
-  try{total?navigator.setAppBadge?.(total):navigator.clearAppBadge?.();}catch{}
+  try{total&&localStorage.getItem('qh.insignia')!=='0'?navigator.setAppBadge?.(total):navigator.clearAppBadge?.();}catch{}
   if(hay&&Date.now()-insignia.cuando>60000){
     insignia.cuando=Date.now();
     Promise.all([api('qh_comunidad_yo'),api('qh_notificaciones').catch(()=>null)]).then(([y,nt])=>{
@@ -499,6 +500,7 @@ function botonConexion(p){
   if(c?.estado==='aceptada')return `<a class="boton" href="#/comunidad/chat/${esc(c.id)}">${icon('chat')}${esc(tc('mensaje'))}</a>`;
   if(c?.estado==='pendiente'&&!c.mia)return `<button type="button" class="primario" data-aceptar="${esc(c.id)}">${icon('ok')}${esc(tc('aceptar'))}</button>`;
   if(c?.estado==='pendiente')return `<button type="button" class="boton" disabled>${icon('reloj')}${esc(tc('pendiente'))}</button>`;
+  if(p.acepta===false)return `<button type="button" class="boton" disabled>${icon('bloquear')}${esc(tf('noAcepta'))}</button>`;
   return `<button type="button" class="primario" data-conectar="${esc(p.id)}">${icon('mas2')}${esc(tc('conectar'))}</button>`;
 }
 function ubicacionDe(p){
@@ -836,10 +838,10 @@ async function perfil(main,yo,id){
   const mio=p.yo||p.id===yo.id;
   main.innerHTML=`<section class="lectura com-perfil">
     <div class="fila-cab"><a class="enlace" href="#/comunidad">${icon('back')} ${esc(tc('comunidad'))}</a>
-      ${mio?`<a class="redondo boton" href="#/comunidad/ajustes" aria-label="${esc(tc('ajustes'))}">${icon('editar')}</a>`:`<button type="button" class="redondo" data-opciones aria-label="${esc(t('mas'))}">${icon('mas')}</button>`}</div>
+      ${mio?`<a class="redondo boton" href="#/configuracion" aria-label="${esc(tf('configYPrivacidad'))}">${(await import('./configuracion.js')).ico('engrane')}</a>`:`<button type="button" class="redondo" data-opciones aria-label="${esc(t('mas'))}">${icon('mas')}</button>`}</div>
     <header class="perfil-com">
       <button type="button" class="perfil-cara" ${p.historias?'data-historias':''} ${p.historias?'':'disabled'}>${caraDe(p,'grande'+(p.historias?' con-historia':''))}</button>
-      <div class="perfil-cifras">${[[datos.posts.length,'posts'],[datos.seguidores,'seguidores'],[p.conexiones||0,'conexiones']].map(([n,k])=>`<span><b>${+n||0}</b><small>${esc(tc(k))}</small></span>`).join('')}</div>
+      <div class="perfil-cifras">${[[datos.total??datos.posts.length,'posts'],[datos.seguidores,'seguidores'],[p.conexiones||0,'conexiones']].map(([n,k])=>`<span><b>${+n||0}</b><small>${esc(tc(k))}</small></span>`).join('')}</div>
     </header>
     <h1>${esc(p.nombre)}</h1>${arroba(p)}
     <p class="perfil-donde">${ubicacionDe(p)}${p.activo?' · '+actividad(p):''}</p>
@@ -849,7 +851,7 @@ async function perfil(main,yo,id){
     <div class="persona-acciones perfil-acciones">${mio?`<a class="boton" href="#/comunidad/ajustes">${icon('editar')}${esc(tc('ajustes'))}</a><button type="button" class="primario" data-crear>${icon('mas2')}${esc(tc('publicar'))}</button><button type="button" class="boton" data-qr aria-label="${esc(tc('miQR'))}">${icon('qr')}</button><button type="button" class="boton" data-compartir aria-label="${esc(tc('compartirPerfil'))}">${icon('compartir')}</button>`:
       `<button type="button" class="${datos.sigo?'boton':'primario'}" data-seguir aria-pressed="${!!datos.sigo}">${esc(tc(datos.sigo?'siguiendo':'seguir'))}</button>${botonConexion(p)}`}</div>
     <h2 class="titulo-posts">${icon('camara')} ${esc(tc('posts'))}</h2>
-    ${datos.posts.length?`<div class="rejilla-posts">${datos.posts.map((o,n)=>`<button type="button" data-post="${n}">${esVideo(o.path)?`<video src="${esc(fotoUrl(o.path))}#t=0.5" muted playsinline preload="metadata"></video><i class="es-video-ic">${icon('play')}</i>`:`<img src="${esc(fotoUrl(o.path))}" alt="" loading="lazy">`}</button>`).join('')}</div>`:vacioCom('camara',tc('sinPosts'))}
+    ${datos.privada?`<div class="vacio vacio-com cfg-privada">${(await import('./configuracion.js')).ico('candado')}<p><b>${esc(tf('cuentaPrivada'))}</b><br>${esc(tf('cuentaPrivadaTexto'))}</p></div>`:datos.posts.length?`<div class="rejilla-posts">${datos.posts.map((o,n)=>`<button type="button" data-post="${n}">${esVideo(o.path)?`<video src="${esc(fotoUrl(o.path))}#t=0.5" muted playsinline preload="metadata"></video><i class="es-video-ic">${icon('play')}</i>`:`<img src="${esc(fotoUrl(o.path))}" alt="" loading="lazy">`}</button>`).join('')}</div>`:vacioCom('camara',tc('sinPosts'))}
   </section>`;
   const recargar=()=>dispatchEvent(new HashChangeEvent('hashchange'));
   main.querySelector('[data-crear]')?.addEventListener('click',()=>crear(recargar,'post'));
