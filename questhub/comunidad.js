@@ -467,6 +467,10 @@ function crear(alListo,tipoInicial='historia',{accion=''}={}){
     <p class="error" hidden></p><button class="primario">${esc(tc('publicar'))}</button></form>`,'hoja dialogo-crear');
   const f=d.querySelector('form'),prev=f.querySelector('.vista-previa');
   let modo='foto',filtro='original',fondo=0,elegido=null;
+  const BORRADOR='qh.borrador';
+  try{const b=JSON.parse(localStorage.getItem(BORRADOR)||'{}');if(b.texto)f.elements.texto.value=b.texto;if(b.historia)f.elements.historia.value=b.historia;}catch{}
+  f.addEventListener('input',e=>{if(!['texto','historia'].includes(e.target.name))return;const v={texto:f.elements.texto.value,historia:f.elements.historia.value};
+    if(v.texto.trim()||v.historia.trim())localStorage.setItem(BORRADOR,JSON.stringify(v));else localStorage.removeItem(BORRADOR);});
   const tipo=()=>f.elements.tipo.value;
   const ajustar=()=>{const h=tipo()==='historia';f.querySelector('[data-solo]').hidden=!h;if(!h&&modo==='texto')cambiarModo('foto');};
   const cambiarModo=m=>{modo=m;f.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-selected',b.dataset.modo===m));f.querySelectorAll('[data-modo-panel]').forEach(x=>x.hidden=x.dataset.modoPanel!==m);
@@ -494,7 +498,7 @@ function crear(alListo,tipoInicial='historia',{accion=''}={}){
       b.disabled=true;b.textContent=tc('subiendo');
       const ruta=await subir(archivo);
       await api(tipo()==='post'?'qh_post_crear':'qh_historia_crear',{p_path:ruta,p_texto:texto});
-      vibrar(12);d.close();aviso(tc('enviado'));alListo?.();
+      localStorage.removeItem('qh.borrador');vibrar(12);d.close();aviso(tc('enviado'));alListo?.();
     }catch(er){avisar(f,er);b.disabled=false;b.textContent=tc('publicar');}
   };
 }

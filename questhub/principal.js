@@ -325,6 +325,10 @@ window.addEventListener('hashchange',()=>{
   document.startViewTransition(()=>{ruta();});
 });
 window.addEventListener('online',()=>{if(sinConexion)ruta();});
+for(const sel of ['#abajo','#nav'])document.querySelector(sel)?.addEventListener('click',e=>{
+  const a=e.target.closest('a[aria-current="page"]');if(!a||a.getAttribute('href')!==location.hash&&!(a.getAttribute('href')==='#/'&&!location.hash))return;
+  e.preventDefault();if(scrollY>40)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('quieto')?'auto':'smooth'});else ruta();
+});
 iniciarCuenta();
 ruta();
 import('./chat.js').catch(()=>{});
