@@ -176,11 +176,58 @@ if(matchMedia('(pointer:coarse)').matches){
 // ---------- Vibración leve en botones principales ----------
 document.addEventListener('click',e=>{if(e.target.closest('.primario,.solicitar-exp,[data-fav],.corazon-ficha'))vibrar(8);},{passive:true});
 
+// ---------- Búsqueda por voz (micrófono en el buscador) ----------
+const Reconocer=window.SpeechRecognition||window.webkitSpeechRecognition;
+const LOCALES={es:'es-CO',en:'en-US',fr:'fr-FR',pt:'pt-BR',de:'de-DE',it:'it-IT',nl:'nl-NL',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',ru:'ru-RU',ar:'ar-SA'};
+function microfono(){
+  if(!Reconocer)return;
+  main.querySelectorAll('#buscar .texto-busca:not([data-mic])').forEach(label=>{
+    label.dataset.mic='1';
+    const b=Object.assign(document.createElement('button'),{type:'button',className:'mic-buscar',innerHTML:icon('mic')});
+    b.setAttribute('aria-label',tc('hablaBuscar'));
+    label.append(b);
+    b.onclick=e=>{
+      e.preventDefault();
+      const input=label.querySelector('input'),form=label.closest('form');
+      const r=new Reconocer();r.lang=LOCALES[document.documentElement.lang]||'es-CO';r.interimResults=true;r.maxAlternatives=1;
+      const antes=input.placeholder;input.placeholder=tc('escuchando');b.classList.add('escuchando');vibrar(10);
+      r.onresult=ev=>{const txt=[...ev.results].map(x=>x[0].transcript).join(' ');input.value=txt;input.dispatchEvent(new Event('input',{bubbles:true}));
+        if(ev.results[ev.results.length-1].isFinal){r.stop();setTimeout(()=>form.requestSubmit(),250);}};
+      r.onend=()=>{b.classList.remove('escuchando');input.placeholder=antes;};
+      r.onerror=()=>{b.classList.remove('escuchando');input.placeholder=antes;};
+      try{r.start();}catch{b.classList.remove('escuchando');}
+    };
+  });
+}
+
+// ---------- Clima en vivo (Open-Meteo, gratis y sin clave) ----------
+const CLIMA_CACHE=new Map();
+function climaDe(lat,lng){
+  const k=lat.toFixed(2)+','+lng.toFixed(2);
+  if(!CLIMA_CACHE.has(k))CLIMA_CACHE.set(k,fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,is_day&timezone=auto`)
+    .then(r=>r.ok?r.json():null).then(j=>j?.current?{t:Math.round(j.current.temperature_2m),c:j.current.weather_code,dia:j.current.is_day!==0}:null).catch(()=>null));
+  return CLIMA_CACHE.get(k);
+}
+const tipoClima=(c,dia=true)=>c<=1?(dia?'sol':'noche'):c<=3?'nubes':c===45||c===48?'niebla':c>=95?'tormenta':'lluvia';
+const iconoClima=(c,dia=true)=>{const k=tipoClima(c,dia);return k==='sol'?icon('sol'):k==='noche'?icon('tema'):k==='tormenta'?icon('rayo'):icon(k==='lluvia'?'lluvia':'nube');};
+async function climaInicio(){
+  const chip=main.querySelector('.postal .lugar');if(!chip||chip.dataset.clima)return;chip.dataset.clima='1';
+  const c=await climaDe(10.4236,-75.5478);if(!c||!chip.isConnected)return;
+  chip.insertAdjacentHTML('beforeend',`<span class="clima-chip">${iconoClima(c.c,c.dia)}${c.t}° ${esc(tc('c_'+tipoClima(c.c,c.dia)))}</span>`);
+}
+async function climaFicha(){
+  const cab=main.querySelector('.ficha-titulo');if(!cab||cab.dataset.clima)return;cab.dataset.clima='1';
+  const cod=decodeURIComponent((location.hash.match(/^#\/n\/([^?]+)/)||[])[1]||'');const f=vistos.get(cod);
+  const lat=Number(f?.lat??f?.ubicacion?.lat),lng=Number(f?.lng??f?.ubicacion?.lng);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
+  const c=await climaDe(lat,lng);if(!c||!cab.isConnected)return;
+  cab.insertAdjacentHTML('beforeend',`<p class="ficha-clima" title="${esc(tc('climaAhora',{c:f.ciudad||''}))}">${iconoClima(c.c,c.dia)}${c.t}° · ${esc(tc('c_'+tipoClima(c.c,c.dia)))} · ${esc(f.ciudad||'')}</p>`);
+}
+
 // ---------- Vigilar cambios de pantalla ----------
 let pendiente=false;
 new MutationObserver(muts=>{
   for(const m of muts)m.addedNodes.forEach(n=>n.nodeType===1&&(n.tagName==='IMG'?suavizar(n.parentElement||n):suavizar(n)));
   if(pendiente)return;pendiente=true;
-  requestAnimationFrame(()=>{pendiente=false;saludo();ficha();pildora();});
+  requestAnimationFrame(()=>{pendiente=false;saludo();ficha();pildora();microfono();climaInicio();climaFicha();});
 }).observe(document.body,{childList:true,subtree:true});
-suavizar(document);saludo();ficha();pildora();
+suavizar(document);saludo();ficha();pildora();microfono();climaInicio();climaFicha();

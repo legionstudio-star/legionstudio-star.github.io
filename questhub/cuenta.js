@@ -274,6 +274,7 @@ function formPerfil(main,p,editar=false){
       </div>
       <fieldset class="intereses"><legend>${t('intereses')}</legend>${Object.keys(CATEGORIAS).map(k=>`<label><input type="checkbox" name="intereses" value="${k}" ${p.intereses?.includes(k)?'checked':''}><span>${icon(k)}${esc(cat(k))}</span></label>`).join('')}</fieldset>
       <label class="consentir"><input type="checkbox" name="novedades" ${p.novedades?'checked':''}><span>${t('novedades')}</span></label>
+      ${editar?'':`<label class="consentir comunidad-registro"><input type="checkbox" name="comunidad" checked><span>${tc('unirmeAlRegistro')} (<a href="#/terminos">${t('terminos')}</a>)</span></label>`}
       ${p.completo||p.terminos?'':`<label class="consentir"><input type="checkbox" name="terminos" required><span>${t('aceptoTerminos')} (<a href="#/terminos">${t('terminos')}</a> · <a href="#/privacidad">${t('privacidad')}</a>)</span></label>`}
       <p class="error" hidden role="alert"></p>
       <button class="primario" type="submit">${t('guardarPerfil')}</button>
@@ -296,6 +297,8 @@ function formPerfil(main,p,editar=false){
         destino:f.elements.destino.value,viaje_desde:desde,viaje_hasta:hasta,intereses:[...f.querySelectorAll('[name=intereses]:checked')].map(x=>x.value),
         novedades:f.elements.novedades.checked,tipos:tiposSel,profesion:f.elements.profesion.value,empresa:f.elements.empresa.value,ofrece:f.elements.ofrece.value,terminos:f.elements.terminos?f.elements.terminos.checked:!!p.terminos}});
       perfil={...perfil,...nuevo};
+      // Desde el primer registro queda activo en Comunidad (su @usuario se crea solo con el nombre).
+      if(f.elements.comunidad?.checked)await rpc('qh_comunidad_guardar',{p:{activa:true,acepto:true,idiomas:[idioma],...(f.elements.destino.value?{zona:f.elements.destino.value}:{})}}).catch(e=>console.warn('[qh] comunidad',e));
       location.hash='#/cuenta';dispatchEvent(new HashChangeEvent('hashchange'));
     }catch(er){btn.disabled=false;err.textContent=t(er.message==='WHATSAPP'?'errWhatsapp':er.message==='TIPOS'?'errTipos':'errorCuenta');err.hidden=false;}
   };

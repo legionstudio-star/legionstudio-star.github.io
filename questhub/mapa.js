@@ -6,6 +6,7 @@ import {esc,icon,imagen,enlaceFicha,rango} from './interfaz.js';
 import {cat,t} from './idiomas.js';
 import {pedirUbicacion,estadoHorario,posicionActual,km,textoKm} from './extras.js';
 import {tc} from './comunidad-textos.js';
+import {comoLlegar} from './rutas.js';
 
 const ML='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl';
 const ESTILO=k=>'https://tiles.openfreemap.org/styles/'+k;
@@ -69,10 +70,11 @@ function pin(f,activo=false){
 }
 function tarjeta(f,i){
   const est=estadoHorario(f.horarios),yo=posicionActual(),p=posicion(f),d=yo&&p?km(yo,p):null;
-  return `<a class="tm" data-i="${i}" href="${enlaceFicha(f.codigo)}">${imagen(f.portada,f.nombre)||`<span class="tm-sin">${icon(f.categoria)}</span>`}
+  return `<div class="tm" data-i="${i}"><a class="tm-link" href="${enlaceFicha(f.codigo)}">${imagen(f.portada,f.nombre)||`<span class="tm-sin">${icon(f.categoria)}</span>`}
     <span class="tm-datos"><small>${esc(cat(f.categoria))}</small><b>${esc(f.nombre)}</b>
     <em>${esc([f.barrio||f.ubicacion?.barrio,f.ciudad].filter(Boolean).join(', '))}${d!=null?' · '+esc(textoKm(d)):''}</em>
-    <span class="tm-pie">${f.calificacion?`<span class="tm-nota">${icon('estrella')} ${esc(f.calificacion)}</span>`:''}${est?`<span class="tm-estado ${est.abierto?'si':'no'}">${esc(est.abierto?t('abierto'):t('cerrado'))}</span>`:''}${f.rango?`<span class="tm-precio">${esc(rango(f.rango)).split('·')[0]}</span>`:''}</span></span></a>`;
+    <span class="tm-pie">${f.calificacion?`<span class="tm-nota">${icon('estrella')} ${esc(f.calificacion)}</span>`:''}${est?`<span class="tm-estado ${est.abierto?'si':'no'}">${esc(est.abierto?t('abierto'):t('cerrado'))}</span>`:''}${f.rango?`<span class="tm-precio">${esc(rango(f.rango)).split('·')[0]}</span>`:''}</span></span></a>
+    <button type="button" class="tm-ruta" data-ruta="${i}" aria-label="${esc(tc('comoLlegar'))}">${icon('pin')}<span>${esc(tc('comoLlegar'))}</span></button></div>`;
 }
 
 // ---------- Explorar: mapa completo ----------
@@ -156,7 +158,9 @@ function mapaCompleto(M,el,puntos){
     finally{btn.classList.remove('buscando');}
   };
   // La tarjeta abre la ficha; si se toca la tarjeta que no está activa, primero la muestra en el mapa.
-  carrusel.addEventListener('click',e=>{const c=e.target.closest('.tm');if(!c)return;const i=+c.dataset.i;if(i!==activo&&matchMedia('(pointer:coarse)').matches){e.preventDefault();activar(i,'pin');}});
+  carrusel.addEventListener('click',e=>{
+    const r=e.target.closest('[data-ruta]');if(r){e.preventDefault();const f=puntos[+r.dataset.ruta];comoLlegar(f,posicion(f),f.redes?.maps||f.ubicacion?.maps);return;}
+    const c=e.target.closest('.tm-link')?.parentElement;if(!c)return;const i=+c.dataset.i;if(i!==activo&&matchMedia('(pointer:coarse)').matches){e.preventDefault();activar(i,'pin');}});
   // El mapa se ajusta si cambia el tema de la app (claro/oscuro) mientras está abierto.
   const obs=new MutationObserver(()=>{if(!dia&&mapa)mapa.setStyle(ESTILO(estiloNoche()));});
   obs.observe(document.documentElement,{attributes:true,attributeFilter:['data-tema']});

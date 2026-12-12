@@ -190,3 +190,32 @@ html[data-tema=oscuro] .mapa.mapa-v2 { background: #111; }
 .pin-envoltorio { line-height: 0; }
 .pin-envoltorio:has(.activo) { z-index: 5; }
 .pin-qh { min-width: 0 !important; } .mapa-v2.lejos .pin-qh { width: 14px !important; height: 14px !important; }
+
+/* ---------- Cómo llegar (elegir app) ---------- */
+.tm { flex-direction: column; gap: 8px; }
+.tm-link { display: flex; gap: 10px; min-width: 0; color: inherit; }
+.tm-ruta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 12px; font-size: .8rem; font-weight: 700; color: #0d1b2a; background: #efd197 !important; border: 0 !important; }
+.tm-ruta svg { width: 15px; height: 15px; } .tm-ruta svg path { stroke: #0d1b2a; }
+.tm img, .tm-sin { width: 76px; height: 76px; }
+.ruta-sub { color: var(--muted); margin: -4px 0 12px; }
+.ruta-opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.ruta-op { display: grid !important; justify-items: center; gap: 8px; min-height: 96px; padding: 14px 8px; border-radius: 18px; font-size: .9rem; background: color-mix(in srgb, var(--texto) 6%, transparent) !important; border: 1px solid var(--linea) !important; transition: transform .2s; }
+.ruta-op:active { transform: scale(.95); }
+.ruta-logo { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; }
+.ruta-logo svg { width: 100%; height: 100%; }
+.rutas-apps .fila-mas .ruta-logo { width: 26px; height: 26px; }
+.ruta-recordar { margin-top: 14px; }
+.rutas .primario { width: 100%; justify-content: center; }
+
+/* ---------- Búsqueda por voz ---------- */
+.mic-buscar { width: 38px; height: 38px; min-height: 0 !important; padding: 0 !important; border-radius: 50% !important; flex: none; align-self: center; color: #455469; background: transparent !important; border: 0 !important; }
+.mic-buscar svg { width: 20px; height: 20px; }
+.mic-buscar.escuchando { color: #fff; background: #ff3b30 !important; animation: qh-latido 1s ease-in-out infinite; }
+.mic-buscar.escuchando svg path { stroke: #fff; }
+
+/* ---------- Clima en vivo ---------- */
+.clima-chip { display: inline-flex; align-items: center; gap: 5px; margin-inline-start: 6px; padding-inline-start: 8px; border-inline-start: 1px solid rgba(255, 255, 255, .3); font-weight: 600; }
+.clima-chip svg { width: 15px; height: 15px; }
+.ficha-clima { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 12px; border-radius: 999px; font-size: .82rem; font-weight: 600; background: color-mix(in srgb, var(--oro) 12%, transparent); color: var(--texto); }
+.ficha-clima svg { width: 17px; height: 17px; color: var(--oro); } .ficha-clima svg path { stroke: var(--oro); }
+.comunidad-registro { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--oro) 10%, transparent); border: 1px solid color-mix(in srgb, var(--oro) 35%, transparent); font-size: .84rem; line-height: 1.45; }

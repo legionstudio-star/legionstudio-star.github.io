@@ -9,6 +9,7 @@ import {dibujarFicha} from './ficha.js';
 import {iniciar as iniciarCuenta,paginaCuenta,usuario,datosPerfil,caraPerfil} from './cuenta.js';
 import {paginaComunidad,paginaNotificaciones,socialNegocio,novedadesInicio,pintarInsignia} from './comunidad.js';
 import {tc} from './comunidad-textos.js';
+import {elegirAppRuta,nombreApp} from './rutas.js';
 import {favoritos,alternarFavorito,visita,lineasQH,enlaceWA,abiertoAhora,pedirUbicacion,posicionActual,km,recientes as vistosAntes} from './extras.js';
 const main=document.querySelector('#contenido');
 let turno=0, anterior='#/explorar', controlador;
@@ -107,6 +108,7 @@ document.addEventListener('click',e=>{
     return;
   }
   const pre=e.target.closest('[data-tipo-pre]');if(pre){sessionStorage.setItem('qh.tipoPre',pre.dataset.tipoPre);return;}
+  if(e.target.closest('[data-ruta-app]')){elegirAppRuta(()=>{if(location.hash==='#/mas')ruta();});return;}
   const inv=e.target.closest('[data-invitar]');
   if(inv){const url=location.origin+location.pathname;
     (navigator.share?navigator.share({title:'QuestHub',text:tc('invitarTexto'),url}):navigator.clipboard.writeText(tc('invitarTexto')+' '+url).then(()=>import('./comunidad.js').then(m=>m.aviso(tc('enlaceCopiado'))))).catch(()=>{});return;}
@@ -214,12 +216,12 @@ function guardados(){
     `<div class="vacio">${icon('corazon')}<h3>${t('sinGuardados')}</h3><p>${t('sinGuardadosTexto')}</p><a class="boton" href="#/explorar">${t('explorar')}</a></div>`}</section>`;
 }
 function mas(){
-  const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${k==="notifTitulo"?tc("notificaciones"):k==="invitarAmigos"?tc("invitar"):t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
+  const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${k==="notifTitulo"?tc("notificaciones"):k==="invitarAmigos"?tc("invitar"):k==="appRutaFila"?tc("appRuta"):t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
   const p=datosPerfil(),u=usuario();
   const cab=u?`<a class="mas-perfil" href="#/cuenta">${caraPerfil(p)}<span><b>${esc(p?.nombre||t('cuenta'))}</b><small>${esc(t('editarPerfil')||'')}</small></span>${icon('arrow')}</a>`:
     `<a class="mas-perfil invitado" href="#/cuenta"><span class="mas-ic">${icon('usuario')}</span><span><b>${esc(t('entrar'))}</b><small>${esc(t('cuentaTexto')||'')}</small></span>${icon('arrow')}</a>`;
   main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1>${cab}<ul class="menu-mas">
-${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
+${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('data-ruta-app','pin','appRutaFila',`<small>${esc(nombreApp())}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
     ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-invitar','gente','invitarAmigos')}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
     ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul>
     <a class="emergencia" href="tel:123">${icon('ayuda')}<span><b>${t('emergencia')}</b><small>${t('emergenciaTexto')}</small></span></a></section>`;
