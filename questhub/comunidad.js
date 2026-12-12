@@ -163,7 +163,8 @@ function barraSocial(objeto,o,enlace=''){
   return `<div class="social" data-objeto="${objeto}" data-id="${esc(o.id)}" ${enlace?`data-enlace="${esc(enlace)}"`:''}>
     <button type="button" class="s-gusta ${o.mio?'activo':''}" aria-pressed="${!!o.mio}" aria-label="${esc(tc('megusta'))}">${icon('corazon')}</button>
     <button type="button" class="s-coment" aria-label="${esc(tc('comentarios'))}">${icon('comentario')}</button>
-    ${enlace?`<button type="button" class="s-compartir" aria-label="${esc(tc('compartir'))}">${icon('enviar')}</button>`:''}</div>`;
+    ${enlace?`<button type="button" class="s-compartir" aria-label="${esc(tc('compartir'))}">${icon('enviar')}</button>`:''}
+    <button type="button" class="s-guardar ${o.guardado?'activo':''}" aria-pressed="${!!o.guardado}" aria-label="${esc(tf(o.guardado?'quitarGuardadoPub':'guardarPub'))}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>`;
 }
 function activarSocial(raiz){
   vigilarVideos(raiz);
@@ -197,6 +198,11 @@ function activarSocial(raiz){
     s.querySelector('.s-coment').onclick=abrir;caja.querySelector('.ver-coment')?.addEventListener('click',abrir);
     caja.querySelector('.pie-texto.largo')?.addEventListener('click',e=>e.currentTarget.classList.add('abierto'));
     caja.querySelector('[data-menu]')?.addEventListener('click',()=>menuPub(caja));
+    s.querySelector('.s-guardar')?.addEventListener('click',async e=>{
+      const b=e.currentTarget;if(!(await pedirSesion()))return;
+      const si=b.getAttribute('aria-pressed')!=='true';b.classList.toggle('activo',si);b.setAttribute('aria-pressed',si);b.setAttribute('aria-label',tf(si?'quitarGuardadoPub':'guardarPub'));if(si)vibrar(8);
+      try{await api('qh_guardar_pub',{p_objeto:objeto,p_id:id,p_si:si});aviso(tf(si?'guardadoPub':'quitadoPub'));}catch{b.classList.toggle('activo',!si);b.setAttribute('aria-pressed',!si);}
+    });
     s.querySelector('.s-compartir')?.addEventListener('click',()=>compartirEnlace(s.dataset.enlace,s.closest('.pub')?.querySelector('h3,.pub-cuerpo p')?.textContent||'QuestHub'));
   });
 }
@@ -210,7 +216,7 @@ async function abrirComentarios(objeto,id,contador){
     `<a class="boton" href="#/cuenta">${t('entrar')}</a>`}`,'hoja');
   const lista=d.querySelector('.comentarios');
   const fila=c=>`<li data-c="${esc(c.id)}">${c.negocio?`<span class="cc cc-neg">${icon('t_negocio')}</span>`:caraDe(c.autor)}<div><b>${esc(c.autor?.nombre||'')}</b>${c.negocio?`<em class="etq-neg">${esc(tc('negocio'))}</em>`:arroba(c.autor)}
-    <p>${esc(c.texto)}</p><small>${esc(hace(c.creado))}${c.autor?.usuario&&!c.mio?` · <button type="button" class="texto" data-resp="${esc(c.autor.usuario)}">${esc(tc('responder'))}</button>`:''}${c.mio?` · <button type="button" class="texto" data-borrar>${esc(tc('borrar'))}</button>`:''}</small></div></li>`;
+    <p>${enlazar(c.texto)}</p><small>${esc(hace(c.creado))}${c.autor?.usuario&&!c.mio?` · <button type="button" class="texto" data-resp="${esc(c.autor.usuario)}">${esc(tc('responder'))}</button>`:''}${c.mio?` · <button type="button" class="texto" data-borrar>${esc(tc('borrar'))}</button>`:''}</small></div></li>`;
   const pintar=l=>{lista.innerHTML=l.length?`<ul>${l.map(fila).join('')}</ul>`:`<p class="vacio-mini">${esc(tc('sinComentarios'))}</p>`;
     lista.querySelectorAll('[data-resp]').forEach(b=>b.onclick=()=>{const i=d.querySelector('.form-comentar input');if(i){i.value='@'+b.dataset.resp+' ';i.focus();}});
     lista.querySelectorAll('[data-borrar]').forEach(b=>b.onclick=async()=>{const li=b.closest('li');await api('qh_comentario_borrar',{p_id:li.dataset.c}).catch(()=>{});li.remove();if(contador){contador.textContent=Math.max(0,+contador.textContent-1);contador.closest('.ver-coment').hidden=!+contador.textContent;}});};
@@ -532,7 +538,9 @@ function precio(o){
   if(!o.ahora&&!o.antes)return '';
   return `<p class="precio-oferta">${o.antes?`<s>${esc(dinero(o.antes).split(' (')[0])}</s>`:''}${o.ahora?`<b>${esc(dinero(o.ahora))}</b>`:''}</p>`;
 }
-const pieTexto=(quien,txt)=>txt?`<p class="pie-texto ${txt.length>110?'largo':''}">${quien?`<b>${esc(quien)}</b> `:''}${esc(txt)}${txt.length>110?`<span class="ver-mas">… ${esc(tc('verMas'))}</span>`:''}</p>`:'';
+// @usuario abre el perfil y #etiqueta busca en Explorar.
+const enlazar=txt=>esc(txt).replace(/(^|[\s(])@([a-z0-9._]{3,24})/gi,(m,a,u)=>`${a}<a class="mencion" href="#/comunidad/p/@${u.toLowerCase()}">@${u}</a>`).replace(/(^|[\s(])#([\p{L}0-9_]{2,40})/giu,(m,a,h)=>`${a}<a class="etiqueta-hash" href="#/explorar?buscar=${encodeURIComponent(h)}">#${h}</a>`);
+const pieTexto=(quien,txt)=>txt?`<p class="pie-texto ${txt.length>110?'largo':''}">${quien?`<b>${esc(quien)}</b> `:''}${enlazar(txt)}${txt.length>110?`<span class="ver-mas">… ${esc(tc('verMas'))}</span>`:''}</p>`:'';
 let miId=null;
 const botonMenu=`<button type="button" class="pub-menu" data-menu aria-label="${esc(t('mas'))}">${icon('mas')}</button>`;
 function tarjetaPub(o,{conNegocio=true}={}){
@@ -560,6 +568,8 @@ function menuPub(caja){
   const filas=[
     ['compartir','compartir',tc('compartir')],['copiar','etiqueta',tc('copiarEnlace')],
     [negocio?'negocio':'perfil',negocio?'t_negocio':'usuario',negocio?tc('verNegocio'):tc('verPerfil')],
+    ...(obj?[[caja.querySelector('.s-guardar.activo')?'noguardar':'guardar','etiqueta',tf(caja.querySelector('.s-guardar.activo')?'quitarGuardadoPub':'guardarPub')]]:[]),
+    ...(autor&&!caja.dataset.mio?[['silenciar','campana',tf('silenciar')]]:[]),
     ...(sigo?[['dejar','bloquear',tc('dejarSeguir')]]:[]),
     ...(autor&&!caja.dataset.mio?[['reportar','bandera',tc('reportar')]]:[]),
     ...(caja.dataset.mio?[['editar','editar',tc('editar')],['borrar','quitar',tc('borrar')]]:[])];
@@ -571,6 +581,8 @@ function menuPub(caja){
     else if(op==='negocio')location.hash='#/n/'+encodeURIComponent(negocio);
     else if(op==='perfil')location.hash='#/comunidad/p/'+encodeURIComponent(autor);
     else if(op==='dejar'){await api('qh_seguir',negocio?{p_negocio:negocio,p_persona:null,p_seguir:false}:{p_negocio:null,p_persona:autor,p_seguir:false}).catch(()=>{});caja.removeAttribute('data-sigo');aviso(tc('dejarSeguir'));}
+    else if(op==='guardar'||op==='noguardar')caja.querySelector('.s-guardar')?.click();
+    else if(op==='silenciar'){try{await api('qh_silenciar',{p_id:autor,p_si:true});caja.remove();aviso(tf('silenciadoOk'));}catch(e){aviso(mensajeError(e));}}
     else if(op==='reportar')reportar(autor,obj||null);
     else if(op==='editar'){
       const de=dialogo(tc('editar'),`<form class="form-solicitud"><textarea name="t" maxlength="500" rows="5">${esc(caja.dataset.texto||'')}</textarea><p class="error" hidden></p><button class="primario">${esc(tc('guardar'))}</button></form>`,'hoja');
@@ -872,10 +884,12 @@ async function perfil(main,yo,id){
     b.disabled=false;
   });
   main.querySelector('[data-opciones]')?.addEventListener('click',()=>{
-    const d=dialogo(p.nombre,`<div class="lineas"><button type="button" class="fila-mas" data-rep>${icon('bandera')}<span>${esc(tc('reportar'))}</span></button><button type="button" class="fila-mas peligro" data-bloq>${icon('bloquear')}<span>${esc(tc('bloquear'))}</span></button>
+    const d=dialogo(p.nombre,`<div class="lineas"><button type="button" class="fila-mas" data-rep>${icon('bandera')}<span>${esc(tc('reportar'))}</span></button><button type="button" class="fila-mas" data-silenciar>${icon('campana')}<span>${esc(tf(p.silenciado?'dejarSilenciar':'silenciar'))}</span></button><button type="button" class="fila-mas peligro" data-bloq>${icon('bloquear')}<span>${esc(tc('bloquear'))}</span></button>
       ${p.conexion?.estado==='aceptada'?`<button type="button" class="fila-mas" data-quitar>${icon('quitar')}<span>${esc(tc('quitar'))} · ${esc(tc('conectados'))}</span></button>`:''}</div>`,'hoja');
     d.querySelector('[data-rep]').onclick=()=>{d.close();reportar(p.id);};
     d.querySelector('[data-bloq]').onclick=()=>{d.close();bloquear(p.id);};
+    d.querySelector('[data-silenciar]').onclick=async()=>{d.close();const si=!p.silenciado;
+      try{await api('qh_silenciar',{p_id:p.id,p_si:si});p.silenciado=si;aviso(tf(si?'silenciadoOk':'dejasteSilenciar'));}catch(e){aviso(mensajeError(e));}};
     d.querySelector('[data-quitar]')?.addEventListener('click',async()=>{await api('qh_conexion_quitar',{p_id:p.conexion.id}).catch(()=>{});d.close();recargar();});
   });
   main.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>{

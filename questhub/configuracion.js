@@ -36,7 +36,7 @@ export const ico=k=>P[k]?`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none
 // ---------- Preferencias de este celular ----------
 const local=(k,def=true)=>{const v=localStorage.getItem('qh.'+k);return v==null?def:v==='1';};
 const ponerLocal=(k,v)=>localStorage.setItem('qh.'+k,v?'1':'0');
-export function aplicarPreferenciasLocales(){document.documentElement.classList.toggle('quieto',local('quieto',false));}
+export function aplicarPreferenciasLocales(){const h=document.documentElement;h.classList.toggle('quieto',local('quieto',false));h.classList.toggle('letra-grande',local('letra',false));h.classList.toggle('contraste',local('contraste',false));}
 
 // ---------- Servidor ----------
 let demoCfg={privada:false,actividad:true,cerca:true,solicitudes:'todos',n_megusta:true,n_comentarios:true,n_seguidores:true,n_conexiones:true,n_resenas:true,comunidad:true,usuario:'viajero',proveedor:'google',con_ubicacion:true,zona:'Cartagena',bloqueados:0};
@@ -95,12 +95,13 @@ async function principal(main,cfg){
       fila({href:'#/configuracion/privacidad',ic:'candado',titulo:tf('privacidadCuenta'),valor:tf(cfg?.privada?'privada':'publica'),clave:'privada private'})+
       fila({href:'#/configuracion/privacidad#actividad',ic:'actividad',titulo:tf('estadoActividad'),valor:onOff(cfg?.actividad!==false),clave:'online en linea'})+
       fila({href:'#/configuracion/privacidad#cerca',ic:'pin',titulo:tf('apareceCerca'),valor:onOff(cfg?.cerca!==false),clave:'ubicacion location'})+
-      fila({href:'#/configuracion/bloqueadas',ic:'bloquear',titulo:tf('bloqueadas'),valor:cfg?.bloqueados?String(cfg.bloqueados):''})):''}
+      fila({href:'#/configuracion/bloqueadas',ic:'bloquear',titulo:tf('bloqueadas'),valor:cfg?.bloqueados?String(cfg.bloqueados):''})+
+      fila({href:'#/configuracion/silenciadas',ic:'campana',titulo:tf('silenciadas'),clave:'mute silenciar'})):''}
     ${u?grupo(tf('s_interaccion'),
       fila({href:'#/configuracion/privacidad#solicitudes',ic:'gente',titulo:tf('solicitudesConexion'),valor:solTxt(cfg)})+
       fila({href:'#/configuracion/notificaciones',ic:'campana',titulo:tf('notificaciones')})):''}
     ${grupo(tf('s_app'),
-      (u?fila({href:'#/configuracion/actividad',ic:'reloj',titulo:tf('tuActividad'),sub:tf('actividadResumen')}):'')+
+      (u?fila({href:'#/configuracion/actividad/guardado',ic:'corazon',titulo:tf('guardadoTab'),sub:tf('guardadoPub'),clave:'guardado saved'})+fila({href:'#/configuracion/actividad',ic:'reloj',titulo:tf('tuActividad'),sub:tf('actividadResumen')}):'')+
       fila({href:'#/configuracion/app',ic:'globo',titulo:tf('preferencias'),sub:[nombreIdioma(idioma),moneda==='auto'?t('monedaAuto'):moneda].join(' · '),clave:'idioma language tema theme moneda currency'})+
       fila({href:'#/guardados',ic:'corazon',titulo:t('guardados')}))}
     ${u?grupo(tf('seguridad'),
@@ -147,7 +148,7 @@ function privacidad(main,cfg){
     ${grupo('',interruptor('cerca',tf('apareceCerca'),tf('cercaTexto'),cfg.cerca,'pin')+
       `<li><button type="button" class="cfg-fila" data-quitar-ubic ${cfg.con_ubicacion?'':'disabled'}><span class="cfg-ic">${icon('quitar')}</span><span class="cfg-txt"><b>${esc(tf('quitarUbicacion'))}</b>${cfg.con_ubicacion?'':`<small>${esc(tf('sinUbicacion'))}</small>`}</span></button></li>`,'cerca')}
     <section class="cfg-grupo" id="solicitudes"><h2>${esc(tf('quienSolicita'))}</h2><ul class="cfg-radios">${['todos','comunes','nadie'].map(k=>`<li><label class="cfg-fila"><span class="cfg-txt"><b>${esc(tf('sol_'+k))}</b></span><input type="radio" name="solicitudes" value="${k}" ${cfg.solicitudes===k?'checked':''}><i aria-hidden="true"></i></label></li>`).join('')}</ul><p class="cfg-ayuda">${esc(tf('solTexto'))}</p></section>
-    ${grupo('',fila({href:'#/configuracion/bloqueadas',ic:'bloquear',titulo:tf('bloqueadas'),valor:cfg.bloqueados?String(cfg.bloqueados):''}))}
+    ${grupo('',fila({href:'#/configuracion/bloqueadas',ic:'bloquear',titulo:tf('bloqueadas'),valor:cfg.bloqueados?String(cfg.bloqueados):''})+fila({href:'#/configuracion/silenciadas',ic:'campana',titulo:tf('silenciadas')}))}
   </section>`;
   activarInterruptores(main,(k,v)=>api('qh_config_guardar',{p:{[k]:v}}));
   main.querySelectorAll('[name=solicitudes]').forEach(r=>r.onchange=async()=>{
@@ -167,15 +168,16 @@ function irAncla(main){
 }
 
 // ---------- Cuentas bloqueadas ----------
-async function bloqueadas(main){
-  main.innerHTML=`<section class="lectura cfg">${cabecera(tf('bloqueadas'),'#/configuracion/privacidad')}<p class="cfg-ayuda">${esc(tf('bloqueadasTexto'))}</p><div class="cfg-lista"><div class="hueso linea"></div></div></section>`;
+async function bloqueadas(main,silencio=false){
+  const k=silencio?{t:'silenciadas',x:'silenciadasTexto',v:'sinSilenciadas',api:'qh_silenciados_ver',b:'dejarSilenciar',ok:'dejasteSilenciar',ic:'campana'}:{t:'bloqueadas',x:'bloqueadasTexto',v:'sinBloqueadas',api:'qh_bloqueados',b:'desbloquear',ok:'desbloqueado',ic:'bloquear'};
+  main.innerHTML=`<section class="lectura cfg">${cabecera(tf(k.t),'#/configuracion/privacidad')}<p class="cfg-ayuda">${esc(tf(k.x))}</p><div class="cfg-lista"><div class="hueso linea"></div></div></section>`;
   const caja=main.querySelector('.cfg-lista');
-  let lista=[];try{lista=await api('qh_bloqueados');}catch{}
-  if(!lista?.length){caja.innerHTML=vacio('bloquear',tf('sinBloqueadas'));return;}
-  caja.innerHTML=`<ul class="filas-personas">${lista.map(p=>`<li>${caraDe(p)}<span><b>${esc(p.nombre||'')}</b>${p.usuario?`<small class="tag">@${esc(p.usuario)}</small>`:''}</span><button type="button" class="boton" data-desbloquear="${esc(p.id)}">${esc(tf('desbloquear'))}</button></li>`).join('')}</ul>`;
+  let lista=[];try{lista=await api(k.api);}catch{}
+  if(!lista?.length){caja.innerHTML=vacio(k.ic,tf(k.v));return;}
+  caja.innerHTML=`<ul class="filas-personas">${lista.map(p=>`<li>${caraDe(p)}<span><b>${esc(p.nombre||'')}</b>${p.usuario?`<small class="tag">@${esc(p.usuario)}</small>`:''}</span><button type="button" class="boton" data-desbloquear="${esc(p.id)}">${esc(tf(k.b))}</button></li>`).join('')}</ul>`;
   caja.querySelectorAll('[data-desbloquear]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
-    try{await api('qh_desbloquear',{p_id:b.dataset.desbloquear});b.textContent=tf('desbloqueado');b.closest('li').classList.add('cfg-hecho');}
+    try{await (silencio?api('qh_silenciar',{p_id:b.dataset.desbloquear,p_si:false}):api('qh_desbloquear',{p_id:b.dataset.desbloquear}));b.textContent=tf(k.ok);b.closest('li').classList.add('cfg-hecho');}
     catch{b.disabled=false;aviso(tf('errorGuardar'));}
   });
 }
@@ -195,16 +197,16 @@ function notificaciones(main,cfg){
 // ---------- Tu actividad ----------
 const CLAVE_BUSQ='qh.com.recientes';
 async function actividad(main,pest='megusta'){
-  const pes=[['megusta',tf('tusMegusta')],['comentarios',tf('tusComentarios')],['busquedas',tf('busquedas')],['vistos',tf('vistos')]];
+  const pes=[['guardado',tf('guardadoTab')],['megusta',tf('tusMegusta')],['comentarios',tf('tusComentarios')],['busquedas',tf('busquedas')],['vistos',tf('vistos')]];
   main.innerHTML=`<section class="lectura cfg">${cabecera(tf('tuActividad'))}
     <nav class="com-pestanas cfg-pestanas">${pes.map(([k,l])=>`<a href="#/configuracion/actividad/${k}" ${k===pest?'aria-current="page"':''}>${esc(l)}</a>`).join('')}</nav>
     <div class="cfg-lista"><div class="hueso linea"></div><div class="hueso linea corta"></div></div></section>`;
   const caja=main.querySelector('.cfg-lista');
   const fecha=f=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'short'}).format(new Date(f));
   const miniatura=p=>!p?`<span class="cfg-mini vacia">${icon('chat')}</span>`:esVideo(p)?`<video class="cfg-mini" src="${esc(fotoUrl(p))}#t=0.5" muted playsinline preload="metadata"></video>`:`<img class="cfg-mini" src="${esc(fotoUrl(p))}" alt="" loading="lazy">`;
-  if(pest==='megusta'){
-    let l=[];try{l=await api('qh_mi_actividad',{p_tipo:'megusta'});}catch{}
-    caja.innerHTML=l?.length?`<div class="rejilla-posts">${l.map(x=>`<a href="${x.clase==='pub'?'#/n/'+encodeURIComponent(x.negocio?.codigo||''):'#/comunidad/p/'+esc(x.autor?.id||'')}" aria-label="${esc(x.texto||x.negocio?.nombre||x.autor?.nombre||'')}">${x.path?(esVideo(x.path)?`<video src="${esc(fotoUrl(x.path))}#t=0.5" muted playsinline preload="metadata"></video>`:`<img src="${esc(fotoUrl(x.path))}" alt="" loading="lazy">`):`<span class="cfg-texto-post">${esc((x.texto||'').slice(0,80))}</span>`}</a>`).join('')}</div>`:vacio('corazon',tf('sinActividad'));
+  if(pest==='megusta'||pest==='guardado'){
+    let l=[];try{l=pest==='guardado'?await api('qh_mis_guardados_pub'):await api('qh_mi_actividad',{p_tipo:'megusta'});}catch{}
+    caja.innerHTML=l?.length?`<div class="rejilla-posts">${l.map(x=>`<a href="${x.clase==='pub'?'#/n/'+encodeURIComponent(x.negocio?.codigo||''):'#/comunidad/p/'+esc(x.autor?.id||'')}" aria-label="${esc(x.texto||x.negocio?.nombre||x.autor?.nombre||'')}">${x.path?(esVideo(x.path)?`<video src="${esc(fotoUrl(x.path))}#t=0.5" muted playsinline preload="metadata"></video>`:`<img src="${esc(fotoUrl(x.path))}" alt="" loading="lazy">`):`<span class="cfg-texto-post">${esc((x.texto||'').slice(0,80))}</span>`}</a>`).join('')}</div>`:vacio(pest==='guardado'?'corazon':'corazon',tf('sinActividad'));
   }else if(pest==='comentarios'){
     let l=[];try{l=await api('qh_mi_actividad',{p_tipo:'comentarios'});}catch{}
     caja.innerHTML=l?.length?`<ul class="cfg-comentarios">${l.map(x=>`<li><a href="${x.negocio?'#/n/'+encodeURIComponent(x.negocio.codigo):'#/comunidad/p/'+esc(x.post?.autor?.id||'')}">
@@ -227,7 +229,7 @@ function preferencias(main){
       fila({attr:'data-tema-abrir',ic:'tema',titulo:tf('temaApp'),valor:t(tema==='auto'?'temaAuto':tema==='claro'?'temaClaro':'temaOscuro')})+
       fila({attr:'data-moneda-abrir',ic:'ticket',titulo:tf('monedaApp'),valor:moneda==='auto'?t('monedaAuto'):moneda})+
       fila({attr:'data-ruta-app',ic:'mapa',titulo:tf('appRuta'),valor:nombreApp()}))}
-    ${grupo(tf('enEsteCelular'),interruptor('ahorro',tf('ahorroDatos'),tf('ahorroTexto'),local('ahorro',false),'datos')+interruptor('quieto',tf('reducirMovimiento'),tf('movimientoTexto'),local('quieto',false),'actividad'),'local')}
+    ${grupo(tf('enEsteCelular'),interruptor('ahorro',tf('ahorroDatos'),tf('ahorroTexto'),local('ahorro',false),'datos')+interruptor('quieto',tf('reducirMovimiento'),tf('movimientoTexto'),local('quieto',false),'actividad')+interruptor('letra',tf('letraGrande'),tf('letraTexto'),local('letra',false),'info')+interruptor('contraste',tf('altoContraste'),tf('contrasteTexto'),local('contraste',false),'tema'),'local')}
   </section>`;
   activarInterruptores(main.querySelector('#local'),async(k,v)=>{ponerLocal(k,v);aplicarPreferenciasLocales();});
 }
@@ -326,8 +328,9 @@ export async function paginaConfiguracion(main,partes=[]){
   if(!cfg){if(!vista)return principal(main,null);main.innerHTML=`<section class="lectura cfg">${cabecera(tf('config'))}${vacio('info',tf('errorGuardar'))}</section>`;return;}
   if(vista==='privacidad')return privacidad(main,cfg);
   if(vista==='bloqueadas')return bloqueadas(main);
+  if(vista==='silenciadas')return bloqueadas(main,true);
   if(vista==='notificaciones')return notificaciones(main,cfg);
-  if(vista==='actividad')return actividad(main,['megusta','comentarios','busquedas','vistos'].includes(sub)?sub:'megusta');
+  if(vista==='actividad')return actividad(main,['guardado','megusta','comentarios','busquedas','vistos'].includes(sub)?sub:'megusta');
   if(vista==='seguridad')return seguridad(main,cfg);
   if(vista==='datos')return datos(main,cfg);
   return principal(main,cfg);

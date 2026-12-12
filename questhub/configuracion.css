@@ -107,3 +107,18 @@ html.quieto *, html.quieto *::before, html.quieto *::after { animation-duration:
   .cfg-ic { width: 30px; height: 30px; }
   .cfg-fila em { max-width: 36%; font-size: .8rem; }
 }
+
+/* Marcador, menciones y etiquetas */
+.social .s-guardar { margin-inline-start: auto; }
+.social .s-guardar.activo svg { fill: currentColor; color: var(--oro); }
+.mencion, .etiqueta-hash { color: #6fb1ff; font-weight: 600; }
+[data-tema=claro] .mencion, [data-tema=claro] .etiqueta-hash { color: #9ed0ff; }
+.cfg-pestanas { grid-template-columns: repeat(5, 1fr); }
+
+/* Accesibilidad: letra grande y alto contraste (preferencias de este celular) */
+html.letra-grande { font-size: 112.5%; }
+html.contraste { --texto-2: var(--texto, #fff); }
+html.contraste body { -webkit-font-smoothing: auto; }
+html.contraste :is(small, .pub-hora, .cfg-ayuda, .cfg-txt small) { opacity: 1; color: inherit; }
+html.contraste :is(.boton, .cfg-grupo, .pub, input, textarea, select) { border-color: currentColor; }
+html.contraste a:not(.boton) { text-decoration: underline; text-underline-offset: 2px; }
