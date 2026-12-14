@@ -87,3 +87,102 @@
 .estadia-bloq p{margin:4px 0 10px}
 .act-edit{border:1px solid var(--line);border-radius:16px;padding:14px}
 .act-btn.ok:disabled{opacity:1;cursor:default}
+
+/* ============ Rediseño 14-dic: identidad propia (Young Serif + Familjen Grotesk) ============ */
+@font-face{font-family:"Young Serif";src:url(fonts/young-serif.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Familjen;src:url(fonts/familjen-grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#1d2b22;--forest:#1f4d3a;--deep:#16382b;--muted:#5d6b60;--paper:#f6efe2;--white:#fffaf1;--line:#ded3bf;--sea:#cfe5dc;--sun:#f4b43a;--clay:#c4532f;--sand:#eadcc3}
+body{font-family:Familjen,Arial,sans-serif;font-size:17px;background:var(--paper)}
+h1,h2,h3,h4,.display{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.015em;line-height:1.06}
+h3{font-size:24px}
+.review b,.stat b{font-family:"Young Serif",Georgia,serif;font-weight:400}
+.review blockquote{font:400 22px/1.35 "Young Serif",Georgia,serif}
+::selection{background:var(--sun);color:var(--ink)}
+
+/* Botones: bloque sólido con borde de tinta y sombra corrida, se "presionan" al tocarlos */
+.btn,.soft{border-radius:4px 14px 4px 14px;font-weight:700;letter-spacing:.01em;transition:transform .12s ease,box-shadow .12s ease,background .15s}
+.btn{background:var(--sun);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn:hover{background:#ffc552;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{background:var(--sand);box-shadow:none;transform:none}
+.soft{background:var(--white);border:2px solid var(--ink)}
+.soft:hover{background:var(--sand)}
+.textbtn{text-decoration-color:var(--clay);text-decoration-thickness:2px}
+.portal{border-width:2px;border-radius:4px 14px 4px 14px}
+.tab{border-radius:4px 12px 4px 12px;border:2px solid transparent;background:transparent;font-weight:700}
+.tab:hover{background:var(--sand)}
+.tab.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* Portada: foto a sangre, título grande abajo a la izquierda, controles arriba a la derecha */
+.hero .shade{background:linear-gradient(0deg,rgba(14,26,19,.86) 0%,rgba(14,26,19,.35) 45%,rgba(14,26,19,.05) 75%)}
+.heroin{min-height:min(88vh,720px);align-items:flex-end;padding:40px 0 96px}
+.hero h1{font-size:clamp(58px,9vw,132px);letter-spacing:-.03em;line-height:.92;max-width:9em}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.hero-copy{max-width:780px}
+.hero-copy>p{font-size:19px;max-width:34ch;margin-top:22px;padding-left:16px;border-left:3px solid var(--sun)}
+.place{background:var(--paper);color:var(--ink);padding:6px 12px 6px 8px;border-radius:3px 10px 3px 10px;transform:rotate(-2deg);font-size:14px}
+.place .icon{color:var(--clay)}
+.slider{top:28px;bottom:auto}
+.slider .circle{border-radius:4px 12px 4px 12px;border:2px solid #fff;background:rgba(20,30,24,.35)}
+
+/* Buscador: barra de tinta pegada a la foto */
+.search{margin-top:-58px;border:2px solid var(--ink);border-radius:6px 22px 6px 22px;box-shadow:6px 6px 0 var(--ink);background:var(--white)}
+.quick{font-size:14px}
+.quick .icon{color:var(--clay)}
+
+/* Títulos de sección a la izquierda con subrayado pintado */
+.sectionhead{align-items:flex-end}
+.sectionhead h2,.agenda-head h2,#hostal h2{position:relative;display:inline-block}
+.sectionhead h2::after,.agenda-head h2::after,#hostal h2::after{content:"";position:absolute;left:-4px;right:-6px;bottom:.02em;height:.28em;background:var(--sun);opacity:.55;z-index:-1;border-radius:2px 8px 2px 8px;transform:rotate(-1deg)}
+.sectionhead h2,.agenda-head h2,#hostal h2{z-index:0}
+
+/* Habitaciones: la primera grande, las otras apiladas (mosaico) */
+.roomgrid{grid-template-columns:1.35fr 1fr;grid-auto-rows:auto;gap:20px}
+.roomgrid .room:first-child{grid-row:span 2}
+.roomgrid .room:first-child .room-photo img{aspect-ratio:1.15}
+.room{border:2px solid var(--ink);border-radius:6px 22px 6px 22px;box-shadow:5px 5px 0 rgba(29,43,34,.12)}
+.roomgrid .room:not(:first-child){display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
+.roomgrid .room:not(:first-child) .room-photo img{height:100%;aspect-ratio:auto;min-height:240px}
+.photo-tag{border-radius:3px 10px 3px 10px;background:var(--sun);color:var(--ink)}
+.price{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:26px}
+.roometa:before{background:#3f8a55}
+
+/* La vida en el hostal: banda de arena con foto inclinada */
+.host{background:var(--sand)}
+.storypic{border-radius:6px 60px 6px 60px;transform:rotate(-1.5deg);box-shadow:10px 10px 0 var(--forest)}
+.amenity{background:var(--white);border:1px solid var(--line);border-radius:4px 12px 4px 12px}
+.amenity .icon{color:var(--clay)}
+.review,.pane,.shell,.guide-card,.stat,.daycard{border-radius:6px 20px 6px 20px}
+.review:first-child{background:var(--forest)}
+.pagehead{background:var(--forest)}
+
+/* Agenda con el nuevo tono */
+.act,.agenda-dia{border-radius:6px 18px 6px 18px}
+.agenda-dia.activo{background:var(--ink)}
+.act-sorpresa{border-radius:4px 14px 4px 14px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.act-sorpresa:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.act-btn{border-radius:4px 12px 4px 12px}
+.act-ico{background:var(--sand);color:var(--clay)}
+.act time{font-family:"Young Serif",Georgia,serif;font-weight:400}
+
+@media(max-width:900px){
+  .roomgrid{grid-template-columns:1fr}
+  .roomgrid .room:first-child{grid-row:auto}
+  .roomgrid .room:not(:first-child){display:flex}
+  .roomgrid .room:not(:first-child) .room-photo img{height:auto;aspect-ratio:1.6;min-height:0}
+}
+@media(max-width:700px){
+  .sectionhead{display:block;text-align:left}
+  .sectionhead p{text-align:left}
+  .sectionhead>span{display:block;margin-top:6px}
+  .roomgrid .room:first-child .room-photo img{aspect-ratio:1.45}
+  .slider span{display:none}
+  body{font-size:16px}
+  .heroin{min-height:620px;padding-bottom:84px}
+  .hero h1{font-size:clamp(50px,15vw,72px)}
+  .hero-copy>p{font-size:17px}
+  .search{margin-top:-44px;box-shadow:4px 4px 0 var(--ink)}
+  .slider{top:16px;right:0}
+  .storypic{transform:none;box-shadow:6px 6px 0 var(--forest)}
+}
+@media (prefers-reduced-motion:reduce){.btn,.soft{transition:none}}
