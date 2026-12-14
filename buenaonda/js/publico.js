@@ -7,7 +7,7 @@
   const lugar='Buena Onda Hostel, Calle 6 #3a-23, Palomino, La Guajira, Colombia';
   const mapa='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lugar);
   function portada(){
-    return '<section class="hero"><picture><source media="(max-width:600px)" srcset="img/foto-'+diapos[slide]+'-sm.webp"><img src="img/foto-'+diapos[slide]+'.webp" alt="'+titulos()[slide]+'" fetchpriority="high"></picture><div class="shade"></div><div class="wrap heroin"><div class="hero-copy"><span class="place">'+ico('pin')+'Palomino, La Guajira</span><h1>'+t('Quédate en<br><em>Palomino.</em>','Stay in<br><em>Palomino.</em>')+'</h1><p>'+t('Cabañas de bambú, hamacas en el jardín y la playa a nueve minutos a pie.','Bamboo cabins, garden hammocks and the beach just a nine-minute walk away.')+'</p></div><div class="slider"><span aria-live="polite">'+titulos()[slide]+'</span>'+['prev','next'].map(k=>'<button data-slide="'+k+'" class="circle" aria-label="'+(k==='prev'?t('Foto anterior','Previous photo'):t('Foto siguiente','Next photo'))+'">'+ico(k)+'</button>').join('')+'</div></div></section>';
+    return '<section class="hero"><picture><source media="(max-width:600px)" srcset="img/foto-'+diapos[slide]+'-sm.webp"><img src="img/foto-'+diapos[slide]+'.webp" alt="'+titulos()[slide]+'" fetchpriority="high"></picture><div class="shade"></div><div class="wrap heroin"><div class="hero-copy"><span class="place">'+ico('pin')+'Palomino, La Guajira</span><h1>'+t('Quédate en<br><em>Palomino.</em>','Stay in<br><em>Palomino.</em>')+'</h1><p>'+t('Cabañas de bambú, hamacas en el jardín y la playa a nueve minutos a pie.','Bamboo cabins, garden hammocks and the beach just a nine-minute walk away.')+'</p>'+(desde()?'<a class="hero-desde" href="#buscar"><span>'+t('Desde','From')+'</span><b>'+BO.dinero(desde())+'</b><span>'+t('por noche · pagas al llegar','per night · pay on arrival')+'</span></a>':'')+'</div><div class="slider"><span aria-live="polite">'+titulos()[slide]+'</span>'+['prev','next'].map(k=>'<button data-slide="'+k+'" class="circle" aria-label="'+(k==='prev'?t('Foto anterior','Previous photo'):t('Foto siguiente','Next photo'))+'">'+ico(k)+'</button>').join('')+'</div></div></section>';
   }
   function buscador(){
     const {a,b,n}=seleccion;
@@ -45,8 +45,18 @@
     });
   }
   const agendaO={dia:0};
+  const desde=()=>{const ps=(datos?.habitaciones||[]).filter(h=>h.activa!==false&&h.precio>0).map(h=>Number(h.precio));return ps.length?Math.min(...ps):0;};
+  function barra(){
+    let b=document.querySelector('.barra-reserva');
+    if(!b){b=document.createElement('div');b.className='barra-reserva';document.body.appendChild(b);
+      b.addEventListener('click',e=>{if(e.target.closest('button')){const f=document.querySelector('#buscar');f?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>f?.elements.a?.focus({preventScroll:true}),500);}});
+      const ver=()=>{const f=document.querySelector('#buscar'),h=document.querySelector('#habitaciones');if(!f||!h)return;const fr=f.getBoundingClientRect(),hr=h.getBoundingClientRect();const on=fr.bottom<0&&!(hr.top<innerHeight&&hr.bottom>0);b.classList.toggle('on',on);document.body.classList.toggle('con-barra',on);};
+      addEventListener('scroll',ver,{passive:true});addEventListener('resize',ver);}
+    b.innerHTML='<div><small>'+t('Desde','From')+'</small><b>'+BO.dinero(desde())+'</b><small>'+t('por noche','per night')+'</small></div><button type="button" class="btn">'+t('Ver fechas','Check dates')+'</button>';
+  }
   function dibujar(){
     app.innerHTML=portada()+buscador()+'<section class="wrap section" id="habitaciones">'+tarjetas()+'</section>'+resto();
+    if(desde())barra();
     BO.vincularHorario(app.querySelector('#actividades'),datos.config.actividades||[],agendaO);
     app.onclick=e=>{
       const s=e.target.closest('[data-slide]'),g=e.target.closest('[data-gallery]'),b=e.target.closest('[data-book]');
