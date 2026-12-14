@@ -1,7 +1,7 @@
 (() => {
   const {api,t,esc,ico,campo,opciones,area,aviso,enviar,texto,fecha,dinero}=BO,app=document.querySelector('#app');
   const q=new URLSearchParams(location.search);
-  let enviado=false,pedidos=[],acceso={p_codigo:q.get('c')||'',p_tel4:q.get('t')||''},r,vista='resumen',resena=null;
+  const agendaO={dia:0,apuntar:true,apuntados:new Set()};let enviado=false,pedidos=[],acceso={p_codigo:q.get('c')||'',p_tel4:q.get('t')||''},r,vista='resumen',resena=null;
   function entrada(){
     app.innerHTML='<section class="wrap auth-layout"><div><h1>'+t('Mi reserva','My booking')+'</h1><p>'+t('Consulta tu estancia con el código de reserva y los últimos cuatro dígitos de tu teléfono.','Find your stay with your booking code and the last four digits of your phone number.')+'</p><form class="stack">'+campo(t('Código de reserva','Booking code'),'codigo','text',acceso.p_codigo,'required autocapitalize="characters" placeholder="BO-…"')+campo(t('Últimos 4 dígitos del teléfono','Last 4 phone digits'),'tel4','text',acceso.p_tel4,'required maxlength="4" pattern="[0-9]{4}" inputmode="numeric"')+aviso+'<button type="submit" class="btn">'+t('Consultar reserva','Find booking')+ico('arrow')+'</button></form></div><img src="img/foto-44.webp" alt="'+t('Cabaña de palma en el jardín','Palm-roofed cabin in the garden')+'"></section>';
     enviar(app.querySelector('form'),async v=>{acceso={p_codigo:v.codigo.trim().toUpperCase(),p_tel4:v.tel4};await cargar();});
@@ -30,6 +30,12 @@
     }
     return '<form id="registro" class="shell stack"><div><h2>'+t('Check-in en línea','Online check-in')+'</h2><p class="smallgap">'+t('Completa los datos tal como aparecen en el documento de cada huésped.','Enter each guest’s details as shown on their identity document.')+'</p></div>'+Array.from({length:r.cupos},(_,i)=>formularioPersona(i)).join('')+campo(t('Hora estimada de llegada','Estimated arrival time'),'hora','time',r.hora_llegada||'16:00')+'<div class="notice"><strong>'+t('Normas de la casa','House rules')+'</strong><p>'+esc(texto(r.guia,'normas'))+'</p></div><label class="check"><input type="checkbox" required>'+t('Acepto las normas de la casa.','I accept the house rules.')+'</label>'+campo(t('Nombre completo como firma','Full name as signature'),'firma')+aviso+'<button type="submit" class="btn">'+t('Guardar y ver mi pase','Save and view my pass')+ico('arrow')+'</button></form>';
   }
+  function miEstadia(){
+    const g=r.guia||{},i=r.info||{};
+    if(!r.checkin_hecho)return '<div class="notice estadia-bloq">'+ico('lock')+'<div><strong>'+t('Haz tu check-in para ver tu cama y la clave del wifi','Complete check-in to see your bed and Wi-Fi password')+'</strong><p>'+t('Toma dos minutos desde la pestaña Check-in.','It takes two minutes from the Check-in tab.')+'</p><button class="btn" data-view="checkin">Check-in</button></div></div>';
+    const fila=(k,s,v,copiar)=>v?'<div class="estadia-dato">'+ico(k)+'<div><small>'+s+'</small><b>'+esc(v)+'</b></div>'+(copiar?'<button type="button" class="soft" data-copiar="'+esc(v)+'">'+t('Copiar','Copy')+'</button>':'')+'</div>':'';
+    return '<section class="estadia"><h2>'+t('Tu estadía','Your stay')+'</h2><div class="estadia-grid">'+fila('bed',t('Habitación','Room'),texto(r.habitacion,'nombre'))+fila('bed',t('Tu cama','Your bed'),i.cama)+fila('lock',t('Casillero','Locker'),i.casillero)+fila('key',t('Clave del candado','Padlock code'),i.candado,true)+fila('wifi',t('Red wifi','Wi-Fi network'),g.wifi_red)+fila('wifi',t('Clave wifi','Wi-Fi password'),g.wifi_clave,true)+fila('calendar',t('Check-out','Checkout'),fecha(r.salida)+' · '+t('hasta las ','until ')+(g.checkout_hasta||'11:00'))+'</div>'+(i.nota?'<p class="notice">'+esc(i.nota)+'</p>':'')+'</section>';
+  }
   function guia(){
     const g=r.guia||{},cards=[
       ['wifi','Wi-Fi',g.wifi_red?esc(g.wifi_red)+'<br>'+t('Clave','Password')+' · '+esc(g.wifi_clave):t('Pregunta en recepción.','Ask at reception.')],
@@ -43,7 +49,7 @@
       ['leaf',t('Normas de la casa','House rules'),esc(texto(g,'normas'))],
       ['mail',t('Contactos y emergencias','Contacts and emergencies'),esc(texto(g,'emergencia'))+'<br><a class="textbtn" href="tel:123">123</a><br><a class="textbtn" href="mailto:buenaondahostal@gmail.com">'+t('Correo de recepción','Reception email')+'</a>'+(g.whatsapp?' <a class="textbtn" href="'+BO.whatsapp(g.whatsapp,r.codigo)+'">WhatsApp</a>':'')]
     ];
-    return '<div class="stack"><div><h2>'+t('Guía del huésped','Guest guide')+'</h2><p class="smallgap">'+esc(texto(g,'guia'))+'</p></div><div class="guide-grid">'+cards.map(([k,s,v])=>'<article class="guide-card">'+ico(k)+'<h3>'+s+'</h3><p>'+v+'</p></article>').join('')+'</div></div>';
+    return '<div class="stack">'+miEstadia()+'<section class="shell">'+BO.horario(g.actividades||[],agendaO)+'<p class="error agenda-error" role="alert" hidden></p></section><div><h2>'+t('Guía del huésped','Guest guide')+'</h2><p class="smallgap">'+esc(texto(g,'guia'))+'</p></div><div class="guide-grid">'+cards.map(([k,s,v])=>'<article class="guide-card">'+ico(k)+'<h3>'+s+'</h3><p>'+v+'</p></article>').join('')+'</div></div>';
   }
   function pedir(){
     const hoy=BO.hoy(),min=r.llegada>hoy?r.llegada:hoy;
@@ -72,6 +78,8 @@
     app.querySelector('#otra').onclick=()=>{r=null;vista='resumen';resena=null;acceso={p_codigo:'',p_tel4:''};history.replaceState(null,'',location.pathname);entrada();};
     app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{vista=b.dataset.view;enviado=false;dibujar();});
     enviar(app.querySelector('#registro'),async v=>{const personas=Array.from({length:r.cupos},(_,i)=>Object.fromEntries(BO.campos.map(k=>[k,v[k+'_'+i]])));await api('bo_checkin',{...acceso,p_huespedes:personas,p_hora_llegada:v.hora,p_firma:v.firma});await cargar();window.scrollTo(0,0);});
+    if(vista==='guia'){BO.vincularHorario(app.querySelector('#detalle'),(r.guia||{}).actividades||[],agendaO,async(id,f)=>{await api('bo_pedir',{...acceso,p_servicio:'actividad',p_fecha:f,p_hora:null,p_cantidad:r.cupos||1,p_detalle:id});await cargarPedidos();});
+      app.querySelectorAll('[data-copiar]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copiar);b.textContent=t('Copiado','Copied');}catch(e){}});}
     enviar(app.querySelector('#pedido'),async (v,f)=>{await api('bo_pedir',{...acceso,p_servicio:v.servicio,p_fecha:v.fecha,p_hora:v.hora||null,p_cantidad:Number(v.cantidad),p_detalle:v.detalle||null});await cargarPedidos();enviado=true;dibujar();});
     enviar(app.querySelector('#salida'),async v=>{const estrellas=Number(v.estrellas),res=await api('bo_checkout',{...acceso,p_estrellas:estrellas,p_comentario:v.comentario});resena=estrellas>=4?res.resena:null;await cargar();});
   }

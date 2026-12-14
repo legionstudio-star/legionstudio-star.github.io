@@ -61,7 +61,36 @@
     d.querySelector('.close').onclick=()=>d.close();if(!d.open)d.showModal();d.scrollTop=0;return d;
   }
   const servicios=[['desayuno','Desayuno','Breakfast',15000],['bicicleta_dia','Bicicleta por día','Bike, full day',25000],['bicicleta_2h','Bicicleta por 2 horas','Bike, 2 hours',10000],['lavadora','Lavadora','Washing machine',18000],['tour_tubing','Tour de tubing','Tubing tour',null],['tour_surf','Clase de surf','Surf lesson',null],['tour_cabalgata','Cabalgata','Horse riding',null],['tour_flamencos','Tour de flamencos','Flamingo tour',null],['tour_indigenas','Pueblos indígenas','Indigenous villages',null],['tour_buceo','Buceo','Diving',null],['mototaxi','Mototaxi','Motorbike taxi',null],['tuktuk','TukTuk','TukTuk',null],['otro','Otro pedido','Other request',null]];
-  const servicio=k=>{const x=servicios.find(s=>s[0]===k);return x?(A.lang==='es'?x[1]:x[2]):k;};
-  Object.assign(A,{servicios,servicio,lang,base,t,esc,ico,estado,cabecera,msg,fallo,enviar,aviso,campo,opciones,area,dinero,fecha,imagen,texto,enlace,whatsapp,descargar,modal});
+  const servicio=k=>{if(k==='actividad')return A.lang==='es'?'Actividad':'Activity';const x=servicios.find(s=>s[0]===k);return x?(A.lang==='es'?x[1]:x[2]):k;};
+
+  /* Horario de actividades interactivo: días, ahora/próxima, cuenta regresiva, sorpréndeme y "me apunto". */
+  const DIAS_ES=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],DIAS_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function minutosBogota(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':');return Number(p[0])*60+Number(p[1]);}
+  const aMin=h=>{const [a,b]=String(h||'0:0').split(':');return Number(a)*60+Number(b||0);};
+  function horaBonita(h){const m=aMin(h),hh=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return A.lang==='es'?((hh%12)||12)+':'+mm+(hh<12?' a. m.':' p. m.'):((hh%12)||12)+':'+mm+(hh<12?' am':' pm');}
+  function horario(acts,o={}){
+    const hoyStr=A.hoy(),dias=Array.from({length:7},(_,i)=>A.sumar(hoyStr,i)),sel=Math.min(6,Math.max(0,o.dia||0)),fechaSel=dias[sel];
+    const wd=f=>new Date(f+'T12:00:00').getDay(),delDia=f=>(acts||[]).filter(a=>Number(a.dia)===7||Number(a.dia)===wd(f)).sort((a,b)=>aMin(a.hora)-aMin(b.hora));
+    const lista=delDia(fechaSel),ahora=minutosBogota(),esHoy=sel===0;
+    let proxima=esHoy?lista.find(a=>aMin(a.hora)>ahora):null;
+    const precio=a=>a.precio===0||a.precio==='0'?t('Gratis','Free'):a.precio?dinero(Number(a.precio)):t('Precio en recepción','Ask at reception');
+    const espera=m=>{const h=Math.floor(m/60),mm=m%60;return t('en ','in ')+(h?h+' h ':'')+(mm?mm+' min':'');};
+    const items=lista.length?lista.map(a=>{const m=aMin(a.hora),enCurso=esHoy&&ahora>=m&&ahora<m+90,paso=esHoy&&ahora>=m+90,prox=proxima&&proxima.id===a.id;
+      return '<li class="act'+(enCurso?' act-ahora':'')+(prox?' act-prox':'')+(paso?' act-paso':'')+'" data-act="'+esc(a.id)+'"><time>'+esc(horaBonita(a.hora))+'</time><span class="act-ico">'+ico(a.icono||'sun')+'</span><div class="act-txt"><div class="act-top"><h4>'+esc(A.lang==='es'?a.nombre_es:(a.nombre_en||a.nombre_es))+'</h4>'+(enCurso?'<span class="act-badge vivo">'+t('Ahora','Now')+'</span>':prox?'<span class="act-badge">'+espera(m-ahora)+'</span>':'')+'</div><p>'+esc(A.lang==='es'?a.desc_es:(a.desc_en||a.desc_es))+'</p><div class="act-pie"><span class="act-precio">'+precio(a)+'</span>'+(o.apuntar&&!paso?'<button type="button" class="act-btn" data-apunto="'+esc(a.id)+'" data-fecha="'+fechaSel+'">'+(o.apuntados&&o.apuntados.has(a.id+'|'+fechaSel)?t('Apuntado','You’re in'):t('Me apunto','Count me in'))+'</button>':'')+'</div></div></li>';}).join(''):'<li class="act-vacio">'+t('Día libre: hamaca, playa y río.','Free day: hammock, beach and river.')+'</li>';
+    return '<div class="agenda" data-agenda><div class="agenda-head"><div><h2>'+esc(o.titulo||t('Agenda Buena Onda','Buena Onda schedule'))+'</h2><p class="muted">'+t('Toca un día y súmate. Todos son bienvenidos.','Pick a day and join in. Everyone is welcome.')+'</p></div><button type="button" class="act-sorpresa" data-sorpresa>'+ico('star')+t('Sorpréndeme','Surprise me')+'</button></div><div class="agenda-dias" role="tablist">'+dias.map((f,i)=>{const n=delDia(f).length,d=new Date(f+'T12:00:00');return '<button type="button" role="tab" aria-selected="'+(i===sel)+'" class="agenda-dia'+(i===sel?' activo':'')+'" data-dia="'+i+'"><small>'+(i===0?t('Hoy','Today'):i===1?t('Mañana','Tomorrow'):(A.lang==='es'?DIAS_ES:DIAS_EN)[d.getDay()])+'</small><b>'+d.getDate()+'</b><span class="puntos">'+'<i></i>'.repeat(Math.min(n,4))+'</span></button>';}).join('')+'</div><ol class="agenda-lista">'+items+'</ol></div>';
+  }
+  function vincularHorario(root,acts,o={},onApunto){
+    const box=root&&root.querySelector('[data-agenda]');if(!box)return;
+    const pintar=()=>{box.outerHTML=horario(acts,o);vincularHorario(root,acts,o,onApunto);};
+    box.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{o.dia=Number(b.dataset.dia);pintar();root.querySelector('[data-dia="'+o.dia+'"]')?.focus({preventScroll:true});});
+    box.querySelector('[data-sorpresa]').onclick=()=>{
+      const cands=[];for(let i=0;i<7;i++){const f=A.sumar(A.hoy(),i),wd=new Date(f+'T12:00:00').getDay();(acts||[]).forEach(a=>{if((Number(a.dia)===7||Number(a.dia)===wd)&&!(i===0&&aMin(a.hora)+90<=minutosBogota()))cands.push([i,a.id]);});}
+      if(!cands.length)return;const [d,id]=cands[Math.floor(Math.random()*cands.length)];o.dia=d;pintar();
+      const el=root.querySelector('[data-act="'+CSS.escape(id)+'"]');if(el){el.classList.add('act-elegida');el.scrollIntoView({behavior:'smooth',block:'center'});}
+    };
+    box.querySelectorAll('[data-apunto]').forEach(b=>b.onclick=async()=>{if(!onApunto)return;b.disabled=true;try{await onApunto(b.dataset.apunto,b.dataset.fecha);(o.apuntados=o.apuntados||new Set()).add(b.dataset.apunto+'|'+b.dataset.fecha);b.textContent=t('Apuntado','You’re in');b.classList.add('ok');}catch(e){b.disabled=false;fallo(e,box.querySelector('.agenda-error')||undefined);}});
+    clearInterval(box._t);const tick=setInterval(()=>{if(!document.body.contains(box)){clearInterval(tick);return;}if((o.dia||0)===0&&!document.hidden)pintar();},60000);box._t=tick;
+  }
+  Object.assign(A,{horario,vincularHorario,horaBonita,servicios,servicio,lang,base,t,esc,ico,estado,cabecera,msg,fallo,enviar,aviso,campo,opciones,area,dinero,fecha,imagen,texto,enlace,whatsapp,descargar,modal});
   cabecera();
 })();
