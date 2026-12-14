@@ -65,7 +65,7 @@
   }
   function manual(r={}){
     const habitaciones=db.habitaciones.filter(h=>h.activa!==false||h.id===r.habitacion_id);
-    const d=modal(r.codigo?t('Editar reserva','Edit booking'):t('Reserva manual','Manual booking'),'<form class="stack"><div class="fields">'+opciones(t('Habitación','Room'),'habitacion',habitaciones.map(h=>[h.id,texto(h,'nombre')]),r.habitacion_id)+opciones(t('Origen','Source'),'origen',[['directo',t('Directo','Direct')],['booking','Booking'],['walkin',t('Sin reserva','Walk-in')]],r.origen)+campo(t('Llegada','Arrival'),'llegada','date',r.llegada||hoy)+campo(t('Salida','Departure'),'salida','date',r.salida||BO.sumar(hoy,1))+campo(t('Huéspedes','Guests'),'cupos','number',r.cupos||1,'required min="1" step="1"')+campo(t('Nombre completo','Full name'),'nombre','text',r.nombre)+campo(t('WhatsApp con indicativo','WhatsApp with country code'),'telefono','tel',r.telefono||'+57')+campo(t('Correo','Email'),'correo','email',r.correo)+campo(t('País','Country'),'pais','text',r.pais)+opciones(t('Idioma del huésped','Guest language'),'idioma',[['es','Español'],['en','English']],r.idioma)+campo(t('Hora estimada','Estimated arrival'),'hora','time',r.hora_llegada||'16:00')+opciones(t('Mascota','Pet'),'mascota',[['no','No'],['si',t('Sí','Yes')]],r.mascota?'si':'no')+area(t('Notas','Notes'),'notas',r.notas)+'</div>'+aviso+'<button type="submit" class="btn">'+t('Guardar reserva','Save booking')+'</button></form>');
+    const d=modal(r.codigo?t('Editar reserva','Edit booking'):t('Reserva manual','Manual booking'),'<form class="stack"><div class="fields">'+opciones(t('Habitación','Room'),'habitacion',habitaciones.map(h=>[h.id,texto(h,'nombre')]),r.habitacion_id)+opciones(t('Origen','Source'),'origen',[['directo',t('Directo','Direct')],['pedidos',t('Pedidos','Requests')],['booking','Booking'],['walkin',t('Sin reserva','Walk-in')]],r.origen)+campo(t('Llegada','Arrival'),'llegada','date',r.llegada||hoy)+campo(t('Salida','Departure'),'salida','date',r.salida||BO.sumar(hoy,1))+campo(t('Huéspedes','Guests'),'cupos','number',r.cupos||1,'required min="1" step="1"')+campo(t('Nombre completo','Full name'),'nombre','text',r.nombre)+campo(t('WhatsApp con indicativo','WhatsApp with country code'),'telefono','tel',r.telefono||'+57')+campo(t('Correo','Email'),'correo','email',r.correo)+campo(t('País','Country'),'pais','text',r.pais)+opciones(t('Idioma del huésped','Guest language'),'idioma',[['es','Español'],['en','English']],r.idioma)+campo(t('Hora estimada','Estimated arrival'),'hora','time',r.hora_llegada||'16:00')+opciones(t('Mascota','Pet'),'mascota',[['no','No'],['si',t('Sí','Yes')]],r.mascota?'si':'no')+area(t('Notas','Notes'),'notas',r.notas)+'</div>'+aviso+'<button type="submit" class="btn">'+t('Guardar reserva','Save booking')+'</button></form>');
     enviar(d.querySelector('form'),async v=>{
       const p={};for(const k of ['llegada','salida','nombre','telefono','correo','pais','idioma','notas'])p['p_'+k]=v[k];
       Object.assign(p,{origen:v.origen,p_habitacion:habitacion(v.habitacion).id,p_hora_llegada:v.hora,p_mascota:v.mascota==='si',p_cupos:Number(v.cupos)});if(r.codigo)p.p_codigo=r.codigo;
@@ -132,6 +132,30 @@
       else if(e.ultimo_sync){const min=Math.max(0,Math.round((Date.now()-Date.parse(e.ultimo_sync))/60000));el.textContent=t('Sincronizado hace ','Synced ')+min+' min · '+(e.eventos||0)+' '+t('reservas de Booking','Booking reservations');}
     });}).catch(()=>{});
   }
+  let ped=null,marcas=null,timer=null,sonido=localStorage.getItem('bo.sonido')!=='no';
+  function pitar(){if(!sonido)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.22].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=i?1320:880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.2);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.22);});}catch(e){}}
+  async function revisar(){
+    if(!sesion||!db||document.hidden)return;
+    try{const res=await rpc('bo_admin_pedidos',{p_desde:hoy});ped=res.pedidos||[];
+      const nuevas=marcas&&((res.ultima_reserva&&res.ultima_reserva!==marcas.r)||(res.ultimo_pedido&&res.ultimo_pedido!==marcas.p));
+      const habia=marcas;marcas={r:res.ultima_reserva,p:res.ultimo_pedido};
+      const n=ped.filter(p=>p.estado==='nuevo').length;document.title=(n?'('+n+') ':'')+t('Recepción · Buena Onda','Reception · Buena Onda');
+      const badge=app.querySelector('[data-tab="pedidos"]');if(badge)badge.innerHTML=t('Pedidos','Requests')+(n?' <span class="contador">'+n+'</span>':'');
+      if(nuevas){pitar();feedback=res.ultima_reserva!==habia.r?t('Llegó una reserva nueva.','A new booking arrived.'):t('Llegó un pedido nuevo.','A new request arrived.');await cargar();}
+      else if(vista==='pedidos'&&!app.querySelector('dialog[open]'))dibujar();
+    }catch(e){}
+  }
+  function pedidos(){
+    if(!ped)return '<p class="muted">'+t('Cargando pedidos…','Loading requests…')+'</p>';
+    const grupo=(s,lista)=>'<section class="gap"><h3>'+s+' ('+lista.length+')</h3><div class="daygrid smallgap">'+(lista.length?lista.map(p=>'<article class="daycard'+(p.estado==='nuevo'?' pedido-nuevo':'')+'"><div class="titleline"><h3>'+esc(BO.servicio(p.servicio))+(p.cantidad>1?' x'+p.cantidad:'')+'</h3><strong>'+(p.precio?BO.dinero(p.precio):t('Por acordar','To agree'))+'</strong></div><p>'+esc(p.nombre)+' · '+esc(p.codigo)+'</p><small>'+fecha(String(p.fecha).slice(0,10),true)+(p.hora?' · '+esc(p.hora):'')+'</small>'+(p.detalle?'<p class="muted">'+esc(p.detalle)+'</p>':'')+'<div class="btnrow">'+(p.estado==='nuevo'?'<button class="btn" data-ped="'+esc(p.id)+'" data-est="listo">'+t('Listo','Done')+'</button><button class="soft" data-ped="'+esc(p.id)+'" data-est="cancelado">'+t('Cancelar','Cancel')+'</button>':'<button class="textbtn" data-ped="'+esc(p.id)+'" data-est="nuevo">'+t('Volver a pendiente','Back to pending')+'</button>')+(p.telefono?'<a class="textbtn" target="_blank" rel="noopener" href="'+BO.whatsapp(p.telefono,p.codigo)+'">WhatsApp</a>':'')+'</div></article>').join(''):'<p class="muted">'+t('Nada por aquí.','Nothing here.')+'</p>')+'</div></section>';
+    const total=ped.filter(p=>p.estado==='listo'&&String(p.fecha).slice(0,10)===hoy).reduce((a,p)=>a+(p.precio||0),0);
+    return '<div class="titleline"><h2>'+t('Pedidos de huéspedes','Guest requests')+'</h2><label class="check"><input type="checkbox" id="sonido" '+(sonido?'checked':'')+'>'+t('Sonido de aviso','Alert sound')+'</label></div><div class="stats"><div class="stat"><b>'+ped.filter(p=>p.estado==='nuevo').length+'</b>'+t('Por atender','To do')+'</div><div class="stat"><b>'+BO.dinero(total)+'</b>'+t('Servicios de hoy','Today’s services')+'</div></div>'+grupo(t('Por atender','To do'),ped.filter(p=>p.estado==='nuevo'))+grupo(t('Atendidos','Done'),ped.filter(p=>p.estado!=='nuevo'));
+  }
+  function vincularPedidos(){
+    app.querySelector('#sonido')?.addEventListener('change',e=>{sonido=e.target.checked;localStorage.setItem('bo.sonido',sonido?'si':'no');if(sonido)pitar();});
+    app.querySelectorAll('[data-ped]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('bo_admin_pedido_estado',{p_id:b.dataset.ped,p_estado:b.dataset.est});marcas=null;await revisar();await revisar();}catch(e){BO.fallo(e);b.disabled=false;}});
+    if(!timer){timer=setInterval(revisar,60000);document.addEventListener('visibilitychange',revisar);revisar();}
+  }
   function opiniones(){return '<h2>'+t('Opiniones del check-out','Checkout feedback')+'</h2><div class="daygrid gap">'+(db.opiniones.slice().reverse().map(o=>'<article class="daycard"><strong>'+esc(o.estrellas)+' / 5 · '+esc(o.nombre||o.codigo)+'</strong><p>'+esc(o.comentario||t('Sin comentario','No comment'))+'</p><small>'+esc(o.codigo)+' · '+esc(o.fecha||'')+'</small></article>').join('')||'<p>'+t('Aún no hay opiniones de salida.','No checkout feedback yet.')+'</p>')+'</div>';}
   function confirmarAccion(titulo,detalle,ejecutar){
     const d=modal(titulo,'<form class="stack"><p>'+esc(detalle)+'</p>'+aviso+'<button type="submit" class="btn">'+t('Confirmar acción','Confirm action')+'</button></form>');
@@ -139,7 +163,7 @@
   }
   function dibujar(){
     const tabs=[['hoy',t('Hoy','Today')],['calendario',t('Calendario','Calendar')],['reservas',t('Reservas','Bookings')],['booking','Booking'],['ajustes',t('Ajustes','Settings')],['opiniones',t('Opiniones','Feedback')]];
-    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Recepción','Reception')+'</h1><p>'+esc(sesion.nombre)+' · '+fecha(hoy)+(demo?t(' · Modo demo',' · Demo mode'):'')+'</p></div><button class="soft" id="salir">'+t('Cerrar sesión','Sign out')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button data-tab="'+k+'" class="tab '+(k===vista?'active':'')+'">'+s+'</button>').join('')+'</nav>'+(feedback?'<p class="feedback" role="status">'+esc(feedback)+'</p>':'')+({hoy:tablero,calendario,reservas,booking,ajustes,opiniones})[vista]()+'</section>';
+    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Recepción','Reception')+'</h1><p>'+esc(sesion.nombre)+' · '+fecha(hoy)+(demo?t(' · Modo demo',' · Demo mode'):'')+'</p></div><button class="soft" id="salir">'+t('Cerrar sesión','Sign out')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button data-tab="'+k+'" class="tab '+(k===vista?'active':'')+'">'+s+'</button>').join('')+'</nav>'+(feedback?'<p class="feedback" role="status">'+esc(feedback)+'</p>':'')+({hoy:tablero,calendario,reservas,pedidos,booking,ajustes,opiniones})[vista]()+'</section>';
     feedback='';app.querySelector('#salir').onclick=salir;
     app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{vista=b.dataset.tab;cargar().catch(e=>BO.fallo(e));});
     app.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>ficha(db.reservas.find(r=>r.codigo===b.dataset.record)));
@@ -150,7 +174,7 @@
     app.querySelector('[data-csv]')?.addEventListener('click',csv);
     enviar(app.querySelector('#rango-cal'),async v=>{inicio=v.inicio;duracion=Number(v.duracion);await cargar();});
     enviar(app.querySelector('#filtros'),async v=>{if(v.hasta<v.desde)throw new Error('dates');desde=v.desde;hasta=v.hasta;buscar=v.buscar;await cargar();});
-    vincularAjustes();vincularBooking();
+    vincularAjustes();vincularBooking();vincularPedidos();
   }
   window.addEventListener('bo-lang',()=>db?dibujar():acceso(sesion?.cambiar_pin));
   cargar().catch(e=>BO.fallo(e));

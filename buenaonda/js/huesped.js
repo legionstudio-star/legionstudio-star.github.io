@@ -1,12 +1,12 @@
 (() => {
   const {api,t,esc,ico,campo,opciones,area,aviso,enviar,texto,fecha,dinero}=BO,app=document.querySelector('#app');
   const q=new URLSearchParams(location.search);
-  let acceso={p_codigo:q.get('c')||'',p_tel4:q.get('t')||''},r,vista='resumen',resena=null;
+  let enviado=false,pedidos=[],acceso={p_codigo:q.get('c')||'',p_tel4:q.get('t')||''},r,vista='resumen',resena=null;
   function entrada(){
     app.innerHTML='<section class="wrap auth-layout"><div><h1>'+t('Mi reserva','My booking')+'</h1><p>'+t('Consulta tu estancia con el código de reserva y los últimos cuatro dígitos de tu teléfono.','Find your stay with your booking code and the last four digits of your phone number.')+'</p><form class="stack">'+campo(t('Código de reserva','Booking code'),'codigo','text',acceso.p_codigo,'required autocapitalize="characters" placeholder="BO-…"')+campo(t('Últimos 4 dígitos del teléfono','Last 4 phone digits'),'tel4','text',acceso.p_tel4,'required maxlength="4" pattern="[0-9]{4}" inputmode="numeric"')+aviso+'<button type="submit" class="btn">'+t('Consultar reserva','Find booking')+ico('arrow')+'</button></form></div><img src="img/foto-44.webp" alt="'+t('Cabaña de palma en el jardín','Palm-roofed cabin in the garden')+'"></section>';
     enviar(app.querySelector('form'),async v=>{acceso={p_codigo:v.codigo.trim().toUpperCase(),p_tel4:v.tel4};await cargar();});
   }
-  async function cargar(){r=await api('bo_mi_reserva',acceso);dibujar();}
+  async function cargar(){r=await api('bo_mi_reserva',acceso);if(['confirmada','en_casa'].includes(r.estado))await cargarPedidos();dibujar();}
   const autorizado=()=>['confirmada','en_casa'].includes(r.estado);
   const puedeSalir=()=>['en_casa','salio'].includes(r.estado)&&BO.hoy()>=r.salida&&!r.checkout_hecho;
   function resumen(){
@@ -45,6 +45,17 @@
     ];
     return '<div class="stack"><div><h2>'+t('Guía del huésped','Guest guide')+'</h2><p class="smallgap">'+esc(texto(g,'guia'))+'</p></div><div class="guide-grid">'+cards.map(([k,s,v])=>'<article class="guide-card">'+ico(k)+'<h3>'+s+'</h3><p>'+v+'</p></article>').join('')+'</div></div>';
   }
+  function pedir(){
+    const hoy=BO.hoy(),min=r.llegada>hoy?r.llegada:hoy;
+    const lista=pedidos.length?'<div class="daygrid smallgap">'+pedidos.map(p=>'<article class="daycard"><div class="titleline"><h3>'+esc(BO.servicio(p.servicio))+(p.cantidad>1?' x'+p.cantidad:'')+'</h3><span class="status s-'+(p.estado==='listo'?'confirmada':p.estado==='cancelado'?'cancelada':'pendiente')+'">'+(p.estado==='listo'?t('Listo','Ready'):p.estado==='cancelado'?t('Cancelado','Cancelled'):t('Recibido','Received'))+'</span></div><small>'+fecha(String(p.fecha).slice(0,10),true)+(p.hora?' · '+esc(p.hora):'')+(p.precio?' · '+dinero(p.precio):' · '+t('Precio en recepción','Price at reception'))+'</small>'+(p.detalle?'<p>'+esc(p.detalle)+'</p>':'')+'</article>').join('')+'</div>':'<p class="muted">'+t('Aún no has pedido nada.','No requests yet.')+'</p>';
+    return '<div class="stack"><form id="pedido" class="shell stack"><div><h2>'+t('Pedir a recepción','Ask reception')+'</h2><p class="muted">'+t('Desayuno, bicicleta, lavadora, tours o transporte. Alan lo ve al instante y se paga en el hostal.','Breakfast, bike, laundry, tours or transport. Alan sees it right away and you pay at the hostel.')+'</p></div><div class="fields">'
+      +opciones(t('¿Qué necesitas?','What do you need?'),'servicio',BO.servicios.map(x=>[x[0],(BO.lang==='es'?x[1]:x[2])+(x[3]?' · '+dinero(x[3]):'')]))
+      +campo(t('Fecha','Date'),'fecha','date',min,'required min="'+min+'" max="'+r.salida+'"')
+      +campo(t('Hora (opcional)','Time (optional)'),'hora','time','','')
+      +campo(t('Cantidad','Quantity'),'cantidad','number','1','required min="1" max="20"')
+      +area(t('Detalle (opcional)','Details (optional)'),'detalle')+'</div>'+aviso+''+(enviado?'<p class="notice" role="status">'+t('Pedido enviado. Alan ya lo tiene en recepción.','Request sent. Alan already has it at reception.')+'</p>':'')+'<button type="submit" class="btn">'+t('Enviar pedido','Send request')+'</button></form><section class="gap"><h3>'+t('Mis pedidos','My requests')+'</h3>'+lista+'</section></div>';
+  }
+  async function cargarPedidos(){try{pedidos=await api('bo_mis_pedidos',acceso)||[];}catch(e){pedidos=[];}}
   function salida(){
     if(r.checkout_hecho){
       const links=Object.entries(resena||{}).filter(([,url])=>BO.enlace(url));
@@ -55,12 +66,13 @@
     return '<form id="salida" class="shell stack"><h2>'+t('Check-out digital','Digital checkout')+'</h2><p class="notice">'+t('Saldo informativo','Balance information')+' · '+dinero(r.saldo??r.total)+'<br>'+t('Verifica con recepción los pagos realizados.','Confirm any payments with reception.')+'</p><fieldset><legend>'+t('Antes de salir','Before you leave')+'</legend>'+tareas.map(x=>'<label class="check"><input type="checkbox" required>'+t(...x)+'</label>').join('')+'</fieldset><fieldset><legend>'+t('¿Cómo estuvo tu estancia?','How was your stay?')+'</legend><div class="stars">'+[1,2,3,4,5].map(i=>'<label><input type="radio" name="estrellas" value="'+i+'" required><span>'+i+ico('star')+'</span></label>').join('')+'</div></fieldset>'+area(t('Comentario para Alan','Feedback for Alan'),'comentario')+aviso+'<button type="submit" class="btn">'+t('Registrar mi salida','Complete checkout')+'</button></form>';
   }
   function dibujar(){
-    const tabs=[['resumen',t('Mi estancia','My stay')],...(autorizado()?[['checkin',r.checkin_hecho?t('Pase de llegada','Arrival pass'):'Check-in'],['guia',t('Guía','Guide')]]:[]),...(['confirmada','en_casa','salio'].includes(r.estado)?[['checkout','Check-out']]:[])];
+    const tabs=[['resumen',t('Mi estancia','My stay')],...(autorizado()?[['checkin',r.checkin_hecho?t('Pase de llegada','Arrival pass'):'Check-in'],['guia',t('Guía','Guide')],['pedir',t('Pedir','Order')]]:[]),...(['confirmada','en_casa','salio'].includes(r.estado)?[['checkout','Check-out']]:[])];
     if(!tabs.some(x=>x[0]===vista))vista='resumen';
-    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Mi reserva','My booking')+'</h1><p>'+esc(r.nombre)+' · '+esc(r.codigo)+'</p></div><button id="otra" class="soft">'+t('Otra reserva','Another booking')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button class="tab '+(vista===k?'active':'')+'" data-view="'+k+'">'+s+'</button>').join('')+'</nav><div id="detalle">'+({resumen,checkin:registro,guia,checkout:salida})[vista]()+'</div></section>';
+    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Mi reserva','My booking')+'</h1><p>'+esc(r.nombre)+' · '+esc(r.codigo)+'</p></div><button id="otra" class="soft">'+t('Otra reserva','Another booking')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button class="tab '+(vista===k?'active':'')+'" data-view="'+k+'">'+s+'</button>').join('')+'</nav><div id="detalle">'+({resumen,checkin:registro,guia,pedir,checkout:salida})[vista]()+'</div></section>';
     app.querySelector('#otra').onclick=()=>{r=null;vista='resumen';resena=null;acceso={p_codigo:'',p_tel4:''};history.replaceState(null,'',location.pathname);entrada();};
-    app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{vista=b.dataset.view;dibujar();});
+    app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{vista=b.dataset.view;enviado=false;dibujar();});
     enviar(app.querySelector('#registro'),async v=>{const personas=Array.from({length:r.cupos},(_,i)=>Object.fromEntries(BO.campos.map(k=>[k,v[k+'_'+i]])));await api('bo_checkin',{...acceso,p_huespedes:personas,p_hora_llegada:v.hora,p_firma:v.firma});await cargar();window.scrollTo(0,0);});
+    enviar(app.querySelector('#pedido'),async (v,f)=>{await api('bo_pedir',{...acceso,p_servicio:v.servicio,p_fecha:v.fecha,p_hora:v.hora||null,p_cantidad:Number(v.cantidad),p_detalle:v.detalle||null});await cargarPedidos();enviado=true;dibujar();});
     enviar(app.querySelector('#salida'),async v=>{const estrellas=Number(v.estrellas),res=await api('bo_checkout',{...acceso,p_estrellas:estrellas,p_comentario:v.comentario});resena=estrellas>=4?res.resena:null;await cargar();});
   }
   window.addEventListener('bo-lang',()=>r?dibujar():entrada());entrada();
