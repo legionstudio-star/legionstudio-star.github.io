@@ -41,11 +41,12 @@
   const transiciones=r=>({pendiente:[['confirmada',t('Confirmar','Confirm')],['cancelada',t('Cancelar','Cancel')],['no_llego',t('No llegó','No-show')]],confirmada:[['en_casa',t('Llegó','Arrived')],['cancelada',t('Cancelar','Cancel')],['no_llego',t('No llegó','No-show')]],en_casa:[['salio',t('Salió','Departed')]]})[r.estado]||[];
   function acciones(r){return transiciones(r).map(([k,s],i)=>'<button class="'+(i===0?'btn':'soft')+'" data-state="'+k+'" data-code="'+esc(r.codigo)+'">'+s+'</button>').join('');}
   function tarjeta(r){
-    return '<article class="daycard"><div class="titleline"><h3>'+persona(r)+'</h3><span class="status s-'+esc(r.estado)+'">'+esc(estado(r.estado))+'</span></div><p>'+esc(habNombre(r))+' · '+r.cupos+' '+t('huésped(es)','guest(s)')+'</p><small>'+esc(r.codigo)+' · '+fecha(r.llegada,true)+' – '+fecha(r.salida,true)+'</small><div class="btnrow"><button class="textbtn" data-record="'+esc(r.codigo)+'">'+t('Ver ficha','View record')+'</button>'+acciones(r)+chat(r)+'</div></article>';
+    return '<article class="daycard'+(/^SOBRECUPO/.test(r.notas||'')?' alerta-cupo':'')+'"><div class="titleline"><h3>'+persona(r)+(r.origen==='booking'?' <span class="etq-booking">Booking</span>':'')+'</h3><span class="status s-'+esc(r.estado)+'">'+esc(estado(r.estado))+'</span></div><p>'+esc(habNombre(r))+' · '+r.cupos+' '+t('huésped(es)','guest(s)')+'</p><small>'+esc(r.codigo)+' · '+fecha(r.llegada,true)+' – '+fecha(r.salida,true)+'</small><div class="btnrow"><button class="textbtn" data-record="'+esc(r.codigo)+'">'+t('Ver ficha','View record')+'</button>'+acciones(r)+chat(r)+'</div></article>';
   }
   function tablero(){
     const grupos=[[t('Llegadas','Arrivals'),db.reservas.filter(r=>r.llegada===hoy&&activo(r))],[t('Salidas','Departures'),db.reservas.filter(r=>r.salida===hoy&&['confirmada','en_casa','salio'].includes(r.estado))],[t('En casa','In house'),db.reservas.filter(r=>r.estado==='en_casa')]];
-    return '<div class="titleline"><h2>'+t('Hoy','Today')+'</h2><button class="btn" data-manual>'+ico('bed')+t('Reserva manual','Manual booking')+'</button></div><div class="stats">'+grupos.map(([s,rs])=>'<div class="stat"><b>'+rs.length+'</b>'+s+'</div>').join('')+'</div><div class="pane"><h3>'+t('Disponibilidad de esta noche','Tonight’s availability')+'</h3><div class="roster">'+db.habitaciones.filter(h=>h.activa!==false).map(h=>'<div class="rowitem"><span>'+esc(texto(h,'nombre'))+'</span><strong>'+ocupacion(h,hoy).libres+' / '+(h.tipo==='privada'?1:h.capacidad)+' '+(h.tipo==='privada'?t('habitaciones','rooms'):t('camas','beds'))+'</strong></div>').join('')+'</div></div>'+grupos.map(([s,rs])=>'<section class="gap"><h3>'+s+'</h3><div class="daygrid smallgap">'+(rs.length?rs.map(tarjeta).join(''):'<p class="muted">'+t('Sin registros para hoy.','No entries for today.')+'</p>')+'</div></section>').join('');
+    const choques=db.reservas.filter(r=>/^SOBRECUPO/.test(r.notas||'')&&activo(r));
+    return (choques.length?'<div class="aviso-cupo" role="alert"><strong>'+t('Revisa: Booking vendió fechas que ya estaban llenas','Check: Booking sold dates that were already full')+'</strong>'+choques.map(r=>'<button class="textbtn" data-record="'+esc(r.codigo)+'">'+esc(r.codigo)+' · '+esc(habNombre(r))+' · '+fecha(r.llegada,true)+'</button>').join('')+'</div>':'')+'<div class="titleline"><h2>'+t('Hoy','Today')+'</h2><button class="btn" data-manual>'+ico('bed')+t('Reserva manual','Manual booking')+'</button></div><div class="stats">'+grupos.map(([s,rs])=>'<div class="stat"><b>'+rs.length+'</b>'+s+'</div>').join('')+'</div><div class="pane"><h3>'+t('Disponibilidad de esta noche','Tonight’s availability')+'</h3><div class="roster">'+db.habitaciones.filter(h=>h.activa!==false).map(h=>'<div class="rowitem"><span>'+esc(texto(h,'nombre'))+'</span><strong>'+ocupacion(h,hoy).libres+' / '+(h.tipo==='privada'?1:h.capacidad)+' '+(h.tipo==='privada'?t('habitaciones','rooms'):t('camas','beds'))+'</strong></div>').join('')+'</div></div>'+grupos.map(([s,rs])=>'<section class="gap"><h3>'+s+'</h3><div class="daygrid smallgap">'+(rs.length?rs.map(tarjeta).join(''):'<p class="muted">'+t('Sin registros para hoy.','No entries for today.')+'</p>')+'</div></section>').join('');
   }
   function calendario(){
     const dias=Array.from({length:duracion},(_,i)=>BO.sumar(inicio,i));
@@ -102,14 +103,43 @@
       await rpc('bo_admin_guardar',{p_config:config,p_habitaciones:habitaciones});feedback=t('Ajustes guardados.','Settings saved.');await cargar();
     });
   }
+  function enlaceExport(h){
+    const c=db.config,base=(window.BO_CONFIG.supabaseUrl||'').replace(/\/+$/,'');
+    return base&&c.ical_clave?base+'/functions/v1/bo-ical?h='+encodeURIComponent(h.id)+'&k='+encodeURIComponent(c.ical_clave):'';
+  }
+  function booking(){
+    const ical=db.config.ical||{};
+    const pasos=[t('Entra a la Extranet de Booking y abre Tarifas y disponibilidad → Sincronizar calendarios.','Open the Booking Extranet and go to Rates & availability → Sync calendars.'),
+      t('Elige la habitación. En "Exportar calendario" copia el enlace de Booking y pégalo abajo en esa misma habitación.','Choose the room. Under "Export calendar" copy the Booking link and paste it below for that same room.'),
+      t('En "Importar calendario" pega Tu enlace para Booking (botón Copiar) y ponle de nombre Buena Onda Web.','Under "Import calendar" paste Your link for Booking (Copy button) and name it Buena Onda Web.'),
+      t('Guarda aquí. Cada 15 minutos la página trae las reservas de Booking y Booking cierra las fechas reservadas en la web.','Save here. Every 15 minutes the site pulls Booking reservations and Booking closes the dates booked on the website.')];
+    return '<div class="shell stack" id="booking"><div><h2>'+t('Conectar con Booking','Connect with Booking')+'</h2><p class="muted">'+t('Así la página y Booking no venden la misma cama dos veces.','So the website and Booking never sell the same bed twice.')+'</p></div>'
+      +'<details class="pane"><summary><strong>'+t('Cómo conectarlo, paso a paso','How to connect it, step by step')+'</strong></summary><ol class="pasos">'+pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol><p class="muted">'+t('Booking actualiza los calendarios cada pocas horas. En temporada alta revisa los avisos rojos de sobrecupo en Hoy.','Booking refreshes calendars every few hours. In high season watch for red overbooking alerts in Today.')+'</p></details>'
+      +'<form id="form-booking" class="stack">'+db.habitaciones.map(h=>{const ex=enlaceExport(h);return '<section class="pane stack" data-hab="'+esc(h.id)+'"><div class="titleline"><h3>'+esc(texto(h,'nombre'))+'</h3><span class="muted estado-ical" data-estado="'+esc(h.id)+'">'+(ical[h.id]?t('Conectado','Connected'):t('Sin conectar','Not connected'))+'</span></div>'
+        +campo(t('Enlace de Booking (Exportar calendario)','Booking link (Export calendar)'),'ical_'+h.id,'url',ical[h.id]||'','placeholder="https://ical.booking.com/v1/export?t=..."')
+        +'<div class="stack"><small><strong>'+t('Tu enlace para Booking (Importar calendario)','Your link for Booking (Import calendar)')+'</strong></small>'+(ex?'<div class="btnrow"><input readonly value="'+esc(ex)+'" aria-label="'+t('Enlace para Booking','Link for Booking')+'"><button type="button" class="soft" data-copiar="'+esc(ex)+'">'+t('Copiar','Copy')+'</button></div>':'<p class="muted">'+t('Disponible en la página publicada.','Available on the published site.')+'</p>')+'</div></section>';}).join('')
+      +aviso+'<button type="submit" class="btn">'+t('Guardar conexión','Save connection')+'</button></form></div>';
+  }
+  function vincularBooking(){
+    const box=app.querySelector('#booking');if(!box)return;
+    box.querySelectorAll('[data-copiar]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copiar);b.textContent=t('Copiado','Copied');}catch(e){b.previousElementSibling.select();}});
+    enviar(box.querySelector('#form-booking'),async v=>{
+      const ical={};for(const h of db.habitaciones){const u=(v['ical_'+h.id]||'').trim();if(u){if(!/^https:\/\//.test(u))throw new Error('fields');ical[h.id]=u;}}
+      await rpc('bo_admin_guardar',{p_config:{ical},p_habitaciones:null});feedback=t('Conexión guardada. En máximo 15 minutos llegan las reservas de Booking.','Connection saved. Booking reservations arrive within 15 minutes.');await cargar();
+    });
+    rpc('bo_admin_ical').then(lista=>{(lista||[]).forEach(e=>{const el=box.querySelector('[data-estado="'+CSS.escape(e.habitacion_id)+'"]');if(!el)return;
+      if(e.error){el.textContent=t('Error: ','Error: ')+e.error;el.classList.add('error-ical');}
+      else if(e.ultimo_sync){const min=Math.max(0,Math.round((Date.now()-Date.parse(e.ultimo_sync))/60000));el.textContent=t('Sincronizado hace ','Synced ')+min+' min · '+(e.eventos||0)+' '+t('reservas de Booking','Booking reservations');}
+    });}).catch(()=>{});
+  }
   function opiniones(){return '<h2>'+t('Opiniones del check-out','Checkout feedback')+'</h2><div class="daygrid gap">'+(db.opiniones.slice().reverse().map(o=>'<article class="daycard"><strong>'+esc(o.estrellas)+' / 5 · '+esc(o.nombre||o.codigo)+'</strong><p>'+esc(o.comentario||t('Sin comentario','No comment'))+'</p><small>'+esc(o.codigo)+' · '+esc(o.fecha||'')+'</small></article>').join('')||'<p>'+t('Aún no hay opiniones de salida.','No checkout feedback yet.')+'</p>')+'</div>';}
   function confirmarAccion(titulo,detalle,ejecutar){
     const d=modal(titulo,'<form class="stack"><p>'+esc(detalle)+'</p>'+aviso+'<button type="submit" class="btn">'+t('Confirmar acción','Confirm action')+'</button></form>');
     enviar(d.querySelector('form'),async()=>{await ejecutar();d.close();await cargar();});
   }
   function dibujar(){
-    const tabs=[['hoy',t('Hoy','Today')],['calendario',t('Calendario','Calendar')],['reservas',t('Reservas','Bookings')],['ajustes',t('Ajustes','Settings')],['opiniones',t('Opiniones','Feedback')]];
-    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Recepción','Reception')+'</h1><p>'+esc(sesion.nombre)+' · '+fecha(hoy)+(demo?t(' · Modo demo',' · Demo mode'):'')+'</p></div><button class="soft" id="salir">'+t('Cerrar sesión','Sign out')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button data-tab="'+k+'" class="tab '+(k===vista?'active':'')+'">'+s+'</button>').join('')+'</nav>'+(feedback?'<p class="feedback" role="status">'+esc(feedback)+'</p>':'')+({hoy:tablero,calendario,reservas,ajustes,opiniones})[vista]()+'</section>';
+    const tabs=[['hoy',t('Hoy','Today')],['calendario',t('Calendario','Calendar')],['reservas',t('Reservas','Bookings')],['booking','Booking'],['ajustes',t('Ajustes','Settings')],['opiniones',t('Opiniones','Feedback')]];
+    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Recepción','Reception')+'</h1><p>'+esc(sesion.nombre)+' · '+fecha(hoy)+(demo?t(' · Modo demo',' · Demo mode'):'')+'</p></div><button class="soft" id="salir">'+t('Cerrar sesión','Sign out')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button data-tab="'+k+'" class="tab '+(k===vista?'active':'')+'">'+s+'</button>').join('')+'</nav>'+(feedback?'<p class="feedback" role="status">'+esc(feedback)+'</p>':'')+({hoy:tablero,calendario,reservas,booking,ajustes,opiniones})[vista]()+'</section>';
     feedback='';app.querySelector('#salir').onclick=salir;
     app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{vista=b.dataset.tab;cargar().catch(e=>BO.fallo(e));});
     app.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>ficha(db.reservas.find(r=>r.codigo===b.dataset.record)));
@@ -120,7 +150,7 @@
     app.querySelector('[data-csv]')?.addEventListener('click',csv);
     enviar(app.querySelector('#rango-cal'),async v=>{inicio=v.inicio;duracion=Number(v.duracion);await cargar();});
     enviar(app.querySelector('#filtros'),async v=>{if(v.hasta<v.desde)throw new Error('dates');desde=v.desde;hasta=v.hasta;buscar=v.buscar;await cargar();});
-    vincularAjustes();
+    vincularAjustes();vincularBooking();
   }
   window.addEventListener('bo-lang',()=>db?dibujar():acceso(sesion?.cambiar_pin));
   cargar().catch(e=>BO.fallo(e));
