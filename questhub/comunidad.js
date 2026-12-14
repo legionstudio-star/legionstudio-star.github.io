@@ -141,7 +141,7 @@ export async function paginaNotificaciones(main){
     return tc('n_'+x.tipo,{n:'\u0001',t:'\u0002',e:esc(e||'')}).split('\u0001').join(n).split('\u0002').join(esc(x.tipo==='respuesta'||x.tipo==='seguidor_negocio'?txt||'':String(txt||'').slice(0,90)))
       +(x.tipo==='resena'&&txt?` <q>${esc(txt.slice(0,90))}</q>`:'');
   };
-  const icono={solicitud:'gente',aceptada:'ok',megusta_post:'corazon',megusta_pub:'corazon',comentario_post:'comentario',comentario_pub:'comentario',seguidor:'usuario',seguidor_negocio:'t_negocio',resena:'estrella',respuesta:'chat'};
+  const icono={solicitud:'gente',aceptada:'ok',megusta_post:'corazon',megusta_pub:'corazon',comentario_post:'comentario',comentario_pub:'comentario',seguidor:'usuario',seguidor_negocio:'t_negocio',resena:'estrella',respuesta:'chat',mencion_post:'usuario',mencion_comentario:'comentario'};
   const fila=x=>`<li class="${x.nueva?'nueva':''}"><a href="${esc(enlace(x))}">
     <span class="notif-cara">${x.quien?caraDe(x.quien):`<span class="cc cc-neg">${icon('t_negocio')}</span>`}<i class="notif-ic n-${esc(x.tipo)}">${icon(icono[x.tipo]||'campana')}</i></span>
     <span class="notif-txt">${texto(x)} <time>${esc(hace(x.fecha))}</time></span>
