@@ -96,12 +96,12 @@ function marco(page,mapa){
   const activo=k=>k==='explorar'?page==='explorar'||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta','guardados','configuracion'].includes(page):page===k;
   const enlaces=lista=>lista.map(([k,url,ic])=>`<a ${activo(k)?'aria-current="page"':''} href="${url}">${icon(ic)}<span>${k==='comunidad'?tc('comunidad'):t(k)}</span></a>`).join('');
   document.querySelector('#nav').innerHTML=enlaces(PAGINAS);
-  document.querySelector('#abajo').innerHTML=enlaces(PAGINAS);
+  document.querySelector('#abajo').innerHTML=enlaces(PAGINAS);document.querySelector('#abajo').setAttribute('aria-label',t('menu'));document.querySelector('#nav')?.setAttribute('aria-label',t('menu')+' · QuestHub');
   const demoEl=document.querySelector('#demo');
   pintarInsignia();
   demoEl.textContent=demo?t('demo'):sinConexion?t('sinConexion'):'';demoEl.hidden=!demo&&!sinConexion;
   document.querySelector('#pie').innerHTML=`<div class="pie-marca"><strong>QuestHub Worldwide</strong><p>${t('verificados')}</p></div>
-    <nav>${['como','terminos','privacidad'].map(k=>`<a href="#/${k}">${t(k)}</a>`).join('')}<button type="button" class="texto" data-idiomas>${icon('globo')} ${esc(nombreIdioma(idioma))}</button></nav>
+    <nav aria-label="${esc(t('terminos'))}">${['como','terminos','privacidad'].map(k=>`<a href="#/${k}">${t(k)}</a>`).join('')}<button type="button" class="texto" data-idiomas>${icon('globo')} ${esc(nombreIdioma(idioma))}</button></nav>
     <div class="pie-wa"><button type="button" class="boton" data-hablar>${icon('chat')} ${t('hablar')}</button><button type="button" class="boton secundario" data-registrar>${t('registrar')}</button></div>
     <small>© ${new Date().getFullYear()} QuestHub Worldwide · ${lineasQH().map(l=>t(l.region)+' '+esc(l.visible)).join(' · ')}</small>`;
 }
@@ -197,11 +197,11 @@ function explorar(s,todas,f){
   const ordenes=[['','recomendados'],['nota','mejorCalificados'],['precio','precioMenor'],['cerca','cercanos']];
   main.innerHTML=`<section class="explora"><h1>${t('explorar')}</h1>${buscador(s,f)}
     <div class="herramientas"><label class="elegir orden">${icon('ordenar')}<select id="orden" aria-label="${t('ordenar')}">${ordenes.map(([k,l])=>`<option value="${k}" ${k===(f.orden||'')?'selected':''}>${t(l)}</option>`).join('')}</select></label>
-      <a class="filtro ${f.abiertos?'activo':''}" aria-pressed="${!!f.abiertos}" href="${esc(enlaceExplorar({...f,abiertos:f.abiertos?'':'1'}))}">${icon('reloj')}${t('soloAbiertos')}</a></div>
+      <a class="filtro ${f.abiertos?'activo':''}"${f.abiertos?' aria-current="true"':''} href="${esc(enlaceExplorar({...f,abiertos:f.abiertos?'':'1'}))}">${icon('reloj')}${t('soloAbiertos')}</a></div>
     <div class="carril chips-cat">${Object.keys(CATEGORIAS).filter(k=>s.categorias[k]||k===f.categoria).map(k=>`<a ${k===f.categoria?'aria-current="true"':''} href="${esc(enlaceExplorar({...f,categoria:k===f.categoria?'':k}))}">${icon(k)}<span>${esc(cat(k))}</span><small>${s.categorias[k]||0}</small></a>`).join('')}</div>
     <p id="aviso-ubicacion" class="aviso" hidden>${t('sinUbicacion')}</p>
     <div class="seccion-titulo"><h2 class="cuenta">${t('resultados')} <span>${filas.length}</span></h2><div class="conmutador">${['lista','mapa'].map(k=>`<a aria-current="${(mapa?k==='mapa':k==='lista')}" href="${esc(enlaceExplorar({...f,vista:k==='mapa'?k:''}))}">${icon(k)}${t(k)}</a>`).join('')}</div></div>
-    ${!filas.length?vacio(!!(f.categoria||f.buscar||f.ciudad||f.abiertos)):mapa?`<div id="mapa" class="mapa"></div>${sinPunto.length?`<h3>${t('sinPunto')}</h3><div class="rejilla">${sinPunto.map(tarjeta).join('')}</div>`:''}`:`<div class="rejilla">${filas.map(tarjeta).join('')}</div>`}</section>`;
+    ${!filas.length?vacio(!!(f.categoria||f.buscar||f.ciudad||f.abiertos)):mapa?`<div id="mapa" class="mapa"></div>${sinPunto.length?`<h2 class="t3">${t('sinPunto')}</h2><div class="rejilla">${sinPunto.map(tarjeta).join('')}</div>`:''}`:`<div class="rejilla">${filas.map(tarjeta).join('')}</div>`}</section>`;
   activarBusqueda(f);
   main.querySelector('#orden').onchange=async e=>{
     const orden=e.target.value;
@@ -217,7 +217,7 @@ function guardados(){
     main.querySelectorAll('[data-gcat]').forEach(x=>x.toggleAttribute('aria-current',x===a));
     main.querySelectorAll('.rejilla .tarjeta-caja').forEach((c,i)=>c.hidden=!!k&&lista[i]?.categoria!==k);}));
   main.innerHTML=`<section class="explora"><h1>${t('guardados')}</h1>${filtro}${lista.length?`<div class="rejilla">${lista.map(tarjeta).join('')}</div>`:
-    `<div class="vacio">${icon('corazon')}<h3>${t('sinGuardados')}</h3><p>${t('sinGuardadosTexto')}</p><a class="boton" href="#/explorar">${t('explorar')}</a></div>`}</section>`;
+    `<div class="vacio">${icon('corazon')}<h2 class="t3">${t('sinGuardados')}</h2><p>${t('sinGuardadosTexto')}</p><a class="boton" href="#/explorar">${t('explorar')}</a></div>`}</section>`;
 }
 function mas(){
   const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${k==="notifTitulo"?tc("notificaciones"):k==="invitarAmigos"?tc("invitar"):k==="appRutaFila"?tc("appRuta"):t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
@@ -330,6 +330,9 @@ for(const sel of ['#abajo','#nav'])document.querySelector(sel)?.addEventListener
   e.preventDefault();if(scrollY>40)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('quieto')?'auto':'smooth'});else ruta();
 });
 iniciarCuenta();
+// Avisos push: vuelve a asociar este celular a la cuenta al abrir la app (y al entrar con otra cuenta).
+import('./push.js').then(m=>{setTimeout(m.sincronizarPush,4000);addEventListener('qh:cuenta',()=>m.sincronizarPush());}).catch(()=>{});
+
 ruta();
 import('./chat.js').catch(()=>{});
 import('./vida.js').catch(()=>{});

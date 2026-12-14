@@ -9,6 +9,7 @@ import {token,usuario,asegurarSesion,paginaCuenta} from './cuenta.js';
 import {avatarSVG,esAvatar} from './avatares.js';
 import {tc} from './comunidad-textos.js';
 import {tf} from './configuracion-textos.js';
+import {estadoPush,activarPush} from './push.js';
 const {URL_API,LLAVE_PUBLICA}=await import(new URL('config.js',REGISTRO));
 const demoApi=demo?(await import('./comunidad-demo.js')).demoApi:null;
 
@@ -128,6 +129,24 @@ export function pintarInsignia(){
 setInterval(()=>{if(document.visibilityState==='visible'){insignia.cuando=0;pintarInsignia();}},90000);
 
 // ---------- Notificaciones ----------
+// Invitación a recibir los avisos en el celular (se oculta si ya están activos o si la cierran).
+async function pushAviso(caja){
+  if(!caja||localStorage.getItem('qh.push.cerrado')==='1')return;
+  const st=await estadoPush().catch(()=>'no');
+  if(st!=='inactivo'&&st!=='ios')return;
+  caja.innerHTML=`<span class="push-ic">${icon('campana')}</span><span class="push-txt"><b>${esc(tf('pushBanner'))}</b><small>${esc(tf(st==='ios'?'pushIos':'pushTexto'))}</small></span>
+    ${st==='inactivo'?`<button type="button" class="boton chico" data-push-si>${esc(tf('pushActivar'))}</button>`:''}<button type="button" class="push-x" data-push-no aria-label="${esc(t('cerrar')||'X')}">${icon('cerrar')}</button>`;
+  caja.hidden=false;
+  caja.querySelector('[data-push-no]').onclick=()=>{localStorage.setItem('qh.push.cerrado','1');caja.remove();};
+  const si=caja.querySelector('[data-push-si]');
+  if(si)si.onclick=async()=>{
+    si.disabled=true;
+    try{const r=await activarPush();if(r==='activo'){aviso(tf('pushActivo'));caja.remove();return;}
+      aviso(tf({bloqueado:'pushBloqueado',ios:'pushIos',no:'pushNo'}[r]||'pushTexto'));}
+    catch{aviso(tf('errorGuardar'));}
+    si.disabled=false;
+  };
+}
 export async function paginaNotificaciones(main){
   main.innerHTML='<div class="esqueleto"><div class="hueso grande"></div></div>';
   if(!demo&&!(await asegurarSesion()))return portada(main);
@@ -147,11 +166,12 @@ export async function paginaNotificaciones(main){
     <span class="notif-txt">${texto(x)} <time>${esc(hace(x.fecha))}</time></span>
     ${x.foto?`<img class="notif-foto" src="${esc(fotoUrl(x.foto))}" alt="" loading="lazy">`:x.tipo==='solicitud'?`<span class="boton chico">${esc(tc('verPerfil'))}</span>`:''}</a></li>`;
   const nuevas=r.lista.filter(x=>x.nueva),viejas=r.lista.filter(x=>!x.nueva);
-  main.innerHTML=`<section class="lectura notificaciones"><h1>${esc(tc('notificaciones'))}</h1>
+  main.innerHTML=`<section class="lectura notificaciones"><h1>${esc(tc('notificaciones'))}</h1><div class="push-aviso" hidden></div>
     ${+r.mensajes?`<a class="aviso-ubic" href="#/comunidad/mensajes">${icon('chat')}<span>${esc(tc('mensajesSinLeer',{n:+r.mensajes}))}</span>${icon('arrow')}</a>`:''}
     ${!r.lista.length?vacioCom('campana',tc('sinNotif'),`<a class="boton" href="#/comunidad">${esc(tc('comunidad'))}</a>`):''}
     ${nuevas.length?`<h2>${esc(tc('nuevas'))}</h2><ul class="lista-notif">${nuevas.map(fila).join('')}</ul>`:''}
     ${viejas.length?`<h2>${esc(tc('anteriores'))}</h2><ul class="lista-notif">${viejas.map(fila).join('')}</ul>`:''}</section>`;
+  pushAviso(main.querySelector('.push-aviso'));
   if(nuevas.length){api('qh_notificaciones_vistas').catch(()=>{});insignia.campana=0;insignia.antes=0;pintarInsignia();}
 }
 
@@ -549,7 +569,7 @@ let miId=null;
 const botonMenu=`<button type="button" class="pub-menu" data-menu aria-label="${esc(t('mas'))}">${icon('mas')}</button>`;
 function tarjetaPub(o,{conNegocio=true}={}){
   const n=o.negocio,enlace=n?'#/n/'+encodeURIComponent(n.codigo):'';
-  const contenido=`<span class="etq-tipo">${icon(o.tipo==='oferta'?'ticket':'chat')}${esc(tc(o.tipo))}</span>${o.titulo?`<h3>${esc(o.titulo)}</h3>`:''}${precio(o)}${pieTexto('',o.texto)}
+  const contenido=`<span class="etq-tipo">${icon(o.tipo==='oferta'?'ticket':'chat')}${esc(tc(o.tipo))}</span>${o.titulo?`<h2>${esc(o.titulo)}</h2>`:''}${precio(o)}${pieTexto('',o.texto)}
     ${o.tipo==='oferta'?`<small class="vence">${esc(tc('hasta',{f:fechaCorta(o.vence)}))}</small>`:''}`;
   return `<article class="pub pub-${esc(o.tipo)}" data-enlace="${esc(enlace)}" ${n?`data-negocio="${esc(n.codigo)}" data-nombre="${esc(n.nombre)}"`:''} ${o.sigo?'data-sigo="1"':''}>
     ${conNegocio&&n?`<header class="pub-cab"><a href="${esc(enlace)}"><span class="cc cc-neg">${icon(n.categoria)}</span><span><b>${esc(n.nombre)}</b><small>${esc([cat(n.categoria),n.ciudad].filter(Boolean).join(' · '))}</small></span></a>

@@ -13,6 +13,7 @@ import {tc} from './comunidad-textos.js';
 import {tf} from './configuracion-textos.js';
 import {nombreApp} from './rutas.js';
 import {recientes as vistosRecientes} from './extras.js';
+import {estadoPush,activarPush,desactivarPush} from './push.js';
 const {URL_API,LLAVE_PUBLICA}=await import(new URL('config.js',REGISTRO));
 
 // ---------- Íconos propios de esta pantalla ----------
@@ -186,12 +187,30 @@ async function bloqueadas(main,silencio=false){
 function notificaciones(main,cfg){
   const tipos=['n_megusta','n_comentarios','n_seguidores','n_conexiones','n_resenas'];
   const icos={n_megusta:'corazon',n_comentarios:'chat',n_seguidores:'gente',n_conexiones:'mas2',n_resenas:'estrella'};
-  main.innerHTML=`<section class="lectura cfg">${cabecera(tf('notificaciones'))}<p class="cfg-ayuda">${esc(tf('notifTexto'))}</p>
+  main.innerHTML=`<section class="lectura cfg">${cabecera(tf('notificaciones'))}<div class="cfg-push"></div><p class="cfg-ayuda">${esc(tf('notifTexto'))}</p>
     ${grupo('',tipos.map(k=>interruptor(k,tf(k),'',cfg[k]!==false,icos[k])).join(''))}
     <div class="local">${grupo(tf('enEsteCelular'),interruptor('insignia',tf('insigniaApp'),'',local('insignia'),'nuevo')+interruptor('vibrar',tf('vibracion'),'',local('vibrar'),'vibrar'))}</div>
   </section>`;
-  activarInterruptores(main.querySelector('.cfg-grupo'),(k,v)=>api('qh_config_guardar',{p:{[k]:v}}));
+  pintarPush(main.querySelector('.cfg-push'));
+  activarInterruptores(main.querySelector('.cfg-grupo:not(.grupo-push)'),(k,v)=>api('qh_config_guardar',{p:{[k]:v}}));
   activarInterruptores(main.querySelector('.local'),async(k,v)=>{ponerLocal(k,v);if(k==='insignia'&&!v)try{navigator.clearAppBadge?.();}catch{}});
+}
+
+// Avisos push en este celular (push.js): interruptor si se puede, explicación si no.
+async function pintarPush(caja){
+  if(!caja)return;
+  const st=await estadoPush().catch(()=>'no');
+  const nota={bloqueado:'pushBloqueado',ios:'pushIos',no:'pushNo'}[st];
+  caja.innerHTML=`<section class="cfg-grupo grupo-push"><h2>${esc(tf('pushTitulo'))}</h2><ul>${nota
+    ?`<li><div class="cfg-fila"><span class="cfg-ic">${ico('campana')}</span><span class="cfg-txt"><small>${esc(tf(nota))}</small></span></div></li>`
+    :interruptor('push',tf(st==='activo'?'pushActivo':'pushActivar'),tf('pushTexto'),st==='activo','campana')}</ul></section>`;
+  const inp=caja.querySelector('input');if(!inp)return;
+  inp.onchange=async()=>{
+    inp.disabled=true;
+    try{const r=inp.checked?await activarPush():await desactivarPush();if(r!=='activo'&&inp.checked&&r!=='inactivo')aviso(tf({bloqueado:'pushBloqueado',ios:'pushIos',no:'pushNo'}[r]||'errorGuardar'));}
+    catch{aviso(tf('errorGuardar'));}
+    pintarPush(caja);
+  };
 }
 
 // ---------- Tu actividad ----------
