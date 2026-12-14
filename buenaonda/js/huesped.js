@@ -1,0 +1,65 @@
+(() => {
+  const {api,t,esc,ico,campo,opciones,area,aviso,enviar,texto,fecha,dinero}=BO,app=document.querySelector('#app');
+  const q=new URLSearchParams(location.search);
+  let acceso={p_codigo:q.get('c')||'',p_tel4:q.get('t')||''},r,vista='resumen',resena=null;
+  function entrada(){
+    app.innerHTML='<section class="wrap auth-layout"><div><h1>'+t('Mi reserva','My booking')+'</h1><p>'+t('Consulta tu estancia con el código de reserva y los últimos cuatro dígitos de tu teléfono.','Find your stay with your booking code and the last four digits of your phone number.')+'</p><form class="stack">'+campo(t('Código de reserva','Booking code'),'codigo','text',acceso.p_codigo,'required autocapitalize="characters" placeholder="BO-…"')+campo(t('Últimos 4 dígitos del teléfono','Last 4 phone digits'),'tel4','text',acceso.p_tel4,'required maxlength="4" pattern="[0-9]{4}" inputmode="numeric"')+aviso+'<button type="submit" class="btn">'+t('Consultar reserva','Find booking')+ico('arrow')+'</button></form></div><img src="img/foto-44.webp" alt="'+t('Cabaña de palma en el jardín','Palm-roofed cabin in the garden')+'"></section>';
+    enviar(app.querySelector('form'),async v=>{acceso={p_codigo:v.codigo.trim().toUpperCase(),p_tel4:v.tel4};await cargar();});
+  }
+  async function cargar(){r=await api('bo_mi_reserva',acceso);dibujar();}
+  const autorizado=()=>['confirmada','en_casa'].includes(r.estado);
+  const puedeSalir=()=>['en_casa','salio'].includes(r.estado)&&BO.hoy()>=r.salida&&!r.checkout_hecho;
+  function resumen(){
+    return '<div class="shell stack"><div class="titleline"><h2>'+esc(texto(r.habitacion,'nombre'))+'</h2><span class="status s-'+esc(r.estado)+'">'+esc(BO.estado(r.estado))+'</span></div><p>'+fecha(r.llegada)+' – '+fecha(r.salida)+' · '+r.cupos+' '+t('huésped(es)','guest(s)')+'</p><p><strong>'+t('Total de la estancia','Stay total')+'</strong> '+dinero(r.total)+'</p>'+(r.estado==='pendiente'?'<p class="notice">'+t('Alan revisará la solicitud. Cuando la confirme podrás completar el registro y consultar la guía.','Alan will review your request. Once confirmed, you can register your guests and open the guide.')+'</p>':'')+(autorizado()?'<button class="btn" data-view="checkin">'+ico(r.checkin_hecho?'key':'people')+(r.checkin_hecho?t('Ver pase de llegada','View arrival pass'):t('Completar check-in','Complete check-in'))+'</button>':'')+(puedeSalir()?'<button class="soft" data-view="checkout">'+t('Hacer check-out','Check out')+'</button>':'')+'</div>';
+  }
+  const etiquetas=()=>({nombres:t('Nombres','Given names'),apellidos:t('Apellidos','Surnames'),tipo_documento:t('Tipo de documento','Document type'),numero_documento:t('Número de documento','Document number'),nacionalidad:t('Nacionalidad','Nationality'),fecha_nacimiento:t('Fecha de nacimiento','Date of birth'),pais_residencia:t('País de residencia','Country of residence'),ciudad_procedencia:t('Ciudad de procedencia','City travelling from'),ciudad_destino:t('Ciudad de destino','Destination city'),motivo_viaje:t('Motivo del viaje','Purpose of travel'),telefono:t('Teléfono con indicativo','Phone with country code'),correo:t('Correo','Email')});
+  function formularioPersona(i){
+    const labels=etiquetas(),old=r.huespedes?.[i]||{},docs=[['CC',t('Cédula de ciudadanía (CC)','Colombian national ID (CC)')],['CE',t('Cédula de extranjería (CE)','Foreign resident ID (CE)')],['Pasaporte',t('Pasaporte','Passport')],['PEP/PPT','PEP/PPT'],['Otro',t('Otro','Other')]];
+    return '<fieldset><legend>'+t('Huésped','Guest')+' '+(i+1)+'</legend><div class="fields">'+BO.campos.map(k=>{
+      const key=k+'_'+i,value=old[k]||'';
+      if(k==='tipo_documento')return opciones(labels[k],key,[['',t('Seleccionar','Select')],...docs],value);
+      let type='text',attr='required';if(k==='fecha_nacimiento'){type='date';attr+=' max="'+BO.hoy()+'"';}if(k==='telefono')type='tel';if(k==='correo')type='email';
+      return campo(labels[k],key,type,value,attr);
+    }).join('')+'</div></fieldset>';
+  }
+  function registro(){
+    if(r.checkin_hecho){
+      const url=new URL('admin/index.html',location.href);url.searchParams.set('c',r.codigo);
+      const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
+      return '<div class="shell pass"><div aria-label="QR">'+qr.createSvgTag({cellSize:4,margin:16,scalable:true})+'</div><div><h2>'+t('Pase de llegada','Arrival pass')+'</h2><p class="smallgap">'+t('Muestra este QR o el código a Alan al llegar.','Show Alan this QR or code when you arrive.')+'</p><h3 class="gap">'+esc(r.codigo)+'</h3><p>'+esc(r.nombre)+' · '+fecha(r.llegada,true)+'</p></div></div>';
+    }
+    return '<form id="registro" class="shell stack"><div><h2>'+t('Check-in en línea','Online check-in')+'</h2><p class="smallgap">'+t('Completa los datos tal como aparecen en el documento de cada huésped.','Enter each guest’s details as shown on their identity document.')+'</p></div>'+Array.from({length:r.cupos},(_,i)=>formularioPersona(i)).join('')+campo(t('Hora estimada de llegada','Estimated arrival time'),'hora','time',r.hora_llegada||'16:00')+'<div class="notice"><strong>'+t('Normas de la casa','House rules')+'</strong><p>'+esc(texto(r.guia,'normas'))+'</p></div><label class="check"><input type="checkbox" required>'+t('Acepto las normas de la casa.','I accept the house rules.')+'</label>'+campo(t('Nombre completo como firma','Full name as signature'),'firma')+aviso+'<button type="submit" class="btn">'+t('Guardar y ver mi pase','Save and view my pass')+ico('arrow')+'</button></form>';
+  }
+  function guia(){
+    const g=r.guia||{},cards=[
+      ['wifi','Wi-Fi',g.wifi_red?esc(g.wifi_red)+'<br>'+t('Clave','Password')+' · '+esc(g.wifi_clave):t('Pregunta en recepción.','Ask at reception.')],
+      ['clock',t('Horarios','Hours'),'Check-in · '+esc(g.checkin_desde)+' – '+esc(g.checkin_hasta)+'<br>Check-out · '+esc(g.checkout_desde)+' – '+esc(g.checkout_hasta)],
+      ['kitchen',t('Desayuno y cocina','Breakfast and kitchen'),t('Desayuno a la carta. La cocina compartida está a disposición de los huéspedes.','À la carte breakfast. The shared kitchen is available for guests.')],
+      ['pet',t('Mascotas y equipaje','Pets and luggage'),t('Las mascotas se alojan gratis. Pide a recepción que te guarde el equipaje.','Pets stay for free. Ask reception to store your luggage.')],
+      ['wave',t('Playa y planes','Beach and activities'),t('Camina nueve minutos hasta la playa. Pregunta por la Quebrada Valencia y el tubing en el río Palomino.','Walk nine minutes to the beach. Ask about Quebrada Valencia and tubing on the Palomino River.')],
+      ['leaf',t('Normas de la casa','House rules'),esc(texto(g,'normas'))],
+      ['mail',t('Contactos y emergencias','Contacts and emergencies'),esc(texto(g,'emergencia'))+'<br><a class="textbtn" href="tel:123">123</a><br><a class="textbtn" href="mailto:buenaondahostal@gmail.com">'+t('Correo de recepción','Reception email')+'</a>'+(g.whatsapp?' <a class="textbtn" href="'+BO.whatsapp(g.whatsapp,r.codigo)+'">WhatsApp</a>':'')]
+    ];
+    return '<div class="stack"><div><h2>'+t('Guía del huésped','Guest guide')+'</h2><p class="smallgap">'+esc(texto(g,'guia'))+'</p></div><div class="guide-grid">'+cards.map(([k,s,v])=>'<article class="guide-card">'+ico(k)+'<h3>'+s+'</h3><p>'+v+'</p></article>').join('')+'</div></div>';
+  }
+  function salida(){
+    if(r.checkout_hecho){
+      const links=Object.entries(resena||{}).filter(([,url])=>BO.enlace(url));
+      return '<div class="shell stack"><h2>'+t('Salida registrada','Checkout complete')+'</h2><p>'+t('Gracias por compartir tu experiencia con Alan.','Thank you for sharing your experience with Alan.')+'</p><div class="inline">'+links.map(([k,url])=>'<a class="soft" href="'+BO.enlace(url)+'" target="_blank" rel="noopener">'+t('Opinar en ','Review on ')+(k==='google'?'Google':'Booking')+'</a>').join('')+'</div></div>';
+    }
+    if(!puedeSalir())return '<div class="shell"><h2>Check-out</h2><p class="gap">'+t('Se habilita desde el ','Available from ')+fecha(r.salida)+t(', con la llegada registrada en recepción.',', after reception has marked you as arrived.')+'</p></div>';
+    const tareas=[[ 'Devolví la llave o el candado','I returned the key or padlock'],['Dejé las toallas','I left the towels'],['Revisé el casillero','I checked my locker'],['Recogí mis cargadores','I packed my chargers']];
+    return '<form id="salida" class="shell stack"><h2>'+t('Check-out digital','Digital checkout')+'</h2><p class="notice">'+t('Saldo informativo','Balance information')+' · '+dinero(r.saldo??r.total)+'<br>'+t('Verifica con recepción los pagos realizados.','Confirm any payments with reception.')+'</p><fieldset><legend>'+t('Antes de salir','Before you leave')+'</legend>'+tareas.map(x=>'<label class="check"><input type="checkbox" required>'+t(...x)+'</label>').join('')+'</fieldset><fieldset><legend>'+t('¿Cómo estuvo tu estancia?','How was your stay?')+'</legend><div class="stars">'+[1,2,3,4,5].map(i=>'<label><input type="radio" name="estrellas" value="'+i+'" required><span>'+i+ico('star')+'</span></label>').join('')+'</div></fieldset>'+area(t('Comentario para Alan','Feedback for Alan'),'comentario')+aviso+'<button type="submit" class="btn">'+t('Registrar mi salida','Complete checkout')+'</button></form>';
+  }
+  function dibujar(){
+    const tabs=[['resumen',t('Mi estancia','My stay')],...(autorizado()?[['checkin',r.checkin_hecho?t('Pase de llegada','Arrival pass'):'Check-in'],['guia',t('Guía','Guide')]]:[]),...(['confirmada','en_casa','salio'].includes(r.estado)?[['checkout','Check-out']]:[])];
+    if(!tabs.some(x=>x[0]===vista))vista='resumen';
+    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Mi reserva','My booking')+'</h1><p>'+esc(r.nombre)+' · '+esc(r.codigo)+'</p></div><button id="otra" class="soft">'+t('Otra reserva','Another booking')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button class="tab '+(vista===k?'active':'')+'" data-view="'+k+'">'+s+'</button>').join('')+'</nav><div id="detalle">'+({resumen,checkin:registro,guia,checkout:salida})[vista]()+'</div></section>';
+    app.querySelector('#otra').onclick=()=>{r=null;vista='resumen';resena=null;acceso={p_codigo:'',p_tel4:''};history.replaceState(null,'',location.pathname);entrada();};
+    app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{vista=b.dataset.view;dibujar();});
+    enviar(app.querySelector('#registro'),async v=>{const personas=Array.from({length:r.cupos},(_,i)=>Object.fromEntries(BO.campos.map(k=>[k,v[k+'_'+i]])));await api('bo_checkin',{...acceso,p_huespedes:personas,p_hora_llegada:v.hora,p_firma:v.firma});await cargar();window.scrollTo(0,0);});
+    enviar(app.querySelector('#salida'),async v=>{const estrellas=Number(v.estrellas),res=await api('bo_checkout',{...acceso,p_estrellas:estrellas,p_comentario:v.comentario});resena=estrellas>=4?res.resena:null;await cargar();});
+  }
+  window.addEventListener('bo-lang',()=>r?dibujar():entrada());entrada();
+  if(acceso.p_codigo && acceso.p_tel4)cargar().catch(e=>BO.fallo(e,app.querySelector('[role=alert]')));
+})();
