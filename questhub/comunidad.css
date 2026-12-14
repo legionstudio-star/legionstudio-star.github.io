@@ -587,3 +587,14 @@ body.en-comunidad #campana { display: none !important; } body.en-comunidad #camp
 html[data-tema=oscuro] .pildora-nuevas { background: #f5f5f7 !important; color: #000; }
 .comentarios small .texto[data-resp] { text-decoration: none; font-weight: 700; }
 .cam.horizontal .cam-vivo { object-fit: contain; }
+
+/* Sugerencias de @usuario al escribir */
+.menciones-sug{position:fixed;z-index:9999;margin:0;padding:4px;list-style:none;max-height:278px;overflow:auto;
+  background:var(--superficie,#fff);color:var(--texto);border:1px solid var(--linea);border-radius:16px;
+  box-shadow:0 12px 32px rgba(0,0,0,.22);-webkit-backdrop-filter:var(--cblur);backdrop-filter:var(--cblur)}
+.menciones-sug li{display:flex;align-items:center;gap:10px;min-height:46px;padding:5px 10px;border-radius:12px;cursor:pointer}
+.menciones-sug li.activo,.menciones-sug li:hover{background:color-mix(in srgb,var(--oro) 16%,transparent)}
+.menciones-sug .cc{width:36px;height:36px;flex:none}
+.menciones-sug span:not(.cc){display:flex;flex-direction:column;min-width:0}
+.menciones-sug b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menciones-sug small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

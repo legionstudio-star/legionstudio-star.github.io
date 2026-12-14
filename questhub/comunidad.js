@@ -1109,3 +1109,55 @@ export async function novedadesInicio(el){
     el.hidden=false;
   }catch{}
 }
+
+// ---------- Sugerencias de @usuario al escribir (publicaciones, historias, comentarios, respuestas) ----------
+// Escribes "@ma" y salen las personas de la comunidad: tocas una y queda "@mariobonilla " bien escrito,
+// así la mención siempre le llega a la persona correcta.
+(()=>{
+  if(typeof document==='undefined'||window.__qhMenciones)return;window.__qhMenciones=true;
+  const CAMPOS='textarea[name="texto"],textarea[name="t"],textarea[name="historia"],.form-comentar input[name="texto"],.hv-responder input[name="r"]';
+  let caja=null,campo=null,lista=[],activo=0,espera=0,pedido=0;
+  const cerrar=()=>{caja?.remove();caja=null;lista=[];};
+  const fichaAntes=el=>{const v=el.value.slice(0,el.selectionStart??el.value.length);const m=/(^|[\s(])@([a-z0-9._]{2,24})$/i.exec(v);return m?{q:m[2],desde:v.length-m[2].length-1}:null;};
+  const elegir=p=>{
+    if(!campo||!p?.usuario)return;const f=fichaAntes(campo);if(!f)return cerrar();
+    const fin=campo.selectionStart??campo.value.length,antes=campo.value.slice(0,f.desde),despues=campo.value.slice(fin);
+    const pone='@'+p.usuario+' ';
+    if(antes.length+pone.length+despues.length>(+campo.maxLength>0?+campo.maxLength:1e4))return cerrar();
+    campo.value=antes+pone+despues;const pos=antes.length+pone.length;campo.setSelectionRange(pos,pos);
+    campo.dispatchEvent(new Event('input',{bubbles:true}));cerrar();campo.focus();
+  };
+  const pintar=()=>{
+    if(!lista.length||!campo)return cerrar();
+    // Dentro de una ventana (<dialog>) va adentro: si no, queda detrás de la capa superior.
+    const casa=campo.closest('dialog')||document.body;
+    if(caja&&caja.parentElement!==casa)cerrar();
+    if(!caja){caja=document.createElement('ul');caja.className='menciones-sug';caja.setAttribute('role','listbox');casa.append(caja);
+      caja.addEventListener('pointerdown',e=>{const li=e.target.closest('li[data-i]');if(!li)return;e.preventDefault();elegir(lista[+li.dataset.i]);});}
+    caja.innerHTML=lista.map((p,i)=>`<li data-i="${i}" role="option" aria-selected="${i===activo}" class="${i===activo?'activo':''}">${caraDe(p)}<span><b>@${esc(p.usuario)}</b><small>${esc(p.nombre||'')}</small></span></li>`).join('');
+    const r=campo.getBoundingClientRect(),alto=Math.min(lista.length,5)*54+8,abajo=innerHeight-r.bottom;
+    const base=casa===document.body?{left:0,top:0}:casa.getBoundingClientRect();
+    caja.style.position=casa===document.body?'fixed':'absolute';
+    caja.style.left=(Math.max(8,Math.min(r.left,innerWidth-308))-base.left)+'px';caja.style.width=Math.min(300,innerWidth-16)+'px';
+    caja.style.top=((abajo>alto+12||abajo>r.top?r.bottom+6:Math.max(8,r.top-alto-6))-base.top+(casa.scrollTop||0))+'px';
+  };
+  const buscar=async q=>{
+    const n=++pedido;
+    try{const r=await api('qh_comunidad_buscar',{p_q:'@'+q});if(n!==pedido)return;lista=(Array.isArray(r)?r:[]).filter(p=>p.usuario).slice(0,6);activo=0;pintar();}
+    catch{if(n===pedido)cerrar();}
+  };
+  document.addEventListener('input',e=>{
+    const el=e.target;if(!(el instanceof HTMLElement)||!el.matches?.(CAMPOS))return;
+    campo=el;const f=fichaAntes(el);clearTimeout(espera);
+    if(!f)return cerrar();
+    espera=setTimeout(()=>buscar(f.q.toLowerCase()),180);
+  });
+  document.addEventListener('keydown',e=>{
+    if(!caja||e.target!==campo)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();activo=(activo+(e.key==='ArrowDown'?1:lista.length-1))%lista.length;pintar();}
+    else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();elegir(lista[activo]);}
+    else if(e.key==='Escape'){e.preventDefault();cerrar();}
+  },true);
+  document.addEventListener('focusout',e=>{if(e.target===campo)setTimeout(()=>{if(document.activeElement!==campo)cerrar();},150);});
+  addEventListener('hashchange',cerrar);addEventListener('resize',()=>caja&&pintar());
+})();
