@@ -134,6 +134,7 @@ window.BO = window.BO || {};
         if(!db.consultas)db.consultas=[{id:'c1',creado:new Date(Date.now()-36e5).toISOString(),resumen:'Laura Gómez, WhatsApp 310 555 1234. Quiere cama en dormitorio para 2 personas del 27 al 30 de diciembre y pregunta por el tour de tubing.',ultimo:'¿El tubing incluye transporte?',llegada:BO.sumar(hoy(),13),salida:BO.sumar(hoy(),16),personas:2,estado:'nueva'},{id:'c2',creado:new Date(Date.now()-864e5).toISOString(),resumen:'Tom (correo tom@example.com) pregunta si hay descuento por una semana.',ultimo:'Do you have a weekly rate?',llegada:null,salida:null,personas:null,estado:'atendida'}];
         return db.consultas;
       }
+      case 'bo_admin_cupo_booking': {const h=habitacion(p.p_habitacion);exigir(h&&p.p_cupo>=0&&p.p_cupo<=h.capacidad,'fields');h.cupo_booking=p.p_cupo;return {ok:true};}
       case 'bo_admin_consulta_estado': {const c=(db.consultas||[]).find(x=>x.id===p.p_id);exigir(c,'missing');c.estado=p.p_estado;return {ok:true};}
       default:throw new Error('rpc');
     }

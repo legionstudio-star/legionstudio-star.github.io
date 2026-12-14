@@ -248,3 +248,5 @@ h3{font-size:24px}
   body.con-barra .asis{bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){.barra-reserva{transition:none}}
+.cupo-fila{display:grid!important;grid-template-columns:1fr 90px;gap:4px 12px!important;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cupo-fila small:last-child{grid-column:1/-1}
