@@ -4,18 +4,18 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#143e32"><meta name="referrer" content="no-referrer">
   <title>Buena Onda Hostel · Palomino</title>
-  <link rel="icon" href="img/logo.webp"><link rel="stylesheet" href="estilo.css?v=20261214k">
-  <script defer src="js/config.js?v=20261214k"></script><script defer src="js/api.js?v=20261214k"></script><script defer src="js/ui.js?v=20261214k"></script>
-  <script defer src="js/publico.js?v=20261214k"></script>
+  <link rel="icon" href="img/logo.webp"><link rel="preconnect" href="https://cbvzwwhdfxwlujmninov.supabase.co" crossorigin><link rel="preload" as="image" href="img/foto-28-sm.webp" media="(max-width:600px)" fetchpriority="high"><link rel="preload" as="image" href="img/foto-28.webp" media="(min-width:601px)" fetchpriority="high"><link rel="preload" as="font" type="font/woff2" href="fonts/young-serif.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="fonts/familjen-grotesk.woff2" crossorigin><link rel="stylesheet" href="estilo.css?v=20261214l">
+  <script defer src="js/config.js?v=20261214l"></script><script defer src="js/api.js?v=20261214l"></script><script defer src="js/ui.js?v=20261214l"></script>
+  <script defer src="js/publico.js?v=20261214l"></script>
 </head>
 <body data-page="home" data-base="">
-<div id="intro" aria-hidden="true"><video muted playsinline preload="auto" poster="img/intro-ola.jpg"><source src="img/intro-ola.mp4" type="video/mp4"></video><button type="button" class="intro-saltar">Saltar</button></div>
+<div id="intro" aria-hidden="true"><video muted playsinline preload="none"></video><button type="button" class="intro-saltar">Saltar</button></div>
 <script>(function(){var el=document.getElementById('intro');try{if(sessionStorage.getItem('bo.intro')||matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();return}sessionStorage.setItem('bo.intro','1')}catch(e){}
-document.documentElement.classList.add('con-intro');var v=el.querySelector('video'),listo=false;
+document.documentElement.classList.add('con-intro');var v=el.querySelector('video'),listo=false;v.poster='img/intro-ola.jpg';v.src='img/intro-ola.mp4';v.defaultPlaybackRate=1.35;v.playbackRate=1.35;v.addEventListener('loadedmetadata',function(){v.playbackRate=1.35});
 function fin(){if(listo)return;listo=true;el.classList.add('sale');document.documentElement.classList.remove('con-intro');setTimeout(function(){el.remove()},700)}
-el.addEventListener('click',fin);v.addEventListener('ended',function(){setTimeout(fin,500)});v.addEventListener('error',fin,true);
+el.addEventListener('click',fin);v.addEventListener('ended',function(){setTimeout(fin,250)});v.addEventListener('timeupdate',function(){if(v.duration&&v.currentTime>v.duration-0.35)fin()});v.addEventListener('error',fin,true);
 var p=v.play();if(p&&p.catch)p.catch(fin);
-var arr=setTimeout(function(){if(v.currentTime<0.1)fin()},2500);setTimeout(fin,9000);})();</script>
+setTimeout(function(){if(v.currentTime<0.1)fin()},1800);setTimeout(fin,7000);})();</script>
 <header></header>
 <p id="alert" class="error wrap" role="alert" tabindex="-1" hidden></p><main id="app"><p class="wrap">Buena Onda Hostel · Palomino</p></main>
 <footer></footer><dialog aria-labelledby="modal-label"></dialog></body></html>

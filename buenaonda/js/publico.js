@@ -57,6 +57,16 @@
     enviar(form,async v=>{await disponibilidad({a:v.a,b:v.b,n:Number(v.n)});document.querySelector('#habitaciones').scrollIntoView();});
   }
   async function disponibilidad(s){const id=++turno, res=await api('bo_disponibilidad',{p_desde:s.a,p_hasta:s.b});if(id!==turno)return;disp=res;seleccion=s;const sec=document.querySelector('#habitaciones');if(sec)sec.innerHTML=tarjetas();}
-  async function iniciar(){datos=await api('bo_publico');datos.habitaciones.sort((a,b)=>a.orden-b.orden);await disponibilidad(seleccion);dibujar();}
+  async function iniciar(){
+    // Pinta al instante con lo guardado de la visita anterior y actualiza en paralelo.
+    const K='bo.cache.publico';let pintado=false;
+    try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.datos&&c.disp&&c.a===seleccion.a&&c.b===seleccion.b){datos=c.datos;disp=c.disp;dibujar();pintado=true;}}catch(e){}
+    const id=++turno;const [d,r]=await Promise.all([api('bo_publico'),api('bo_disponibilidad',{p_desde:seleccion.a,p_hasta:seleccion.b})]);
+    d.habitaciones.sort((a,b)=>a.orden-b.orden);
+    try{localStorage.setItem(K,JSON.stringify({datos:d,disp:r,a:seleccion.a,b:seleccion.b}));}catch(e){}
+    if(id!==turno)return;
+    const igual=pintado&&JSON.stringify(d)===JSON.stringify(datos)&&JSON.stringify(r)===JSON.stringify(disp);
+    datos=d;disp=r;if(!igual)dibujar();
+  }
   window.addEventListener('bo-lang',()=>datos&&dibujar());iniciar().catch(e=>BO.fallo(e));
 })();
