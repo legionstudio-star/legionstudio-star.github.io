@@ -133,7 +133,7 @@ export async function paginaNotificaciones(main){
   if(!demo&&!(await asegurarSesion()))return portada(main);
   let r;
   try{r=await api('qh_notificaciones');}catch(e){main.innerHTML=vacioCom('campana',mensajeError(e));return;}
-  const enlace=x=>x.tipo==='solicitud'?'#/comunidad/solicitudes':x.tipo==='aceptada'?(x.quien?.id?'#/comunidad/p/'+x.quien.id:'#/comunidad/mensajes'):
+  const enlace=x=>x.tipo==='nuevo_miembro'?(x.quien?.comunidad?'#/comunidad/p/'+x.quien.id:'registro/panel/'):x.tipo==='nuevo_negocio'?'registro/panel/':x.tipo==='solicitud'?'#/comunidad/solicitudes':x.tipo==='aceptada'?(x.quien?.id?'#/comunidad/p/'+x.quien.id:'#/comunidad/mensajes'):
     x.objeto==='post'?'#/comunidad/perfil':x.objeto==='pub'?'#/comunidad/negocio/'+encodeURIComponent(x.ref):x.objeto==='negocio'?'#/n/'+encodeURIComponent(x.ref):x.quien?.id?'#/comunidad/p/'+x.quien.id:'#/comunidad';
   const texto=x=>{
     const [e,txt]=x.tipo==='resena'?String(x.texto||'').split('|'):[null,x.texto];
@@ -141,7 +141,7 @@ export async function paginaNotificaciones(main){
     return tc('n_'+x.tipo,{n:'\u0001',t:'\u0002',e:esc(e||'')}).split('\u0001').join(n).split('\u0002').join(esc(x.tipo==='respuesta'||x.tipo==='seguidor_negocio'?txt||'':String(txt||'').slice(0,90)))
       +(x.tipo==='resena'&&txt?` <q>${esc(txt.slice(0,90))}</q>`:'');
   };
-  const icono={solicitud:'gente',aceptada:'ok',megusta_post:'corazon',megusta_pub:'corazon',comentario_post:'comentario',comentario_pub:'comentario',seguidor:'usuario',seguidor_negocio:'t_negocio',resena:'estrella',respuesta:'chat',mencion_post:'usuario',mencion_comentario:'comentario'};
+  const icono={solicitud:'gente',aceptada:'ok',megusta_post:'corazon',megusta_pub:'corazon',comentario_post:'comentario',comentario_pub:'comentario',seguidor:'usuario',seguidor_negocio:'t_negocio',resena:'estrella',respuesta:'chat',mencion_post:'usuario',mencion_comentario:'comentario',nuevo_miembro:'gente',nuevo_negocio:'t_negocio'};
   const fila=x=>`<li class="${x.nueva?'nueva':''}"><a href="${esc(enlace(x))}">
     <span class="notif-cara">${x.quien?caraDe(x.quien):`<span class="cc cc-neg">${icon('t_negocio')}</span>`}<i class="notif-ic n-${esc(x.tipo)}">${icon(icono[x.tipo]||'campana')}</i></span>
     <span class="notif-txt">${texto(x)} <time>${esc(hace(x.fecha))}</time></span>
