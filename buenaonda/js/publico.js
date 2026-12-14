@@ -2,6 +2,7 @@
   const {api,t,esc,ico,fecha,dinero,campo,opciones,area,aviso,enviar,imagen,texto,modal}=BO;
   const app=document.querySelector('#app'), hoy=BO.hoy();
   let datos, disp=[],turno=0,slide=0,seleccion={a:hoy,b:BO.sumar(hoy,1),n:1};
+  {const q=new URLSearchParams(location.search),qa=q.get('a'),qb=q.get('b'),qn=Number(q.get('n'));if(/^\d{4}-\d{2}-\d{2}$/.test(qa||'')&&/^\d{4}-\d{2}-\d{2}$/.test(qb||'')&&qa>=hoy&&qb>qa){seleccion={a:qa,b:qb,n:qn>0&&qn<20?qn:1};history.replaceState(null,'',location.pathname);window.__boIrHab=true;}}
   const diapos=[28,54,21], titulos=()=>[t('Cabañas de bambú','Bamboo cabins'),t('Sala de hamacas','Hammock lounge'),t('Patio del hostal','Hostel courtyard')];
   const lugar='Buena Onda Hostel, Calle 6 #3a-23, Palomino, La Guajira, Colombia';
   const mapa='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lugar);
@@ -67,6 +68,7 @@
     if(id!==turno)return;
     const igual=pintado&&JSON.stringify(d)===JSON.stringify(datos)&&JSON.stringify(r)===JSON.stringify(disp);
     datos=d;disp=r;if(!igual)dibujar();
+    if(window.__boIrHab){window.__boIrHab=false;setTimeout(()=>document.querySelector('#habitaciones')?.scrollIntoView({behavior:'smooth'}),400);}
   }
   window.addEventListener('bo-lang',()=>datos&&dibujar());iniciar().catch(e=>BO.fallo(e));
 })();

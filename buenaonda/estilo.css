@@ -225,3 +225,9 @@ h3{font-size:24px}
 .asis-form button{width:46px;height:46px;display:grid;place-items:center;background:var(--sun);border:2px solid var(--ink);border-radius:10px;color:var(--ink)}
 @media (max-width:700px){.asis{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.asis-boton span{display:none}.asis-boton{padding:0;width:56px;height:56px;justify-content:center;border-radius:50% 50% 50% 8px}.asis-boton svg{width:24px;height:24px}.asis-panel{height:min(560px,calc(100dvh - 100px))}}
 @media (prefers-reduced-motion:reduce){.asis-panel,.asis-escribe i{animation:none}}
+.asis-msg a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.asis-fechas{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 14px;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:4px 12px 12px 12px;box-shadow:2px 2px 0 var(--ink);font-weight:700;font-size:14px}
+.asis-fechas:active{transform:translate(2px,2px);box-shadow:none}
+.asis-nuevo{width:40px;height:40px;display:grid;place-items:center;color:var(--paper);border-radius:50%}
+.asis-nuevo:hover{background:#ffffff1f}
+.asis-aviso{order:1;max-width:240px;padding:11px 14px;background:var(--white);color:var(--ink);border:2px solid var(--ink);border-radius:14px 14px 4px 14px;box-shadow:3px 3px 0 var(--ink);font-size:14px;font-weight:600;text-align:left;line-height:1.35;animation:asisEntra .3s ease}
