@@ -4,11 +4,18 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#143e32"><meta name="referrer" content="no-referrer">
   <title>Buena Onda Hostel · Palomino</title>
-  <link rel="icon" href="img/logo.webp"><link rel="stylesheet" href="estilo.css?v=20261214j">
-  <script defer src="js/config.js?v=20261214j"></script><script defer src="js/api.js?v=20261214j"></script><script defer src="js/ui.js?v=20261214j"></script>
-  <script defer src="js/publico.js?v=20261214j"></script>
+  <link rel="icon" href="img/logo.webp"><link rel="stylesheet" href="estilo.css?v=20261214k">
+  <script defer src="js/config.js?v=20261214k"></script><script defer src="js/api.js?v=20261214k"></script><script defer src="js/ui.js?v=20261214k"></script>
+  <script defer src="js/publico.js?v=20261214k"></script>
 </head>
 <body data-page="home" data-base="">
+<div id="intro" aria-hidden="true"><video muted playsinline preload="auto" poster="img/intro-ola.jpg"><source src="img/intro-ola.mp4" type="video/mp4"></video><button type="button" class="intro-saltar">Saltar</button></div>
+<script>(function(){var el=document.getElementById('intro');try{if(sessionStorage.getItem('bo.intro')||matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();return}sessionStorage.setItem('bo.intro','1')}catch(e){}
+document.documentElement.classList.add('con-intro');var v=el.querySelector('video'),listo=false;
+function fin(){if(listo)return;listo=true;el.classList.add('sale');document.documentElement.classList.remove('con-intro');setTimeout(function(){el.remove()},700)}
+el.addEventListener('click',fin);v.addEventListener('ended',function(){setTimeout(fin,500)});v.addEventListener('error',fin,true);
+var p=v.play();if(p&&p.catch)p.catch(fin);
+var arr=setTimeout(function(){if(v.currentTime<0.1)fin()},2500);setTimeout(fin,9000);})();</script>
 <header></header>
 <p id="alert" class="error wrap" role="alert" tabindex="-1" hidden></p><main id="app"><p class="wrap">Buena Onda Hostel · Palomino</p></main>
 <footer></footer><dialog aria-labelledby="modal-label"></dialog></body></html>
