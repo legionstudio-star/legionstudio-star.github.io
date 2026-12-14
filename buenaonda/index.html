@@ -9,23 +9,6 @@
   <script defer src="js/publico.js?v=20261214j"></script>
 </head>
 <body data-page="home" data-base="">
-<div id="intro" aria-hidden="true">
-  <div class="intro-arena"></div>
-  <img class="intro-logo" src="img/logo.webp" alt="" width="320" height="320">
-  <div class="intro-ola">
-    <svg class="intro-cresta frente" viewBox="0 0 120 1000" preserveAspectRatio="none"><path d="M0 0H62C96 40 104 92 78 140C56 182 92 224 112 262C126 300 98 344 74 380C52 420 90 466 108 506C124 548 96 590 72 628C54 668 88 712 106 752C122 796 94 838 70 876C56 912 76 960 90 1000H0Z"/></svg>
-    <svg class="intro-cresta atras" viewBox="0 0 120 1000" preserveAspectRatio="none"><path d="M0 0H62C96 40 104 92 78 140C56 182 92 224 112 262C126 300 98 344 74 380C52 420 90 466 108 506C124 548 96 590 72 628C54 668 88 712 106 752C122 796 94 838 70 876C56 912 76 960 90 1000H0Z"/></svg>
-    <svg class="intro-espuma" viewBox="0 0 120 1000" preserveAspectRatio="none"><path d="M62 0C96 40 104 92 78 140C56 182 92 224 112 262C126 300 98 344 74 380C52 420 90 466 108 506C124 548 96 590 72 628C54 668 88 712 106 752C122 796 94 838 70 876C56 912 76 960 90 1000"/></svg>
-  </div>
-</div>
-<script>(function(){var d=document.getElementById('intro');try{if(sessionStorage.getItem('bo.intro')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.remove();return;}sessionStorage.setItem('bo.intro','1');}catch(e){}
-document.documentElement.classList.add('con-intro');
-var ola=d.querySelector('.intro-ola'),logo=d.querySelector('.intro-logo'),t0=null,DUR=2100,listo=false;
-var ease=function(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;};
-function paso(ts){if(!d.isConnected)return;if(t0===null)t0=ts;var vw=innerWidth,w=ola.offsetWidth,p=Math.min(1,(ts-t0)/DUR),x=-w+ease(p)*(vw+w+130);
-ola.style.transform='translateX('+x+'px)';var r=logo.getBoundingClientRect(),corte=Math.max(0,Math.min(r.width,r.right-x));
-logo.style.clipPath='inset(0 '+corte+'px 0 0)';if(p<1)requestAnimationFrame(paso);else{logo.style.clipPath='none';logo.classList.add('flota');setTimeout(fin,900);}}
-function fin(){if(listo||!d.isConnected)return;listo=true;d.classList.add('sale');document.documentElement.classList.remove('con-intro');setTimeout(function(){d.remove();},650);}
-d.addEventListener('click',fin);setTimeout(fin,4500);requestAnimationFrame(function(){setTimeout(function(){requestAnimationFrame(paso);},150);});})();</script><header></header>
+<header></header>
 <p id="alert" class="error wrap" role="alert" tabindex="-1" hidden></p><main id="app"><p class="wrap">Buena Onda Hostel · Palomino</p></main>
 <footer></footer><dialog aria-labelledby="modal-label"></dialog></body></html>
