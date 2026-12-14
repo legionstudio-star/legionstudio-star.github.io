@@ -26,7 +26,7 @@ window.BO = window.BO || {};
     const config = {whatsapp:'', wifi_red:'Buena Onda Demo',wifi_clave:'palomino-demo',google:'https://www.google.com/maps/search/?api=1&query=Buena+Onda+Hostal+Palomino+La+Guajira',booking:'https://www.booking.com/hotel/co/hostal-amp-dormitorio-buena-onda.html#tab-reviews',
       checkin_desde:'15:00',checkin_hasta:'19:00',checkout_desde:'10:00',checkout_hasta:'11:00',
       normas_es:'Cuida el descanso de quienes comparten la casa. No se permiten fiestas ni despedidas.',normas_en:'Respect everyone’s rest. Parties and stag or hen events are not allowed.',
-      guia_es:'Alan y José te esperan en recepción. Pregúntales por el desayuno del día o por una salida a la quebrada.',guia_en:'Alan and José are at reception. Ask them about today’s breakfast or a trip to the waterfall.',
+      guia_es:'Alan te espera en recepción. Pregúntale por el desayuno del día o por una salida a la quebrada.',guia_en:'Alan is at reception. Ask about today’s breakfast or a trip to the waterfall.',
       emergencia_es:'Ante una emergencia, avisa a recepción o llama al 123.',emergencia_en:'In an emergency, notify reception or call 123.',usd:0,eur:0};
     const huesped = {nombres:'Alex',apellidos:'Demo',tipo_documento:'Pasaporte',numero_documento:'DEMO0001',nacionalidad:'Colombia',fecha_nacimiento:'1995-06-15',pais_residencia:'Colombia',ciudad_procedencia:'Santa Marta',ciudad_destino:'Riohacha',motivo_viaje:'Turismo',telefono:'+570000001234',correo:'alex@example.invalid'};
     const reservas = [['BO-ONDA','Alex Demo',1,0,3,'confirmada'],['BO-MAR1','Sam Demo',2,-2,0,'en_casa'],['BO-SOL1','Luz Demo',3,1,3,'pendiente']].map(([codigo,nombre,id,a,b,estado])=>({

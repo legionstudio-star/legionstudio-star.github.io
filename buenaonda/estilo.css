@@ -186,3 +186,25 @@ h3{font-size:24px}
   .storypic{transform:none;box-shadow:6px 6px 0 var(--forest)}
 }
 @media (prefers-reduced-motion:reduce){.btn,.soft{transition:none}}
+
+/* Intro: una ola cruza la arena y deja dibujado el logo */
+#intro{position:fixed;inset:0;z-index:1000;overflow:hidden;cursor:pointer;display:grid;place-items:center;background:#faf4f0}
+.con-intro body{overflow:hidden}
+.intro-arena{position:absolute;inset:0;background:#faf4f0}
+.intro-logo{position:relative;width:min(70vw,340px);height:auto;clip-path:inset(0 100% 0 0)}
+.intro-logo.flota{animation:introFlota 1.2s ease-in-out infinite alternate}
+.intro-ola{position:absolute;top:-5%;bottom:-5%;left:0;width:55vw;min-width:260px;transform:translateX(-120vw);will-change:transform;background:linear-gradient(90deg,#0f6f74 0%,#1f8f8f 55%,#41b3a6 92%);}
+.intro-ola::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,rgba(255,255,255,.08) 0 18px,transparent 18px 46px)}
+.intro-cresta,.intro-espuma{position:absolute;top:0;height:100%;width:120px}
+.intro-cresta.frente{left:100%}
+.intro-cresta.atras{right:100%;transform:scaleX(-1)}
+.intro-espuma{right:100%;transform:scaleX(-1)}
+.intro-cresta.atras path{fill:#0f6f74}
+.intro-cresta path{fill:#41b3a6}
+.intro-espuma path{fill:none;stroke:#fffaf1;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:24 18;animation:introEspuma .6s linear infinite}
+#intro.sale{animation:introSale .6s ease forwards}
+@keyframes introOla{to{transform:translateX(100vw)}}
+@keyframes introDibuja{to{clip-path:inset(0 0 0 0)}}
+@keyframes introFlota{to{transform:translateY(-6px)}}
+@keyframes introEspuma{to{stroke-dashoffset:-42}}
+@keyframes introSale{to{opacity:0;transform:scale(1.04)}}
