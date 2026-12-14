@@ -81,9 +81,9 @@ export function dibujarFicha(el,f,volver){
   ${seccion(t('ubicacion'),`<p>${esc(local)}</p>${pos?'<div id="mapa-ficha" class="mapa mini"></div>':''}<div class="rutas">${pos?`<button type="button" class="primario" id="llegar">${icon('pin')}${esc(tc('comoLlegar'))}</button>`:maps?`<a class="boton" id="llegar" href="${esc(maps)}" target="_blank" rel="noopener">${icon('pin')}${t('llegar')}</a>`:''}</div>`)}
   ${seccion(t('redes'),enlaces(f.redes))}
   <a class="boton secundario compartir-wa" id="compartir-wa" target="_blank" rel="noopener" href="${esc(enlaceWA('',t('waFicha')+' '+f.nombre+' '+compartible))}">${icon('chat')}${t('compartirWA')}</a></div></div>
-  <div class="reserva-fija"><div class="ancho"><div><b>${esc(f.nombre)}</b><small>${esc(f.ciudad)}</small></div><button class="primario" id="solicitar">${t(accionSolicitud(f))} ${icon('arrow')}</button></div></div></article>`;
+  <div class="reserva-fija"><div class="ancho"><div><b>${esc(f.nombre)}</b><small>${esc(f.ciudad)}</small></div>${urlSegura(f.redes?.reservas)?`<a class="boton primario" id="reservar-web" target="_blank" rel="noopener" href="${esc(urlSegura(f.redes.reservas))}">${t('reserva')} ${icon('arrow')}</a>`:`<button class="primario" id="solicitar">${t(accionSolicitud(f))} ${icon('arrow')}</button>`}</div></div></article>`;
   el.querySelectorAll('[data-foto]').forEach(b=>b.onclick=()=>abrirFotos(fotos,Number(b.dataset.foto)));
-  el.querySelector('#solicitar').onclick=()=>abrirSolicitud(f);
+  const solicitar=el.querySelector('#solicitar');if(solicitar)solicitar.onclick=()=>abrirSolicitud(f);
   const guardar=el.querySelector('#guardar');
   guardar.onclick=()=>{const activo=alternarFavorito(f);guardar.classList.toggle('activo',activo);guardar.setAttribute('aria-pressed',activo);guardar.setAttribute('aria-label',activo?t('quitarGuardado'):t('guardar'));};
   const llegar=el.querySelector('#llegar');
