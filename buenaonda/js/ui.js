@@ -39,10 +39,19 @@
   function regionNavegador(){const ls=[...(navigator.languages||[]),navigator.language||''];for(const l of ls){const m=/-([A-Z]{2})$/i.exec(l);if(m&&PAISES.some(p=>p[0]===m[1].toUpperCase()))return m[1].toUpperCase();}return 'CO';}
   function selectorIndicativo(){const r=regionNavegador(),orden=[...PAISES].sort((x,y)=>x[0]==='CO'?-1:y[0]==='CO'?1:(A.lang==='es'?x[1]:x[2]).localeCompare(A.lang==='es'?y[1]:y[2]));
     return '<label>'+esc(t('País del WhatsApp','WhatsApp country'))+'<select name="indicativo" required autocomplete="tel-country-code">'+orden.map(p=>'<option value="'+p[3]+'" data-iso="'+p[0]+'" data-pais="'+esc(A.lang==='es'?p[1]:p[2])+'"'+(p[0]===r?' selected':'')+'>'+esc(A.lang==='es'?p[1]:p[2])+' (+'+p[3]+')</option>').join('')+'<option value="otro">'+esc(t('Otro país…','Other country…'))+'</option></select></label><label data-otro hidden>'+esc(t('Indicativo','Calling code'))+'<input type="tel" name="indicativo_otro" inputmode="tel" maxlength="6" placeholder="+977"></label>';}
-  function vincularIndicativo(form){if(!form)return;const sel=form.querySelector('select[name=indicativo]'),otro=form.querySelector('[data-otro]'),inp=otro?.querySelector('input'),pais=form.querySelector('input[name=pais]');if(!sel)return;
-    let tocado=false;pais?.addEventListener('input',()=>{tocado=true;});
-    const act=()=>{const o=sel.selectedOptions[0],es=sel.value==='otro';otro.hidden=!es;inp.required=es;if(pais&&!tocado&&o?.dataset.pais)pais.value=o.dataset.pais;};
-    sel.addEventListener('change',act);act();}
+  const DOMINIOS={'gmial.com':'gmail.com','gmai.com':'gmail.com','gmail.co':'gmail.com','gamil.com':'gmail.com','gmal.com':'gmail.com','gmail.con':'gmail.com','hotmial.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.co':'hotmail.com','hotmal.com':'hotmail.com','outlok.com':'outlook.com','outlook.co':'outlook.com','yaho.com':'yahoo.com','yahoo.co':'yahoo.com','icloud.co':'icloud.com','iclod.com':'icloud.com'};
+  function vincularIndicativo(form){if(!form)return;const sel=form.querySelector('select[name=indicativo]'),otro=form.querySelector('[data-otro]'),inp=otro?.querySelector('input'),pais=form.querySelector('input[name=pais]'),num=form.querySelector('input[name=telefono]'),mail=form.querySelector('input[name=correo]');if(!sel)return;
+    const KEY='bo.contacto';let g={};try{g=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+    for(const k of ['nombre','pais','telefono','correo','indicativo_otro']){const el=form.elements[k];if(el&&!el.value&&g[k])el.value=g[k];}
+    if(g.indicativo&&[...sel.options].some(o=>o.value===g.indicativo))sel.value=g.indicativo;
+    let tocado=!!g.pais;pais?.addEventListener('input',()=>{tocado=true;});
+    const vista=document.createElement('small');vista.className='muted';vista.setAttribute('aria-live','polite');num?.closest('label')?.appendChild(vista);
+    const pista=document.createElement('small');pista.className='muted';mail?.closest('label')?.appendChild(pista);
+    const verTel=ev=>{if(!num.value.trim()){vista.textContent='';return}try{const tel=telefonoIntl(sel.value==='otro'?inp.value:sel.value,num.value);vista.textContent=t('Te escribiremos a ','We will message you at ')+tel;vista.style.color='';}catch(e){vista.textContent=ev&&ev.type==='blur'?msg(e):'';vista.style.color='#9b2c1f';}};
+    const verMail=()=>{const m=/^([^@\s]+)@([^@\s]+)$/.exec(mail.value.trim().toLowerCase()),bien=m&&DOMINIOS[m[2]];pista.innerHTML='';if(bien){const b=document.createElement('button');b.type='button';b.className='textbtn';b.textContent=t('¿Quisiste decir ','Did you mean ')+m[1]+'@'+bien+'?';b.onclick=()=>{mail.value=m[1]+'@'+bien;pista.innerHTML='';};pista.appendChild(b);}};
+    const act=()=>{const o=sel.selectedOptions[0],es=sel.value==='otro';otro.hidden=!es;inp.required=es;if(pais&&!tocado&&o?.dataset.pais)pais.value=o.dataset.pais;verTel();};
+    sel.addEventListener('change',act);num?.addEventListener('input',verTel);num?.addEventListener('blur',verTel);inp?.addEventListener('input',verTel);mail?.addEventListener('input',verMail);act();verMail();
+    form.addEventListener('submit',()=>{try{localStorage.setItem(KEY,JSON.stringify({nombre:form.elements.nombre?.value,pais:pais?.value,indicativo:sel.value,indicativo_otro:inp?.value,telefono:num?.value,correo:mail?.value}))}catch(e){}});}
   // Teléfono internacional: acepta +, 00, espacios, guiones, puntos y paréntesis; si el número ya trae indicativo (+ o 00) se usa tal cual.
   function telefonoIntl(ind,num){
     const n=String(num||'').trim(),dn=n.replace(/\D/g,'');let full;
@@ -51,6 +60,8 @@
       if(!di||di.length>4)throw new Error('Escribe el indicativo de tu país, por ejemplo +1, +44 o +49. / Enter your country calling code, for example +1, +44 or +49.');
       let local=dn;if(local.startsWith(di)&&local.length-di.length>=7)local=local.slice(di.length);
       if(di!=='39')local=local.replace(/^0+/,'');full=di+local;}
+    if(/^57/.test(full)&&!/^573\d{9}$/.test(full))throw new Error('El celular colombiano tiene 10 dígitos y empieza por 3. Si tu número es de otro país, cámbialo en «País del WhatsApp». / Colombian mobiles have 10 digits starting with 3. If your number is from another country, change it in «WhatsApp country».');
+    if(/^1/.test(full)&&full.length!==11)throw new Error('Los números de Estados Unidos y Canadá tienen 10 dígitos después del +1. / US and Canada numbers have 10 digits after +1.');
     if(full.length<8||full.length>15)throw new Error('Revisa tu número de WhatsApp: escribe el indicativo y el número completo. / Check your WhatsApp number: enter your country code and full number.');
     return '+'+full;
   }
