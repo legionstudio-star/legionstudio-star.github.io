@@ -21,6 +21,7 @@ villa|Mi villa|My villa|Ma villa
 normas|Normas de la casa|House rules|Règlement de la maison
 pedir|Pedir a la villa|Villa services|Services en villa
 experiencias|Experiencias|Experiences|Expériences
+chat|Hablar con Legión Quester|Chat with Legión Quester|Parler à Legión Quester
 explorar|Explorar Palomino|Explore Palomino|Explorer Palomino
 quest|Todo Palomino en QuestHub|All of Palomino on QuestHub|Tout Palomino sur QuestHub
 contacto|Contacto|Contact|Contact

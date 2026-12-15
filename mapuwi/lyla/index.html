@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#22352b">
+<meta name="robots" content="noindex,nofollow">
+<title>Villa Lyla · MAPUWI</title>
+<link rel="icon" href="../media/logo-tinta.png">
+<style>
+@font-face{font-family:Inter;src:url(../media/fuentes/inter-var.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(../media/fuentes/archivo-var.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Josefin;src:url(../media/fuentes/josefin-sans.woff2) format('woff2');font-weight:100 700;font-display:swap}
+:root{--selva:#22352b;--cobre:#c8925f;--hueso:#f6f1ea;--tinta:#1c1714;--gris:#667781}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0908;font-family:Inter,system-ui,sans-serif;color:var(--tinta)}
+body{display:flex;justify-content:center}
+#tel{position:relative;width:100%;max-width:440px;height:100dvh;overflow:hidden;background:var(--hueso)}
+@media(min-width:700px){body{align-items:center;background:radial-gradient(60% 70% at 50% 40%,#3a2a1d,#0b0908 70%)}#tel{height:min(900px,94dvh);border-radius:46px;box-shadow:0 0 0 12px #111,0 0 0 14px #6d665e,0 60px 120px rgba(0,0,0,.7)}}
+/* bienvenida */
+#intro{position:absolute;inset:0;z-index:30;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .7s,transform .7s}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#intro .velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.65))}
+#intro>*:not(video):not(.velo){position:relative}
+#intro img{width:150px;opacity:0;animation:sube 1.2s .3s forwards}
+#intro .hola{font-family:Josefin;letter-spacing:.3em;text-transform:uppercase;font-size:14px;margin-top:34px;opacity:0;animation:sube 1s 1s forwards}
+#intro h1{font-family:Josefin;font-weight:300;letter-spacing:.16em;font-size:38px;margin:10px 0 0;text-transform:uppercase;opacity:0;animation:sube 1s 1.4s forwards}
+#intro button{margin-top:46px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.5);color:#fff;font:600 15px Inter;letter-spacing:.12em;padding:16px 34px;border-radius:40px;opacity:0;animation:sube 1s 2s forwards;cursor:pointer}
+#intro.fuera{opacity:0;transform:scale(1.06);pointer-events:none}
+@keyframes sube{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* chat */
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+header{background:var(--selva);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 14px 12px;display:flex;align-items:center;gap:12px;position:relative;z-index:3}
+@media(min-width:700px){header{padding-top:34px}}
+.av{width:46px;height:46px;border-radius:50%;background:var(--tinta);display:grid;place-items:center;box-shadow:0 0 0 2px var(--cobre);flex-shrink:0;position:relative}
+.av::after{content:'';position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:#4fd18b;border:2px solid var(--selva)}
+header .tt{flex:1;min-width:0}
+header b{display:block;font-size:17px;font-weight:600}
+header small{font-size:13px;opacity:.85}
+.menu{background:none;border:0;color:#fff;padding:6px;cursor:pointer}
+.idi{display:flex;gap:6px;padding:8px 12px;background:#2a4033;overflow-x:auto;scrollbar-width:none}
+.idi button{flex-shrink:0;border:1px solid rgba(255,255,255,.25);background:none;color:#dfe8e2;font:600 12px Inter;letter-spacing:.08em;padding:6px 11px;border-radius:20px;cursor:pointer}
+.idi button[aria-pressed=true]{background:var(--cobre);border-color:var(--cobre);color:var(--tinta)}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:8px;background:var(--hueso);scroll-behavior:smooth}
+.b{max-width:84%;padding:9px 13px 6px;border-radius:17px;font-size:16px;line-height:1.38;box-shadow:0 1px 1.5px rgba(0,0,0,.1);animation:pop .35s cubic-bezier(.2,1.3,.4,1);white-space:pre-line;word-wrap:break-word}
+.b.ia{align-self:flex-start;background:#fff;border-bottom-left-radius:5px}
+.b.yo{align-self:flex-end;background:var(--selva);color:var(--hueso);border-bottom-right-radius:5px}
+.b .h{display:block;text-align:right;font-size:11px;color:var(--gris);margin-top:2px}
+.b.yo .h{color:rgba(246,241,234,.6)}
+.b img.ad{width:230px;max-width:100%;border-radius:12px;display:block;margin:-4px -8px 6px}
+.aviso{align-self:center;background:#fff3c4;color:#54656f;font-size:12px;padding:5px 12px;border-radius:8px;letter-spacing:.04em}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(10px)}to{opacity:1;transform:none}}
+.esc{align-self:flex-start;background:#fff;border-radius:17px;padding:14px 16px;display:flex;gap:5px}
+.esc i{width:8px;height:8px;border-radius:50%;background:#999;animation:pt 1s infinite}
+.esc i:nth-child(2){animation-delay:.15s}.esc i:nth-child(3){animation-delay:.3s}
+@keyframes pt{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+.tarj{width:250px;max-width:100%;border-radius:13px;overflow:hidden;background:#fff;margin:-4px -8px 4px;border:1px solid #eee}
+.tarj img{width:100%;height:125px;object-fit:cover;display:block}
+.tarj div{padding:10px 12px}
+.tarj b{font-size:15px;display:block}.tarj small{color:#6b625c;font-size:13px;display:block;margin-top:2px}.tarj em{font-style:normal;color:#a8683a;font-weight:700;font-size:14px;display:block;margin-top:6px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btns button,.tarj button{border:0;background:var(--selva);color:#fff;font:600 14px Inter;padding:10px 14px;border-radius:10px;cursor:pointer}
+.tarj button{width:100%;margin-top:10px}
+button.ok{background:#2f7d4f!important}
+button:disabled{opacity:.9;cursor:default}
+.wifi{display:flex;gap:12px;align-items:center;background:var(--selva);color:#fff;border-radius:12px;padding:12px;margin:-2px -6px 4px}
+.wifi canvas{background:#fff;border-radius:6px;padding:4px}
+.wifi b{font-size:15px;display:block}.wifi small{font-size:13px;opacity:.85}
+#rapidos{display:flex;gap:7px;overflow-x:auto;padding:8px 10px 2px;scrollbar-width:none;background:var(--hueso)}
+#rapidos button{flex-shrink:0;border:1px solid #d9cfc3;background:#fff;color:var(--tinta);font:500 14px Inter;padding:9px 13px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#rapidos svg{width:16px;height:16px}
+form{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(env(safe-area-inset-bottom) + 12px);background:#efe7dc}
+@media(min-width:700px){form{padding-bottom:22px}}
+form label{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--selva);cursor:pointer;flex-shrink:0}
+form input[type=text]{flex:1;min-height:46px;border-radius:24px;border:0;padding:0 18px;font:16px Inter;background:#fff;outline:none;min-width:0}
+form button{width:48px;height:48px;border-radius:50%;border:0;background:var(--selva);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+#foto{display:none}
+/* cajón */
+#cajon{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s}
+#cajon.si{opacity:1;pointer-events:auto}
+#cajon .p{position:absolute;right:0;top:0;bottom:0;width:82%;background:var(--hueso);padding:calc(env(safe-area-inset-top) + 30px) 24px 24px;transform:translateX(100%);transition:.35s cubic-bezier(.2,.9,.3,1);overflow-y:auto}
+#cajon.si .p{transform:none}
+#cajon h2{font-family:Josefin;font-weight:300;letter-spacing:.14em;text-transform:uppercase;font-size:22px;margin:4px 0 18px}
+#cajon a,#cajon .f{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #e2d8cc;color:var(--tinta);text-decoration:none;font-size:16px}
+#cajon .f small{color:var(--gris)}
+.ped{font-size:14px;padding:10px 0;border-bottom:1px solid #e2d8cc}.ped b{display:block}.ped span{color:#a8683a;font-size:12px;letter-spacing:.08em;font-weight:700}
+</style>
+</head>
+<body>
+<div id="tel">
+  <section id="intro">
+    <video src="../media/bienvenida.mp4" poster="../media/bienvenida.jpg" muted playsinline autoplay loop></video><div class="velo"></div>
+    <img src="../media/logo-blanco.png" alt="MAPUWI">
+    <div class="hola" id="hola"></div>
+    <h1 id="hv"></h1>
+    <button id="entrar">ENTRAR</button>
+  </section>
+  <div id="app">
+    <header>
+      <div class="av"><svg width="24" height="24" viewBox="0 0 100 100"><path d="M50 10 L92 86 L8 86 Z" fill="none" stroke="#c8925f" stroke-width="9" stroke-linejoin="round"/></svg></div>
+      <div class="tt"><b>Legión Quester</b><small id="estado">Conserje IA · Villa Lyla</small></div>
+      <button class="menu" id="abrir" aria-label="Menú"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    </header>
+    <nav class="idi" id="idi"></nav>
+    <div id="msgs" aria-live="polite"></div>
+    <div id="rapidos"></div>
+    <form id="f" autocomplete="off">
+      <label for="foto" aria-label="Enviar foto"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
+      <input type="file" id="foto" accept="image/*">
+      <input type="text" id="txt" placeholder="Escríbele a Legión…" enterkeyhint="send">
+      <button aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 20 L21 12 L3 4 L5 12 Z" fill="#fff"/></svg></button>
+    </form>
+  </div>
+  <div id="cajon"><div class="p">
+    <h2 id="cv">Villa Lyla</h2>
+    <div class="f"><span>Huésped</span><small id="ch">Camille Laurent · 2</small></div>
+    <div class="f"><span>Estancia</span><small id="ce">14 – 17 dic</small></div>
+    <div class="f"><span>Wifi</span><small id="cw">MAPUWI-Lyla · selva2026</small></div>
+    <div class="f"><span>Salida</span><small>11:00 a. m.</small></div>
+    <a id="mivilla" href="../v/">Mi villa, normas y servicios <span>›</span></a>
+    <a href="https://legionestudio.com/questhub/?q=mapuwi" target="_blank" rel="noopener">Todo Palomino en QuestHub <span>›</span></a>
+    <h2 style="margin-top:30px">Mis pedidos</h2>
+    <div id="mis"></div>
+  </div></div>
+</div>
+<script src="../js/vendor/qr.js" defer></script>
+<script>
+const URL_RPC='https://cbvzwwhdfxwlujmninov.supabase.co/rest/v1/rpc/mp_', CLAVE='sb_publishable_o-pcQCGPXSuvRdxovVmSIA_F9qyR1-9';
+const Q=new URLSearchParams(location.search), NFC=Q.get('k');
+let ESTANCIA={p_codigo:'MP-QU7BU',p_tel4:'2026'};
+if(NFC){try{const g=JSON.parse(localStorage.getItem('mapuwi.villa.'+NFC));if(g&&g.p_codigo)ESTANCIA=g;else throw 0;}catch(e){location.replace('../v/?k='+encodeURIComponent(NFC));}}
+const H={nombre:'Camille',completo:'Camille Laurent',villa:'Villa Lyla',red:'MAPUWI-Lyla',clave:'selva2026',personas:2,llegada:'',salida:'',codigo:''};
+const hoyB=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Bogota'}).format(new Date());
+const fill=s=>String(s).split('Camille').join(H.nombre).split('Villa Lyla').join(H.villa);
+async function rpc(n,d){try{const r=await fetch(URL_RPC+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLAVE,Authorization:'Bearer '+CLAVE},body:JSON.stringify(d)});return await r.json();}catch(e){return null;}}
+const $=s=>document.querySelector(s), msgs=$('#msgs');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hora=()=>new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:false});
+const manana=()=>{const d=new Date(Date.parse(hoyB()+'T12:00:00Z')+86400000).toISOString().slice(0,10);return H.salida&&d>H.salida?hoyB():d;};
+let L=localStorage.getItem('lyla.lang')||'es';
+const LANGS=[['es','ES'],['en','EN'],['fr','FR'],['de','DE'],['pt','PT'],['it','IT'],['ja','日本語']];
+const icon={wifi:'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',cafe:'M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3',sol:'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',toalla:'M6 3h12v18H6zM6 8h12M10 13h4',llave:'M14 7a4 4 0 1 1-3.5 6L4 19.5V22h3v-2h2v-2h2l1.5-1.5',alerta:'M12 3 2 20h20zM12 10v4M12 17h.01',salida:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11'};
+const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icon[n]}"/></svg>`;
+// ---------------- textos por idioma ----------------
+const TX={
+ es:{ph:'Escríbele a Legión…',estado:'Conserje IA · Villa Lyla',escribiendo:'escribiendo…',hola:'Bienvenidos, Camille',
+  saludo:'¡Hola Camille! Soy Legión Quester, el conserje de inteligencia artificial de tu Villa Lyla. Te ayudo con lo que necesites, a cualquier hora y en tu idioma: desayuno, toallas, tours, o si algo no funciona.',
+  r:['Wifi','Desayuno','¿Qué hacer hoy?','Toalla extra','Reportar un problema','Salida tarde'],
+  wifi:'Aquí está tu wifi. Escanea el código o copia la clave:',
+  desayuno:'El desayuno se sirve de 7:00 a 10:00 a. m., directo en tu villa: continental o típico colombiano (COP 35.000 por persona). ¿A qué hora te lo reservo para mañana?',
+  desayunoOk:h=>`Listo: desayuno para 2, mañana a las ${h}. Ya le avisé a la cocina.`,
+  toalla:'¡Claro! Ya pedí toallas extra para la Villa Lyla. Llegan en unos 10 minutos.',
+  limpieza:'Perfecto. Programé la limpieza de tu villa; el equipo pasa en la próxima hora.',
+  problema:'Lo siento mucho. Ya le avisé a Diego, el administrador, con tu villa y tu mensaje. Te confirmo en un momento.',
+  problema2:'Buenas noticias: Jorge, nuestro técnico, va en camino. Llega en unos 15 minutos.',
+  fotoPide:'Si puedes, mándame una foto con el botón de la cámara y se la paso al equipo.',
+  hacer:'Te recomiendo el tubing por el río Palomino al atardecer. Es lo más lindo de aquí:',
+  tubingT:'Tubing por el río Palomino',tubingD:'Mañana 4:00 p. m. · 2 h · guía incluido',tubingP:'COP 70.000 por persona',reservar:'Reservar para 2',reservado:'Reservado para 2',
+  tubingOk:'Reservado: tubing para 2, mañana a las 4:00 p. m. El guía los recoge en la entrada.',
+  masajeT:'Masaje en la villa',masajeD:'60 min · aceites naturales',masajeP:'COP 180.000',
+  salida:'La salida es a las 11:00 a. m. ¿Quieres salida tarde hasta la 1:00 p. m.? Hay disponibilidad.',salidaBtn:'Sí, hasta la 1:00 p. m.',salidaOk:'Listo, tu salida quedó a la 1:00 p. m. Sin costo adicional.',
+  playa:'La playa está a 7 minutos caminando. Para comer, te recomiendo los restaurantes que tenemos en QuestHub, con mapa y reservas:',qh:'Abrir QuestHub',
+  transporte:'Te consigo transporte privado. ¿Para cuándo y a dónde? Por ejemplo: "mañana 7:30 a Tayrona".',transporteOk:'Listo, pedí el transporte. Recepción te confirma la hora exacta.',
+  gracias:'¡Con mucho gusto, Camille! Disfruta tu estancia.',
+  otro:'Entendido. Le paso tu mensaje a recepción y te respondo aquí mismo en unos minutos.',
+  aviso:'HOY',pedidos:'Aún no tienes pedidos.'},
+ en:{ph:'Message Legión…',estado:'AI concierge · Villa Lyla',escribiendo:'typing…',hola:'Welcome, Camille',
+  saludo:"Hi Camille! I'm Legión Quester, the AI concierge of your Villa Lyla. I can help with anything, any time, in your language: breakfast, towels, tours, or if something isn't working.",
+  r:['Wifi','Breakfast','What to do today?','Extra towel','Report a problem','Late checkout'],
+  wifi:'Here is your wifi. Scan the code or copy the password:',
+  desayuno:'Breakfast is served 7:00–10:00 am, right in your villa: continental or Colombian style (COP 35,000 per person). What time should I book it for tomorrow?',
+  desayunoOk:h=>`Done: breakfast for 2, tomorrow at ${h}. The kitchen has been notified.`,
+  toalla:"Of course! I've requested extra towels for Villa Lyla. They'll be there in about 10 minutes.",
+  limpieza:"Perfect. I've scheduled housekeeping; the team will come within the next hour.",
+  problema:"I'm so sorry. I've already notified Diego, our manager, with your villa and message. I'll update you in a moment.",
+  problema2:'Good news: Jorge, our technician, is on his way. He will be there in about 15 minutes.',
+  fotoPide:'If you can, send me a photo with the camera button and I will pass it to the team.',
+  hacer:'I recommend tubing down the Palomino river at sunset. It is the best thing to do here:',
+  tubingT:'Palomino river tubing',tubingD:'Tomorrow 4:00 pm · 2 h · guide included',tubingP:'COP 70,000 per person',reservar:'Book for 2',reservado:'Booked for 2',
+  tubingOk:'Booked: tubing for 2, tomorrow at 4:00 pm. The guide will pick you up at the entrance.',
+  masajeT:'In-villa massage',masajeD:'60 min · natural oils',masajeP:'COP 180,000',
+  salida:'Checkout is at 11:00 am. Would you like a late checkout until 1:00 pm? It is available.',salidaBtn:'Yes, until 1:00 pm',salidaOk:'Done, your checkout is now at 1:00 pm. No extra charge.',
+  playa:'The beach is a 7-minute walk. For food, check the restaurants on QuestHub, with map and bookings:',qh:'Open QuestHub',
+  transporte:'I can arrange private transport. When and where to? For example: "tomorrow 7:30 to Tayrona".',transporteOk:'Done, transport requested. Reception will confirm the exact time.',
+  gracias:'My pleasure, Camille! Enjoy your stay.',otro:"Got it. I'm passing your message to reception and will reply right here in a few minutes.",aviso:'TODAY',pedidos:'No requests yet.'},
+ fr:{ph:'Écrivez à Legión…',estado:'Concierge IA · Villa Lyla',escribiendo:'écrit…',hola:'Bienvenue, Camille',
+  saludo:"Bonjour Camille ! Je suis Legión Quester, le concierge à intelligence artificielle de votre Villa Lyla. Je vous aide pour tout, à toute heure et dans votre langue : petit-déjeuner, serviettes, excursions, ou si quelque chose ne marche pas.",
+  r:['Wifi','Petit-déjeuner',"Que faire aujourd'hui ?",'Serviette en plus','Signaler un problème','Départ tardif'],
+  wifi:'Voici votre wifi. Scannez le code ou copiez le mot de passe :',
+  desayuno:'Le petit-déjeuner est servi de 7h à 10h, directement dans votre villa : continental ou colombien (35 000 COP par personne). À quelle heure je vous le réserve demain ?',
+  desayunoOk:h=>`C'est réservé : petit-déjeuner pour 2, demain à ${h}. La cuisine est prévenue.`,
+  toalla:"Bien sûr ! J'ai demandé des serviettes en plus pour la Villa Lyla. Elles arrivent dans 10 minutes environ.",
+  limpieza:"Parfait. Le ménage est programmé ; l'équipe passe dans l'heure.",
+  problema:"Je suis vraiment désolé. J'ai déjà prévenu Diego, notre gérant, avec votre villa et votre message. Je reviens vers vous très vite.",
+  problema2:'Bonne nouvelle : Jorge, notre technicien, est en route. Il arrive dans 15 minutes environ.',
+  fotoPide:"Si possible, envoyez-moi une photo avec le bouton appareil photo et je la transmets à l'équipe.",
+  hacer:'Je vous recommande le tubing sur le fleuve Palomino au coucher du soleil :',
+  tubingT:'Tubing · fleuve Palomino',tubingD:'Demain 16h00 · 2 h · guide inclus',tubingP:'70 000 COP par personne',reservar:'Réserver pour 2',reservado:'Réservé pour 2',
+  tubingOk:"Réservé : tubing pour 2, demain à 16h00. Le guide vous attend à l'entrée.",
+  masajeT:'Massage dans la villa',masajeD:'60 min · huiles naturelles',masajeP:'180 000 COP',
+  salida:'Le départ est à 11h. Souhaitez-vous un départ tardif jusqu’à 13h ? C’est disponible.',salidaBtn:"Oui, jusqu'à 13h",salidaOk:'Parfait, votre départ est à 13h. Sans frais.',
+  playa:'La plage est à 7 minutes à pied. Pour manger, voici les restaurants sur QuestHub, avec carte et réservations :',qh:'Ouvrir QuestHub',
+  transporte:'Je vous organise un transport privé. Pour quand et où ? Par exemple : « demain 7h30 pour Tayrona ».',transporteOk:'Parfait, transport demandé. La réception confirme l’heure exacte.',
+  gracias:'Avec plaisir, Camille ! Profitez bien de votre séjour.',otro:'Bien noté. Je transmets votre message à la réception et je vous réponds ici dans quelques minutes.',aviso:"AUJOURD'HUI",pedidos:'Aucune demande pour le moment.'},
+ de:{ph:'Schreib Legión…',estado:'KI-Concierge · Villa Lyla',escribiendo:'schreibt…',hola:'Willkommen, Camille',
+  saludo:'Hallo Camille! Ich bin Legión Quester, der KI-Concierge deiner Villa Lyla. Ich helfe dir jederzeit und in deiner Sprache: Frühstück, Handtücher, Ausflüge oder wenn etwas nicht funktioniert.',
+  r:['WLAN','Frühstück','Was heute tun?','Extra Handtuch','Problem melden','Später Check-out'],
+  wifi:'Hier ist dein WLAN. Code scannen oder Passwort kopieren:',
+  desayuno:'Frühstück gibt es von 7 bis 10 Uhr direkt in deiner Villa: kontinental oder kolumbianisch (35.000 COP pro Person). Um wie viel Uhr soll ich es für morgen reservieren?',
+  desayunoOk:h=>`Erledigt: Frühstück für 2, morgen um ${h}. Die Küche weiß Bescheid.`,
+  toalla:'Natürlich! Extra Handtücher für die Villa Lyla sind bestellt. Sie kommen in etwa 10 Minuten.',
+  limpieza:'Perfekt. Die Reinigung ist geplant; das Team kommt innerhalb der nächsten Stunde.',
+  problema:'Das tut mir leid. Ich habe Diego, unseren Manager, schon informiert. Ich melde mich gleich wieder.',
+  problema2:'Gute Nachricht: Jorge, unser Techniker, ist unterwegs. Er ist in etwa 15 Minuten da.',
+  fotoPide:'Wenn möglich, schick mir ein Foto mit dem Kamera-Button.',
+  hacer:'Ich empfehle Tubing auf dem Palomino-Fluss bei Sonnenuntergang:',
+  tubingT:'Tubing · Palomino-Fluss',tubingD:'Morgen 16:00 · 2 Std. · mit Guide',tubingP:'70.000 COP pro Person',reservar:'Für 2 buchen',reservado:'Für 2 gebucht',
+  tubingOk:'Gebucht: Tubing für 2, morgen um 16:00. Der Guide holt euch am Eingang ab.',
+  masajeT:'Massage in der Villa',masajeD:'60 Min · natürliche Öle',masajeP:'180.000 COP',
+  salida:'Check-out ist um 11 Uhr. Möchtest du bis 13 Uhr bleiben? Es ist verfügbar.',salidaBtn:'Ja, bis 13 Uhr',salidaOk:'Erledigt, dein Check-out ist um 13 Uhr. Ohne Aufpreis.',
+  playa:'Der Strand ist 7 Minuten zu Fuß. Restaurants mit Karte und Reservierung findest du auf QuestHub:',qh:'QuestHub öffnen',
+  transporte:'Ich organisiere einen privaten Transfer. Wann und wohin?',transporteOk:'Erledigt, Transfer angefragt. Die Rezeption bestätigt die Uhrzeit.',
+  gracias:'Sehr gern, Camille! Genieß deinen Aufenthalt.',otro:'Verstanden. Ich gebe deine Nachricht an die Rezeption weiter und antworte hier in ein paar Minuten.',aviso:'HEUTE',pedidos:'Noch keine Anfragen.'},
+ pt:{ph:'Escreva para Legión…',estado:'Concierge IA · Villa Lyla',escribiendo:'digitando…',hola:'Bem-vindos, Camille',
+  saludo:'Olá Camille! Sou Legión Quester, o concierge de inteligência artificial da sua Villa Lyla. Ajudo com o que precisar, a qualquer hora e no seu idioma: café da manhã, toalhas, passeios, ou se algo não funcionar.',
+  r:['Wifi','Café da manhã','O que fazer hoje?','Toalha extra','Relatar um problema','Saída tardia'],
+  wifi:'Aqui está o seu wifi. Escaneie o código ou copie a senha:',
+  desayuno:'O café da manhã é servido das 7h às 10h, direto na sua villa: continental ou colombiano (35.000 COP por pessoa). Para que horas reservo amanhã?',
+  desayunoOk:h=>`Pronto: café da manhã para 2, amanhã às ${h}. A cozinha já sabe.`,
+  toalla:'Claro! Já pedi toalhas extras para a Villa Lyla. Chegam em uns 10 minutos.',
+  limpieza:'Perfeito. A limpeza está agendada; a equipe passa na próxima hora.',
+  problema:'Sinto muito. Já avisei o Diego, nosso administrador, com a sua villa e a sua mensagem. Volto a falar em um momento.',
+  problema2:'Boa notícia: Jorge, nosso técnico, está a caminho. Chega em uns 15 minutos.',
+  fotoPide:'Se puder, me mande uma foto com o botão da câmera.',
+  hacer:'Recomendo o tubing pelo rio Palomino ao pôr do sol:',
+  tubingT:'Tubing · rio Palomino',tubingD:'Amanhã 16h · 2 h · guia incluído',tubingP:'70.000 COP por pessoa',reservar:'Reservar para 2',reservado:'Reservado para 2',
+  tubingOk:'Reservado: tubing para 2, amanhã às 16h. O guia busca vocês na entrada.',
+  masajeT:'Massagem na villa',masajeD:'60 min · óleos naturais',masajeP:'180.000 COP',
+  salida:'A saída é às 11h. Quer saída tardia até as 13h? Está disponível.',salidaBtn:'Sim, até as 13h',salidaOk:'Pronto, sua saída ficou para as 13h. Sem custo.',
+  playa:'A praia fica a 7 minutos a pé. Para comer, veja os restaurantes no QuestHub, com mapa e reservas:',qh:'Abrir QuestHub',
+  transporte:'Organizo transporte privado. Para quando e para onde?',transporteOk:'Pronto, transporte solicitado. A recepção confirma o horário.',
+  gracias:'Com prazer, Camille! Aproveite a estadia.',otro:'Entendido. Passo a sua mensagem para a recepção e respondo aqui em alguns minutos.',aviso:'HOJE',pedidos:'Ainda sem pedidos.'},
+ it:{ph:'Scrivi a Legión…',estado:'Concierge IA · Villa Lyla',escribiendo:'sta scrivendo…',hola:'Benvenuti, Camille',
+  saludo:'Ciao Camille! Sono Legión Quester, il concierge con intelligenza artificiale della tua Villa Lyla. Ti aiuto con tutto, a qualsiasi ora e nella tua lingua: colazione, asciugamani, escursioni o se qualcosa non funziona.',
+  r:['Wifi','Colazione','Cosa fare oggi?','Asciugamano extra','Segnala un problema','Check-out tardivo'],
+  wifi:'Ecco il tuo wifi. Scansiona il codice o copia la password:',
+  desayuno:'La colazione è servita dalle 7 alle 10, direttamente nella tua villa (35.000 COP a persona). A che ora la prenoto per domani?',
+  desayunoOk:h=>`Fatto: colazione per 2, domani alle ${h}. La cucina è avvisata.`,
+  toalla:'Certo! Ho richiesto asciugamani extra per la Villa Lyla. Arrivano in circa 10 minuti.',
+  limpieza:'Perfetto. Pulizia programmata entro la prossima ora.',
+  problema:'Mi dispiace molto. Ho già avvisato Diego, il nostro manager. Ti aggiorno tra un attimo.',
+  problema2:'Buone notizie: Jorge, il nostro tecnico, sta arrivando. Circa 15 minuti.',
+  fotoPide:'Se puoi, mandami una foto con il pulsante della fotocamera.',
+  hacer:'Ti consiglio il tubing sul fiume Palomino al tramonto:',
+  tubingT:'Tubing · fiume Palomino',tubingD:'Domani 16:00 · 2 h · guida inclusa',tubingP:'70.000 COP a persona',reservar:'Prenota per 2',reservado:'Prenotato per 2',
+  tubingOk:"Prenotato: tubing per 2, domani alle 16:00. La guida vi aspetta all'ingresso.",
+  masajeT:'Massaggio in villa',masajeD:'60 min · oli naturali',masajeP:'180.000 COP',
+  salida:'Il check-out è alle 11. Vuoi restare fino alle 13? È disponibile.',salidaBtn:'Sì, fino alle 13',salidaOk:'Fatto, check-out alle 13. Senza costi.',
+  playa:'La spiaggia è a 7 minuti a piedi. I ristoranti sono su QuestHub, con mappa e prenotazioni:',qh:'Apri QuestHub',
+  transporte:'Organizzo un transfer privato. Quando e dove?',transporteOk:'Fatto, transfer richiesto. La reception conferma l’orario.',
+  gracias:'Con piacere, Camille! Goditi il soggiorno.',otro:'Capito. Passo il messaggio alla reception e ti rispondo qui tra pochi minuti.',aviso:'OGGI',pedidos:'Ancora nessuna richiesta.'},
+ ja:{ph:'Legión にメッセージ…',estado:'AIコンシェルジュ · Villa Lyla',escribiendo:'入力中…',hola:'ようこそ、Camille さん',
+  saludo:'こんにちは、Camille さん！ Villa Lyla の AI コンシェルジュ、Legión Quester です。朝食、タオル、ツアー、故障の連絡など、いつでもあなたの言語でお手伝いします。',
+  r:['Wi-Fi','朝食','今日のおすすめ','タオル追加','問題を報告','レイトチェックアウト'],
+  wifi:'Wi-Fi はこちらです。コードを読み取るか、パスワードをコピーしてください：',
+  desayuno:'朝食は 7:00〜10:00、ヴィラにお届けします（お一人様 35,000 COP）。明日は何時にご予約しますか？',
+  desayunoOk:h=>`予約しました：明日 ${h}、2名様の朝食です。`,
+  toalla:'かしこまりました！ タオルを約10分でお届けします。',limpieza:'清掃を手配しました。1時間以内に伺います。',
+  problema:'申し訳ございません。支配人の Diego にすでに連絡しました。すぐにご連絡します。',problema2:'技術スタッフの Jorge が向かっています。約15分で到着します。',
+  fotoPide:'可能でしたら、カメラボタンで写真を送ってください。',hacer:'夕暮れのパロミノ川チュービングがおすすめです：',
+  tubingT:'パロミノ川チュービング',tubingD:'明日 16:00 · 2時間 · ガイド付き',tubingP:'お一人様 70,000 COP',reservar:'2名で予約',reservado:'2名で予約済み',
+  tubingOk:'予約しました：明日 16:00、2名様のチュービングです。',masajeT:'ヴィラでのマッサージ',masajeD:'60分',masajeP:'180,000 COP',
+  salida:'チェックアウトは 11:00 です。13:00 までの延長が可能です。',salidaBtn:'はい、13:00 まで',salidaOk:'チェックアウトを 13:00 に変更しました。追加料金はありません。',
+  playa:'ビーチまで徒歩7分です。レストランは QuestHub でご覧いただけます：',qh:'QuestHub を開く',
+  transporte:'専用送迎を手配します。いつ、どちらへ？',transporteOk:'送迎を手配しました。',gracias:'どういたしまして！ ご滞在をお楽しみください。',
+  otro:'承知しました。フロントに伝えて、数分以内にここでお返事します。',aviso:'今日',pedidos:'まだリクエストはありません。'}
+};
+const T=()=>new Proxy(TX[L],{get:(o,k)=>typeof o[k]==='string'?fill(o[k]):o[k]});
+// ---------------- detección de idioma e intención ----------------
+function detectar(s){
+  const x=' '+s.toLowerCase()+' ';
+  if(/[぀-ヿ一-龯]/.test(s))return 'ja';
+  const p={fr:/ (bonjour|bonsoir|merci|quelle|quel|petit|serviette|clim|est-ce|je |nous |vous |pouvez|ne marche|s'il|plage|faire)/,
+    en:/ (hi|hello|the |could|please|towel|what|where|can |is |isn't|doesn't|working|thanks|thank|breakfast|we |my )/,
+    de:/ (hallo|danke|bitte|wie |ist |handtuch|frühstück|klimaanlage|funktioniert|was |wir |ich )/,
+    pt:/ (olá|ola|obrigad|toalha|você|voce|café|quanto|não|nao |podem|funciona |praia )/,
+    it:/ (ciao|grazie|asciugaman|colazione|vorrei|cosa |posso|funziona |spiaggia )/,
+    es:/ (hola|gracias|toalla|desayuno|qué|que |aire|por favor|puedes|pueden|nos |quiero|playa|dónde|donde)/};
+  const orden=['fr','de','pt','it','en','es'];
+  for(const k of orden){if(p[k].test(x))return k;}
+  return L;
+}
+const INT=[
+ ['problema',/(aire|a\/c|\bac\b|clim|air con|klima|ar condicionado|no enfr|not cool|ne refroid|kalt|no funciona|not working|ne marche|funktioniert nicht|não funciona|non funziona|roto|broken|cassé|kaputt|quebrad|rotto|fuga|leak|fuite|no hay agua|no water|pas d'eau|luz|light|lumière|ducha|shower|douche|故障|壊れ|動かない|エアコン)/],
+ ['wifi',/(wifi|wi-fi|wlan|internet|contraseña|password|mot de passe|passwort|senha)/],
+ ['desayuno',/(desayun|breakfast|petit-d|petit d|frühstück|café da manhã|cafe da manha|colazione|朝食)/],
+ ['toalla',/(toall|towel|serviette|handtuch|toalha|asciugaman|タオル)/],
+ ['limpieza',/(limpi|clean|ménage|menage|reinig|limpeza|pulizia|掃除|清掃)/],
+ ['salida',/(salida|check.?out|départ|depart|abreise|saída|saida|partenza|チェックアウト)/],
+ ['transporte',/(taxi|transport|traslado|transfer|aeropuerto|airport|aéroport|flughafen|aeroporto|送迎)/],
+ ['masaje',/(masaj|massage|massag|マッサージ)/],
+ ['hacer',/(machen|unternehmen|heute|recomiend|recommend|recommand|consigli|sugier|activit|atividad|attivit|tubing|tayrona|tour|excurs|experien|to do|à faire|a faire|que faire|unternehmen|fazer|passeio|fare|おすすめ|ツアー|río|river|fleuve)/],
+ ['playa',/(playa|beach|plage|strand|praia|spiaggia|restauran|comer|eat|manger|essen|comida|ビーチ|レストラン)/],
+ ['gracias',/(gracias|thank|merci|danke|obrigad|grazie|ありがと)/],
+ ['saludo',/^(hola|hi|hello|bonjour|bonsoir|hallo|olá|ola|ciao|buenas|hey|こんにちは)\b/],
+];
+// ---------------- pintar ----------------
+function burbuja(de,html,extra=''){
+  const b=document.createElement('div');b.className='b '+de;b.innerHTML=html+`<span class="h">${hora()}${de==='yo'?' ✓✓':''}</span>`+extra;
+  msgs.appendChild(b);msgs.scrollTop=msgs.scrollHeight;return b;
+}
+function aviso(t){const d=document.createElement('div');d.className='aviso';d.textContent=t;msgs.appendChild(d);}
+function escribiendo(ms){
+  return new Promise(res=>{const d=document.createElement('div');d.className='esc';d.innerHTML='<i></i><i></i><i></i>';msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+    $('#estado').textContent=T().escribiendo;setTimeout(()=>{d.remove();$('#estado').textContent=T().estado;res();},ms);});
+}
+async function ia(html,ms=1100){await escribiendo(ms);return burbuja('ia',html);}
+async function pedir(servicio,detalle,fecha,horaP,cant=1){
+  const r=await rpc('pedir',{...ESTANCIA,p_servicio:servicio,p_fecha:fecha||hoyB(),p_hora:horaP||hora(),p_cantidad:cant,p_detalle:detalle||null});
+  if(r&&r.id){seguir[r.id]={s:servicio,e:'nuevo'};}
+  guardarPedido(servicio,detalle);return r;
+}
+function guardarPedido(s,d){const l=JSON.parse(localStorage.getItem('lyla.ped')||'[]');l.unshift({s,d,h:hora()});localStorage.setItem('lyla.ped',JSON.stringify(l.slice(0,20)));}
+function tarjeta(img,t,d,p,btn,id){return `<div class="tarj"><img src="../media/${img}" alt=""><div><b>${esc(t)}</b><small>${esc(d)}</small><em>${esc(p)}</em><button data-acc="${id}">${esc(btn)}</button></div></div>`;}
+let ultimoProblema=false;
+async function responder(texto,foto,forzado){
+  const lang=texto&&!forzado?detectar(texto):L; if(lang!==L)setLang(lang,false);
+  const t=T(), x=(texto||'').toLowerCase();
+  let intent=foto&&!texto?'problema':null;
+  if(forzado)intent=forzado;
+  if(!intent)for(const [k,re] of INT){if(k==='saludo'&&x.split(/\s+/).length>4)continue;if(re.test(x)){intent=k;break;}}
+  switch(intent){
+    case 'problema':
+      await ia(esc(t.problema),1300);
+      pedir('mantenimiento',(texto||'Foto enviada por el huésped').slice(0,300));
+      if(!foto&&!ultimoProblema){await ia(esc(t.fotoPide),900);}
+      ultimoProblema=true;
+      break;
+    case 'wifi':{const b=await ia(esc(t.wifi),800);const w=document.createElement('div');w.className='wifi';w.innerHTML='<canvas width="84" height="84"></canvas><div><b>'+esc(H.red)+'</b><small>'+esc(H.clave)+'</small><div class="btns"><button data-acc="copiar">'+({es:'Copiar clave',en:'Copy password',fr:'Copier',de:'Kopieren',pt:'Copiar',it:'Copia',ja:'コピー'}[L])+'</button></div></div>';b.insertBefore(w,b.firstChild);
+      try{dibujarQR(w.querySelector('canvas'),'WIFI:T:WPA;S:'+H.red+';P:'+H.clave+';;');}catch(e){} break;}
+    case 'desayuno':await ia(esc(t.desayuno)+`<div class="btns">${['7:30','8:00','9:00'].map(h=>`<button data-acc="des-${h}">${h}</button>`).join('')}</div>`,1200);break;
+    case 'toalla':await ia(esc(t.toalla),1000);pedir('toallas',texto);break;
+    case 'limpieza':await ia(esc(t.limpieza),1000);pedir('limpieza',texto);break;
+    case 'salida':await ia(esc(t.salida)+`<div class="btns"><button data-acc="tarde">${esc(t.salidaBtn)}</button></div>`,1000);break;
+    case 'transporte':await ia(esc(t.transporteOk),1100);pedir('transporte',texto);break;
+    case 'masaje':await ia(tarjeta('demo/masaje.webp',t.masajeT,t.masajeD,t.masajeP,t.reservar,'masaje'),1100);break;
+    case 'hacer':await ia(esc(t.hacer),1100);await ia(tarjeta('demo/rio_card.webp',t.tubingT,t.tubingD,t.tubingP,t.reservar,'tubing'),700);break;
+    case 'playa':await ia(esc(t.playa)+`<div class="btns"><button data-acc="qh">${esc(t.qh)}</button></div>`,1100);break;
+    case 'gracias':await ia(esc(t.gracias),800);break;
+    case 'saludo':await ia(esc(t.saludo),900);break;
+    default:await ia(esc(t.otro),1100);pedir('mantenimiento','Mensaje del huésped: '+(texto||'').slice(0,280));
+  }
+  pintarMis();
+}
+async function enviar(texto){
+  texto=texto.trim();if(!texto)return;
+  burbuja('yo',esc(texto));$('#txt').value='';
+  await new Promise(r=>setTimeout(r,350));responder(texto);
+}
+msgs.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button[data-acc]');if(!b||b.disabled)return;
+  const a=b.dataset.acc, t=T();
+  if(a==='copiar'){navigator.clipboard?.writeText(H.clave);b.textContent='✓';return;}
+  if(a==='qh'){window.open('https://legionestudio.com/questhub/?q=mapuwi','_blank');return;}
+  b.disabled=true;b.classList.add('ok');
+  if(a.startsWith('des-')){const h=a.slice(4);b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);burbuja('yo',h);await ia(esc(t.desayunoOk(h)),900);pedir('desayuno','Continental',manana(),h.padStart(5,'0'),H.personas);}
+  if(a==='tubing'){b.innerHTML='✓ '+esc(t.reservado);await ia(esc(t.tubingOk),1000);pedir('tubing','Atardecer',manana(),'16:00',H.personas);}
+  if(a==='masaje'){b.innerHTML='✓ '+esc(t.reservado);await ia('✓',600);pedir('masaje','',manana(),'17:00',1);}
+  if(a==='tarde'){await ia(esc(t.salidaOk),900);pedir('salida_tarde','Hasta la 1:00 p. m.');}
+  pintarMis();
+});
+$('#f').addEventListener('submit',e=>{e.preventDefault();enviar($('#txt').value);});
+$('#foto').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);
+  burbuja('yo',`<img class="ad" src="${u}" alt="">`);e.target.value='';setTimeout(()=>responder('',true),400);
+});
+function rapidos(){
+  const t=T(), keys=['wifi','cafe','sol','toalla','alerta','salida'], acc=['wifi','desayuno','hacer','toalla','problema','salida'];
+  $('#rapidos').innerHTML=t.r.map((r,i)=>`<button data-r="${i}">${svg(keys[i])}${esc(r)}</button>`).join('');
+  $('#rapidos').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.r;burbuja('yo',esc(t.r[i]));
+    if(acc[i]==='problema'){setTimeout(async()=>{await ia(esc(t.fotoPide),900);},300);return;}
+    setTimeout(()=>responderIntent(acc[i]),300);});
+}
+async function responderIntent(k){await responder(T().r[0],false,k);}
+function setLang(l,repintar=true){
+  L=l;localStorage.setItem('lyla.lang',l);
+  $('#idi').innerHTML=LANGS.map(([k,n])=>`<button data-l="${k}" aria-pressed="${k===L}">${n}</button>`).join('');
+  $('#idi').querySelectorAll('button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);ia(esc(T().saludo),700);});
+  $('#txt').placeholder=T().ph;$('#estado').textContent=T().estado;$('#hola').textContent=T().hola;$('#hv').textContent=H.villa;document.documentElement.lang=l;rapidos();
+}
+function pintarMis(){const l=JSON.parse(localStorage.getItem('lyla.ped')||'[]');
+  const n={desayuno:'Desayuno',toallas:'Toallas extra',limpieza:'Limpieza',mantenimiento:'Mantenimiento / mensaje',salida_tarde:'Salida tarde',masaje:'Masaje',tubing:'Tubing',transporte:'Transporte'};
+  $('#mis').innerHTML=l.length?l.map(p=>`<div class="ped"><b>${esc(n[p.s]||p.s)}</b>${p.d?esc(p.d).slice(0,60)+'<br>':''}<span>${p.h} · RECIBIDO</span></div>`).join(''):`<p>${esc(T().pedidos)}</p>`;}
+function dibujarQR(c,txt){
+  if(!window.qrcode)return;const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount(),s=c.width/n,x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#1c1714';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*s,r*s,Math.ceil(s),Math.ceil(s));
+}
+$('#abrir').onclick=()=>{pintarMis();$('#cajon').classList.add('si');};
+$('#cajon').onclick=e=>{if(e.target.id==='cajon')$('#cajon').classList.remove('si');};
+const seguir={};
+const ESTADOS={es:{en_proceso:'Tu pedido de {s} ya está en camino.',listo:'Listo: {s} quedó resuelto. ¿Algo más?',cancelado:'Recepción canceló {s}. Escríbeme si necesitas algo.'},
+ en:{en_proceso:'Your {s} request is on its way.',listo:'Done: {s} is taken care of. Anything else?',cancelado:'Reception cancelled {s}. Message me if you need anything.'},
+ fr:{en_proceso:'Votre demande ({s}) est en route.',listo:'C’est fait : {s}. Autre chose ?',cancelado:'La réception a annulé : {s}.'},
+ de:{en_proceso:'Deine Anfrage ({s}) ist unterwegs.',listo:'Erledigt: {s}. Noch etwas?',cancelado:'Die Rezeption hat {s} storniert.'},
+ pt:{en_proceso:'Seu pedido ({s}) está a caminho.',listo:'Pronto: {s} resolvido. Mais alguma coisa?',cancelado:'A recepção cancelou {s}.'},
+ it:{en_proceso:'La tua richiesta ({s}) è in arrivo.',listo:'Fatto: {s}. Altro?',cancelado:'La reception ha annullato {s}.'},
+ ja:{en_proceso:'{s} のリクエストを対応中です。',listo:'{s} が完了しました。',cancelado:'{s} はキャンセルされました。'}};
+const NOMS={es:{mantenimiento:'mantenimiento',toallas:'toallas',limpieza:'limpieza',desayuno:'desayuno',tubing:'tubing',masaje:'masaje',transporte:'transporte',salida_tarde:'salida tarde'},
+ en:{mantenimiento:'maintenance',toallas:'towels',limpieza:'housekeeping',desayuno:'breakfast',tubing:'tubing',masaje:'massage',transporte:'transport',salida_tarde:'late checkout'},
+ fr:{mantenimiento:'maintenance',toallas:'serviettes',limpieza:'ménage',desayuno:'petit-déjeuner',tubing:'tubing',masaje:'massage',transporte:'transport',salida_tarde:'départ tardif'}};
+async function vigilar(){
+  if(!Object.keys(seguir).length)return;
+  const l=await rpc('mis_pedidos',ESTANCIA);if(!Array.isArray(l))return;
+  for(const p of l){const s=seguir[p.id];if(!s||p.estado===s.e)continue;s.e=p.estado;
+    const m=(ESTADOS[L]||ESTADOS.es)[p.estado];if(!m)continue;
+    let txt=m.replace('{s}',((NOMS[L]||NOMS.en)[s.s])||s.s);
+    if(s.s==='mantenimiento'&&p.estado==='en_proceso')txt=T().problema2;
+    await ia(esc(txt),900);}
+}
+setInterval(vigilar,5000);
+async function cargar(){
+  const r=await rpc('mi_reserva',ESTANCIA);
+  if(!r||!r.codigo){if(NFC)location.replace('../v/?k='+encodeURIComponent(NFC));return;}
+  if(NFC&&(!r.checkin_hecho||!['en_casa','confirmada'].includes(r.estado))){location.replace('../v/?k='+encodeURIComponent(NFC)+'&panel=1');return;}
+  H.completo=r.nombre||H.completo;H.nombre=(r.nombre||'').split(' ')[0]||H.nombre;H.villa=r.villa?.nombre_es||H.villa;
+  H.red=r.wifi?.red||H.red;H.clave=r.wifi?.clave||H.clave;H.personas=r.huespedes_n||r.cupos||2;H.salida=r.salida;H.llegada=r.llegada;
+  if(!localStorage.getItem('lyla.lang')&&r.idioma&&TX[r.idioma])L=r.idioma;
+  const f=d=>d?new Date(d+'T12:00:00').toLocaleDateString('es-CO',{day:'numeric',month:'short'}):'';
+  $('#cv').textContent=H.villa;$('#ch').textContent=H.completo+' · '+H.personas;$('#ce').textContent=f(H.llegada)+' – '+f(H.salida);$('#cw').textContent=H.red+' · '+H.clave;
+  document.title=H.villa+' · MAPUWI';
+  const fotos=r.villa?.fotos;if(fotos&&fotos[0]){const v=$('#intro video');v.poster='../media/fotos/'+fotos[0];}
+  if(NFC)$('#mivilla').href='../v/?k='+encodeURIComponent(NFC)+'&panel=1';
+  setLang(L);
+  if(NFC)$('#entrar').click();
+}
+setLang(L);if(NFC)$('#intro').style.display='none';cargar();
+$('#entrar').onclick=async()=>{
+  $('#intro').classList.add('fuera');
+  if(!msgs.children.length){aviso(T().aviso);await new Promise(r=>setTimeout(r,500));await ia(esc(T().saludo),1200);}
+};
+</script>
+</body>
+</html>

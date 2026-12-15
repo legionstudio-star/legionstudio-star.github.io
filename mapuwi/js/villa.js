@@ -95,12 +95,13 @@ function wifi(){
 }
 function inicio(){
   const r=reserva,enCasa=r.llego||r.estado==='en_casa',hoySalida=r.salida===hoy();
+  if(r.checkin_hecho&&!parametros.get('panel')){setTimeout(()=>location.replace(base+'chat/?k='+encodeURIComponent(nfc)),0);return '<p class="espera">Legión Quester…</p>';}
   let destacado;
   if(!r.checkin_hecho)destacado=`<div><span class="paso">${t('checkin')}</span><h2>${t('hazCheckin')}</h2><p>${t('sinFilas')}</p></div>${boton('checkin','siguiente','claro')}`;
   else if(!enCasa)destacado=`<div><span class="paso">${t('entrada')} · ${fecha(r.llegada)}</span><h2>${t('llegue')}</h2><p>${t('avisa')}</p></div><button id="llegue" class="claro" ${hoy()<r.llegada?'disabled':''}>${t('llegue')} ${icono('check')}</button>`;
   else if(hoySalida)destacado=`<div><span class="paso">${fecha(r.salida)}</span><h2>${t('checkout')}</h2></div>${boton('checkout','siguiente','claro')}`;
   else destacado=wifi();
-  const accesos=[['villa','casa'],['normas','libro'],['pedir','servicio'],['experiencias','sol'],['pedidos','calendario'],['explorar','mapa'],['contacto','contacto']];
+  const accesos=[['chat','contacto'],['villa','casa'],['normas','libro'],['pedir','servicio'],['experiencias','sol'],['pedidos','calendario'],['explorar','mapa'],['contacto','contacto']];
   if(enCasa&&!hoySalida)accesos.push(['checkout','salida']);
   return `<div class="hero-estancia"><img src="${foto(r.villa?.fotos?.[0],'piscina-selva')}" alt="" loading="lazy"><div class="velo"></div>
     <div><span class="paso">${t('estancia')}</span><h1>${e(nombreVilla())}</h1><p>${fecha(r.llegada)} — ${fecha(r.salida)}</p></div></div>
@@ -165,6 +166,7 @@ function seccion(){
   }
 }
 async function navegar(destino){
+  if(destino==='chat'){location.href=base+'chat/?k='+encodeURIComponent(nfc);return;}
   if(destino==='checkout'&&(!pedidosCargados||(Date.now()-ultimaLectura>15000&&usoReciente().length<7))){await cargarPedidos();}
   if(destino==='checkin'&&!asistente)asistente=registro(reserva,async(datos)=>{
     await privada('checkin',datos);reserva.checkin_hecho=true;ir('inicio');aviso(t('registrado'));
