@@ -34,6 +34,17 @@
   }
   const mensajes={dates:['Revisa las fechas. La salida debe ser posterior a la llegada.','Check your dates. Departure must be after arrival.'],capacity:['Revisa la habitación y el número de huéspedes.','Check the room and number of guests.'],availability:['Ya no hay suficientes cupos para esas noches. Prueba otras fechas.','There are not enough spaces for those nights. Try other dates.'],fields:['Revisa los datos obligatorios.','Check the required details.'],credentials:['Revisa el código y los últimos cuatro dígitos del teléfono.','Check the booking code and last four phone digits.'],login:['Revisa tu usuario y PIN.','Check your username and PIN.'],auth:['La sesión venció. Vuelve a entrar.','Your session expired. Please sign in again.'],pin:['Elige un PIN distinto de 4 a 12 dígitos.','Choose a different PIN of 4 to 12 digits.'],state:['El estado de la reserva ya no permite esta acción.','The booking status no longer allows this action.'],checkout:['La salida digital se habilita desde el día de salida.','Digital checkout opens on departure day.'],registered:['Hay huéspedes o bloqueos asociados. Revisa las reservas antes de cambiar la capacidad.','Guests or blocks are linked to this room. Review bookings before changing capacity.'],missing:['La reserva no aparece. Actualiza el panel.','Booking unavailable. Refresh reception.']};
   const msg=e=>mensajes[e.message]?t(...mensajes[e.message]):/ \/ /.test(e.message||'')?t(...e.message.split(' / ')):t('No pudimos completar la solicitud. Revisa los datos y vuelve a intentar.','We could not complete the request. Check your details and try again.');
+  // Teléfono internacional: acepta +, 00, espacios, guiones, puntos y paréntesis; si el número ya trae indicativo (+ o 00) se usa tal cual.
+  function telefonoIntl(ind,num){
+    const n=String(num||'').trim(),dn=n.replace(/\D/g,'');let full;
+    if(/^\+/.test(n))full=dn;else if(/^00/.test(dn))full=dn.slice(2);
+    else{let di=String(ind||'').replace(/\D/g,'');if(di.startsWith('00'))di=di.slice(2);
+      if(!di||di.length>4)throw new Error('Escribe el indicativo de tu país, por ejemplo +1, +44 o +49. / Enter your country calling code, for example +1, +44 or +49.');
+      let local=dn;if(local.startsWith(di)&&local.length-di.length>=7)local=local.slice(di.length);
+      if(di!=='39')local=local.replace(/^0+/,'');full=di+local;}
+    if(full.length<8||full.length>15)throw new Error('Revisa tu número de WhatsApp: escribe el indicativo y el número completo. / Check your WhatsApp number: enter your country code and full number.');
+    return '+'+full;
+  }
   function fallo(e,node){if(e.message==='auth'&&page==='admin')window.dispatchEvent(new Event('bo-auth'));const el=node||document.querySelector('#alert');el.hidden=false;el.textContent=msg(e);el.focus?.();}
   function enviar(form,fn){
     if(!form)return;form.onsubmit=async e=>{e.preventDefault();const btn=e.submitter||form.querySelector('[type=submit]');if(btn?.disabled)return;
@@ -91,6 +102,6 @@
     box.querySelectorAll('[data-apunto]').forEach(b=>b.onclick=async()=>{if(!onApunto)return;b.disabled=true;try{await onApunto(b.dataset.apunto,b.dataset.fecha);(o.apuntados=o.apuntados||new Set()).add(b.dataset.apunto+'|'+b.dataset.fecha);b.textContent=t('Apuntado','You’re in');b.classList.add('ok');}catch(e){b.disabled=false;fallo(e,box.querySelector('.agenda-error')||undefined);}});
     clearInterval(box._t);const tick=setInterval(()=>{if(!document.body.contains(box)){clearInterval(tick);return;}if((o.dia||0)===0&&!document.hidden)pintar();},60000);box._t=tick;
   }
-  Object.assign(A,{horario,vincularHorario,horaBonita,servicios,servicio,lang,base,t,esc,ico,estado,cabecera,msg,fallo,enviar,aviso,campo,opciones,area,dinero,fecha,imagen,texto,enlace,whatsapp,descargar,modal});
+  Object.assign(A,{horario,vincularHorario,horaBonita,servicios,servicio,lang,base,t,esc,ico,estado,cabecera,msg,fallo,enviar,telefonoIntl,aviso,campo,opciones,area,dinero,fecha,imagen,texto,enlace,whatsapp,descargar,modal});
   cabecera();
 })();
