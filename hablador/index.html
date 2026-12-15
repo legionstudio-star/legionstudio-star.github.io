@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <link rel="icon" href="/marca/logo-legion.png">
@@ -93,6 +93,64 @@
   .t-legion { font-size: calc(var(--u) * 2.6); color: var(--suave); margin-top: calc(var(--u) * -2); letter-spacing: .08em; }
   .t-legion b { font-weight: 800; color: var(--texto); }
 
+  /* ---------- Estilo Premium ---------- */
+  .tarjeta.pro {
+    --fondo: #0A0A0C; --texto: #FFFFFF; --suave: rgba(255,255,255,.64); --linea: rgba(255,255,255,.16); --punto: rgba(255,255,255,.07);
+    background:
+      radial-gradient(130% 55% at 50% -12%, color-mix(in srgb, var(--acento) 46%, transparent), transparent 62%),
+      radial-gradient(90% 38% at 50% 112%, color-mix(in srgb, var(--acento) 26%, transparent), transparent 72%),
+      var(--fondo);
+  }
+  .tarjeta.pro.claro {
+    --fondo: #F7F5F0; --texto: #121212; --suave: rgba(18,18,18,.6); --linea: rgba(18,18,18,.14); --punto: rgba(18,18,18,.07);
+    background:
+      radial-gradient(130% 55% at 50% -12%, color-mix(in srgb, var(--acento) 30%, transparent), transparent 62%),
+      radial-gradient(90% 38% at 50% 112%, color-mix(in srgb, var(--acento) 16%, transparent), transparent 72%),
+      var(--fondo);
+  }
+  .pro .p-puntos { position: absolute; inset: 0; --u: min(1cqw, calc(1cqh / 1.5));
+    background-image: radial-gradient(var(--punto) calc(var(--u) * .32), transparent calc(var(--u) * .4));
+    background-size: calc(var(--u) * 4) calc(var(--u) * 4); background-position: center;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 45%, transparent 70%, #000 100%); mask-image: linear-gradient(180deg, #000 0%, transparent 45%, transparent 70%, #000 100%); }
+  .pro .t-int { padding: calc(var(--u) * 6.8) calc(var(--u) * 6.5) calc(var(--u) * 5.2); }
+  .pro .t-logo { height: calc(var(--u) * 12.5); }
+  .pro .t-int::before { border-radius: calc(var(--u) * 5); border-color: color-mix(in srgb, var(--acento) 45%, transparent); }
+  .pro .t-nombre { font-size: calc(var(--u) * 3.1); letter-spacing: .22em; color: var(--texto); opacity: .9; }
+  .pro .p-cabeza { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.8); }
+  .pro .p-ceja { display: inline-flex; align-items: center; gap: calc(var(--u) * 1.8); font-size: calc(var(--u) * 2.7); font-weight: 800; letter-spacing: .24em; text-transform: uppercase;
+    padding: calc(var(--u) * 1.3) calc(var(--u) * 3.2); border-radius: 999px; border: calc(var(--u) * .3) solid color-mix(in srgb, var(--acento) 60%, transparent); color: var(--acento-txt); }
+  .pro .p-ceja i { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); border-radius: 50%; background: var(--acento); box-shadow: 0 0 0 calc(var(--u) * .9) color-mix(in srgb, var(--acento) 25%, transparent); }
+  .pro .t-titulo { font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif; font-size: calc(var(--u) * 11.4); line-height: .92; letter-spacing: -.035em; margin-top: calc(var(--u) * 2.4); }
+  .pro .t-titulo em { font-style: normal; color: var(--acento-txt); }
+  .pro.con-logo .t-titulo { font-size: calc(var(--u) * 8.8); margin-top: calc(var(--u) * 1.8); }
+  .pro.con-logo .t-sub { font-size: calc(var(--u) * 3.2); max-width: 100%; margin-top: calc(var(--u) * 1.4); }
+  .pro.con-logo .p-ceja { font-size: calc(var(--u) * 2.4); }
+  .pro .t-sub { margin: calc(var(--u) * 2) auto 0; font-size: calc(var(--u) * 3.4); max-width: 100%; }
+  .pro .p-qr { position: relative; padding: calc(var(--u) * 3.4); color: var(--acento); }
+  .pro .p-qr > svg.esq { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pro .p-qr > svg.esq path { stroke-width: calc(var(--u) * .9); }
+  .pro .t-qr { width: calc(var(--u) * 44); border-radius: calc(var(--u) * 3.6); padding: calc(var(--u) * 3); box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 8) calc(var(--u) * -2) color-mix(in srgb, var(--acento) 55%, transparent); }
+  .pro.con-logo .t-qr { width: calc(var(--u) * 36); }
+  .pro.con-logo .p-qr { padding: calc(var(--u) * 3); }
+  .pro .p-tab { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); background: var(--acento); color: var(--sobre); font-size: calc(var(--u) * 2.6); font-weight: 800; letter-spacing: .22em; text-transform: uppercase; padding: calc(var(--u) * 1.2) calc(var(--u) * 3.2); border-radius: 999px; white-space: nowrap; }
+  .pro .p-toca { display: flex; align-items: center; gap: calc(var(--u) * 4.2); text-align: left; }
+  .pro .p-blanco { position: relative; width: calc(var(--u) * 17); height: calc(var(--u) * 17); flex-shrink: 0; display: grid; place-items: center; }
+  .pro .p-blanco span { position: absolute; inset: 0; border-radius: 50%; border: calc(var(--u) * .35) solid var(--acento); }
+  .pro .p-blanco span:nth-child(2) { inset: 16%; opacity: .55; }
+  .pro .p-blanco span:nth-child(3) { inset: -14%; opacity: .3; border-style: dashed; }
+  .pro .p-blanco b { width: 46%; height: 46%; border-radius: 50%; background: var(--acento); color: var(--sobre); display: grid; place-items: center; box-shadow: 0 0 calc(var(--u) * 5) color-mix(in srgb, var(--acento) 70%, transparent); }
+  .pro .p-blanco b svg { width: 62%; height: 62%; }
+  .pro .p-toca small { display: block; font-size: calc(var(--u) * 2.7); font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--acento-txt); }
+  .pro .p-toca strong { display: block; font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif; font-size: calc(var(--u) * 5.4); line-height: 1.02; letter-spacing: -.02em; margin-top: calc(var(--u) * .8); }
+  .pro .p-toca em { display: block; font-style: normal; font-size: calc(var(--u) * 3.1); color: var(--suave); margin-top: calc(var(--u) * 1); }
+  .pro.con-logo .p-blanco { width: calc(var(--u) * 14.5); height: calc(var(--u) * 14.5); }
+  .pro.con-logo .p-toca strong { font-size: calc(var(--u) * 4.8); }
+  .pro .t-chips { gap: calc(var(--u) * 1.6); }
+  .pro.con-logo .t-chips span { font-size: calc(var(--u) * 3); padding: calc(var(--u) * 1.4) calc(var(--u) * 2.6); }
+  .pro.con-logo .t-estrellas svg { width: calc(var(--u) * 6.6); height: calc(var(--u) * 6.6); }
+  .pro .t-chips span { background: color-mix(in srgb, var(--texto) 6%, transparent); font-size: calc(var(--u) * 3.2); padding: calc(var(--u) * 1.7) calc(var(--u) * 2.8); }
+  .pro .t-legion { margin-top: calc(var(--u) * -1); }
+
   @media print {
     .hoja { zoom: 1 !important; }
     body { background: #fff; padding: 0; }
@@ -118,6 +176,8 @@
       </select></div>
     <div><label for="c-dis">Diseño</label>
       <select id="c-dis"><option value="general">General (reseñas, menú, domicilios)</option><option value="resenas">Solo reseñas</option></select></div>
+    <div><label for="c-est">Estilo</label>
+      <select id="c-est"><option value="pro" selected>Premium</option><option value="clasico">Clásico</option></select></div>
     <div><label for="c-tema">Color</label>
       <select id="c-tema"><option value="oscuro">Negro</option><option value="claro">Blanco</option></select></div>
     <div><label for="c-nom">Nombre del negocio</label>
@@ -266,7 +326,7 @@
 
     const qr = qrSVG(url);
     const acento = $("c-color").value === "legion" ? (tema === "claro" ? "#141414" : "#F5B942") : $("c-color-val").value;
-    const tarjeta = `
+    const tarjeta = $("c-est").value === "pro" ? premium({ N, w, h, dis, tema, nombre, qr, acento }) : `
       <div class="tarjeta ${tema}${logo ? " con-logo" : ""}" style="--w:${w}mm;--h:${h}mm;--acento:${acento}"><div class="t-int">
         ${logo ? `<div class="t-logo${$("c-placa").value === "si" ? " placa" : ""}"><img src="${logo}" alt=""></div>` : ""}
         ${nombre ? `<div class="t-nombre">${N.nombre}</div>` : ""}
@@ -284,7 +344,46 @@
     ajustarVista();
   }
 
-  ["c-neg", "c-tam", "c-dis", "c-tema", "c-nom", "c-fmt", "c-cop"].forEach((id) => $(id).addEventListener("change", generar));
+  // Brillo del color (0 = negro, 1 = blanco), para elegir un texto legible encima
+  function luz(hex) {
+    const v = parseInt(hex.slice(1), 16);
+    const c = [v >> 16, (v >> 8) & 255, v & 255].map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; });
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+  }
+
+  // Estilo Premium: brillo con el color del cliente, marco de escaneo y blanco para el NFC
+  function premium({ N, w, h, dis, tema, nombre, qr, acento }) {
+    const L = luz(acento);
+    const sobre = L > .35 ? "#111111" : "#FFFFFF";
+    // en fondo claro, un acento muy claro se oscurece para poder leerlo; en fondo negro, uno muy oscuro se aclara
+    const txt = tema === "claro" && L > .45 ? `color-mix(in srgb, ${acento} 55%, #000)` : tema !== "claro" && L < .06 ? `color-mix(in srgb, ${acento} 45%, #fff)` : acento;
+    const resenas = dis === "resenas";
+    const esq = '<svg class="esq" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-linecap="round"><path vector-effect="non-scaling-stroke" d="M0 16V5a5 5 0 0 1 5-5h11M84 0h11a5 5 0 0 1 5 5v11M100 84v11a5 5 0 0 1-5 5H84M16 100H5a5 5 0 0 1-5-5V84"/></svg>';
+    return `
+      <div class="tarjeta pro ${tema}${logo ? " con-logo" : ""}" style="--w:${w}mm;--h:${h}mm;--acento:${acento};--sobre:${sobre};--acento-txt:${txt}">
+        <div class="p-puntos"></div>
+        <div class="t-int">
+          <div class="p-cabeza">
+            ${logo ? `<div class="t-logo${$("c-placa").value === "si" ? " placa" : ""}"><img src="${logo}" alt=""></div>` : ""}
+            ${nombre ? `<div class="t-nombre">${N.nombre}</div>` : ""}
+          </div>
+          <div>
+            <div class="p-ceja"><i></i>${resenas ? "Tu opinión cuenta" : "Escanea · Toca · Listo"}</div>
+            <div class="t-titulo">${resenas ? "¿Cómo estuvo<br><em>todo?</em>" : "Todo en<br><em>un toque</em>"}</div>
+            <div class="t-sub">${resenas ? "Déjanos tu reseña en Google. ¡Nos ayuda muchísimo!" : "Califícanos, mira el menú y pide a domicilio"}</div>
+          </div>
+          <div class="p-qr">${esq}<div class="t-qr">${qr}</div><div class="p-tab">Apunta la cámara</div></div>
+          <div class="p-toca"><div class="p-blanco"><span></span><span></span><span></span><b>${ICON.nfc}</b></div>
+            <div><small>O sin cámara</small><strong>Acerca tu<br>celular aquí</strong><em>Sin apps, solo toca</em></div></div>
+          ${resenas
+            ? `<div class="t-estrellas">${ICON.estrella.repeat(5)}</div>`
+            : `<div class="t-chips"><span>${ICON.estrella}Reseñas</span><span>${ICON.menu}Menú</span><span>${ICON.moto}Domicilios</span></div>`}
+          <div class="t-legion">Tecnología <b>LEGION Studio Digital</b></div>
+        </div>
+      </div>`;
+  }
+
+  ["c-neg", "c-tam", "c-dis", "c-est", "c-tema", "c-nom", "c-fmt", "c-cop"].forEach((id) => $(id).addEventListener("change", generar));
   $("c-neg").addEventListener("change", () => {
     // Si el cliente solo tiene reseñas, sugerir el diseño de reseñas
     $("c-dis").value = NEG[$("c-neg").value].plan === "basico" ? "resenas" : "general";
@@ -324,6 +423,7 @@
   if (params.get("t")) $("c-tam").value = params.get("t");
   if (params.get("d")) $("c-dis").value = params.get("d");
   if (params.get("c")) $("c-tema").value = params.get("c");
+  if (params.get("e")) $("c-est").value = params.get("e");
   cargarIdentidad();
 })();
 </script>

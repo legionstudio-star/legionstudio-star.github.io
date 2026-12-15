@@ -10,15 +10,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="qrcode.min.js"></script>
 <style>
-  /* Lienzo de 1000 × 1500 px = acrílico de 10 × 15 cm (al imprimir se escala a medida exacta) */
-  @page { size: 100mm 150mm; margin: 0; }
+  /* Lienzo de 1100 × 1400 px = acrílico de 11 × 14 cm (al imprimir se escala a medida exacta) */
+  @page { size: 110mm 140mm; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #1b1b1d; }
   body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 30px; padding: 30px 0; }
   body.captura { padding: 0; gap: 0; background: #000; }
   .tarjeta {
     --naranja: #FF6A1A; --naranja-2: #FFB067;
-    width: 1000px; height: 1500px; position: relative; overflow: hidden; background: #070708; color: #fff;
+    width: 1100px; height: 1400px; position: relative; overflow: hidden; background: #070708; color: #fff;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   @media print {
@@ -28,7 +28,7 @@
   }
 
   /* Foto */
-  .foto { position: absolute; inset: 0 0 auto; height: 900px; background: url("img/hablador-fondo.jpg") 52% 50% / cover no-repeat; }
+  .foto { position: absolute; inset: 0 0 auto; height: 820px; background: url("img/hablador-fondo.jpg") 52% 50% / cover no-repeat; }
   .foto::after { content: ""; position: absolute; inset: 0;
     background:
       linear-gradient(180deg, rgba(7,7,8,.92) 0%, rgba(7,7,8,.35) 22%, rgba(7,7,8,0) 40%, rgba(7,7,8,.55) 66%, #070708 100%),
@@ -36,15 +36,15 @@
   .brillo { position: absolute; left: -200px; right: -200px; bottom: -260px; height: 800px; background: radial-gradient(closest-side, rgba(255,106,26,.28), transparent); }
 
   /* Raya diagonal como la del logo */
-  .raya { position: absolute; left: -60px; top: 0; width: 1200px; height: 1500px; pointer-events: none; }
+  .raya { position: absolute; left: -60px; top: 0; width: 1300px; height: 1400px; pointer-events: none; }
 
   /* Marco */
   .marco { position: absolute; inset: 26px; border: 2px solid rgba(255,255,255,.14); border-radius: 34px; pointer-events: none; }
 
-  .cab { position: absolute; top: 64px; left: 0; right: 0; display: flex; justify-content: center; }
+  .cab { position: absolute; top: 58px; left: 0; right: 0; display: flex; justify-content: center; }
   .cab img { height: 150px; filter: drop-shadow(0 8px 30px rgba(0,0,0,.7)); }
 
-  .titulo { position: absolute; left: 78px; right: 78px; top: 500px; }
+  .titulo { position: absolute; left: 82px; right: 82px; top: 405px; }
   .ceja { display: inline-flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: #fff;
     background: rgba(255,106,26,.16); border: 2px solid rgba(255,106,26,.7); padding: 10px 22px; border-radius: 999px; backdrop-filter: blur(6px); }
   .ceja i { width: 14px; height: 14px; border-radius: 50%; background: var(--naranja); box-shadow: 0 0 0 7px rgba(255,106,26,.25), 0 0 18px var(--naranja); }
@@ -53,7 +53,7 @@
   h1 em { display: block; font-style: italic; background: linear-gradient(180deg, #FFD0A3 0%, var(--naranja) 60%, #E2420A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 10px; }
 
   /* Bloque inferior */
-  .abajo { position: absolute; left: 78px; right: 78px; top: 880px; display: grid; grid-template-columns: 430px 1fr; gap: 44px; align-items: center; }
+  .abajo { position: absolute; left: 82px; right: 82px; top: 790px; display: grid; grid-template-columns: 440px 1fr; gap: 56px; align-items: center; }
   .qr { position: relative; padding: 22px; }
   .qr .esq { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--naranja); filter: drop-shadow(0 0 10px rgba(255,106,26,.6)); }
   .qr .caja { background: #fff; border-radius: 28px; padding: 24px; box-shadow: 0 20px 60px -10px rgba(255,106,26,.55); }
@@ -77,7 +77,7 @@
   .lista li svg { width: 30px; height: 30px; color: var(--naranja); flex-shrink: 0; }
   .lista li b { margin-left: auto; font-size: 15px; font-weight: 800; letter-spacing: .12em; color: #140700; background: var(--naranja); padding: 4px 10px; border-radius: 999px; }
 
-  .pie { position: absolute; left: 78px; right: 78px; bottom: 58px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; color: rgba(255,255,255,.55); letter-spacing: .06em; }
+  .pie { position: absolute; left: 82px; right: 82px; bottom: 52px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; color: rgba(255,255,255,.55); letter-spacing: .06em; }
   .pie .web { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 26px; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
   .pie .web span { color: var(--naranja); }
   .pie b { color: #fff; font-weight: 800; }
