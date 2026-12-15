@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0d0b">
+<meta name="robots" content="noindex,nofollow">
+<title>Centro de control · MAPUWI</title>
+<link rel="icon" href="../../media/logo-tinta.png">
+<style>
+@font-face{font-family:Inter;src:url(../../media/fuentes/inter-var.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(../../media/fuentes/archivo-var.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--f:#0f0d0b;--p:#17130f;--p2:#1e1914;--l:rgba(246,241,234,.08);--h:#f6f1ea;--a:#b9ab9b;--g:#7d7166;--c:#c8925f;--v:#4fd18b;--r:#e0664f;--am:#e8b04a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--f);color:var(--h);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--p);border-right:1px solid var(--l);padding:26px 18px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+aside img{width:96px;margin:0 0 30px 8px}
+aside a{color:var(--a);text-decoration:none;padding:11px 12px;border-radius:10px;font-size:14px;display:flex;gap:10px;align-items:center}
+aside a.on{background:var(--p2);color:var(--h)}
+aside a svg{width:18px;height:18px}
+aside .pie{margin-top:auto;font-size:12px;color:var(--g);padding:0 12px;line-height:1.5}
+main{padding:28px 32px 40px;min-width:0}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:24px}
+.top small{color:var(--c);letter-spacing:.22em;font-size:11px;font-weight:600}
+.top h1{font-family:Archivo;font-weight:800;font-stretch:85%;font-size:38px;margin:6px 0 0;letter-spacing:-.01em}
+.vivo{display:flex;align-items:center;gap:8px;border:1px solid rgba(224,102,79,.4);color:#ffb3a5;font-size:12px;font-weight:700;letter-spacing:.14em;padding:8px 14px;border-radius:30px}
+.vivo i{width:8px;height:8px;border-radius:50%;background:var(--r);animation:lat 1.4s infinite}
+@keyframes lat{50%{opacity:.25}}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:16px}
+.k{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:16px 18px;opacity:0;animation:ent .6s forwards}
+.k span{font-size:11px;color:var(--g);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.k b{display:block;font-family:Archivo;font-weight:700;font-size:34px;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.k small{font-size:12px;color:var(--a)}
+.k.dest b{color:var(--c)}
+@keyframes ent{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fila{display:grid;gap:16px;margin-bottom:16px}
+.f1{grid-template-columns:1.05fr 1.45fr}.f2{grid-template-columns:1.45fr 1fr}
+.c{background:var(--p);border:1px solid var(--l);border-radius:18px;padding:18px 20px;min-width:0;opacity:0;animation:ent .7s .15s forwards}
+.c h3{margin:0 0 14px;font-size:11px;letter-spacing:.18em;color:var(--a);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.c h3 em{font-style:normal;color:var(--v);letter-spacing:.04em;font-weight:600}
+.barras{display:flex;align-items:flex-end;gap:7px;height:170px}
+.barras div{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(#3f8a5f,#2b5c40);position:relative;transform-origin:bottom;animation:crece .9s cubic-bezier(.2,.9,.3,1) backwards}
+.barras div.hoy{background:linear-gradient(#e2ab72,var(--c))}
+.barras div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10px;color:var(--g)}
+@keyframes crece{from{transform:scaleY(0)}}
+.conv{display:flex;flex-direction:column;gap:8px;max-height:236px;overflow:auto}
+.m{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--p2);border-radius:12px;padding:10px 12px;animation:ent .5s backwards}
+.m .id{font-size:11px;font-weight:800;background:#2a231d;color:var(--c);border-radius:7px;padding:5px 7px;letter-spacing:.06em;min-width:34px;text-align:center}
+.m p{margin:0;font-size:13.5px;color:var(--h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m p small{color:var(--g);display:block;font-size:12px;margin-top:2px}
+.m time{font-size:11px;color:var(--g)}
+.villas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.vi{min-height:96px}
+.vi{background:var(--p2);border:1px solid var(--l);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden}
+.vi b{font-size:14px;display:block}
+.vi small{font-size:12px;color:var(--a);display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vi .e{display:inline-block;margin-top:9px;font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:6px}
+.e.casa{background:rgba(79,209,139,.14);color:var(--v)}.e.llega{background:rgba(200,146,95,.18);color:#f0c08e}.e.sale{background:rgba(232,176,74,.15);color:var(--am)}.e.libre{background:rgba(246,241,234,.06);color:var(--g)}.e.limpia{background:rgba(120,160,255,.14);color:#a9c2ff}
+.vi.alerta{border-color:rgba(224,102,79,.7);box-shadow:0 0 0 1px rgba(224,102,79,.35),0 0 24px rgba(224,102,79,.15)}
+.vi.alerta::after{content:'';position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--r);animation:lat 1.2s infinite}
+.at{display:flex;flex-direction:column;gap:10px;max-height:430px;overflow:auto;padding-right:4px}
+.al{border:1px solid rgba(224,102,79,.45);background:rgba(224,102,79,.07);border-radius:14px;padding:13px 14px}
+.al.proc{border-color:rgba(232,176,74,.45);background:rgba(232,176,74,.06)}
+.al b{font-size:12px;letter-spacing:.1em;color:#ffb3a5}.al.proc b{color:var(--am)}
+.al p{margin:6px 0 10px;font-size:14px;line-height:1.4}
+.al .wa{font-size:12.5px;color:var(--a);background:#11201a;border-radius:10px;padding:9px 11px;margin-bottom:10px;border-left:3px solid #25d366;line-height:1.4}
+.al .btns{display:flex;gap:8px}
+.al button{border:0;border-radius:9px;padding:9px 12px;font-weight:600;font-size:13px;background:var(--h);color:var(--f)}
+.al button.sec{background:transparent;color:var(--h);border:1px solid var(--l)}
+.vacio{color:var(--g);font-size:13px;padding:10px 0}
+.auto{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.au{background:var(--p2);border-radius:14px;padding:14px}
+.au b{font-family:Archivo;font-size:28px;display:block;color:var(--h)}
+.au span{font-size:12px;color:var(--a);line-height:1.35;display:block;margin-top:4px}
+.au i{display:block;font-style:normal;font-size:10.5px;letter-spacing:.12em;color:var(--v);margin-top:8px;font-weight:700}
+.ped{width:100%;border-collapse:collapse;font-size:13.5px}
+.ped td{padding:10px 8px;border-top:1px solid var(--l);vertical-align:middle}
+.ped td:first-child{padding-left:0}
+.ped .est{font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.est.nuevo{background:rgba(200,146,95,.18);color:#f0c08e}.est.en_proceso{background:rgba(232,176,74,.15);color:var(--am)}.est.listo{background:rgba(79,209,139,.14);color:var(--v)}.est.cancelado{background:rgba(246,241,234,.06);color:var(--g)}
+.ops{display:flex;flex-direction:column;gap:10px}
+.op{background:var(--p2);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.op b{color:var(--c);font-size:13px}
+.op small{color:var(--g);display:block;margin-top:4px}
+#login{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(60% 60% at 50% 40%,#2a1e14,var(--f));z-index:10}
+#login[hidden]{display:none}
+#login form{width:min(360px,90vw);background:var(--p);border:1px solid var(--l);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:12px;text-align:center}
+#login img{width:110px;margin:0 auto 10px}
+#login input{background:var(--p2);border:1px solid var(--l);color:var(--h);border-radius:12px;padding:14px;font:16px Inter;text-align:center}
+#login button{background:var(--c);color:var(--f);border:0;border-radius:12px;padding:14px;font-weight:700;letter-spacing:.06em}
+#login p{color:#ffb3a5;font-size:13px;margin:0;min-height:18px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--h);color:var(--f);padding:13px 20px;border-radius:14px;font-size:14px;font-weight:600;transition:.4s cubic-bezier(.2,1.2,.4,1);z-index:20;box-shadow:0 20px 50px rgba(0,0,0,.5);max-width:90vw}
+#toast.si{transform:translateX(-50%)}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.f1,.f2{grid-template-columns:1fr}.auto{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{display:none}main{padding:20px 14px 40px}.top h1{font-size:28px}.kpis{grid-template-columns:repeat(2,1fr)}.villas{grid-template-columns:repeat(2,1fr)}.auto{grid-template-columns:repeat(2,1fr)}.k b{font-size:28px}.ped td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<div id="login" hidden><form id="lf"><img src="../../media/logo-blanco.png" alt="MAPUWI"><input name="u" placeholder="Usuario" autocomplete="username" value="mapuwi"><input name="p" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><button>ENTRAR</button><p id="le"></p></form></div>
+<div class="app">
+<aside>
+  <img src="../../media/logo-blanco.png" alt="MAPUWI">
+  <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12 12 4l9 8M5 10v10h14V10"/></svg>Centro de control</a>
+  <a href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4zM4 10h16"/></svg>Recepción y reservas</a>
+  <a href="../#Pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg>Pedidos</a>
+  <a href="../#Villas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6"/></svg>Villas</a>
+  <div class="pie">Legión Quester<br>Conserje IA activo en todas las villas · 24/7</div>
+</aside>
+<main>
+  <div class="top"><div><small>MAPUWI · CENTRO DE CONTROL</small><h1 id="saludo">Buenas noches, Diego</h1></div><div class="vivo"><i></i>EN VIVO</div></div>
+  <section class="kpis" id="kpis"></section>
+  <div class="fila f1">
+    <div class="c"><h3>OCUPACIÓN · ÚLTIMOS 14 DÍAS <em id="ocuDelta"></em></h3><div class="barras" id="barras"></div><div style="height:18px"></div></div>
+    <div class="c"><h3>CONVERSACIONES CON LEGIÓN QUESTER <em>EN CUALQUIER IDIOMA</em></h3><div class="conv" id="conv"></div></div>
+  </div>
+  <div class="fila f2">
+    <div class="c"><h3>VILLAS EN TIEMPO REAL <em id="vlist"></em></h3><div class="villas" id="villas"></div></div>
+    <div class="c"><h3>ATENCIÓN <em style="color:#ffb3a5" id="natencion"></em></h3><div class="at" id="atencion"></div></div>
+  </div>
+  <div class="fila"><div class="c"><h3>LO QUE EL SISTEMA HIZO SOLO HOY <em>AUTOMÁTICO</em></h3><div class="auto" id="auto"></div></div></div>
+  <div class="fila f2">
+    <div class="c"><h3>PEDIDOS Y EXPERIENCIAS</h3><table class="ped" id="ped"></table></div>
+    <div class="c"><h3>OPINIONES DE HUÉSPEDES <em id="nota"></em></h3><div class="ops" id="ops"></div></div>
+  </div>
+</main>
+</div>
+<div id="toast"></div>
+<script>
+const URL_RPC='https://cbvzwwhdfxwlujmninov.supabase.co/rest/v1/rpc/mp_',CLAVE='sb_publishable_o-pcQCGPXSuvRdxovVmSIA_F9qyR1-9';
+async function rpc(n,d){const r=await fetch(URL_RPC+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLAVE,Authorization:'Bearer '+CLAVE},body:JSON.stringify(d)});const j=await r.json().catch(()=>null);if(!r.ok||j?.error)throw new Error(j?.message||'Error');return j;}
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hoy=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Bogota'}).format(new Date());
+const sumar=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+86400000*n).toISOString().slice(0,10);
+const din=n=>n>=1e6?'$'+(n/1e6).toFixed(1).replace('.',',')+' M':'$'+Math.round(n/1000)+' mil';
+const hh=t=>new Date(t).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',timeZone:'America/Bogota'});
+const SERV={desayuno:'Desayuno',toallas:'Toallas extra',limpieza:'Limpieza',mantenimiento:'Mantenimiento',salida_tarde:'Salida tarde',masaje:'Masaje',tubing:'Tubing río Palomino',tayrona:'Tour Tayrona',sierra:'Sierra Nevada',cabalgata:'Cabalgata',transporte:'Transporte',aire:'Aire acondicionado',piscina:'Piscina',tv:'TV',cocina:'Cocina'};
+const FRASE={es:{desayuno:'¿Me traen el desayuno mañana?',toallas:'¿Nos pueden traer más toallas?',limpieza:'¿Pueden limpiar la villa?',salida_tarde:'¿Podemos salir más tarde?',transporte:'Necesitamos transporte',tubing:'Quiero hacer el tubing',masaje:'Un masaje, por favor',tayrona:'Tour a Tayrona',cabalgata:'Cabalgata, por favor'},
+ en:{desayuno:'Can we get breakfast tomorrow?',toallas:'Could we get extra towels?',limpieza:'Could you clean the villa?',salida_tarde:'Can we check out later?',transporte:'We need a ride',tubing:"We'd love the river tubing",masaje:'Massage for two, please',tayrona:'Tayrona tour please',cabalgata:'Horse riding please'},
+ fr:{desayuno:'Petit-déjeuner demain ?',toallas:'Des serviettes en plus ?',limpieza:'Le ménage, svp',salida_tarde:'Départ tardif ?',transporte:'Un transport, svp',tubing:'Le tubing au coucher du soleil',masaje:'Un massage, svp',tayrona:'Excursion Tayrona',cabalgata:'Balade à cheval'},
+ de:{desayuno:'Frühstück für 2 morgen?',toallas:'Extra Handtücher?',limpieza:'Reinigung bitte',salida_tarde:'Später Check-out?',transporte:'Transfer bitte',tubing:'Tubing am Fluss',masaje:'Massage bitte',tayrona:'Tayrona-Tour',cabalgata:'Ausritt bitte'},
+ it:{desayuno:'Colazione domani?',toallas:'Asciugamani extra?',limpieza:'Pulizia, per favore',salida_tarde:'Check-out alle 13?',transporte:"Transfer per l'aeroporto",tubing:'Tubing sul fiume',masaje:'Massaggio, per favore',tayrona:'Tour Tayrona',cabalgata:'Passeggiata a cavallo'},
+ pt:{desayuno:'Café da manhã amanhã?',toallas:'Toalhas extras?',limpieza:'Limpeza, por favor',salida_tarde:'Saída tardia?',transporte:'Precisamos de transporte',tubing:'Tubing no rio',masaje:'Massagem, por favor',tayrona:'Passeio Tayrona',cabalgata:'Cavalgada'},
+ ja:{desayuno:'明日の朝食をお願いします',toallas:'タオルを追加できますか',limpieza:'清掃をお願いします',salida_tarde:'レイトチェックアウト',transporte:'送迎をお願いします',tubing:'チュービングを予約したい',masaje:'マッサージを',tayrona:'タイロナツアー',cabalgata:'乗馬'}};
+let S=JSON.parse(sessionStorage.getItem('mapuwi.recepcion')||'null'),D={};
+const admin=(fn,d={})=>rpc('admin_'+fn,{p_token:S.token,...d});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('si');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('si'),3800);}
+async function cargar(){
+  const h=hoy();
+  const [tab,vil,ped]=await Promise.all([admin('tablero',{p_desde:sumar(h,-14),p_hasta:sumar(h,14)}),admin('villas'),admin('pedidos',{p_desde:sumar(h,-20)})]);
+  D={tab,vil,ped:ped.pedidos||[]};pintar();
+}
+function estadoVilla(v,res){
+  const h=hoy(),r=res.find(x=>x.habitacion_id===v.id&&['en_casa','confirmada'].includes(x.estado)&&x.llegada<=h&&x.salida>=h);
+  if(v.limpieza==='limpiando')return ['limpia','LIMPIANDO',r];
+  if(!r)return v.limpieza==='por_limpiar'?['limpia','POR LIMPIAR',null]:['libre','LIBRE',null];
+  if(r.salida===h)return ['sale','SALE HOY',r];
+  if(r.estado==='confirmada'&&!r.llego)return ['llega','LLEGA '+(r.hora_llegada||'HOY'),r];
+  return ['casa','EN CASA',r];
+}
+function pintar(){
+  const h=hoy(),res=D.tab.reservas||[],vil=D.vil||[],ped=D.ped,act=vil.filter(v=>v.activa!==false);
+  const hr=new Date().toLocaleString('en-US',{hour:'numeric',hour12:false,timeZone:'America/Bogota'})*1;
+  $('#saludo').textContent=(hr<12?'Buenos días':hr<19?'Buenas tardes':'Buenas noches')+', Diego';
+  const enCasa=res.filter(r=>['en_casa','confirmada'].includes(r.estado)&&r.llegada<=h&&r.salida>h);
+  const ocu=Math.round(100*new Set(enCasa.map(r=>r.habitacion_id)).size/Math.max(1,act.length));
+  const lleg=res.filter(r=>r.llegada===h&&r.estado!=='cancelada').length, sal=res.filter(r=>r.salida===h&&r.estado!=='cancelada').length;
+  const pedHoy=ped.filter(p=>p.creado&&p.creado.slice(0,10)>=sumar(h,-1)).length;
+  const exp=ped.filter(p=>p.estado!=='cancelado').reduce((n,p)=>n+Number(p.precio||0),0);
+  const ops=(D.tab.opiniones||[]);const notas=res.map(r=>r.puntaje).filter(Boolean);
+  const nota=notas.length?(notas.reduce((a,b)=>a+b,0)/notas.length):ops.length?ops.reduce((a,o)=>a+o.estrellas*2,0)/ops.length:0;
+  const K=[['Ocupación',ocu+'%',`${new Set(enCasa.map(r=>r.habitacion_id)).size} de ${act.length} villas`],['Llegadas hoy',lleg,'check-in en línea'],['Salidas hoy',sal,'salida exprés'],['Pedidos 24 h',pedHoy,'por Legión Quester'],['Experiencias',din(exp),'tubing, masajes, tours'],['Nota promedio',nota?nota.toFixed(1).replace('.',','):'—','de 10 · '+(ops.length)+' opiniones']];
+  $('#kpis').innerHTML=K.map((k,i)=>`<div class="k ${i===4?'dest':''}" style="animation-delay:${i*.06}s"><span>${k[0]}</span><b>${esc(k[1])}</b><small>${esc(k[2])}</small></div>`).join('');
+  // barras
+  const dias=[...Array(14)].map((_,i)=>sumar(h,i-13));
+  const vals=dias.map(d=>Math.round(100*new Set(res.filter(r=>r.llegada<=d&&r.salida>d&&!['cancelada','no_llego'].includes(r.estado)).map(r=>r.habitacion_id)).size/Math.max(1,act.length)));
+  $('#barras').innerHTML=vals.map((v,i)=>`<div class="${i===13?'hoy':''}" style="height:${Math.max(4,v)}%;animation-delay:${i*.04}s" title="${v}%"><span>${dias[i].slice(8)}</span></div>`).join('');
+  const prev=vals.slice(0,7).reduce((a,b)=>a+b,0)/7,ult=vals.slice(7).reduce((a,b)=>a+b,0)/7;
+  $('#ocuDelta').textContent=(ult>=prev?'+':'')+Math.round(ult-prev)+' pts vs semana pasada';
+  // conversaciones
+  const rid=Object.fromEntries(res.map(r=>[r.codigo,r]));
+  const conv=ped.filter(p=>p.estado!=='cancelado').sort((a,b)=>b.creado.localeCompare(a.creado)).slice(0,12).map(p=>{
+    const r=rid[p.codigo]||{},l=(p.idioma||r.idioma||'es'),v=vil.find(x=>x.id===p.habitacion_id);
+    const dicho=p.servicio==='mantenimiento'?(p.detalle||'Reporta un problema'):(p.detalle&&/[a-záéíóúü]{4}/i.test(p.detalle)&&p.detalle.length>18?p.detalle:((FRASE[l]||FRASE.en)[p.servicio]||SERV[p.servicio]));
+    const accion=p.servicio==='mantenimiento'?'aviso a Diego por WhatsApp':p.precio?'reservado · '+din(p.precio):'pedido enviado al equipo';
+    return `<div class="m"><span class="id">${esc(l.toUpperCase())}</span><p>«${esc(dicho)}»<small>${esc(v?.nombre_es||p.habitacion_id)} · ${esc((p.nombre||'').split(' ')[0])} · Legión: ${esc(accion)}</small></p><time>${hh(p.creado)}</time></div>`;}).join('');
+  $('#conv').innerHTML=conv||'<div class="vacio">Sin conversaciones todavía.</div>';
+  // villas
+  const alerta=new Set(ped.filter(p=>p.servicio==='mantenimiento'&&['nuevo','en_proceso'].includes(p.estado)).map(p=>p.habitacion_id));
+  $('#villas').innerHTML=act.map(v=>{const [c,t,r]=estadoVilla(v,res);return `<div class="vi ${alerta.has(v.id)?'alerta':''}"><b>${esc(v.nombre_es)}</b><small>${esc(r?r.nombre:'Disponible')}${r?' · '+(r.idioma||'').toUpperCase():''}</small><span class="e ${c}">${t}</span></div>`;}).join('');
+  $('#vlist').textContent=`${act.length} villas`;
+  // atención
+  const at=ped.filter(p=>p.servicio==='mantenimiento'&&['nuevo','en_proceso'].includes(p.estado)).concat(ped.filter(p=>p.servicio!=='mantenimiento'&&p.estado==='nuevo')).slice(0,4);
+  $('#natencion').textContent=at.length?at.length+' pendientes':'';
+  $('#atencion').innerHTML=at.length?at.map(p=>{const v=vil.find(x=>x.id===p.habitacion_id),vn=v?.nombre_es||p.habitacion_id,m=p.servicio==='mantenimiento';
+    return `<div class="al ${p.estado==='en_proceso'?'proc':''}"><b>${esc(vn.toUpperCase())} · ${esc((SERV[p.servicio]||p.servicio).toUpperCase())}</b><p>${esc(p.detalle||SERV[p.servicio])}</p>
+    ${m?`<div class="wa">WhatsApp de Legión a Diego: «Jefe, la ${esc(vn)} reporta: ${esc((p.detalle||'un problema').replace(/^Mensaje del huésped: /,'').replace(/[.\s]+$/,''))}. Huésped: ${esc(p.nombre)}. ¿Envío a mantenimiento?»</div>`:''}
+    <div class="btns">${p.estado==='nuevo'?`<button data-p="${p.id}" data-e="en_proceso">${m?'Enviar técnico':'En camino'}</button>`:''}<button class="${p.estado==='nuevo'?'sec':''}" data-p="${p.id}" data-e="listo">${m?'Resuelto':'Entregado'}</button></div></div>`;}).join(''):'<div class="vacio">Todo en orden. Legión avisa aquí y por WhatsApp si algo pasa.</div>';
+  // automatizaciones
+  const chk=res.filter(r=>r.checkin_en&&r.checkin_en.slice(0,10)>=sumar(h,-1)).length;
+  const A=[[res.filter(r=>r.llegada===sumar(h,1)).length+lleg,'Mensajes de bienvenida y datos de llegada','ENVIADOS'],[chk||res.filter(r=>r.checkin_en).length,'Registros para Migración Colombia, sin papeles','LISTOS'],[res.filter(r=>r.origen==='booking').length,'Reservas de Booking sincronizadas','AL DÍA'],[sal+vil.filter(v=>v.limpieza!=='lista').length,'Villas enviadas a limpieza tras la salida','PROGRAMADAS'],['7:00','Resumen del día enviado a Diego por WhatsApp','HECHO']];
+  $('#auto').innerHTML=A.map(a=>`<div class="au"><b>${esc(a[0])}</b><span>${esc(a[1])}</span><i>${a[2]}</i></div>`).join('');
+  // pedidos
+  $('#ped').innerHTML=ped.filter(p=>p.estado!=='cancelado').sort((a,b)=>b.creado.localeCompare(a.creado)).slice(0,8).map(p=>`<tr><td><b>${esc(SERV[p.servicio]||p.servicio)}</b><br><small style="color:var(--g)">${esc(p.nombre)}</small></td><td>${esc((vil.find(x=>x.id===p.habitacion_id)||{}).nombre_es||'')}</td><td>${esc(p.fecha.slice(5).split('-').reverse().join('/'))} ${esc(p.hora||'')}</td><td>${p.precio?din(p.precio):'—'}</td><td><span class="est ${p.estado}">${{nuevo:'NUEVO',en_proceso:'EN CURSO',listo:'LISTO',cancelado:'CANCELADO'}[p.estado]}</span></td></tr>`).join('');
+  $('#nota').textContent=nota?nota.toFixed(1).replace('.',',')+' / 10':'';
+  $('#ops').innerHTML=ops.slice(0,4).map(o=>`<div class="op"><b>${'★'.repeat(o.estrellas)}</b> ${esc(o.comentario||'')}<small>${esc(o.nombre)} · ${new Date(o.fecha).toLocaleDateString('es-CO',{day:'numeric',month:'short'})}</small></div>`).join('')||'<div class="vacio">Aún no hay opiniones.</div>';
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-p]');if(!b)return;b.disabled=true;
+  try{await admin('pedido_estado',{p_id:b.dataset.p,p_estado:b.dataset.e});toast(b.dataset.e==='en_proceso'?'Listo. Legión ya le avisó al huésped que van en camino.':'Resuelto. Legión le confirmó al huésped.');await cargar();}catch(err){toast(err.message);b.disabled=false;}});
+let firma='';
+async function vigilar(){try{const p=await admin('pedidos',{p_desde:sumar(hoy(),-20)});const f=(p.pedidos||[]).map(x=>x.id+x.estado).join();if(firma&&f!==firma){const n=(p.pedidos||[]).filter(x=>!D.ped.some(y=>y.id===x.id));if(n[0])toast('Nuevo mensaje de '+(n[0].nombre||'un huésped')+' · '+(SERV[n[0].servicio]||n[0].servicio));await cargar();}firma=f;}catch(e){}}
+async function iniciar(){
+  try{await cargar();$('#login').hidden=true;firma=D.ped.map(x=>x.id+x.estado).join();setInterval(vigilar,5000);}
+  catch(e){S=null;sessionStorage.removeItem('mapuwi.recepcion');$('#login').hidden=false;}
+}
+$('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;try{S=await rpc('login',{p_usuario:f.u.value.trim(),p_pin:f.p.value});sessionStorage.setItem('mapuwi.recepcion',JSON.stringify(S));iniciar();}catch(err){$('#le').textContent=err.message;}};
+if(S)iniciar();else $('#login').hidden=false;
+</script>
+</body>
+</html>
