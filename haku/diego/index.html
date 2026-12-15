@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14110e">
+<meta name="robots" content="noindex,nofollow">
+<title>Gerencia · HÁKU</title>
+<link rel="icon" href="../media/rombo-cobre.png">
+<link rel="stylesheet" href="../css/haku.css">
+<style>
+.app{display:grid;grid-template-columns:1fr 400px;min-height:100vh}
+main{padding:26px 28px 40px;min-width:0}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.top small{color:var(--cobre2);letter-spacing:.24em;font-size:11px;font-weight:700}
+.top h1{font-family:Gilda;font-weight:400;font-size:40px;margin:6px 0 0}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.top nav a{color:#cfc2b2;text-decoration:none;border:1px solid var(--linea);border-radius:30px;padding:8px 14px;font-size:13px;display:flex;gap:7px;align-items:center}
+.top nav a svg{width:16px;height:16px}
+.vivo{display:flex;align-items:center;gap:8px;color:#ffb3a5;font-size:12px;font-weight:700;letter-spacing:.14em;border:1px solid rgba(228,106,82,.4);padding:8px 14px;border-radius:30px}
+.vivo i{width:8px;height:8px;border-radius:50%;background:var(--rojo);animation:late 1.4s infinite}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.k{background:var(--panel);border:1px solid var(--linea);border-radius:16px;padding:15px 16px;animation:entra .6s backwards}
+.k span{font-size:10.5px;color:#9d8f80;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.k b{display:block;font-family:Archivo;font-weight:700;font-size:28px;margin:8px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k small{font-size:12px;color:#b9aa98}.k.d b{color:var(--cobre2)}
+.fila{display:grid;gap:14px;margin-bottom:14px}.f2{grid-template-columns:1.5fr 1fr}.f3{grid-template-columns:1fr 1fr 1fr}
+.c{background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:18px;min-width:0;animation:entra .7s backwards}
+.c h3{margin:0 0 14px;font-size:11px;letter-spacing:.18em;color:#b9aa98;font-weight:700;display:flex;justify-content:space-between;gap:10px}
+.c h3 em{font-style:normal;color:var(--verde);letter-spacing:.04em}
+.barras{display:flex;align-items:flex-end;gap:6px;height:170px;padding-bottom:18px}
+.barras .col{flex:1;display:flex;flex-direction:column-reverse;gap:2px;height:100%;position:relative}
+.barras .col i{display:block;border-radius:3px;animation:crece .9s cubic-bezier(.2,.9,.3,1) backwards;transform-origin:bottom}
+.barras .col i.co{background:linear-gradient(#c88552,#9a5d31)}.barras .col i.ba{background:linear-gradient(#5aa77c,#356b4e)}
+.barras .col span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:#8c7d6e}
+.barras .col.hoy span{color:var(--cobre2);font-weight:700}
+@keyframes crece{from{transform:scaleY(0)}}
+.ley{display:flex;gap:14px;font-size:12px;color:#b9aa98;margin-top:6px}.ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.inv{display:flex;flex-direction:column;gap:10px}
+.iv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.iv b{font-size:14px;font-weight:600}.iv small{color:#a8998a;font-size:12px}
+.iv .bar{grid-column:1/3;height:6px;border-radius:3px;background:#2e2721;overflow:hidden}.iv .bar i{display:block;height:100%;border-radius:3px;background:var(--verde)}
+.iv.bajo .bar i{background:var(--rojo)}.iv.bajo b{color:#ffb3a5}
+.iv button{border:1px solid var(--linea);background:none;color:var(--crema);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:600}
+.lst{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto}
+.it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.it .tag{font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:4px 7px;border-radius:6px;background:#3a2d22;color:var(--cobre2)}
+.it small{color:#a8998a;display:block;font-size:12px;margin-top:2px}
+.it .e{font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:4px 7px;border-radius:6px;white-space:nowrap}
+.e.nuevo{background:rgba(228,106,82,.15);color:#ffb3a5}.e.en_proceso,.e.preparando{background:rgba(233,179,80,.15);color:var(--ambar)}.e.listo,.e.entregado{background:rgba(95,207,143,.13);color:var(--verde)}
+.sol .btns{grid-column:1/4;display:flex;gap:6px}
+.sol .btns button{border:0;border-radius:9px;padding:8px 11px;font-size:12.5px;font-weight:700;background:var(--crema);color:var(--noche)}
+.sol .btns button.s{background:none;border:1px solid var(--linea);color:var(--crema)}
+.fin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fin div{background:var(--panel2);border-radius:12px;padding:12px}
+.fin span{font-size:11px;color:#9d8f80;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.fin b{display:block;font-family:Archivo;font-size:22px;margin-top:6px}
+.fin .u b{color:var(--verde)}
+.cabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cb{background:var(--panel2);border-radius:12px;padding:11px;border:1px solid transparent}
+.cb b{font-size:13.5px;display:block}.cb small{color:#a8998a;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb .e{display:inline-block;margin-top:7px}
+.cb.alerta{border-color:rgba(228,106,82,.6)}
+.e.ocupada{background:rgba(95,207,143,.13);color:var(--verde)}.e.llega{background:rgba(211,154,104,.18);color:var(--cobre2)}.e.sale{background:rgba(233,179,80,.15);color:var(--ambar)}.e.limpieza{background:rgba(140,170,255,.14);color:#aec4ff}.e.libre{background:rgba(255,255,255,.05);color:#8c7d6e}
+.redes{display:flex;flex-direction:column;gap:8px}
+.rd{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px}
+.rd img{width:54px;height:54px;object-fit:cover;border-radius:8px}.rd small{color:#a8998a;display:block;font-size:12px}
+/* WhatsApp */
+aside{background:#0b0a09;border-left:1px solid var(--linea);position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.cel{width:100%;max-width:360px;height:min(780px,94vh);border-radius:44px;background:#000;padding:10px;box-shadow:0 0 0 2px #3a332c,0 40px 80px rgba(0,0,0,.6);display:flex}
+.pant{flex:1;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;background:#0b141a}
+.wa-top{background:#1f2c34;display:flex;align-items:center;gap:10px;padding:34px 14px 10px}
+.wa-top .a{width:38px;height:38px;border-radius:50%;background:var(--crema);display:grid;place-items:center}.wa-top .a img{width:24px}
+.wa-top b{font-size:15px;display:block;color:#e9edef}.wa-top small{font-size:12px;color:#8696a0}
+#wa{flex:1;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px;background:#0b141a}
+.w{max-width:86%;padding:7px 10px 5px;border-radius:10px;font-size:14px;line-height:1.38;color:#e9edef;white-space:pre-line;animation:entra .3s;word-wrap:break-word}
+.w.ia{align-self:flex-start;background:#202c33;border-top-left-radius:0}
+.w.yo{align-self:flex-end;background:#005c4b;border-top-right-radius:0}
+.w .h{display:block;text-align:right;font-size:10.5px;color:#8696a0;margin-top:2px}
+.w b{color:#fff}
+.w .bt{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.w .bt button{border:0;background:#2a3942;color:#53bdeb;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600}
+.dia{align-self:center;background:#182229;color:#8696a0;font-size:11.5px;padding:5px 10px;border-radius:8px}
+.wa-rap{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:#0b141a;scrollbar-width:none}
+.wa-rap button{flex-shrink:0;border:1px solid #2a3942;background:#111b21;color:#d1d7db;border-radius:16px;padding:6px 10px;font-size:12.5px}
+#fwa{display:flex;gap:6px;padding:8px;background:#1f2c34}
+#fwa input{flex:1;border:0;border-radius:20px;background:#2a3942;color:#e9edef;padding:0 14px;height:42px;font-size:14px;outline:none}
+#fwa button{width:42px;height:42px;border-radius:50%;border:0;background:#00a884;color:#fff;display:grid;place-items:center}
+.wesc{align-self:flex-start;background:#202c33;border-radius:10px;padding:10px 12px;display:flex;gap:4px}.wesc i{width:6px;height:6px;border-radius:50%;background:#8696a0;animation:late 1s infinite}.wesc i:nth-child(2){animation-delay:.15s}.wesc i:nth-child(3){animation-delay:.3s}
+@media(max-width:1400px){.kpis{grid-template-columns:repeat(3,1fr)}.f3{grid-template-columns:1fr 1fr}}
+@media(max-width:1100px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border:0;padding:10px 14px 40px}.f2,.f3{grid-template-columns:1fr}}
+@media(max-width:600px){main{padding:18px 14px}.kpis{grid-template-columns:repeat(2,1fr)}.top h1{font-size:30px}.cabs{grid-template-columns:repeat(2,1fr)}.k b{font-size:23px}}
+</style>
+</head>
+<body class="oscuro">
+<div class="app">
+<main>
+  <div class="top"><div><small>HÁKU · GERENCIA</small><h1 id="saludo">Buenas noches, Diego</h1></div>
+    <nav><a href="../caja/" target="_blank">Caja</a><a href="../cocina/" target="_blank">Cocina</a><a href="../bar/" target="_blank">Bar</a><span class="vivo"><i></i>EN VIVO</span></nav></div>
+  <section class="kpis" id="kpis"></section>
+  <div class="fila f2">
+    <div class="c"><h3>VENTAS · ÚLTIMOS 14 DÍAS <em id="delta"></em></h3><div class="barras" id="barras"></div><div class="ley"><span><i style="background:#b0703f"></i>Restaurante</span><span><i style="background:#4b8f69"></i>Bar</span></div></div>
+    <div class="c"><h3>FINANZAS DEL MES <em>AUTOMÁTICO</em></h3><div class="fin" id="fin"></div><div class="lst" id="gastos" style="margin-top:12px;max-height:150px"></div></div>
+  </div>
+  <div class="fila f3">
+    <div class="c"><h3>INVENTARIO <em id="nInv"></em></h3><div class="inv" id="inv"></div></div>
+    <div class="c"><h3>PEDIDOS EN VIVO · COCINA Y BAR</h3><div class="lst" id="vivo"></div></div>
+    <div class="c"><h3>CABAÑAS <em id="ocu"></em></h3><div class="cabs" id="cabs"></div><h3 style="margin-top:16px">SOLICITUDES DE HUÉSPEDES</h3><div class="lst sol" id="sol"></div></div>
+  </div>
+  <div class="fila f3">
+    <div class="c"><h3>LO MÁS VENDIDO · 7 DÍAS</h3><div class="lst" id="top"></div></div>
+    <div class="c"><h3>FACTURAS ELECTRÓNICAS <em>LOGGRO · DIAN</em></h3><div class="lst" id="facs"></div></div>
+    <div class="c"><h3>REDES SOCIALES <em>PROGRAMADAS</em></h3><div class="redes" id="redes"></div></div>
+  </div>
+</main>
+<aside><div class="cel"><div class="pant">
+  <div class="wa-top"><div class="a"><img src="../media/rombo-tinta.png" alt=""></div><div><b>Legión Quester</b><small id="waEst">en línea</small></div></div>
+  <div id="wa"></div><div class="wa-rap" id="waRap"></div>
+  <form id="fwa" autocomplete="off"><input id="waTxt" placeholder="Escríbele a Legión…"><button aria-label="Enviar" id="waBtn"></button></form>
+</div></div></aside>
+</div>
+<script src="../js/haku.js"></script>
+<script>
+let pin=null,G=null,vistosSol=new Set(),vistosInv=new Set(),primera=true;
+const SERV={toallas:'Toallas',limpieza:'Limpieza',mantenimiento:'Mantenimiento',salida_tarde:'Salida tarde',transporte:'Transporte',masaje:'Masaje',tour:'Tour',otro:'Mensaje'};
+pedirPin(async p=>{G=await rpc('gerencia',{p_pin:p});pin=p;pintar();iniciarWA();setInterval(cargar,6000);});
+document.addEventListener('click',()=>activarSonido(),{once:true});
+async function cargar(){try{G=await rpc('gerencia',{p_pin:pin});pintar();alertas();}catch(e){}}
+const ventasHoy=()=>{const v=G.ventas.at(-1)||{cocina:0,bar:0};return {coc:v.cocina,bar:v.bar,tot:v.cocina+v.bar};};
+function finanzas(){const mes=G.ventas.reduce((a,v)=>a+v.cocina+v.bar,0)*(30/14),gas=G.gastos.reduce((a,g)=>a+g.monto,0),costo=mes*.32;return {mes,gas,costo,util:mes-gas-costo};}
+function pintar(){
+  const h=new Date().toLocaleString('en-US',{hour:'numeric',hour12:false,timeZone:'America/Bogota'})*1;
+  $('#saludo').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', Diego';
+  const v=ventasHoy(),ocup=G.cabanas.filter(c=>['ocupada','sale','llega'].includes(c.estado)).length,bajos=G.inventario.filter(i=>i.stock<=i.stock_min);
+  const K=[['Ventas de hoy',peso(v.tot+G.abierto),`${peso(G.abierto)} en mesas abiertas`],['Restaurante',peso(v.coc),'cobrado hoy'],['Bar',peso(v.bar),'cobrado hoy'],
+    ['Propinas',peso(G.hoy_propinas),'para el equipo'],['Facturas DIAN',G.hoy_facturas,'enviadas por Loggro'],['Ocupación',Math.round(100*ocup/G.cabanas.length)+'%',`${ocup} de ${G.cabanas.length} cabañas`]];
+  $('#kpis').innerHTML=K.map((k,i)=>`<div class="k ${i===0?'d':''}" style="animation-delay:${i*.05}s"><span>${k[0]}</span><b>${esc(k[1])}</b><small>${esc(k[2])}</small></div>`).join('');
+  const max=Math.max(...G.ventas.map(x=>x.cocina+x.bar),1);
+  $('#barras').innerHTML=G.ventas.map((x,i)=>`<div class="col ${i===G.ventas.length-1?'hoy':''}"><i class="co" style="height:${x.cocina/max*100}%;animation-delay:${i*.03}s"></i><i class="ba" style="height:${x.bar/max*100}%;animation-delay:${i*.03+.1}s"></i><span>${x.dia.slice(8,10)}</span></div>`).join('');
+  const s1=G.ventas.slice(0,7).reduce((a,x)=>a+x.cocina+x.bar,0),s2=G.ventas.slice(7).reduce((a,x)=>a+x.cocina+x.bar,0);
+  $('#delta').textContent=(s2>=s1?'+':'')+Math.round((s2-s1)/Math.max(s1,1)*100)+'% vs semana pasada';
+  const f=finanzas();
+  $('#fin').innerHTML=`<div><span>Ingresos (proy.)</span><b>${millones(f.mes)}</b></div><div><span>Gastos registrados</span><b>${millones(f.gas)}</b></div><div><span>Costo de insumos</span><b>${millones(f.costo)}</b></div><div class="u"><span>Utilidad estimada</span><b>${millones(f.util)}</b></div>`;
+  $('#gastos').innerHTML=G.gastos.slice(0,6).map(g=>`<div class="it"><span class="tag">${esc(g.categoria.slice(0,4).toUpperCase())}</span><span>${esc(g.concepto)}<small>${g.fecha.slice(8,10)}/${g.fecha.slice(5,7)}</small></span><span>${peso(g.monto)}</span></div>`).join('');
+  $('#nInv').textContent=bajos.length?bajos.length+' por reponer':'todo en orden';$('#nInv').style.color=bajos.length?'#ffb3a5':'';
+  $('#inv').innerHTML=G.inventario.map(i=>{const pct=Math.min(100,i.stock/Math.max(i.stock_min*2,1)*100),b=i.stock<=i.stock_min;return `<div class="iv ${b?'bajo':''}"><div><b>${esc(i.nombre)}</b><br><small>${i.stock} unidades · mínimo ${i.stock_min}</small></div><button data-rep="${i.id}">+24</button><div class="bar"><i style="width:${pct}%"></i></div></div>`;}).join('');
+  $('#vivo').innerHTML=G.en_curso.slice(0,10).map(i=>`<div class="it"><span class="tag">${i.estacion==='bar'?'BAR':'COC'}</span><span>${i.cantidad} × ${esc(i.nombre)}<small>${esc(i.donde.replace(/^Mesa (9|1[0-2])$/,"Piscina $1"))} · ${hora(i.creado)}</small></span><span class="e ${i.estado}">${{nuevo:'NUEVO',preparando:'EN FUEGO',listo:'LISTO',entregado:'SERVIDO'}[i.estado]}</span></div>`).join('')||'<small style="color:#8c7d6e">Sin pedidos en las últimas horas.</small>';
+  const alerta=new Set(G.solicitudes.filter(s=>s.tipo==='mantenimiento'&&s.estado!=='listo'&&s.estado!=='cancelado').map(s=>s.cabana));
+  $('#ocu').textContent=ocup+' ocupadas';
+  $('#cabs').innerHTML=G.cabanas.map(c=>`<div class="cb ${alerta.has(c.nombre)?'alerta':''}"><b>${esc(c.nombre)}</b><small>${esc(c.huesped||'Disponible')}${c.idioma&&c.huesped?' · '+c.idioma.toUpperCase():''}</small><span class="e ${c.estado}">${{ocupada:'EN CASA',llega:'LLEGA HOY',sale:'SALE HOY',limpieza:'LIMPIEZA',libre:'LIBRE'}[c.estado]}</span></div>`).join('');
+  $('#sol').innerHTML=G.solicitudes.map(s=>`<div class="it"><span class="tag">${esc((s.idioma||'es').toUpperCase())}</span><span>${esc(SERV[s.tipo]||s.tipo)} · ${esc(s.cabana)}<small>«${esc(s.detalle||'')}»</small></span><span class="e ${s.estado}">${{nuevo:'NUEVO',en_proceso:'EN CURSO',listo:'LISTO',cancelado:'CANCELADO'}[s.estado]}</span>${s.estado==='nuevo'?`<div class="btns"><button data-sol="${s.id}" data-e="en_proceso">Enviar a alguien</button><button class="s" data-sol="${s.id}" data-e="listo">Resuelto</button></div>`:s.estado==='en_proceso'?`<div class="btns"><button data-sol="${s.id}" data-e="listo">Resuelto</button></div>`:''}</div>`).join('')||'<small style="color:#8c7d6e">Sin solicitudes.</small>';
+  $('#top').innerHTML=G.top.map((t,i)=>`<div class="it"><span class="tag">${i+1}</span><span>${esc(t.nombre)}<small>${t.cantidad} vendidos</small></span><span>${peso(t.total)}</span></div>`).join('');
+  $('#facs').innerHTML=G.facturas.slice(0,8).map(f=>`<div class="it"><span class="tag">FE</span><span>${esc(f.factura)}<small>${esc(f.donde)} · ${hora(f.cerrada_en)} · ${esc(f.metodo)}</small></span><span style="text-align:right">${peso(f.total)}<br><small style="color:var(--verde);font-size:10.5px;font-weight:700">DIAN OK</small></span></div>`).join('');
+  $('#redes').innerHTML=[['piscina-noche','Reel · Noches en la piscina','Hoy 7:00 p. m. · Instagram y TikTok','PROGRAMADO'],['comedor','Carrusel · La carta de HÁKU','Jue 12:00 p. m. · Instagram','PROGRAMADO'],['cabana-2','Historia · Cabañas disponibles fin de semana','Vie 9:00 a. m. · Instagram','BORRADOR']]
+    .map(r=>`<div class="rd"><img src="../media/fotos/${r[0]}.webp" alt=""><span>${r[1]}<small>${r[2]}</small></span><span class="e ${r[3]==='PROGRAMADO'?'listo':'en_proceso'}">${r[3]}</span></div>`).join('');
+}
+document.addEventListener('click',async e=>{
+  const r=e.target.closest('[data-rep]');if(r){r.disabled=true;try{await rpc('stock',{p_pin:pin,p_producto:r.dataset.rep,p_cantidad:24});toast('Inventario actualizado.');await cargar();}catch(err){toast(err.message);}return;}
+  const s=e.target.closest('[data-sol]');if(s){s.disabled=true;try{await rpc('solicitud_estado',{p_pin:pin,p_id:s.dataset.sol,p_estado:s.dataset.e});toast(s.dataset.e==='listo'?'Resuelto. Legión le avisó al huésped.':'Listo. Legión le avisó al huésped que van en camino.');await cargar();}catch(err){toast(err.message);}}
+});
+// ---------------- WhatsApp de Diego con Legión Quester
+const wa=$('#wa');
+function w(de,html,bt=''){const d=document.createElement('div');d.className='w '+de;d.innerHTML=html+bt+`<span class="h">${hora()}</span>`;wa.appendChild(d);wa.scrollTop=wa.scrollHeight;return d;}
+function wesc(ms){return new Promise(r=>{const d=document.createElement('div');d.className='wesc';d.innerHTML='<i></i><i></i><i></i>';wa.appendChild(d);wa.scrollTop=wa.scrollHeight;$('#waEst').textContent='escribiendo…';setTimeout(()=>{d.remove();$('#waEst').textContent='en línea';r();},ms);});}
+async function legion(html,bt='',ms=1100){await wesc(ms);w('ia',html,bt);}
+function resumen(){
+  const v=ventasHoy(),m=G.hoy_metodos,top=G.top[0],bajos=G.inventario.filter(i=>i.stock<=i.stock_min),ocup=G.cabanas.filter(c=>['ocupada','sale','llega'].includes(c.estado)).length;
+  return `<b>Cierre de hoy · HÁKU</b>\n\nVentas: <b>${peso(v.tot)}</b>\nRestaurante ${peso(v.coc)} · Bar ${peso(v.bar)}\nEn mesas abiertas: ${peso(G.abierto)}\n\nTarjeta ${peso(m.tarjeta||0)}\nEfectivo ${peso(m.efectivo||0)}\nTransferencia ${peso(m.transferencia||0)}\nPropinas ${peso(G.hoy_propinas)}\n\n${G.hoy_facturas} facturas electrónicas enviadas por Loggro, todas aceptadas por la DIAN.\nLo más vendido de la semana: ${top?esc(top.nombre):'-'}.\nCabañas: ${ocup} de ${G.cabanas.length} ocupadas.${bajos.length?`\n\nReponer: ${bajos.map(b=>esc(b.nombre)+' ('+b.stock+')').join(', ')}.`:''}`;
+}
+function alertas(){
+  for(const s of G.solicitudes){if(vistosSol.has(s.id))continue;vistosSol.add(s.id);if(primera||s.estado!=='nuevo')continue;
+    timbre(2);legion(s.tipo==='mantenimiento'?`<b>Jefe, la ${esc(s.cabana)} reporta:</b> «${esc(s.detalle||'un problema')}».\nHuésped: ${esc(s.huesped)}. ¿Envío a mantenimiento?`:`<b>${esc(s.cabana)}</b> pide ${esc((SERV[s.tipo]||s.tipo).toLowerCase())}: «${esc(s.detalle||'')}». Ya lo pasé al equipo.`,
+      s.tipo==='mantenimiento'?`<div class="bt"><button data-wsol="${s.id}" data-e="en_proceso">Sí, envía a alguien</button><button data-wsol="${s.id}" data-e="listo">Ya está resuelto</button></div>`:'',900);}
+  for(const i of G.inventario){const b=i.stock<=i.stock_min;if(b&&!vistosInv.has(i.id)){vistosInv.add(i.id);if(!primera)legion(`<b>Alerta de inventario:</b> quedan ${i.stock} de ${esc(i.nombre)} (mínimo ${i.stock_min}).`,`<div class="bt"><button data-wrep="${i.id}">Ya pedí 24</button></div>`,900);}if(!b)vistosInv.delete(i.id);}
+  primera=false;
+}
+wa.addEventListener('click',async e=>{const s=e.target.closest('[data-wsol]'),r=e.target.closest('[data-wrep]');
+  if(s){s.parentElement.querySelectorAll('button').forEach(b=>b.disabled=true);w('yo',esc(s.textContent));await rpc('solicitud_estado',{p_pin:pin,p_id:s.dataset.wsol,p_estado:s.dataset.e});await cargar();legion(s.dataset.e==='en_proceso'?'Listo, jefe. Le avisé al equipo de mantenimiento y al huésped le dije que van en camino.':'Perfecto, lo marqué como resuelto y le confirmé al huésped.','',900);}
+  if(r){r.disabled=true;w('yo',esc(r.textContent));await rpc('stock',{p_pin:pin,p_producto:r.dataset.wrep,p_cantidad:24});await cargar();legion('Anotado. Sumé 24 unidades al inventario.','',800);}});
+async function preguntar(q){
+  const x=q.toLowerCase(),v=ventasHoy();
+  if(/(cierre|resumen|cómo vamos|como vamos|cómo va|como va|reporte|informe)/.test(x))return legion(resumen());
+  if(/(bar)/.test(x))return legion(`Hoy el bar lleva <b>${peso(v.bar)}</b> cobrados. Lo más pedido: ${esc(G.top.find(t=>/cerveza|coco|mojito|gin|limonada|piña|margarita|vino/i.test(t.nombre))?.nombre||'cócteles')}.`);
+  if(/(cocina|restaurante|comida)/.test(x))return legion(`El restaurante lleva <b>${peso(v.coc)}</b> cobrados hoy, más ${peso(G.abierto)} en mesas abiertas.`);
+  if(/(vend|venta|plata|cuánto|cuanto|ingres)/.test(x))return legion(`Hoy van <b>${peso(v.tot+G.abierto)}</b>: ${peso(v.tot)} cobrados y ${peso(G.abierto)} en mesas abiertas.`);
+  if(/(inventario|stock|falta|reponer|quedan)/.test(x)){const b=G.inventario.filter(i=>i.stock<=i.stock_min);return legion(b.length?`Hay que reponer:\n${b.map(i=>`· ${esc(i.nombre)}: quedan ${i.stock} (mínimo ${i.stock_min})`).join('\n')}`:'El inventario está en orden.');}
+  if(/(gasto|utilidad|ganancia|finanz)/.test(x)){const f=finanzas();return legion(`Este mes, proyectado:\nIngresos ${millones(f.mes)}\nGastos ${millones(f.gas)}\nInsumos ${millones(f.costo)}\n<b>Utilidad estimada ${millones(f.util)}</b>`);}
+  if(/(cabañ|cabana|ocupa|huésped|huesped|llega)/.test(x))return legion(G.cabanas.map(c=>`· ${esc(c.nombre)}: ${c.huesped?esc(c.huesped)+' ('+({ocupada:'en casa',llega:'llega hoy',sale:'sale hoy'}[c.estado]||c.estado)+')':'disponible'}`).join('\n'));
+  if(/(factura|dian|loggro)/.test(x))return legion(`Hoy van ${G.hoy_facturas} facturas electrónicas por Loggro, todas aceptadas por la DIAN. La última: ${esc(G.facturas[0]?.factura||'-')} por ${peso(G.facturas[0]?.total||0)}.`);
+  if(/(efectivo|tarjeta|transfer)/.test(x)){const m=G.hoy_metodos;return legion(`Hoy: tarjeta ${peso(m.tarjeta||0)}, efectivo ${peso(m.efectivo||0)}, transferencia ${peso(m.transferencia||0)}.`);}
+  if(/(redes|instagram|publica|post)/.test(x))return legion('Esta semana hay 3 publicaciones: reel de las noches en la piscina (hoy 7 p. m.), carrusel de la carta (jueves) y una historia de cabañas disponibles (viernes, en borrador). ¿Apruebo la del viernes?','<div class="bt"><button>Sí, apruébala</button></div>');
+  if(/(gracias|listo|ok|perfecto)/.test(x))return legion('Con gusto, jefe. Aquí estoy.','',600);
+  return legion('Puedo decirte ventas, bar, cocina, inventario, gastos, cabañas, facturas o redes. También te aviso solo cuando pase algo.');
+}
+$('#fwa').onsubmit=e=>{e.preventDefault();const q=$('#waTxt').value.trim();if(!q)return;w('yo',esc(q));$('#waTxt').value='';preguntar(q);};
+$('#waRap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;w('yo',esc(b.textContent));preguntar(b.textContent);});
+async function iniciarWA(){
+  $('#waBtn').innerHTML=icono('enviar');
+  $('#waRap').innerHTML=['¿Cómo vamos hoy?','¿Cuánto lleva el bar?','¿Qué hay que reponer?','Finanzas del mes','Cabañas'].map(t=>`<button>${t}</button>`).join('');
+  const d=document.createElement('div');d.className='dia';d.textContent='HOY';wa.appendChild(d);
+  w('ia',`<b>Buenos días, jefe.</b> Resumen de ayer y lo de hoy:\n\nAyer se vendieron ${peso((G.ventas.at(-2)?.cocina||0)+(G.ventas.at(-2)?.bar||0))}.\nHoy llegan ${G.cabanas.filter(c=>c.estado==='llega').length} huéspedes y sale ${G.cabanas.filter(c=>c.estado==='sale').length}.\n${G.inventario.filter(i=>i.stock<=i.stock_min).length} productos por reponer.`);
+  wa.lastChild.querySelector('.h').textContent='7:00 a. m.';
+  for(const s of G.solicitudes.filter(s=>s.estado==='nuevo'))vistosSol.add(s.id);
+  for(const i of G.inventario)if(i.stock<=i.stock_min)vistosInv.add(i.id);
+  const m=G.solicitudes.find(s=>s.tipo==='mantenimiento'&&s.estado==='nuevo');
+  if(m)await legion(`<b>Jefe, la ${esc(m.cabana)} reporta:</b> «${esc(m.detalle)}».\nHuésped: ${esc(m.huesped)}. ¿Envío a mantenimiento?`,`<div class="bt"><button data-wsol="${m.id}" data-e="en_proceso">Sí, envía a alguien</button><button data-wsol="${m.id}" data-e="listo">Ya está resuelto</button></div>`,1500);
+  const b=G.inventario.filter(i=>i.stock<=i.stock_min)[0];
+  if(b)await legion(`<b>Alerta de inventario:</b> quedan ${b.stock} de ${esc(b.nombre)} (mínimo ${b.stock_min}).`,`<div class="bt"><button data-wrep="${b.id}">Ya pedí 24</button></div>`,1200);
+  primera=false;
+}
+</script>
+</body>
+</html>

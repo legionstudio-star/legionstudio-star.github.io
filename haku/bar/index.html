@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14110e">
+<meta name="robots" content="noindex,nofollow">
+<title>Cocina · HÁKU</title>
+<link rel="icon" href="../media/rombo-cobre.png">
+<link rel="stylesheet" href="../css/haku.css">
+<style>
+body{min-height:100vh}
+header{display:flex;align-items:center;gap:18px;padding:18px 24px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:rgba(20,17,14,.92);backdrop-filter:blur(10px);z-index:5}
+header img{width:44px}
+header h1{font-family:Gilda;font-weight:400;font-size:30px;margin:0}
+header .cnt{display:flex;gap:10px;margin-left:auto;align-items:center}
+.pill{border:1px solid var(--linea);border-radius:30px;padding:8px 14px;font-size:13px;font-weight:600;letter-spacing:.06em;color:#cfc2b2}
+.pill b{color:var(--crema);font-size:15px;margin-right:4px}
+.pill.vivo{color:#ffb3a5;border-color:rgba(228,106,82,.4);display:flex;align-items:center;gap:8px}.pill.vivo i{width:8px;height:8px;border-radius:50%;background:var(--rojo);animation:late 1.4s infinite}
+#sonido{border:1px solid var(--cobre);background:none;color:var(--cobre2);border-radius:30px;padding:8px 14px;font-weight:600;display:flex;gap:8px;align-items:center}
+#sonido.on{display:none}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;padding:22px 24px 60px}
+.t{background:var(--panel);border:1px solid var(--linea);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;animation:entra .4s}
+.t.nuevo{border-color:rgba(211,154,104,.7);box-shadow:0 0 0 1px rgba(211,154,104,.4),0 0 40px rgba(211,154,104,.12)}
+.t.tarde{border-color:rgba(228,106,82,.75)}
+.t.hecho{opacity:.45}
+.t .cab{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--panel2)}
+.t .cab b{font-size:20px;font-family:Gilda;font-weight:400}
+.t .cab small{display:block;font-size:12px;color:#a8998a;letter-spacing:.08em;margin-top:2px}
+.t .min{font-family:Archivo;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.t.tarde .min{color:var(--rojo)}.t .min.medio{color:var(--ambar)}
+.it{display:flex;gap:12px;padding:12px 18px;border-top:1px solid var(--linea);align-items:flex-start}
+.it .q{font-family:Archivo;font-weight:800;font-size:22px;color:var(--cobre2);min-width:34px}
+.it .n{flex:1;font-size:17px;font-weight:600;line-height:1.3}
+.it .n small{display:block;font-weight:500;color:var(--ambar);font-size:14px;margin-top:3px}
+.it .e{font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:7px;white-space:nowrap}
+.e.nuevo{background:rgba(211,154,104,.18);color:var(--cobre2)}.e.preparando{background:rgba(233,179,80,.16);color:var(--ambar)}.e.listo{background:rgba(95,207,143,.15);color:var(--verde)}
+.t .acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 18px;margin-top:auto}
+.t .acc button{height:52px;border-radius:14px;border:1px solid var(--linea);background:transparent;color:var(--crema);font-weight:700;font-size:15px}
+.t .acc button.ok{background:var(--verde);color:#0d2417;border-color:var(--verde)}
+.vacio{grid-column:1/-1;text-align:center;color:#8c7d6e;padding:90px 20px}
+.vacio img{width:70px;opacity:.5;margin-bottom:16px}
+.cambio{margin-left:6px;color:#a8998a;font-size:13px;text-decoration:none;border-bottom:1px solid #554a40}
+</style>
+</head>
+<body class="oscuro">
+<header><img src="../media/rombo-cobre.png" alt=""><div><h1 id="titulo">Cocina</h1></div>
+  <div class="cnt"><span class="pill" id="cNuevos"></span><span class="pill" id="cPrep"></span><span class="pill vivo"><i></i>EN VIVO</span><button id="sonido">Activar sonido</button></div></header>
+<main id="tablero"></main>
+<script src="../js/haku.js"></script>
+<script>
+const EST=location.pathname.includes('/bar')?'bar':'cocina';
+document.title=(EST==='bar'?'Bar':'Cocina')+' · HÁKU';$('#titulo').innerHTML=(EST==='bar'?'Bar':'Cocina')+` <a class="cambio" href="../${EST==='bar'?'cocina':'bar'}/">ir a ${EST==='bar'?'cocina':'bar'}</a>`;
+$('#sonido').innerHTML=icono('sonido')+'Activar sonido';
+$('#sonido').onclick=()=>{activarSonido();timbre(1);$('#sonido').classList.add('on');};
+let pin=null,vistos=new Set(),primera=true,datos=[];
+const getPin=pedirPin(async p=>{datos=await rpc('estacion',{p_pin:p,p_estacion:EST});pin=p;pintar();setInterval(cargar,4000);setInterval(pintar,30000);});
+async function cargar(){try{datos=await rpc('estacion',{p_pin:pin,p_estacion:EST});pintar();}catch(e){toast(e.message);}}
+function pintar(){
+  const nuevos=datos.filter(i=>i.estado==='nuevo');
+  const hay=nuevos.some(i=>!vistos.has(i.id));nuevos.forEach(i=>vistos.add(i.id));
+  if(hay&&!primera)timbre(3);primera=false;
+  $('#cNuevos').innerHTML=`<b>${nuevos.length}</b>NUEVOS`;$('#cPrep').innerHTML=`<b>${datos.filter(i=>i.estado==='preparando').length}</b>PREPARANDO`;
+  const grupos={};
+  for(const i of datos){const k=i.donde+'|'+new Date(i.creado).toISOString().slice(0,16);(grupos[k]=grupos[k]||{donde:i.donde,origen:i.origen,creado:i.creado,items:[]}).items.push(i);}
+  const lista=Object.values(grupos).sort((a,b)=>{const ha=a.items.every(i=>i.estado==='listo'),hb=b.items.every(i=>i.estado==='listo');return ha-hb||new Date(a.creado)-new Date(b.creado);});
+  $('#tablero').innerHTML=lista.length?lista.map(g=>{
+    const hecho=g.items.every(i=>i.estado==='listo'),nuevo=g.items.some(i=>i.estado==='nuevo'),min=minutos(g.creado),tarde=!hecho&&min>=20;
+    const ids=g.items.filter(i=>i.estado!=='listo').map(i=>i.id).join(',');
+    return `<article class="t ${hecho?'hecho':nuevo?'nuevo':''} ${tarde?'tarde':''}"><div class="cab"><div><b>${esc(g.donde.replace(/^Mesa (9|1[0-2])$/,"Piscina $1"))}</b><small>${g.origen==='cabana'?'SERVICIO A LA HABITACIÓN':'RESTAURANTE'} · ${hora(g.creado)}</small></div><span class="min ${min>=10&&!tarde?'medio':''}">${min}′</span></div>
+      ${g.items.map(i=>`<div class="it"><span class="q">${i.cantidad}×</span><span class="n">${esc(i.nombre)}${i.nota?`<small>${esc(i.nota)}</small>`:''}</span><span class="e ${i.estado}">${{nuevo:'NUEVO',preparando:'EN FUEGO',listo:'LISTO'}[i.estado]}</span></div>`).join('')}
+      ${hecho?'':`<div class="acc">${nuevo?`<button data-ids="${ids}" data-e="preparando">Preparar</button>`:'<span></span>'}<button class="ok" data-ids="${ids}" data-e="listo">Listo</button></div>`}</article>`;}).join('')
+    :`<div class="vacio"><img src="../media/rombo-cobre.png" alt=""><p>Sin pedidos pendientes. Los nuevos aparecen aquí solos, con sonido.</p></div>`;
+}
+$('#tablero').addEventListener('click',async e=>{const b=e.target.closest('button[data-ids]');if(!b)return;b.disabled=true;activarSonido();
+  try{await Promise.all(b.dataset.ids.split(',').map(id=>rpc('item_estado',{p_pin:pin,p_id:id,p_estado:b.dataset.e})));
+    if(b.dataset.e==='listo')toast('Listo. El mesero y el cliente ya lo saben.');await cargar();}catch(err){toast(err.message);b.disabled=false;}});
+</script>
+</body>
+</html>

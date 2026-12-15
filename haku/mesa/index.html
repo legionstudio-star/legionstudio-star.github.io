@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1e16">
+<meta name="robots" content="noindex,nofollow">
+<title>Carta · HÁKU</title>
+<link rel="icon" href="../media/rombo-cobre.png">
+<link rel="stylesheet" href="../css/haku.css">
+<style>
+body{background:var(--crema)}
+.hero{position:relative;height:min(62vh,520px);color:var(--crema);display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 28px;overflow:hidden}
+.hero img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);animation:zoom 14s ease-out forwards}
+@keyframes zoom{to{transform:scale(1)}}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.35),rgba(20,14,10,.1) 35%,rgba(20,14,10,.85))}
+.hero>*:not(img){position:relative;z-index:1}
+.hero .top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.hero .top img{width:64px}
+.idi{display:flex;gap:4px;background:rgba(0,0,0,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:30px;padding:4px}
+.idi button{border:0;background:none;color:var(--crema);font-size:12px;font-weight:600;letter-spacing:.08em;padding:7px 10px;border-radius:20px}
+.idi button[aria-pressed=true]{background:var(--crema);color:var(--tinta)}
+.hero small{letter-spacing:.3em;font-size:12px;text-transform:uppercase;opacity:.9}
+.hero h1{font-family:Gilda;font-weight:400;font-size:46px;margin:8px 0 6px;line-height:1}
+.hero p{margin:0;opacity:.9;font-size:15px;max-width:30ch}
+.acc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:16px 16px 6px;margin-top:-1px}
+.acc button{background:#fff;border:1px solid var(--arena);border-radius:16px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--tinta)}
+.acc button svg{width:22px;height:22px;color:var(--cobre)}
+.cats{position:sticky;top:0;z-index:5;background:rgba(244,237,225,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;border-bottom:1px solid var(--arena)}
+.cats button{flex-shrink:0;border:1px solid var(--arena);background:none;border-radius:30px;padding:9px 15px;font-size:14px;color:var(--tinta)}
+.cats button.on{background:var(--tinta);color:var(--crema);border-color:var(--tinta)}
+main{padding:6px 18px 140px;max-width:720px;margin:0 auto}
+section h2{font-family:Gilda;font-weight:400;font-size:30px;margin:30px 0 4px;display:flex;align-items:center;gap:12px}
+section h2::after{content:'';flex:1;height:1px;background:var(--arena)}
+.p{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--arena);align-items:start}
+.p b{font-size:17px;font-weight:600}
+.p span{color:var(--gris);font-size:14px;line-height:1.45;grid-column:1}
+.p em{font-style:normal;font-weight:600;color:var(--cobre);font-size:15.5px;grid-column:1}
+.p .ctl{grid-row:1/4;grid-column:2;align-self:center;display:flex;align-items:center;gap:8px}
+.p .ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--tinta);background:none;display:grid;place-items:center;color:var(--tinta)}
+.p .ctl button.add{background:var(--tinta);color:var(--crema)}
+.p .ctl i{font-style:normal;font-weight:700;min-width:16px;text-align:center}
+.p.agotado{opacity:.45}
+.barra{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:10px;max-width:700px;margin:0 auto}
+.barra button{border:0;border-radius:18px;height:60px;font-weight:600;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 34px rgba(42,30,22,.3)}
+#verPedido{flex:1;background:var(--tinta);color:var(--crema);transform:translateY(120px);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+#verPedido.si{transform:none}
+#verPedido b{background:var(--cobre);color:#fff;border-radius:20px;padding:3px 10px;font-size:13px}
+#abrirLegion{width:60px;background:var(--cobre);color:#fff;flex-shrink:0}
+#abrirLegion img{width:30px}
+.hoja{position:fixed;inset:0;z-index:40;background:rgba(20,14,10,.45);opacity:0;pointer-events:none;transition:.3s}
+.hoja.si{opacity:1;pointer-events:auto}
+.hoja .p2{position:absolute;left:0;right:0;bottom:0;max-height:90dvh;overflow:auto;background:var(--crema);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:.4s cubic-bezier(.2,.9,.3,1);max-width:720px;margin:0 auto}
+.hoja.si .p2{transform:none}
+.hoja .asa{width:44px;height:5px;border-radius:3px;background:var(--arena);margin:4px auto 14px}
+.hoja h3{font-family:Gilda;font-weight:400;font-size:28px;margin:0 0 12px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--arena);font-size:15px}
+.li small{color:var(--gris);display:block}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin:16px 0}
+textarea,input[type=text],input[type=tel],select{width:100%;border:1px solid var(--arena);background:#fff;border-radius:14px;padding:13px 14px;font-size:16px;outline:none}
+.prim{width:100%;height:58px;border:0;border-radius:16px;background:var(--tinta);color:var(--crema);font-weight:600;font-size:16px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px}
+.sec{width:100%;height:52px;border:1px solid var(--tinta);border-radius:16px;background:none;font-weight:600;margin-top:10px}
+.cargo{margin-top:14px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--arena)}
+.cargo label{display:flex;gap:10px;align-items:center;font-weight:600}
+.cargo .campos{display:none;gap:8px;margin-top:12px}
+.cargo.on .campos{display:grid;grid-template-columns:1fr 110px}
+.estado{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;padding:4px 9px;border-radius:8px;white-space:nowrap}
+.estado.nuevo{background:#efe2cf;color:#8a5a30}.estado.preparando{background:#fbe8c6;color:#8f6212}.estado.listo,.estado.entregado{background:#d9f0e1;color:#22744a}
+.estado.preparando::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;animation:late 1s infinite}
+.pagos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.pagos button{height:52px;border-radius:14px;border:1px solid var(--arena);background:#fff;font-weight:600}
+/* Legión, mesero virtual */
+#chat .p2{height:86dvh;display:flex;flex-direction:column;padding:0;overflow:hidden;background:#efe7db}
+#chat header{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--tinta);color:var(--crema)}
+#chat header .av{width:44px;height:44px;border-radius:50%;background:var(--crema);display:grid;place-items:center;box-shadow:0 0 0 2px var(--cobre)}
+#chat header .av img{width:28px}
+#chat header b{display:block;font-size:16.5px}
+#chat header small{opacity:.8;font-size:13px}
+#chat header button{margin-left:auto;background:none;border:0;color:var(--crema)}
+#msgs{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:84%;padding:10px 13px;border-radius:17px;font-size:15.5px;line-height:1.4;animation:entra .3s;white-space:pre-line}
+.b.ia{align-self:flex-start;background:#fff;border-bottom-left-radius:5px}
+.b.yo{align-self:flex-end;background:var(--tinta);color:var(--crema);border-bottom-right-radius:5px}
+.b .ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.b .ops button{border:1px solid var(--tinta);background:none;border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:600}
+.b .ops button.f{background:var(--tinta);color:var(--crema)}
+.esc{align-self:flex-start;background:#fff;border-radius:17px;padding:13px 15px;display:flex;gap:5px}
+.esc i{width:7px;height:7px;border-radius:50%;background:#a99;animation:late 1s infinite}.esc i:nth-child(2){animation-delay:.15s}.esc i:nth-child(3){animation-delay:.3s}
+#rap{display:flex;gap:7px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+#rap button{flex-shrink:0;border:1px solid #d6c9b6;background:#fff;border-radius:20px;padding:8px 13px;font-size:13.5px}
+#fchat{display:flex;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#e6dccd}
+#fchat input{flex:1;border-radius:24px;border:0;padding:0 18px;height:48px;font-size:16px}
+#fchat button{width:48px;height:48px;border-radius:50%;border:0;background:var(--tinta);color:var(--crema);display:grid;place-items:center}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="f" src="../media/fotos/piscina-noche.webp" alt="">
+  <div class="top"><img src="../media/logo-blanco.png" alt="HÁKU Palomino"><nav class="idi" id="idi"></nav></div>
+  <small id="hMesa">Mesa 4</small>
+  <h1 id="hTit">Bienvenidos</h1>
+  <p id="hSub">Pide desde aquí. Tu pedido llega directo a la cocina y al bar.</p>
+</header>
+<div class="acc">
+  <button id="bMesero"></button><button id="bCuenta"></button><button id="bEstado"></button>
+</div>
+<nav class="cats" id="cats"></nav>
+<main id="carta"><p style="color:var(--gris)">Cargando la carta…</p></main>
+<div class="barra"><button id="verPedido"></button><button id="abrirLegion" aria-label="Legión, mesero virtual"><img src="../media/rombo-blanco.png" alt=""></button></div>
+
+<div class="hoja" id="pedido"><div class="p2"><div class="asa"></div><h3 id="tPed"></h3><div id="lista"></div>
+  <div class="tot"><span id="tTotal"></span><span id="total"></span></div>
+  <textarea id="nota" rows="2"></textarea>
+  <div class="cargo" id="cargo"><label><input type="checkbox" id="cargoOn"> <span id="tCargo"></span></label>
+    <div class="campos"><select id="cabana"></select><input type="tel" id="tel4" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></div></div>
+  <button class="prim" id="enviar"></button>
+</div></div>
+
+<div class="hoja" id="miMesa"><div class="p2"><div class="asa"></div><h3 id="tMesa"></h3><div id="itemsMesa"></div><div class="tot"><span id="tTotal2"></span><span id="total2"></span></div>
+  <div id="pagar"></div></div></div>
+
+<div class="hoja" id="chat"><div class="p2">
+  <header><div class="av"><img src="../media/rombo-tinta.png" alt=""></div><div><b>Legión</b><small id="chEst"></small></div><button id="cerrarChat" aria-label="Cerrar"></button></header>
+  <div id="msgs" aria-live="polite"></div><div id="rap"></div>
+  <form id="fchat" autocomplete="off"><input id="txt" enterkeyhint="send"><button aria-label="Enviar"></button></form>
+</div></div>
+
+<script src="../js/haku.js"></script>
+<script>
+const Q=new URLSearchParams(location.search);
+const MESA=(Q.get('m')||'').replace(/\D/g,'').slice(0,2), CAB=Q.get('c');
+const CAB_CLAVE=CAB?JSON.parse(localStorage.getItem('haku.cab')||'{}'):null;
+let L=localStorage.getItem('haku.lang')||((navigator.language||'es').slice(0,2)==='es'?'es':'en');
+let carta=[],carrito={},ultimos=0;
+const T={
+ es:{mesa:n=>(+n>8?'Piscina ':'Mesa ')+n,cab:'Servicio a la habitación',tit:'Bienvenidos',sub:'Pide desde aquí. Tu pedido llega directo a la cocina y al bar.',mesero:'Llamar mesero',cuenta:'Pedir la cuenta',estado:'Mi pedido',
+  ver:n=>`Ver pedido`,tPed:'Tu pedido',total:'Total',nota:'¿Alguna indicación? Ej: sin cebolla, término medio',cargo:'Cargar a mi cabaña',enviar:'Enviar a cocina y bar',enviado:'Listo. Tu pedido ya está en la cocina y el bar.',
+  llamado:'El mesero va para tu mesa.',tMesa:'Tu mesa',sinNada:'Aún no has pedido nada.',pagar:'¿Cómo quieres pagar?',efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cuentaPedida:'Listo. Ya llevamos tu cuenta.',
+  est:{nuevo:'RECIBIDO',preparando:'PREPARANDO',listo:'LISTO',entregado:'ENTREGADO'},legion:'Mesero virtual · en línea',ph:'Pregúntale a Legión…',
+  hola:'¡Hola! Soy Legión, el mesero virtual de HÁKU. Te recomiendo platos, te explico la carta en tu idioma y te tomo el pedido. ¿Qué se te antoja?',
+  rap:['¿Qué me recomiendas?','Algo vegetariano','Un cóctel','Del mar','Postre','Llamar al mesero'],
+  rec:'Lo más pedido de la casa: los camarones al ajillo con arroz de coco, el pulpo a la parrilla y, para cerrar, el crepe de arequipe. ¿Te agrego alguno?',
+  veg:'Para vegetarianos: el bowl vegetariano (quinoa, aguacate, garbanzos) y los patacones con hogao para compartir.',
+  coctel:'Para la piscina: coco loco servido en coco, o el gin tonic de maracuyá. Si prefieres algo suave, la limonada de coco.',
+  mar:'Del mar: ceviche del Caribe, camarones al ajillo, pescado del día y pulpo a la parrilla. Todo es pesca local de Palomino.',
+  postre:'Postres: crepe de arequipe con helado y brownie de chocolate de la Sierra.',
+  agregar:'Agregar',agregado:(q,n)=>`Agregué ${q} × ${n} a tu pedido. Cuando quieras, toca "Ver pedido" para enviarlo.`,
+  noEnt:'No te entendí del todo. Puedo recomendarte platos, explicarte la carta o tomarte el pedido. Ej: "quiero 2 mojitos".',
+  alergia:'Cuéntame la alergia y la anoto en tu pedido para la cocina. Ej: "alergia al maní".',alergiaOk:'Anotado. La cocina lo verá en tu pedido.',
+  gracias:'¡Con gusto! Disfruta HÁKU.',meseroOk:'Ya le avisé al mesero. Va en camino.',
+  wifi:'La red es HAKU-Restaurante y la clave palomino2026.',horario:'La cocina atiende de 7:00 a. m. a 10:00 p. m. y el bar hasta las 11:00 p. m.'},
+ en:{mesa:n=>(+n>8?'Pool ':'Table ')+n,cab:'Room service',tit:'Welcome',sub:'Order from here. Your order goes straight to the kitchen and the bar.',mesero:'Call waiter',cuenta:'Ask for the bill',estado:'My order',
+  ver:n=>`View order`,tPed:'Your order',total:'Total',nota:'Any request? e.g. no onion, medium rare',cargo:'Charge to my cabin',enviar:'Send to kitchen & bar',enviado:'Done. Your order is in the kitchen and the bar.',
+  llamado:'Your waiter is on the way.',tMesa:'Your table',sinNada:'You have not ordered yet.',pagar:'How would you like to pay?',efectivo:'Cash',tarjeta:'Card',transferencia:'Transfer',cuentaPedida:'Done. Your bill is on its way.',
+  est:{nuevo:'RECEIVED',preparando:'PREPARING',listo:'READY',entregado:'SERVED'},legion:'Virtual waiter · online',ph:'Ask Legión…',
+  hola:"Hi! I'm Legión, HÁKU's virtual waiter. I can recommend dishes, explain the menu in your language and take your order. What are you craving?",
+  rap:['What do you recommend?','Something vegetarian','A cocktail','Seafood','Dessert','Call the waiter'],
+  rec:'House favourites: garlic shrimp with coconut rice, grilled octopus and, to finish, the dulce de leche crepe. Shall I add one?',
+  veg:'Vegetarian: the veggie bowl (quinoa, avocado, chickpeas) and patacones with hogao to share.',
+  coctel:'By the pool: coco loco served in a coconut, or the passion fruit gin tonic. Something light? Coconut lemonade.',
+  mar:'Seafood: Caribbean ceviche, garlic shrimp, catch of the day and grilled octopus. All local catch from Palomino.',
+  postre:'Desserts: dulce de leche crepe with ice cream and Sierra chocolate brownie.',
+  agregar:'Add',agregado:(q,n)=>`Added ${q} × ${n} to your order. Tap "View order" to send it.`,
+  noEnt:'I did not quite get that. I can recommend dishes, explain the menu or take your order. e.g. "2 mojitos please".',
+  alergia:'Tell me the allergy and I will note it for the kitchen. e.g. "peanut allergy".',alergiaOk:'Noted. The kitchen will see it on your order.',
+  gracias:'My pleasure! Enjoy HÁKU.',meseroOk:'I let your waiter know. On the way.',
+  wifi:'Network HAKU-Restaurante, password palomino2026.',horario:'Kitchen open 7 am to 10 pm, bar until 11 pm.'},
+ fr:{mesa:n=>(+n>8?'Piscine ':'Table ')+n,cab:'Service en chambre',tit:'Bienvenue',sub:'Commandez ici. Votre commande arrive directement en cuisine et au bar.',mesero:'Appeler le serveur',cuenta:"L'addition",estado:'Ma commande',
+  ver:n=>'Voir la commande',tPed:'Votre commande',total:'Total',nota:'Une précision ? ex : sans oignon',cargo:'Mettre sur ma cabane',enviar:'Envoyer en cuisine et au bar',enviado:'Parfait. Votre commande est en cuisine et au bar.',
+  llamado:'Le serveur arrive.',tMesa:'Votre table',sinNada:'Pas encore de commande.',pagar:'Comment souhaitez-vous payer ?',efectivo:'Espèces',tarjeta:'Carte',transferencia:'Virement',cuentaPedida:"Parfait. On vous apporte l'addition.",
+  est:{nuevo:'REÇU',preparando:'EN PRÉPARATION',listo:'PRÊT',entregado:'SERVI'},legion:'Serveur virtuel · en ligne',ph:'Demandez à Legión…',
+  hola:"Bonjour ! Je suis Legión, le serveur virtuel de HÁKU. Je vous conseille, je vous explique la carte dans votre langue et je prends votre commande. Qu'est-ce qui vous ferait plaisir ?",
+  rap:['Que me conseillez-vous ?','Végétarien','Un cocktail','Fruits de mer','Dessert','Appeler le serveur'],
+  rec:"Les favoris de la maison : crevettes à l'ail et riz coco, poulpe grillé et, pour finir, la crêpe au dulce de leche. J'en ajoute une ?",
+  veg:'Végétarien : le bowl végétarien (quinoa, avocat, pois chiches) et les patacones à partager.',
+  coctel:'Au bord de la piscine : le coco loco servi dans une noix de coco, ou le gin tonic aux fruits de la passion.',
+  mar:'La mer : ceviche caribéen, crevettes à l’ail, poisson du jour et poulpe grillé. Pêche locale de Palomino.',
+  postre:'Desserts : crêpe au dulce de leche avec glace, brownie au chocolat de la Sierra.',
+  agregar:'Ajouter',agregado:(q,n)=>`J'ai ajouté ${q} × ${n}. Touchez « Voir la commande » pour l'envoyer.`,
+  noEnt:'Je n’ai pas bien compris. Je peux vous conseiller ou prendre votre commande. Ex : « 2 mojitos ».',
+  alergia:'Dites-moi l’allergie, je la note pour la cuisine.',alergiaOk:'C’est noté pour la cuisine.',gracias:'Avec plaisir ! Profitez de HÁKU.',meseroOk:'J’ai prévenu le serveur. Il arrive.',
+  wifi:'Réseau HAKU-Restaurante, mot de passe palomino2026.',horario:'Cuisine de 7h à 22h, bar jusqu’à 23h.'},
+ de:{mesa:n=>(+n>8?'Pool ':'Tisch ')+n,cab:'Zimmerservice',tit:'Willkommen',sub:'Bestelle hier. Deine Bestellung geht direkt an Küche und Bar.',mesero:'Kellner rufen',cuenta:'Rechnung',estado:'Meine Bestellung',
+  ver:n=>'Bestellung ansehen',tPed:'Deine Bestellung',total:'Summe',nota:'Wünsche? z. B. ohne Zwiebeln',cargo:'Auf meine Hütte buchen',enviar:'An Küche und Bar senden',enviado:'Erledigt. Deine Bestellung ist in Küche und Bar.',
+  llamado:'Der Kellner kommt.',tMesa:'Dein Tisch',sinNada:'Noch nichts bestellt.',pagar:'Wie möchtest du zahlen?',efectivo:'Bar',tarjeta:'Karte',transferencia:'Überweisung',cuentaPedida:'Erledigt. Die Rechnung kommt.',
+  est:{nuevo:'EMPFANGEN',preparando:'IN ZUBEREITUNG',listo:'FERTIG',entregado:'SERVIERT'},legion:'Virtueller Kellner · online',ph:'Frag Legión…',
+  hola:'Hallo! Ich bin Legión, der virtuelle Kellner von HÁKU. Ich empfehle Gerichte, erkläre die Karte in deiner Sprache und nehme deine Bestellung auf.',
+  rap:['Was empfiehlst du?','Vegetarisch','Ein Cocktail','Meeresfrüchte','Dessert','Kellner rufen'],
+  rec:'Hausfavoriten: Knoblauchgarnelen mit Kokosreis, gegrillter Oktopus und zum Schluss der Dulce-de-leche-Crêpe.',
+  veg:'Vegetarisch: Veggie-Bowl (Quinoa, Avocado, Kichererbsen) und Patacones zum Teilen.',coctel:'Am Pool: Coco Loco in der Kokosnuss oder Maracuja-Gin-Tonic.',
+  mar:'Meer: Karibik-Ceviche, Knoblauchgarnelen, Fisch des Tages, Oktopus.',postre:'Desserts: Crêpe mit Dulce de Leche, Brownie.',
+  agregar:'Hinzufügen',agregado:(q,n)=>`${q} × ${n} hinzugefügt. Tippe auf „Bestellung ansehen“.`,noEnt:'Nicht ganz verstanden. Z. B. „2 Mojitos“.',
+  alergia:'Nenne mir die Allergie, ich notiere sie für die Küche.',alergiaOk:'Notiert.',gracias:'Gern geschehen!',meseroOk:'Der Kellner ist informiert.',
+  wifi:'WLAN HAKU-Restaurante, Passwort palomino2026.',horario:'Küche 7–22 Uhr, Bar bis 23 Uhr.'}
+};
+const t=()=>T[L];
+const nom=p=>(L!=='es'&&p.nombre_en)?p.nombre_en:p.nombre, desc=p=>(L!=='es'&&p.descripcion_en)?p.descripcion_en:p.descripcion;
+const CATS_EN={'Desayunos':'Breakfast','Para compartir':'To share','Del mar':'From the sea','De la tierra':'From the land','Postres':'Desserts','Sin alcohol':'Soft drinks','Cervezas':'Beers','Cócteles':'Cocktails'};
+const CATS_FR={'Desayunos':'Petit-déjeuner','Para compartir':'À partager','Del mar':'La mer','De la tierra':'La terre','Postres':'Desserts','Sin alcohol':'Sans alcool','Cervezas':'Bières','Cócteles':'Cocktails'};
+const CATS_DE={'Desayunos':'Frühstück','Para compartir':'Zum Teilen','Del mar':'Aus dem Meer','De la tierra':'Vom Land','Postres':'Desserts','Sin alcohol':'Alkoholfrei','Cervezas':'Biere','Cócteles':'Cocktails'};
+const cat=c=>({en:CATS_EN,fr:CATS_FR,de:CATS_DE}[L]||{})[c]||c;
+function textos(){
+  const x=t();document.documentElement.lang=L;
+  $('#hMesa').textContent=CAB?x.cab:x.mesa(MESA||'—');$('#hTit').textContent=x.tit;$('#hSub').textContent=x.sub;
+  $('#bMesero').innerHTML=icono('campana')+esc(x.mesero);$('#bCuenta').innerHTML=icono('cuenta')+esc(x.cuenta);$('#bEstado').innerHTML=icono('reloj')+esc(x.estado);
+  if(CAB){$('#bMesero').style.display='none';$('#bCuenta').style.display='none';$('.acc').style.gridTemplateColumns='1fr';}
+  $('#tPed').textContent=x.tPed;$('#tTotal').textContent=x.total;$('#tTotal2').textContent=x.total;$('#nota').placeholder=x.nota;$('#tCargo').textContent=x.cargo;
+  $('#enviar').innerHTML=icono('enviar')+esc(x.enviar);$('#tMesa').textContent=CAB?x.cab:x.tMesa;$('#chEst').textContent=x.legion;$('#txt').placeholder=x.ph;
+  $('#cerrarChat').innerHTML=icono('cerrar');$('#fchat button').innerHTML=icono('enviar');
+  $('#idi').innerHTML=['es','en','fr','de'].map(k=>`<button data-l="${k}" aria-pressed="${k===L}">${k.toUpperCase()}</button>`).join('');
+  $('#rap').innerHTML=x.rap.map((r,i)=>`<button data-r="${i}">${esc(r)}</button>`).join('');
+  pintarCarta();barra();
+}
+function pintarCarta(){
+  const cats=[...new Set(carta.map(p=>p.categoria))];
+  $('#cats').innerHTML=cats.map((c,i)=>`<button data-c="${i}" class="${i?'':'on'}">${esc(cat(c))}</button>`).join('');
+  $('#carta').innerHTML=cats.map((c,i)=>`<section id="cat${i}"><h2>${esc(cat(c))}</h2>${carta.filter(p=>p.categoria===c).map(p=>{const q=carrito[p.id]||0;
+    return `<div class="p ${p.agotado?'agotado':''}"><b>${esc(nom(p))}</b>${desc(p)?`<span>${esc(desc(p))}</span>`:''}<em>${peso(p.precio)}</em>
+    <div class="ctl">${q?`<button data-menos="${p.id}" aria-label="-">${icono('menos')}</button><i>${q}</i>`:''}<button class="add" data-mas="${p.id}" ${p.agotado?'disabled':''} aria-label="+">${icono('mas')}</button></div></div>`;}).join('')}</section>`).join('');
+}
+function barra(){const n=Object.values(carrito).reduce((a,b)=>a+b,0),tot=Object.entries(carrito).reduce((a,[id,q])=>a+q*(carta.find(p=>p.id===id)?.precio||0),0);
+  const b=$('#verPedido');b.classList.toggle('si',n>0);b.innerHTML=`<b>${n}</b>${esc(t().ver(n))} · ${peso(tot)}`;}
+function mas(id,q=1){carrito[id]=(carrito[id]||0)+q;if(carrito[id]<=0)delete carrito[id];pintarCarta();barra();}
+document.addEventListener('click',async e=>{
+  const m=e.target.closest('[data-mas]'),n=e.target.closest('[data-menos]'),c=e.target.closest('[data-c]'),l=e.target.closest('[data-l]');
+  if(m)mas(m.dataset.mas,1);if(n)mas(n.dataset.menos,-1);
+  if(c){$$('#cats button').forEach(b=>b.classList.toggle('on',b===c));const s=$('#cat'+c.dataset.c);window.scrollTo({top:s.offsetTop-60,behavior:'smooth'});}
+  if(l){L=l.dataset.l;localStorage.setItem('haku.lang',L);textos();}
+  if(e.target.classList.contains('hoja'))e.target.classList.remove('si');
+});
+$('#verPedido').onclick=()=>{
+  const x=t();$('#lista').innerHTML=Object.entries(carrito).map(([id,q])=>{const p=carta.find(z=>z.id===id);return `<div class="li"><span>${q} × ${esc(nom(p))}</span><span>${peso(q*p.precio)}</span></div>`;}).join('');
+  $('#total').textContent=peso(Object.entries(carrito).reduce((a,[id,q])=>a+q*carta.find(p=>p.id===id).precio,0));
+  if(CAB){$('#cargo').classList.add('on');$('#cargoOn').checked=true;$('#cargoOn').disabled=true;}
+  $('#pedido').classList.add('si');
+};
+$('#cargoOn').onchange=e=>$('#cargo').classList.toggle('on',e.target.checked);
+$('#enviar').onclick=async e=>{
+  const b=e.currentTarget;if(b.disabled)return;b.disabled=true;
+  const nota=$('#nota').value.trim(),items=Object.entries(carrito).map(([id,q],i)=>({id,cantidad:q,nota:i===0?nota:''}));
+  try{
+    const cargo=$('#cargoOn').checked;
+    await rpc('pedir',{p_mesa:CAB?null:MESA,p_items:items,p_cabana:cargo?(CAB||$('#cabana').value):null,p_tel4:cargo?(CAB?CAB_CLAVE?.tel4:$('#tel4').value):null});
+    carrito={};$('#nota').value='';pintarCarta();barra();$('#pedido').classList.remove('si');toast(t().enviado);setTimeout(verMesa,600);
+  }catch(err){toast(err.message);}
+  b.disabled=false;
+};
+async function verMesa(){
+  const x=t();let d={items:[],total:0};
+  try{d=CAB?await cuentaCab():await rpc('mi_mesa',{p_mesa:MESA});}catch(e){}
+  $('#itemsMesa').innerHTML=d.items.length?d.items.map(i=>`<div class="li"><span>${i.cantidad} × ${esc(i.nombre)}<small>${hora(i.creado)}</small></span><span class="estado ${i.estado}">${x.est[i.estado]||''}</span></div>`).join(''):`<p style="color:var(--gris)">${x.sinNada}</p>`;
+  $('#total2').textContent=peso(d.total);
+  $('#pagar').innerHTML=CAB||!d.items.length?'':`<p style="font-weight:600;margin:6px 0 0">${x.pagar}</p><div class="pagos">${['efectivo','tarjeta','transferencia'].map(k=>`<button data-pago="${k}">${x[k]}</button>`).join('')}</div>`;
+  $('#miMesa').classList.add('si');
+}
+async function cuentaCab(){const r=await rpc('cabana_entrar',{p_nfc:CAB_CLAVE.nfc,p_tel4:CAB_CLAVE.tel4});return {items:r.items||[],total:r.cuenta};}
+$('#pagar').addEventListener('click',async e=>{const b=e.target.closest('[data-pago]');if(!b)return;try{await rpc('llamar',{p_mesa:MESA,p_tipo:'cuenta',p_detalle:'Pago: '+b.dataset.pago});toast(t().cuentaPedida);$('#miMesa').classList.remove('si');}catch(err){toast(err.message);}});
+$('#bEstado').onclick=verMesa;
+$('#bCuenta').onclick=verMesa;
+$('#bMesero').onclick=async()=>{try{await rpc('llamar',{p_mesa:MESA,p_tipo:'mesero'});toast(t().llamado);}catch(e){toast(e.message);}};
+// ---------- Legión: mesero virtual
+const msgs=$('#msgs');
+function burbuja(de,html){const d=document.createElement('div');d.className='b '+de;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+function escribiendo(ms){return new Promise(r=>{const d=document.createElement('div');d.className='esc';d.innerHTML='<i></i><i></i><i></i>';msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;setTimeout(()=>{d.remove();r();},ms);});}
+async function ia(html,ms=900){await escribiendo(ms);return burbuja('ia',html);}
+const sugerir=ids=>`<div class="ops">${ids.map(id=>{const p=carta.find(z=>z.id===id);return p&&!p.agotado?`<button data-sug="${id}">${esc(t().agregar)} ${esc(nom(p))}</button>`:'';}).join('')}</div>`;
+const NUM={un:1,una:1,uno:1,a:1,one:1,dos:2,two:2,deux:2,zwei:2,tres:3,three:3,trois:3,drei:3,cuatro:4,four:4,quatre:4,vier:4};
+function detectar(s){const x=' '+s.toLowerCase()+' ';
+  if(/ (bonjour|merci|je |voudrais|s'il|que me|crevette|poulpe|serveur|addition)/.test(x))return 'fr';
+  if(/ (hallo|danke|bitte|ich |möchte|was |empfiehlst)/.test(x))return 'de';
+  if(/ (hi|hello|please|thanks|what|recommend|i'd|i would|can i|could|the |we )/.test(x))return 'en';
+  if(/ (hola|gracias|quiero|qué|que |recomiendas|por favor|me |una |dos )/.test(x))return 'es';
+  return L;}
+function buscarProducto(s){
+  const x=s.toLowerCase();let mejor=null,pt=0;
+  for(const p of carta){for(const n of [p.nombre,p.nombre_en]){if(!n)continue;const pal=n.toLowerCase().replace(/[()]/g,'').split(/\s+/).filter(w=>w.length>3&&!['cerveza','beer','copa','glass','de','with','del'].includes(w));
+    const hits=pal.filter(w=>x.includes(w.slice(0,Math.max(4,w.length-1)))).length;if(hits>pt){pt=hits;mejor=p;}}}
+  return pt?mejor:null;
+}
+async function responder(s){
+  const lang=detectar(s);if(lang!==L){L=lang;localStorage.setItem('haku.lang',L);textos();}
+  const x=t(),y=s.toLowerCase();
+  if(/(mesero|waiter|serveur|kellner)/.test(y)){if(!CAB)await rpc('llamar',{p_mesa:MESA,p_tipo:'mesero'}).catch(()=>{});return ia(esc(x.meseroOk));}
+  if(/(alerg|allerg)/.test(y)&&y.split(' ').length<4)return ia(esc(x.alergia));
+  if(/(alerg|allerg)/.test(y)){$('#nota').value=(($('#nota').value?$('#nota').value+'. ':'')+s).slice(0,140);return ia(esc(x.alergiaOk));}
+  if(/(wifi|wi-fi|internet)/.test(y))return ia(esc(x.wifi));
+  if(/(hora|horario|abren|cierran|open|close|heures|öffnungs)/.test(y))return ia(esc(x.horario));
+  if(/(gracias|thank|merci|danke)/.test(y))return ia(esc(x.gracias));
+  const p=buscarProducto(y);
+  if(p&&/(quiero|dame|tráe|trae|pide|agrega|ponme|i want|i'd like|i would like|can i get|please|voudrais|je prends|ajoute|möchte|bitte|\d|un |una |dos |two |deux |zwei )/.test(' '+y)){
+    const m=y.match(/\b(\d{1,2})\b/);let q=m?+m[1]:1;if(!m)for(const [w,n] of Object.entries(NUM))if(new RegExp('(^|\\s)'+w+'\\s').test(y+' ')){q=n;break;}
+    if(p.agotado)return ia(esc(nom(p))+' · agotado');
+    mas(p.id,q);return ia(esc(x.agregado(q,nom(p)))+`<div class="ops"><button class="f" data-verped>${esc(x.ver())}</button></div>`);
+  }
+  if(p)return ia(`<b>${esc(nom(p))}</b> · ${peso(p.precio)}\n${esc(desc(p)||'')}`+sugerir([p.id]));
+  if(/(recom|suggest|conseil|empfiehl|mejor|best|favorit|especial)/.test(y))return ia(esc(x.rec)+sugerir(['camarones','pulpo','crepe-arequipe']));
+  if(/(veget|vegan|sin carne|végé)/.test(y))return ia(esc(x.veg)+sugerir(['bowl-veg','patacones']));
+  if(/(c[oó]ctel|cocktail|trago|drink|piscina|pool|alcohol)/.test(y))return ia(esc(x.coctel)+sugerir(['coco-loco','gin-maracuya','limonada-coco']));
+  if(/(mar|pescad|marisco|seafood|fish|fruits de mer|poisson|meer|fisch)/.test(y))return ia(esc(x.mar)+sugerir(['ceviche','camarones','pescado']));
+  if(/(postre|dessert|dulce|sweet)/.test(y))return ia(esc(x.postre)+sugerir(['crepe-arequipe','brownie']));
+  if(/(desayun|breakfast|petit|frühstück)/.test(y))return ia(esc(cat('Desayunos'))+sugerir(['des-americano','crepe-nutella','bowl-frutas']));
+  if(/(cerveza|beer|bière|bier)/.test(y))return ia(esc(cat('Cervezas'))+sugerir(['club','aguila','corona']));
+  if(/^(hola|hi|hello|bonjour|hallo|buenas|hey)\b/.test(y))return ia(esc(x.hola));
+  return ia(esc(x.noEnt));
+}
+msgs.addEventListener('click',e=>{const s=e.target.closest('[data-sug]');if(s){mas(s.dataset.sug,1);s.disabled=true;s.classList.add('f');s.innerHTML=icono('check')+' '+esc(nom(carta.find(p=>p.id===s.dataset.sug)));}
+  if(e.target.closest('[data-verped]')){$('#chat').classList.remove('si');$('#verPedido').click();}});
+$('#rap').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const s=t().rap[+b.dataset.r];burbuja('yo',esc(s));setTimeout(()=>responder(s),250);});
+$('#fchat').onsubmit=e=>{e.preventDefault();const s=$('#txt').value.trim();if(!s)return;burbuja('yo',esc(s));$('#txt').value='';setTimeout(()=>responder(s),250);};
+$('#abrirLegion').onclick=()=>{$('#chat').classList.add('si');if(!msgs.children.length)ia(esc(t().hola),700);};
+$('#cerrarChat').onclick=()=>$('#chat').classList.remove('si');
+// avisos de "listo" mientras la mesa está abierta
+let previo={};
+async function vigilar(){if(CAB||!MESA)return;try{const d=await rpc('mi_mesa',{p_mesa:MESA});for(const i of d.items){if(previo[i.id]&&previo[i.id]!==i.estado&&i.estado==='listo')toast((L==='es'?'Ya está listo: ':'Ready: ')+i.nombre);previo[i.id]=i.estado;}}catch(e){}}
+(async()=>{
+  if(!MESA&&!CAB){$('#carta').innerHTML='<p>Escanea el chip de tu mesa.</p>';}
+  try{carta=await rpc('carta');}catch(e){$('#carta').innerHTML=`<p>${esc(e.message)}</p>`;}
+  if(+MESA>8)$('.hero img.f').src='../media/fotos/piscina-2.webp';
+  if(CAB)$('.hero img.f').src='../media/fotos/cabana-2.webp';
+  textos();
+  // cabañas para el cargo
+  $('#cabana').innerHTML=[['c1','Cabaña 1'],['c2','Cabaña 2'],['c3','Cabaña 3'],['c4','Cabaña 4'],['c5','Suite Jardín'],['c6','Suite Piscina']].map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
+  setInterval(vigilar,6000);vigilar();
+})();
+</script>
+</body>
+</html>

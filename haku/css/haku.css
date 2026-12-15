@@ -1,0 +1,33 @@
+@font-face{font-family:Gilda;src:url(../media/fuentes/gilda-display.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;src:url(../media/fuentes/inter-var.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(../media/fuentes/archivo-var.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--crema:#f4ede1;--arena:#e7dcc9;--tinta:#2a1e16;--cobre:#b0703f;--cobre2:#d39a68;--gris:#7b6d60;--selva:#1d2620;--noche:#14110e;--panel:#1c1814;--panel2:#241f1a;--linea:rgba(244,237,225,.09);--verde:#5fcf8f;--rojo:#e46a52;--ambar:#e9b350}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--tinta);background:var(--crema);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.serif{font-family:Gilda,Georgia,serif;font-weight:400}
+.oscuro{background:var(--noche);color:var(--crema)}
+.icono{width:20px;height:20px;flex-shrink:0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,140px);background:var(--tinta);color:var(--crema);padding:14px 20px;border-radius:14px;font-size:14.5px;font-weight:500;z-index:99;transition:transform .45s cubic-bezier(.2,1.2,.4,1);box-shadow:0 18px 50px rgba(0,0,0,.35);max-width:min(92vw,460px);text-align:center}
+#toast.si{transform:translate(-50%,0)}
+.oscuro #toast{background:var(--crema);color:var(--noche)}
+/* PIN */
+#pin{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 35%,#2c2017,var(--noche));color:var(--crema)}
+#pin[hidden]{display:none}
+#pin .caja{width:min(340px,90vw);text-align:center}
+#pin img{width:120px;margin-bottom:18px}
+#pin h2{font-family:Gilda;font-weight:400;font-size:26px;margin:0 0 6px}
+#pin p{color:#b9aa98;margin:0 0 22px;font-size:14px}
+#pin .puntos{display:flex;gap:14px;justify-content:center;margin-bottom:24px}
+#pin .puntos i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--cobre2)}
+#pin .puntos i.on{background:var(--cobre2)}
+#pin .teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#pin .teclas button{height:64px;border-radius:18px;border:1px solid var(--linea);background:rgba(255,255,255,.04);font-size:24px;font-weight:500}
+#pin .teclas button:active{background:rgba(255,255,255,.12)}
+#pin .err{color:#ffb0a0;min-height:20px;margin-top:14px;font-size:14px}
+.sacudir{animation:sac .4s}
+@keyframes sac{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes late{50%{opacity:.3}}
