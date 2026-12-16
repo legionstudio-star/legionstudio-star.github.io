@@ -87,15 +87,17 @@ function pintar(){
   const abierto=D.cuentas.reduce((a,c)=>a+c.total,0),hoyT=D.cerradas.filter(c=>c.cerrada_en.slice(0,10)>=hoy()).reduce((a,c)=>a+c.total,0);
   $('#pAb').innerHTML=`<b>${peso(abierto)}</b> ABIERTO`;$('#pHoy').innerHTML=`<b>${peso(D.cerradas.filter(c=>new Date(c.cerrada_en).toLocaleDateString('sv-SE',{timeZone:'America/Bogota'})===hoy()).reduce((a,c)=>a+c.total,0))}</b> COBRADO HOY`;
   const pide=new Set(D.llamados.map(l=>l.ref));
-  $('#mesas').innerHTML=MESAS.map(m=>{const c=cuentaDe('mesa',m);return `<button class="m ${c?'abierta':'libre'} ${pide.has(m)?'pide':''} ${sel===c?.id?'sel':''}" ${c?`data-c="${c.id}"`:''}><b>${NOMBRE_MESA(m)}</b><div>${c?`<span>${peso(c.total)}</span><br><small>${c.items.length} productos · ${minutos(c.abierta_en)} min</small>`:'<small>Libre</small>'}</div></button>`;}).join('');
-  $('#cabs').innerHTML=D.cabanas.map(k=>{const c=cuentaDe('cabana',k.id);return `<button class="m ${c?'abierta':'libre'} ${sel===c?.id?'sel':''}" ${c?`data-c="${c.id}"`:''}><b>${esc(k.nombre)}</b><div><small>${esc(k.huesped)}</small><br>${c?`<span>${peso(c.total)}</span>`:'<small>Sin consumos</small>'}</div></button>`;}).join('');
-  if(sel&&!D.cuentas.find(c=>c.id===sel)){sel=null;}
-  const cs=D.cuentas.find(c=>c.id===sel),firma=sel?sel+'|'+cs.total+'|'+cs.items.map(i=>i.id+i.estado).join():'-|'+D.cerradas.length;
+  $('#mesas').innerHTML=MESAS.map(m=>{const c=cuentaDe('mesa',m);return `<button class="m ${c?'abierta':'libre'} ${pide.has(m)?'pide':''} ${sel===c?.id||sel==='l:'+m?'sel':''}" ${c?`data-c="${c.id}"`:`data-libre="${m}"`}><b>${NOMBRE_MESA(m)}</b><div>${c?`<span>${peso(c.total)}</span><br><small>${c.items.length} productos · ${minutos(c.abierta_en)} min</small>`:'<small>Libre</small>'}</div></button>`;}).join('');
+  $('#cabs').innerHTML=D.cabanas.map(k=>{const c=cuentaDe('cabana',k.id);return `<button class="m ${c?'abierta':'libre'} ${sel===c?.id||sel==='k:'+k.id?'sel':''}" ${c?`data-c="${c.id}"`:`data-libre-cab="${k.id}"`}><b>${esc(k.nombre)}</b><div><small>${esc(k.huesped)}</small><br>${c?`<span>${peso(c.total)}</span>`:'<small>Sin consumos</small>'}</div></button>`;}).join('');
+  if(sel&&!/^[lk]:/.test(sel)&&!D.cuentas.find(c=>c.id===sel)){sel=null;}
+  const cs=D.cuentas.find(c=>c.id===sel),firma=cs?sel+'|'+cs.total+'|'+cs.items.map(i=>i.id+i.estado).join():(sel||'-')+'|'+D.cerradas.length;
   if(firma!==firmaDet){firmaDet=firma;detalle();}
 }
 let firmaDet='';
 function detalle(){
   const c=D.cuentas.find(x=>x.id===sel);
+  if(!c&&/^l:/.test(sel||'')){const m=sel.slice(2);$('#detalle').innerHTML=`<h2 style="margin:0 0 6px">${esc(NOMBRE_MESA(m))}</h2><div class="vacio" style="text-align:left">Mesa libre, sin pedidos abiertos.<br>Cuando alguien pida desde el chip de la mesa, la cuenta aparece aquí sola.</div><a class="btn" style="display:block;text-align:center;margin-top:12px;padding:14px;border-radius:13px;background:var(--crema);color:var(--noche);font-weight:600;text-decoration:none" href="../mesa/?m=${encodeURIComponent(m)}" target="_blank" rel="noopener">Tomar el pedido de esta mesa</a>${facturas()}`;return;}
+  if(!c&&/^k:/.test(sel||'')){const k=D.cabanas.find(x=>x.id===sel.slice(2));$('#detalle').innerHTML=`<h2 style="margin:0 0 6px">${esc(k?.nombre||'Cabaña')}</h2><div class="vacio" style="text-align:left">${k?.huesped?'Huésped: '+esc(k.huesped)+'<br>':''}Sin consumos cargados todavía.<br>Lo que pida a la cabaña o cargue desde una mesa aparece aquí.</div>${facturas()}`;return;}
   if(!c){$('#detalle').innerHTML=`<div class="vacio">Toca una mesa para ver su cuenta y cobrar.</div>${facturas()}`;return;}
   const titulo=c.origen==='mesa'?NOMBRE_MESA(c.ref):(D.cabanas.find(k=>k.id===c.ref)?.nombre||c.nombre);
   const pe=(D.personas||[]).find(p=>p.id===persona);if(metodo==='nomina'&&pe?.tipo!=='empleado')metodo='tarjeta';
@@ -118,6 +120,7 @@ function detalle(){
 function facturas(){const l=D.cerradas.slice(0,6);return l.length?`<div class="facs"><h2>ÚLTIMAS FACTURAS</h2>${l.map(f=>`<div class="f"><span>${esc(f.factura)} · ${esc(f.origen==='mesa'?NOMBRE_MESA(f.ref):f.nombre)}<br><small>${hora(f.cerrada_en)} · ${esc(f.metodo)}</small></span><span style="text-align:right">${peso(f.total)}<br><span class="ok">DIAN OK</span></span></div>`).join('')}</div>`:'';}
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-c]');if(c){sel=c.dataset.c;metodo='tarjeta';persona='';pintar();if(innerWidth<900)$('#detalle').scrollIntoView({behavior:'smooth'});return;}
+  const li=e.target.closest('[data-libre],[data-libre-cab]');if(li){sel=li.dataset.libre?'l:'+li.dataset.libre:'k:'+li.dataset.libreCab;firmaDet='';pintar();if(innerWidth<900)$('#detalle').scrollIntoView({behavior:'smooth'});return;}
   const m=e.target.closest('[data-m]');if(m){metodo=m.dataset.m;detalle();return;}
   const a=e.target.closest('[data-at]');if(a){a.disabled=true;try{await rpc('atender',{p_pin:pin,p_id:a.dataset.at});await cargar();}catch(err){toast(err.message);}return;}
   if(e.target.id==='cerrar')cobrar(e.target);
