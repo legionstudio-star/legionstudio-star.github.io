@@ -23,6 +23,7 @@
     let a=hoy,b=BO.sumar(hoy,1);
     if(vista==='calendario'){a=inicio;b=BO.sumar(a,duracion);}
     if(vista==='reservas'){a=desde;b=hasta===desde?BO.sumar(hasta,1):hasta;}
+    if(vista==='voluntarios'){a=BO.sumar(hoy,-180);b=BO.sumar(hoy,400);}
     if(abrirQR){a='1900-01-01';b='2199-12-31';}
     const seq=++peticion,res=await rpc('bo_admin_tablero',{p_desde:a,p_hasta:b});if(seq!==peticion)return;db=res;dibujar();
     if(abrirQR){const c=abrirQR;abrirQR=null;history.replaceState(null,'',location.pathname);const r=db.reservas.find(x=>x.codigo===c);if(r)ficha(r);else BO.fallo(new Error('missing'));}
@@ -69,7 +70,7 @@
     const d=modal(r.codigo?t('Editar reserva','Edit booking'):t('Reserva manual','Manual booking'),'<form class="stack"><div class="fields">'+opciones(t('Habitación','Room'),'habitacion',habitaciones.map(h=>[h.id,texto(h,'nombre')]),r.habitacion_id)+opciones(t('Origen','Source'),'origen',[['directo',t('Directo','Direct')],['pedidos',t('Pedidos','Requests')],['booking','Booking'],['walkin',t('Sin reserva','Walk-in')]],r.origen)+campo(t('Llegada','Arrival'),'llegada','date',r.llegada||hoy)+campo(t('Salida','Departure'),'salida','date',r.salida||BO.sumar(hoy,1))+campo(t('Huéspedes','Guests'),'cupos','number',r.cupos||1,'required min="1" step="1"')+campo(t('Nombre completo','Full name'),'nombre','text',r.nombre)+campo(t('WhatsApp con indicativo','WhatsApp with country code'),'telefono','tel',r.telefono||'+57')+campo(t('Correo','Email'),'correo','email',r.correo)+campo(t('País','Country'),'pais','text',r.pais)+opciones(t('Idioma del huésped','Guest language'),'idioma',[['es','Español'],['en','English']],r.idioma)+campo(t('Hora estimada','Estimated arrival'),'hora','time',r.hora_llegada||'16:00')+opciones(t('Mascota','Pet'),'mascota',[['no','No'],['si',t('Sí','Yes')]],r.mascota?'si':'no')+area(t('Notas','Notes'),'notas',r.notas)+'</div>'+aviso+'<button type="submit" class="btn">'+t('Guardar reserva','Save booking')+'</button></form>');
     enviar(d.querySelector('form'),async v=>{
       const p={};for(const k of ['llegada','salida','nombre','telefono','correo','pais','idioma','notas'])p['p_'+k]=v[k];
-      Object.assign(p,{origen:v.origen,p_habitacion:habitacion(v.habitacion).id,p_hora_llegada:v.hora,p_mascota:v.mascota==='si',p_cupos:Number(v.cupos)});if(r.codigo)p.p_codigo=r.codigo;
+      Object.assign(p,{origen:v.origen,p_habitacion:habitacion(v.habitacion).id,p_hora_llegada:v.hora,p_mascota:v.mascota==='si',p_cupos:Number(v.cupos)});if(r.codigo){p.p_codigo=r.codigo;if(r.id)p.id=r.id;if(r.origen==='booking'||Number(r.total)===0)p.total=r.total;}
       const res=await rpc('bo_admin_reserva',{p_datos:p});d.close();feedback=t('Reserva guardada','Booking saved')+' · '+(res?.codigo||r.codigo||'');await cargar();
     });
   }
@@ -193,9 +194,57 @@
     const d=modal(titulo,'<form class="stack"><p>'+esc(detalle)+'</p>'+aviso+'<button type="submit" class="btn">'+t('Confirmar acción','Confirm action')+'</button></form>');
     enviar(d.querySelector('form'),async()=>{await ejecutar();d.close();await cargar();});
   }
+
+  /* Voluntarios: viven en el hostal sin pagar. Se guardan como reservas sin cobro con la nota VOLUNTARIO (igual que las crea Legión). */
+  const TAREAS=[['recepcion',t('Recepción','Reception')],['limpieza',t('Limpieza','Cleaning')],['aseo',t('Aseo de baños','Bathrooms')],['cocina',t('Cocina','Kitchen')],['camas',t('Camas y lavandería','Beds & laundry')],['redes',t('Redes y fotos','Social & photos')],['jardin',t('Jardín','Garden')]];
+  const esVol=r=>/^VOLUNTARIO/i.test(r.notas||'')||/\(voluntari[oa]\)/i.test(r.nombre||'');
+  const volNombre=r=>String(r.nombre||'').replace(/\s*\(voluntari[oa]\)\s*/i,'').trim();
+  function volDatos(r){const m=/VOLUNTARIO\s*·?\s*(.*)$/is.exec(r.notas||'');let d={};try{d=JSON.parse((/\{.*\}/s.exec(m?m[1]:'')||['{}'])[0]);}catch(e){}return {turno:d.turno||'',tareas:Array.isArray(d.tareas)?d.tareas:[],nota:d.nota||''};}
+  const volNotas=d=>'VOLUNTARIO · no paga · salida abierta '+JSON.stringify({turno:d.turno||'',tareas:d.tareas||[],nota:d.nota||''});
+  const CONDICIONES_ES='Hola! Te cuento cómo es el voluntariado en Buena Onda Hostel (Palomino):\n\n- Son 3 horas al día, en el turno que acordemos.\n- Te damos tu cama en el dormitorio compartido sin costo.\n- Por ahora no incluye desayuno, pero siempre compartimos algo: desayunos comunitarios y cocina compartida.\n- Tienes gratis las excursiones guiadas y los talleres de la semana.\n- Las tareas cambian según lo que el hostal necesite: recepción, limpieza, aseo, camas y apoyo general.\n\nSi te animas, dime qué día llegas y te guardo la cama. Buena onda!';
+  function voluntarios(){
+    const lista=db.reservas.filter(esVol).sort((a,b)=>a.llegada<b.llegada?-1:1);
+    const activos=lista.filter(r=>activo(r)),idos=lista.filter(r=>!activo(r)&&r.estado!=='cancelada').reverse();
+    const cond=db.config.voluntariado_es||CONDICIONES_ES;
+    const tarjetaV=r=>{const d=volDatos(r),dias=Math.max(0,Math.round((Date.parse(hoy)-Date.parse(r.llegada))/864e5));
+      return '<article class="daycard"><div class="titleline"><h3>'+esc(volNombre(r))+'</h3><span class="status s-'+esc(r.estado)+'">'+esc(estado(r.estado))+'</span></div><p>'+esc(habNombre(r))+((r.info||{}).cama?' · '+esc(r.info.cama):'')+'</p><small>'+t('Desde','Since')+' '+fecha(r.llegada,true)+(activo(r)?' · '+dias+' '+t('días','days'):' · '+t('salió','left')+' '+fecha(r.salida,true))+'</small>'+(d.turno?'<p><strong>'+t('Turno','Shift')+':</strong> '+esc(d.turno)+'</p>':'')+(d.tareas.length?'<p class="muted">'+d.tareas.map(k=>esc((TAREAS.find(x=>x[0]===k)||[k,k])[1])).join(' · ')+'</p>':'')+(d.nota?'<p class="muted">'+esc(d.nota)+'</p>':'')+'<div class="btnrow">'+(activo(r)?'<button class="soft" data-vol-editar="'+esc(r.codigo)+'">'+t('Editar','Edit')+'</button><button class="btn" data-vol-salio="'+esc(r.codigo)+'">'+t('Salió','Left')+'</button>':'')+(r.telefono?'<a class="textbtn" target="_blank" rel="noopener" href="'+BO.whatsapp(r.telefono,t('Hola ','Hi ')+volNombre(r)+'!')+'">WhatsApp</a>':'')+'</div></article>';};
+    return '<div class="titleline"><h2>'+t('Voluntarios','Volunteers')+'</h2><button class="btn" data-vol-nuevo>'+ico('people')+t('Agregar voluntario','Add volunteer')+'</button></div>'
+      +'<div class="stats"><div class="stat"><b>'+activos.length+'</b>'+t('En el hostal','In the hostel')+'</div><div class="stat"><b>'+activos.filter(r=>r.estado==='en_casa').length+'</b>'+t('Camas ocupadas por voluntarios','Beds used by volunteers')+'</div></div>'
+      +'<section class="gap"><h3>'+t('En el hostal','In the hostel')+' ('+activos.length+')</h3><div class="daygrid smallgap">'+(activos.map(tarjetaV).join('')||'<p class="muted">'+t('No hay voluntarios ahora.','No volunteers right now.')+'</p>')+'</div></section>'
+      +'<form class="pane stack gap" id="vol-condiciones"><h3>'+t('Condiciones del voluntariado','Volunteer terms')+'</h3><p class="muted">'+t('Este es el mensaje que le mandas a quien quiera ser voluntario. Edítalo y guárdalo; el botón lo abre en WhatsApp listo para enviar.','This is the message you send to anyone who wants to volunteer. Edit and save it; the button opens it in WhatsApp ready to send.')+'</p>'+area(t('Mensaje','Message'),'voluntariado_es',cond)+aviso+'<div class="btnrow"><button type="submit" class="soft">'+t('Guardar mensaje','Save message')+'</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(cond)+'">'+t('Enviar por WhatsApp','Send on WhatsApp')+'</a></div></form>'
+      +(idos.length?'<section class="gap"><h3>'+t('Ya se fueron','Already left')+' ('+idos.length+')</h3><div class="daygrid smallgap">'+idos.slice(0,20).map(tarjetaV).join('')+'</div></section>':'');
+  }
+  function formVoluntario(r){
+    const d=r?volDatos(r):{turno:'',tareas:[],nota:''};
+    const camas=db.habitaciones.filter(h=>h.activa!==false&&(h.tipo==='cama'||(r&&h.id===r.habitacion_id)));
+    const dlg=modal(r?t('Editar voluntario','Edit volunteer'):t('Agregar voluntario','Add volunteer'),'<form class="stack"><div class="fields">'+campo(t('Nombre','Name'),'nombre','text',r?volNombre(r):'')+campo(t('WhatsApp (opcional)','WhatsApp (optional)'),'telefono','tel',r?.telefono||'','')+opciones(t('Dormitorio','Dorm'),'habitacion',camas.map(h=>[h.id,texto(h,'nombre')]),r?.habitacion_id||(camas[0]||{}).id)+campo(t('Cama (opcional)','Bed (optional)'),'cama','text',(r?.info||{}).cama||'','placeholder="'+t('Ej: Cama 3 arriba','E.g. Bed 3 top')+'"')+campo(t('Llegó el','Arrived on'),'llegada','date',r?.llegada||hoy)+campo(t('Turno','Shift'),'turno','text',d.turno,'placeholder="'+t('Ej: 8:00 a 11:00','E.g. 8:00 to 11:00')+'"')+'</div><fieldset class="stack"><legend>'+t('Tareas','Tasks')+'</legend><div class="btnrow">'+TAREAS.map(([k,l])=>'<label class="check"><input type="checkbox" name="tareas" value="'+k+'" '+(d.tareas.includes(k)?'checked':'')+'>'+esc(l)+'</label>').join('')+'</div></fieldset>'+area(t('Nota interna (opcional)','Internal note (optional)'),'nota',d.nota)+'<p class="muted">'+t('No paga y la salida queda abierta: cuando se vaya, toca Salió.','No charge and departure stays open: when they leave, tap Left.')+'</p>'+aviso+'<button type="submit" class="btn">'+t('Guardar voluntario','Save volunteer')+'</button></form>');
+    enviar(dlg.querySelector('form'),async(v,f)=>{
+      const tareas=new FormData(f).getAll('tareas'),nombre=v.nombre.trim();if(!nombre)throw new Error('fields');
+      const p={p_habitacion:habitacion(v.habitacion).id,p_llegada:v.llegada,p_salida:r?.salida&&r.salida>hoy?r.salida:BO.sumar(hoy,60),p_cupos:1,p_nombre:nombre+' (voluntario)',p_telefono:v.telefono||'',p_correo:r?.correo||'',p_pais:r?.pais||'',p_idioma:r?.idioma||'es',p_hora_llegada:r?.hora_llegada||'',p_mascota:false,p_notas:volNotas({turno:v.turno,tareas,nota:v.nota}),origen:'otro',total:0,...(r?{}:{estado:'en_casa'})};
+      if(r){p.p_codigo=r.codigo;p.id=r.id;}
+      const res=await rpc('bo_admin_reserva',{p_datos:p});
+      const id=res?.id||r?.id;
+      if(id&&(v.cama||(r?.info||{}).cama))await rpc('bo_admin_info',{p_reserva:id,p_info:{...(r?.info||{}),cama:v.cama}});
+      dlg.close();feedback=t('Voluntario guardado','Volunteer saved')+' · '+nombre;await cargar();
+    });
+  }
+  function vincularVoluntarios(){
+    if(vista!=='voluntarios')return;
+    app.querySelector('[data-vol-nuevo]')?.addEventListener('click',()=>formVoluntario());
+    app.querySelectorAll('[data-vol-editar]').forEach(b=>b.onclick=()=>formVoluntario(db.reservas.find(r=>r.codigo===b.dataset.volEditar)));
+    app.querySelectorAll('[data-vol-salio]').forEach(b=>b.onclick=()=>{const r=db.reservas.find(x=>x.codigo===b.dataset.volSalio);
+      confirmarAccion(t('Salió','Left'),volNombre(r)+' · '+t('se libera su cama desde hoy','their bed is free from today'),async()=>{
+        // La salida abierta se cierra en el día real en que se fue (si llegó hoy, queda una noche).
+        const sal=hoy>r.llegada?hoy:BO.sumar(r.llegada,1);
+        if(sal<r.salida)await rpc('bo_admin_reserva',{p_datos:{id:r.id,p_codigo:r.codigo,p_habitacion:r.habitacion_id,p_llegada:r.llegada,p_salida:sal,p_cupos:r.cupos||1,p_nombre:r.nombre,p_telefono:r.telefono||'',p_correo:r.correo||'',p_pais:r.pais||'',p_idioma:r.idioma||'es',p_hora_llegada:r.hora_llegada||'',p_mascota:false,p_notas:r.notas||'',origen:r.origen||'otro',total:0}});
+        if(r.estado!=='en_casa')await rpc('bo_admin_estado',{p_reserva:r.id,p_estado:'en_casa'});
+        await rpc('bo_admin_estado',{p_reserva:r.id,p_estado:'salio'});
+      });});
+    enviar(app.querySelector('#vol-condiciones'),async v=>{await rpc('bo_admin_guardar',{p_config:{voluntariado_es:v.voluntariado_es},p_habitaciones:null});feedback=t('Mensaje guardado.','Message saved.');await cargar();});
+  }
   function dibujar(){
-    const tabs=[['hoy',t('Hoy','Today')],['calendario',t('Calendario','Calendar')],['reservas',t('Reservas','Bookings')],['pedidos',t('Pedidos','Requests')+(nPed?' <span class="contador">'+nPed+'</span>':'')],['consultas',t('Consultas','Inquiries')+(nCons?' <span class="contador">'+nCons+'</span>':'')],['booking','Booking'],['ajustes',t('Ajustes','Settings')],['opiniones',t('Opiniones','Feedback')]];
-    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Recepción','Reception')+'</h1><p>'+esc(sesion.nombre)+' · '+fecha(hoy)+(demo?t(' · Modo demo',' · Demo mode'):'')+'</p></div><button class="soft" id="salir">'+t('Cerrar sesión','Sign out')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button data-tab="'+k+'" class="tab '+(k===vista?'active':'')+'">'+s+'</button>').join('')+'</nav>'+(feedback?'<p class="feedback" role="status">'+esc(feedback)+'</p>':'')+({hoy:tablero,calendario,reservas,pedidos,consultas,booking,ajustes,opiniones})[vista]()+'</section>';
+    const tabs=[['hoy',t('Hoy','Today')],['calendario',t('Calendario','Calendar')],['reservas',t('Reservas','Bookings')],['voluntarios',t('Voluntarios','Volunteers')],['pedidos',t('Pedidos','Requests')+(nPed?' <span class="contador">'+nPed+'</span>':'')],['consultas',t('Consultas','Inquiries')+(nCons?' <span class="contador">'+nCons+'</span>':'')],['booking','Booking'],['ajustes',t('Ajustes','Settings')],['opiniones',t('Opiniones','Feedback')]];
+    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Recepción','Reception')+'</h1><p>'+esc(sesion.nombre)+' · '+fecha(hoy)+(demo?t(' · Modo demo',' · Demo mode'):'')+'</p></div><button class="soft" id="salir">'+t('Cerrar sesión','Sign out')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button data-tab="'+k+'" class="tab '+(k===vista?'active':'')+'">'+s+'</button>').join('')+'</nav>'+(feedback?'<p class="feedback" role="status">'+esc(feedback)+'</p>':'')+({hoy:tablero,calendario,reservas,voluntarios,pedidos,consultas,booking,ajustes,opiniones})[vista]()+'</section>';
     feedback='';app.querySelector('#salir').onclick=salir;
     app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{vista=b.dataset.tab;cargar().catch(e=>BO.fallo(e));});
     app.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>ficha(db.reservas.find(r=>r.codigo===b.dataset.record)));
@@ -206,7 +255,7 @@
     app.querySelector('[data-csv]')?.addEventListener('click',csv);
     enviar(app.querySelector('#rango-cal'),async v=>{inicio=v.inicio;duracion=Number(v.duracion);await cargar();});
     enviar(app.querySelector('#filtros'),async v=>{if(v.hasta<v.desde)throw new Error('dates');desde=v.desde;hasta=v.hasta;buscar=v.buscar;await cargar();});
-    vincularAjustes();vincularBooking();vincularPedidos();vincularConsultas();
+    vincularAjustes();vincularBooking();vincularPedidos();vincularConsultas();vincularVoluntarios();
     app.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{vista=b.dataset.ir;cargar().catch(e=>BO.fallo(e));});
   }
   window.addEventListener('bo-lang',()=>db?dibujar():acceso(sesion?.cambiar_pin));

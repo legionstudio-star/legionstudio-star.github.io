@@ -55,15 +55,16 @@ window.BO = window.BO || {};
     exigir(manual || p.p_llegada>=hoy(),'dates');
     const cupos=Number(p.p_cupos);
     inventario(db,h,p.p_llegada,p.p_salida,cupos,anterior?.codigo);
-    exigir(p.p_nombre?.trim() && /^[+][\d ()-]+$/.test(p.p_telefono) && p.p_telefono.replace(/\D/g,'').length>=7 && /.+@.+\..+/.test(p.p_correo) && p.p_pais?.trim(),'fields');
+    exigir(p.p_nombre?.trim() && (p.origen==='otro' || /^[+][\d ()-]+$/.test(p.p_telefono) && p.p_telefono.replace(/\D/g,'').length>=7 && /.+@.+\..+/.test(p.p_correo) && p.p_pais?.trim()),'fields');
     let codigo=anterior?.codigo;
     if(!codigo){ do { codigo='BO-'+crypto.randomUUID().slice(0,6).toUpperCase(); } while(db.reservas.some(r=>r.codigo===codigo)); }
     const r=anterior||{id:codigo,codigo,estado:'pendiente',checkin_hecho:false,checkout_hecho:false,huespedes:[]};
     if(anterior && r.checkin_hecho) exigir(cupos===r.cupos,'registered');
     for(const k of ['llegada','salida','nombre','telefono','correo','pais','idioma','hora_llegada','mascota','notas']) r[k]=p['p_'+k];
-    Object.assign(r,{cupos,habitacion_id:h.id,origen:p.origen||'directo',total:dias(r.llegada,r.salida)*h.precio*(h.tipo==='privada'?1:cupos)});
+    Object.assign(r,{cupos,habitacion_id:h.id,origen:p.origen||'directo',total:p.total!==undefined&&p.total!==''?Number(p.total):dias(r.llegada,r.salida)*h.precio*(h.tipo==='privada'?1:cupos)});
+    if(!anterior&&p.estado)r.estado=p.estado;
     if(!anterior) db.reservas.push(r);
-    return {codigo,total:r.total};
+    return {id:r.id,codigo,total:r.total};
   }
   function ejecutar(db,n,p){
     if(n.startsWith('bo_admin_')||n==='bo_cambiar_pin'){
@@ -117,7 +118,9 @@ window.BO = window.BO || {};
         exigir(h && (h.tipo!=='privada'||cupos===1),'capacity');inventario(db,h,p.p_desde,p.p_hasta,cupos);
         db.bloqueos.push({id:crypto.randomUUID(),habitacion_id:h.id,desde:p.p_desde,hasta:p.p_hasta,cupos,nota:p.p_nota});return {ok:true};
       }
+      case 'bo_admin_info': {r=db.reservas.find(x=>x.id===p.p_reserva||x.codigo===p.p_reserva);exigir(r,'missing');r.info=p.p_info||{};return {ok:true};}
       case 'bo_admin_guardar': {
+        if(p.p_config&&!p.p_habitaciones){Object.assign(db.config,p.p_config);return {ok:true};}
         const nuevas=p.p_habitaciones;exigir(Array.isArray(nuevas)&&nuevas.length,'fields');
         for(const h of nuevas){
           exigir(h.nombre_es?.trim()&&h.nombre_en?.trim()&&['cama','privada'].includes(h.tipo)&&Number.isInteger(h.capacidad)&&h.capacidad>0&&Number.isFinite(h.precio)&&h.precio>0&&h.fotos.length,'fields');
