@@ -15,7 +15,7 @@ header .der{margin-left:auto;display:flex;gap:10px;align-items:center}
 .pill{border:1px solid var(--linea);border-radius:30px;padding:8px 14px;font-size:13px;font-weight:600;color:#cfc2b2}.pill b{color:var(--crema);margin-right:4px}
 .app{display:grid;grid-template-columns:1fr 380px;gap:20px;padding:20px 24px 40px}
 #avisos{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.av{display:flex;align-items:center;gap:12px;background:rgba(228,106,82,.1);border:1px solid rgba(228,106,82,.5);border-radius:14px;padding:10px 12px 10px 16px;animation:entra .4s}
+.av{display:flex;align-items:center;gap:12px;background:rgba(228,106,82,.1);border:1px solid rgba(228,106,82,.5);border-radius:14px;padding:10px 12px 10px 16px}.av.llega{animation:entra .4s}
 .av b{font-size:15px}.av small{color:#d8b1a6;font-size:13px;display:block}
 .av button{border:0;background:var(--crema);color:var(--noche);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px}
 .av.cargo{background:rgba(211,154,104,.1);border-color:rgba(211,154,104,.5)}
@@ -82,15 +82,17 @@ async function cargar(){try{D=await rpc('caja',{p_pin:pin});pintar();}catch(e){t
 const cuentaDe=(o,r)=>D.cuentas.find(c=>c.origen===o&&c.ref===r);
 function pintar(){
   const nuevos=D.llamados.filter(l=>!vistos.has(l.id));D.llamados.forEach(l=>vistos.add(l.id));if(nuevos.length&&!primera)timbre(2);primera=false;
-  $('#avisos').innerHTML=D.llamados.map(l=>`<div class="av ${l.tipo==='cargo'?'cargo':''}"><div><b>${esc(NOMBRE_MESA(l.ref))} · ${{mesero:'llama al mesero',cuenta:'pide la cuenta',ayuda:'necesita ayuda',cargo:'cargo a cabaña'}[l.tipo]}</b><small>${esc(l.detalle||'')} · hace ${minutos(l.creado)} min</small></div><button data-at="${l.id}">Atendido</button></div>`).join('');
+  $('#avisos').innerHTML=D.llamados.map(l=>`<div class="av ${l.tipo==='cargo'?'cargo':''} ${nuevos.includes(l)?'llega':''}"><div><b>${esc(NOMBRE_MESA(l.ref))} · ${{mesero:'llama al mesero',cuenta:'pide la cuenta',ayuda:'necesita ayuda',cargo:'cargo a cabaña'}[l.tipo]}</b><small>${esc(l.detalle||'')} · hace ${minutos(l.creado)} min</small></div><button data-at="${l.id}">Atendido</button></div>`).join('');
   const abierto=D.cuentas.reduce((a,c)=>a+c.total,0),hoyT=D.cerradas.filter(c=>c.cerrada_en.slice(0,10)>=hoy()).reduce((a,c)=>a+c.total,0);
   $('#pAb').innerHTML=`<b>${peso(abierto)}</b> ABIERTO`;$('#pHoy').innerHTML=`<b>${peso(D.cerradas.filter(c=>new Date(c.cerrada_en).toLocaleDateString('sv-SE',{timeZone:'America/Bogota'})===hoy()).reduce((a,c)=>a+c.total,0))}</b> COBRADO HOY`;
   const pide=new Set(D.llamados.map(l=>l.ref));
   $('#mesas').innerHTML=MESAS.map(m=>{const c=cuentaDe('mesa',m);return `<button class="m ${c?'abierta':'libre'} ${pide.has(m)?'pide':''} ${sel===c?.id?'sel':''}" ${c?`data-c="${c.id}"`:''}><b>${NOMBRE_MESA(m)}</b><div>${c?`<span>${peso(c.total)}</span><br><small>${c.items.length} productos · ${minutos(c.abierta_en)} min</small>`:'<small>Libre</small>'}</div></button>`;}).join('');
   $('#cabs').innerHTML=D.cabanas.map(k=>{const c=cuentaDe('cabana',k.id);return `<button class="m ${c?'abierta':'libre'} ${sel===c?.id?'sel':''}" ${c?`data-c="${c.id}"`:''}><b>${esc(k.nombre)}</b><div><small>${esc(k.huesped)}</small><br>${c?`<span>${peso(c.total)}</span>`:'<small>Sin consumos</small>'}</div></button>`;}).join('');
   if(sel&&!D.cuentas.find(c=>c.id===sel)){sel=null;}
-  detalle();
+  const cs=D.cuentas.find(c=>c.id===sel),firma=sel?sel+'|'+cs.total+'|'+cs.items.map(i=>i.id+i.estado).join():'-|'+D.cerradas.length;
+  if(firma!==firmaDet){firmaDet=firma;detalle();}
 }
+let firmaDet='';
 function detalle(){
   const c=D.cuentas.find(x=>x.id===sel);
   if(!c){$('#detalle').innerHTML=`<div class="vacio">Toca una mesa para ver su cuenta y cobrar.</div>${facturas()}`;return;}

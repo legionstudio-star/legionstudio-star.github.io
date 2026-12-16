@@ -20,7 +20,7 @@ header .cnt{display:flex;gap:10px;margin-left:auto;align-items:center}
 #sonido{border:1px solid var(--cobre);background:none;color:var(--cobre2);border-radius:30px;padding:8px 14px;font-weight:600;display:flex;gap:8px;align-items:center}
 #sonido.on{display:none}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;padding:22px 24px 60px}
-.t{background:var(--panel);border:1px solid var(--linea);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;animation:entra .4s}
+.t{background:var(--panel);border:1px solid var(--linea);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}.t.llega{animation:entra .4s}
 .t.nuevo{border-color:rgba(211,154,104,.7);box-shadow:0 0 0 1px rgba(211,154,104,.4),0 0 40px rgba(211,154,104,.12)}
 .t.tarde{border-color:rgba(228,106,82,.75)}
 .t.hecho{opacity:.45}
@@ -64,14 +64,17 @@ function pintar(){
   const grupos={};
   for(const i of datos){const k=i.donde+'|'+new Date(i.creado).toISOString().slice(0,16);(grupos[k]=grupos[k]||{donde:i.donde,origen:i.origen,creado:i.creado,items:[]}).items.push(i);}
   const lista=Object.values(grupos).sort((a,b)=>{const ha=a.items.every(i=>i.estado==='listo'),hb=b.items.every(i=>i.estado==='listo');return ha-hb||new Date(a.creado)-new Date(b.creado);});
-  $('#tablero').innerHTML=lista.length?lista.map(g=>{
+  const html=lista.length?lista.map(g=>{
+    const k=g.donde+'|'+g.creado,llega=!vistosT.has(k);vistosT.add(k);
     const hecho=g.items.every(i=>i.estado==='listo'),nuevo=g.items.some(i=>i.estado==='nuevo'),min=minutos(g.creado),tarde=!hecho&&min>=20;
     const ids=g.items.filter(i=>i.estado!=='listo').map(i=>i.id).join(',');
-    return `<article class="t ${hecho?'hecho':nuevo?'nuevo':''} ${tarde?'tarde':''}"><div class="cab"><div><b>${esc(g.donde.replace(/^Mesa (9|1[0-2])$/,"Piscina $1"))}</b><small>${g.origen==='cabana'?'SERVICIO A LA HABITACIÓN':'RESTAURANTE'} · ${hora(g.creado)}</small></div><span class="min ${min>=10&&!tarde?'medio':''}">${min}′</span></div>
+    return `<article class="t ${hecho?'hecho':nuevo?'nuevo':''} ${tarde?'tarde':''} ${llega?'llega':''}"><div class="cab"><div><b>${esc(g.donde.replace(/^Mesa (9|1[0-2])$/,"Piscina $1"))}</b><small>${g.origen==='cabana'?'SERVICIO A LA HABITACIÓN':'RESTAURANTE'} · ${hora(g.creado)}</small></div><span class="min ${min>=10&&!tarde?'medio':''}">${min}′</span></div>
       ${g.items.map(i=>`<div class="it"><span class="q">${i.cantidad}×</span><span class="n">${esc(i.nombre)}${i.nota?`<small>${esc(i.nota)}</small>`:''}</span><span class="e ${i.estado}">${{nuevo:'NUEVO',preparando:'EN FUEGO',listo:'LISTO'}[i.estado]}</span></div>`).join('')}
       ${hecho?'':`<div class="acc">${nuevo?`<button data-ids="${ids}" data-e="preparando">Preparar</button>`:'<span></span>'}<button class="ok" data-ids="${ids}" data-e="listo">Listo</button></div>`}</article>`;}).join('')
     :`<div class="vacio"><img src="../media/rombo-cobre.png" alt=""><p>Sin pedidos pendientes. Los nuevos aparecen aquí solos, con sonido.</p></div>`;
+  if(html.replace(/ llega/g,'')!==ultimoHtml){ultimoHtml=html.replace(/ llega/g,'');$('#tablero').innerHTML=html;}
 }
+const vistosT=new Set();let ultimoHtml='';
 $('#tablero').addEventListener('click',async e=>{const b=e.target.closest('button[data-ids]');if(!b)return;b.disabled=true;activarSonido();
   try{await Promise.all(b.dataset.ids.split(',').map(id=>rpc('item_estado',{p_pin:pin,p_id:id,p_estado:b.dataset.e})));
     if(b.dataset.e==='listo')toast('Listo. El mesero y el cliente ya lo saben.');await cargar();}catch(err){toast(err.message);b.disabled=false;}});
