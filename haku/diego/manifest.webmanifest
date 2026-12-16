@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "HÁKU Gerencia",
+  "short_name": "HÁKU",
+  "lang": "es",
+  "description": "Panel de gerencia de HÁKU Palomino: ventas, nómina, inventario, cabañas y reseñas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#18251f",
+  "theme_color": "#18251f",
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

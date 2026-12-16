@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../css/haku.css">
 <style>
 header{display:flex;align-items:center;gap:16px;padding:18px 24px;border-bottom:1px solid var(--linea)}
-header img{width:44px}header h1{font-family:Gilda;font-weight:400;font-size:30px;margin:0}
+header img{width:44px}header h1{font-family:var(--marca);font-weight:400;font-size:30px;margin:0}
 header .der{margin-left:auto;display:flex;gap:10px;align-items:center}
 .pill{border:1px solid var(--linea);border-radius:30px;padding:8px 14px;font-size:13px;font-weight:600;color:#cfc2b2}.pill b{color:var(--crema);margin-right:4px}
 .app{display:grid;grid-template-columns:1fr 380px;gap:20px;padding:20px 24px 40px}
@@ -22,18 +22,18 @@ header .der{margin-left:auto;display:flex;gap:10px;align-items:center}
 h2{font-size:12px;letter-spacing:.18em;color:#b9aa98;font-weight:700;margin:6px 0 12px}
 .mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .m{background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:16px;text-align:left;color:var(--crema);min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
-.m b{font-family:Gilda;font-weight:400;font-size:22px}
-.m span{font-family:Archivo;font-weight:700;font-size:21px}
+.m b{font-family:var(--marca);font-weight:400;font-size:22px}
+.m span{font-family:var(--interfaz);font-weight:700;font-size:21px}
 .m small{color:#a8998a;font-size:12.5px}
 .m.libre{opacity:.5}.m.abierta{border-color:rgba(211,154,104,.55)}
 .m.pide{border-color:var(--rojo);box-shadow:0 0 0 1px rgba(228,106,82,.4),0 0 30px rgba(228,106,82,.15)}
 .m.sel{background:var(--panel2);outline:2px solid var(--cobre2)}
 aside{background:var(--panel);border:1px solid var(--linea);border-radius:22px;padding:20px;align-self:start;position:sticky;top:20px}
-aside h3{font-family:Gilda;font-weight:400;font-size:28px;margin:0 0 4px}
+aside h3{font-family:var(--marca);font-weight:400;font-size:28px;margin:0 0 4px}
 .li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea);font-size:14.5px}
 .li small{color:#a8998a}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px}
-.tot b{font-family:Archivo;font-size:34px}
+.tot b{font-family:var(--interfaz);font-size:34px}
 .prop{display:flex;align-items:center;gap:10px;font-size:14px;color:#cfc2b2;margin-bottom:14px}
 .metodos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .metodos button{height:50px;border-radius:13px;border:1px solid var(--linea);background:transparent;color:var(--crema);font-weight:600}
@@ -50,18 +50,19 @@ aside h3{font-family:Gilda;font-weight:400;font-size:28px;margin:0 0 4px}
 #envio{position:fixed;inset:0;z-index:50;background:rgba(10,8,6,.8);display:grid;place-items:center;opacity:0;pointer-events:none;transition:.3s}
 #envio.si{opacity:1;pointer-events:auto}
 #envio .c{width:min(420px,90vw);background:var(--panel);border:1px solid var(--linea);border-radius:24px;padding:28px;text-align:center}
-#envio h3{font-family:Gilda;font-weight:400;font-size:28px;margin:0 0 18px}
+#envio h3{font-family:var(--marca);font-weight:400;font-size:28px;margin:0 0 18px}
 .paso{display:flex;align-items:center;gap:12px;padding:10px 0;color:#7d7064;font-size:15px;text-align:left;transition:.3s}
 .paso i{width:24px;height:24px;border-radius:50%;border:2px solid #4a4037;display:grid;place-items:center;flex-shrink:0}
 .paso.on{color:var(--crema)}.paso.on i{border-color:var(--cobre2);border-top-color:transparent;animation:gira .8s linear infinite}
 .paso.ok{color:var(--crema)}.paso.ok i{border-color:var(--verde);background:var(--verde);animation:none}
 .paso.ok i::after{content:'';width:9px;height:5px;border-left:2px solid #0d2417;border-bottom:2px solid #0d2417;transform:rotate(-45deg) translate(1px,-1px)}
 @keyframes gira{to{transform:rotate(360deg)}}
-#envio .num{font-family:Archivo;font-size:26px;font-weight:700;margin-top:16px;color:var(--cobre2)}
+#envio .num{font-family:var(--interfaz);font-size:26px;font-weight:700;margin-top:16px;color:var(--cobre2)}
 #envio .cufe{font-size:11px;color:#8c7d6e;word-break:break-all;margin-top:6px}
 #envio button{margin-top:18px;width:100%;height:52px;border-radius:14px;border:0;background:var(--crema);color:var(--noche);font-weight:700}
 @media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static}}
 </style>
+<link rel="stylesheet" href="../css/estaciones.css">
 </head>
 <body class="oscuro">
 <header><img src="../media/rombo-cobre.png" alt=""><h1>Caja</h1><div class="der"><span class="pill" id="pAb"></span><span class="pill" id="pHoy"></span></div></header>

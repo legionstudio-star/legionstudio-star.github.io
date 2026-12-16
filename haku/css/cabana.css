@@ -1,0 +1,25 @@
+body { --crema: #f7f5ea; --tinta: #253c2f; }
+#tel { background: #eef0e6; }
+.capa { align-items: flex-start; justify-content: flex-end; padding: 34px 27px max(42px,env(safe-area-inset-bottom)); text-align: left; }
+.capa::before { background: linear-gradient(180deg,#17282050 0%,#17282000 32%,#16261de6 82%); }
+.capa .logo { position: absolute; top: max(28px,env(safe-area-inset-top)); left: 26px; width: 89px; }
+.capa .hola { font-size: 12px; letter-spacing: .16em; }
+.capa h1 { font-size: 55px; line-height: 1; letter-spacing: -.012em; }
+.capa .ac { margin-top: 22px; max-width: none; }
+.cristal { background: rgba(239,241,221,.18); border-radius: 14px; min-height: 50px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.dig { justify-content: flex-start; }
+header { background: #243b31; }
+header b,.tarj b { font: 400 24px/1.05 var(--marca); }
+.idi { background: #304637; }
+.idi button[aria-pressed=true] { background: #e1d0b5; color: #273729; border-color: transparent; }
+#msgs { padding-inline: 15px; }
+.b { line-height: 1.45; }
+.tarj { border-color: #d1d7c9; }
+#rapidos button,.ops button,.ops a { min-height: 40px; }
+form#f { background: rgba(220,228,214,.88); border-top: 1px solid #c3cdbd; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+button:active { scale: .97; }
+@media (min-width: 700px) { body { background: linear-gradient(90deg,#16251edb,#16251eea),url("../media/fotos/gazebo.webp") center/cover; } }
+@media (prefers-reduced-motion: reduce) {
+  .capa>img.f,.b { animation: none; }
+  .capa .logo,.capa .hola,.capa h1,.capa .ac { animation: none; opacity: 1; }
+}

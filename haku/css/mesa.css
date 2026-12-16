@@ -1,0 +1,47 @@
+body { --crema: #f8f6ee; --arena: #dcdccf; --gris: #5c6155; }
+.hero { height: clamp(310px,43svh,470px); padding: 0 max(22px,calc((100vw - 720px)/2)) 25px; }
+.hero::after { background: linear-gradient(180deg,#14241e66,transparent 41%,#101e17da); }
+.hero h1 { font-size: clamp(46px,7vw,76px); letter-spacing: -.012em; margin: 5px 0 6px; }
+.hero small { font: 700 16px/1 var(--marca); font-variant: small-caps; text-transform: lowercase; letter-spacing: .11em; }
+.hero p { font-size: 14px; line-height: 1.45; }
+.hero .top { max-width: 960px; margin: auto; }
+.acc,.hotel,.cats { max-width: 720px; margin-inline: auto; }
+.acc { gap: 0; padding: 12px 0; border-bottom: 1px solid var(--arena); }
+.acc button { background: transparent; border: 0; border-radius: 0; border-right: 1px solid var(--arena); padding: 4px 8px; min-height: 52px; color: #293a2e; gap: 4px; }
+.acc button:last-child { border-right: 0; }
+.acc button svg { color: #78583c; }
+.hotel { width: min(calc(100% - 28px),692px); grid-template-columns: 77px 1fr auto; gap: 12px; margin-block: 12px; padding: 0 13px 0 0; background: #e8ebdf; color: #2b3b2d; border-radius: 3px 17px 3px 3px; overflow: hidden; }
+.hotel img { width: 77px; height: 65px; border-radius: 0; }
+.hotel b { font-size: 22px; }
+.hotel small { line-height: 1.25; }
+.hotel svg { color: #4d654f; }
+.cats { gap: 4px; padding: 7px 14px; background: rgba(248,246,238,.93); }
+.cats button { border: 0; border-radius: 10px; padding: 10px 12px; font-size: 13px; white-space: nowrap; }
+.cats button.on,.prim { background: #2e4638; }
+main { padding-inline: 18px; }
+section h2 { letter-spacing: -.012em; font-size: 37px; margin-top: 22px; }
+section h2::after { display: none; }
+.p b { font: 400 25px/1.04 var(--marca); }
+.p span { line-height: 1.43; }
+.p em { color: #795031; font-weight: 650; }
+.p .ctl button { width: 42px; height: 42px; border: 1px solid #5f776757; }
+.p .ctl button.add,#verPedido,#abrirLegion,.hoja .p2 { backdrop-filter: blur(16px) saturate(115%); -webkit-backdrop-filter: blur(16px) saturate(115%); }
+.p .ctl button.add { color: #244433; background: rgba(213,227,212,.78); }
+.p.dest { position: relative; border: 1px solid #536e56; border-radius: 3px 24px 3px 3px; background: #2d493b; color: #f9f5e9; padding: 18px; box-shadow: none; }
+.p.dest .tag { padding: 0; color: #e9c99f; background: transparent; font-size: 10px; }
+.p.dest b { font-size: 30px; }
+.p.dest span { color: #e1e6d9; }
+.p.dest em { color: #f4d2a3; }
+.p.dest .ctl button { color: #f6f2e4; border-color: #bed1b87a; background: #ffffff15; }
+.barra { pointer-events: none; }
+.barra button { pointer-events: auto; border: 1px solid #ffffff59; border-radius: 19px; height: 54px; box-shadow: 0 5px 20px #14241f32; }
+#verPedido { background: rgba(31,59,45,.94); }
+#verPedido b { background: #e7d0b0; color: #2b3025; }
+#abrirLegion { width: 54px; background: rgba(103,72,47,.93); }
+.hoja .p2 { background: rgba(249,247,240,.97); border: 1px solid #fff; border-radius: 28px 28px 0 0; }
+.hoja h3 { font-size: 34px; letter-spacing: -.012em; }
+.hoja .asa { background: #acb1a3; width: 39px; height: 4px; }
+.hoja { visibility: hidden; transition: opacity .3s,visibility 0s .3s; }
+.hoja.si { visibility: visible; transition-delay: 0s; }
+button:active { scale: .97; }
+@media (prefers-reduced-motion: reduce) { .hoja,.hoja .p2,#verPedido { transition: none; } }

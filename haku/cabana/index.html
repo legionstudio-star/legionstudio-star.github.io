@@ -20,7 +20,7 @@ body{display:flex;justify-content:center}
 .capa>*:not(.f){position:relative;z-index:2}
 .capa .logo{width:130px;opacity:0;animation:sube 1.1s .3s forwards}
 .capa .hola{font-size:13px;letter-spacing:.32em;text-transform:uppercase;margin-top:34px;opacity:0;animation:sube 1s 1s forwards}
-.capa h1{font-family:Gilda;font-weight:400;font-size:40px;margin:10px 0 0;opacity:0;animation:sube 1s 1.3s forwards}
+.capa h1{font-family:var(--marca);font-weight:400;font-size:40px;margin:10px 0 0;opacity:0;animation:sube 1s 1.3s forwards}
 .capa .ac{margin-top:40px;opacity:0;animation:sube 1s 1.8s forwards;width:100%;max-width:300px}
 @keyframes sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .cristal{background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.5);color:#fff;font-weight:600;letter-spacing:.12em;padding:16px 34px;border-radius:40px;width:100%}
@@ -66,6 +66,7 @@ form#f input[type=text]{flex:1;min-height:46px;border-radius:24px;border:0;paddi
 form#f button{width:48px;height:48px;border-radius:50%;border:0;background:var(--tinta);color:#fff;display:grid;place-items:center}
 #foto{display:none}
 </style>
+<link rel="stylesheet" href="../css/cabana.css">
 </head>
 <body>
 <div id="tel">

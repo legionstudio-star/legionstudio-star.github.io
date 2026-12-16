@@ -22,7 +22,7 @@ body{background:var(--crema)}
 .idi button{border:0;background:none;color:var(--crema);font-size:12px;font-weight:600;letter-spacing:.08em;padding:7px 10px;border-radius:20px}
 .idi button[aria-pressed=true]{background:var(--crema);color:var(--tinta)}
 .hero small{letter-spacing:.3em;font-size:12px;text-transform:uppercase;opacity:.9}
-.hero h1{font-family:Gilda;font-weight:400;font-size:46px;margin:8px 0 6px;line-height:1}
+.hero h1{font-family:var(--marca);font-weight:400;font-size:46px;margin:8px 0 6px;line-height:1}
 .hero p{margin:0;opacity:.9;font-size:15px;max-width:30ch}
 .acc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:16px 16px 6px;margin-top:-1px}
 .acc button{background:#fff;border:1px solid var(--arena);border-radius:16px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--tinta)}
@@ -31,7 +31,7 @@ body{background:var(--crema)}
 .cats button{flex-shrink:0;border:1px solid var(--arena);background:none;border-radius:30px;padding:9px 15px;font-size:14px;color:var(--tinta)}
 .cats button.on{background:var(--tinta);color:var(--crema);border-color:var(--tinta)}
 main{padding:6px 18px 140px;max-width:720px;margin:0 auto}
-section h2{font-family:Gilda;font-weight:400;font-size:30px;margin:30px 0 4px;display:flex;align-items:center;gap:12px}
+section h2{font-family:var(--marca);font-weight:400;font-size:30px;margin:30px 0 4px;display:flex;align-items:center;gap:12px}
 section h2::after{content:'';flex:1;height:1px;background:var(--arena)}
 .p{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--arena);align-items:start}
 .p b{font-size:17px;font-weight:600}
@@ -54,7 +54,7 @@ section h2::after{content:'';flex:1;height:1px;background:var(--arena)}
 .hoja .p2{position:absolute;left:0;right:0;bottom:0;max-height:90dvh;overflow:auto;background:var(--crema);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:.4s cubic-bezier(.2,.9,.3,1);max-width:720px;margin:0 auto}
 .hoja.si .p2{transform:none}
 .hoja .asa{width:44px;height:5px;border-radius:3px;background:var(--arena);margin:4px auto 14px}
-.hoja h3{font-family:Gilda;font-weight:400;font-size:28px;margin:0 0 12px}
+.hoja h3{font-family:var(--marca);font-weight:400;font-size:28px;margin:0 0 12px}
 .li{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--arena);font-size:15px}
 .li small{color:var(--gris);display:block}
 .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin:16px 0}
@@ -73,12 +73,12 @@ textarea,input[type=text],input[type=tel],select{width:100%;border:1px solid var
 /* hotel, promo, adicionales, pago y reseña */
 .hotel{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;margin:8px 16px 4px;padding:10px 14px 10px 10px;border-radius:18px;background:var(--tinta);color:var(--crema);text-decoration:none}
 .hotel img{width:84px;height:64px;object-fit:cover;border-radius:12px}
-.hotel b{font-family:Gilda;font-weight:400;font-size:19px;display:block}.hotel small{opacity:.8;font-size:13px;line-height:1.35;display:block}
+.hotel b{font-family:var(--marca);font-weight:400;font-size:19px;display:block}.hotel small{opacity:.8;font-size:13px;line-height:1.35;display:block}
 .hotel svg{width:22px;height:22px;color:var(--cobre2)}
 .p.dest{background:#fff;border:1px solid var(--cobre2);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 10px 30px rgba(176,112,63,.12)}
 .p .tag{grid-column:1;justify-self:start;font-size:11px;font-weight:800;letter-spacing:.14em;color:#fff;background:var(--cobre);padding:4px 9px;border-radius:7px}
 .nota-sec{color:var(--gris);font-size:13.5px;margin:-2px 0 6px}
-.extra{margin:18px 0 4px}.extra h4{font-family:Gilda;font-weight:400;font-size:21px;margin:0 0 10px}
+.extra{margin:18px 0 4px}.extra h4{font-family:var(--marca);font-weight:400;font-size:21px;margin:0 0 10px}
 .extra .fila{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
 .extra .su{flex:0 0 150px;background:#fff;border:1px solid var(--arena);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .extra .su b{font-size:14.5px;line-height:1.25}.extra .su em{font-style:normal;color:var(--cobre);font-weight:600;font-size:14px}
@@ -118,6 +118,7 @@ textarea,input[type=text],input[type=tel],select{width:100%;border:1px solid var
 #fchat input{flex:1;border-radius:24px;border:0;padding:0 18px;height:48px;font-size:16px}
 #fchat button{width:48px;height:48px;border-radius:50%;border:0;background:var(--tinta);color:var(--crema);display:grid;place-items:center}
 </style>
+<link rel="stylesheet" href="../css/mesa.css">
 </head>
 <body>
 <header class="hero">

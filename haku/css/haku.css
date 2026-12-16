@@ -1,13 +1,22 @@
-@font-face{font-family:Gilda;src:url(../media/fuentes/gilda-display.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Inter;src:url(../media/fuentes/inter-var.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:Archivo;src:url(../media/fuentes/archivo-var.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-:root{--crema:#f4ede1;--arena:#e7dcc9;--tinta:#2a1e16;--cobre:#b0703f;--cobre2:#d39a68;--gris:#7b6d60;--selva:#1d2620;--noche:#14110e;--panel:#1c1814;--panel2:#241f1a;--linea:rgba(244,237,225,.09);--verde:#5fcf8f;--rojo:#e46a52;--ambar:#e9b350}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../media/fuentes/EBGaramond-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../media/fuentes/EBGaramond-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root{--marca:"EB Garamond",Georgia,serif;--interfaz:-apple-system,"SF Pro Display","SF Pro Text",system-ui,sans-serif;--crema:#f4ede1;--arena:#e7dcc9;--tinta:#2a1e16;--cobre:#b0703f;--cobre2:#d39a68;--gris:#7b6d60;--selva:#1d2620;--noche:#14110e;--panel:#1c1814;--panel2:#241f1a;--linea:rgba(244,237,225,.09);--verde:#5fcf8f;--rojo:#e46a52;--ambar:#e9b350}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{font-family:Inter,system-ui,sans-serif;color:var(--tinta);background:var(--crema);-webkit-font-smoothing:antialiased}
+body{font-family:var(--interfaz);color:var(--tinta);background:var(--crema);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.serif{font-family:Gilda,Georgia,serif;font-weight:400}
+.serif{font-family:var(--marca);font-weight:400}
 .oscuro{background:var(--noche);color:var(--crema)}
 .icono{width:20px;height:20px;flex-shrink:0}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,140px);background:var(--tinta);color:var(--crema);padding:14px 20px;border-radius:14px;font-size:14.5px;font-weight:500;z-index:99;transition:transform .45s cubic-bezier(.2,1.2,.4,1);box-shadow:0 18px 50px rgba(0,0,0,.35);max-width:min(92vw,460px);text-align:center}
@@ -18,7 +27,7 @@ button{cursor:pointer}
 #pin[hidden]{display:none}
 #pin .caja{width:min(340px,90vw);text-align:center}
 #pin img{width:120px;margin-bottom:18px}
-#pin h2{font-family:Gilda;font-weight:400;font-size:26px;margin:0 0 6px}
+#pin h2{font-family:var(--marca);font-weight:400;font-size:26px;margin:0 0 6px}
 #pin p{color:#b9aa98;margin:0 0 22px;font-size:14px}
 #pin .puntos{display:flex;gap:14px;justify-content:center;margin-bottom:24px}
 #pin .puntos i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--cobre2)}
@@ -31,3 +40,12 @@ button{cursor:pointer}
 @keyframes sac{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes late{50%{opacity:.3}}
+
+:focus-visible { outline: 3px solid #908052; outline-offset: 3px; }
+.oscuro { color-scheme: dark; --panel: #23302a; --panel2: #2b3932; --linea: rgba(221,233,219,.16); --verde: #a0c8ae; --ambar: #e5bd7e; --rojo: #e4a191; }
+.oscuro button:active, .oscuro a:active { scale: .97; }
+#pin { background: radial-gradient(ellipse at 18% 8%,#304c40,transparent 65%), radial-gradient(ellipse at 92% 88%,#47392d,transparent 70%),#17211c; }
+#pin .caja { padding: 24px; border: 1px solid var(--linea); background: rgba(28,39,33,.86); border-radius: 28px; max-height: 96dvh; overflow:auto; }
+#pin img { width: 82px; }
+#pin h2 { font-size: 33px; }
+#pin .teclas button { background: #334139; border-radius: 15px; }

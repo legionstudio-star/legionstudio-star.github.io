@@ -1,7 +1,7 @@
 :root { --margen: clamp(22px,5.5vw,95px); }
 body { line-height: 1.5; }
 h1,h2,h3,p,figure,dl,dd { margin: 0; }
-h1,h2,h3 { font: 400 1em/1.03 Gilda,Georgia,serif; }
+h1,h2,h3 { font: 400 1em/1.03 var(--marca); }
 h2 { font-size: clamp(44px,5.7vw,88px); letter-spacing: -.055em; }
 h3 { font-size: clamp(30px,3.1vw,46px); letter-spacing: -.035em; }
 a { color: inherit; text-decoration: none; }
@@ -21,14 +21,14 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .idiomas { position: relative; justify-self: end; gap: 0; }
 .idiomas > svg { pointer-events: none; }
 .idiomas > svg:last-child { width: 13px; margin-left: -12px; }
-.idiomas select { background: transparent; border: 0; appearance: none; cursor: pointer; padding: 10px 15px 10px 27px; margin-left: -20px; font: 550 13px Inter,sans-serif; min-height: 44px; }
+.idiomas select { background: transparent; border: 0; appearance: none; cursor: pointer; padding: 10px 15px 10px 27px; margin-left: -20px; font: 550 13px var(--interfaz); min-height: 44px; }
 .portada { position: relative; isolation: isolate; background: var(--tinta); color: #fff9ef; height: clamp(535px,72svh,790px); }
 .portada video,.poster,.poster img,.velo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .portada video { opacity: 0; }
 .portada video.listo { opacity: 1; }
 .velo { background: linear-gradient(0deg,rgba(20,13,8,.78),transparent 74%),linear-gradient(90deg,rgba(22,15,11,.2),transparent 65%); }
 .portada-pie { position: absolute; bottom: clamp(36px,5vw,75px); left: var(--margen); right: var(--margen); display: flex; align-items: end; justify-content: space-between; gap: 12px; }
-.lugar { font: 500 13px Archivo,sans-serif; letter-spacing: .09em; margin-bottom: 14px; }
+.lugar { font: 500 13px var(--interfaz); letter-spacing: .09em; margin-bottom: 14px; }
 h1 { font-size: clamp(56px,7.5vw,118px); letter-spacing: -.057em; text-wrap: balance; }
 .bajada { font-size: clamp(15px,1.4vw,20px); margin-top: 10px; }
 .reservar { display: inline-flex; align-items: center; justify-content: center; gap: 21px; padding: 14px 20px; margin-top: 25px; background: var(--crema); color: var(--tinta); font-size: 14px; font-weight: 600; border-radius: 2px; }
@@ -53,14 +53,14 @@ h1 { font-size: clamp(56px,7.5vw,118px); letter-spacing: -.057em; text-wrap: bal
 .visita { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12%; padding-block: clamp(60px,7vw,120px); }
 .horarios { display: flex; gap: 40px; margin-top: 25px; }
 .horarios dt { font-size: 13px; }
-.horarios dd { font: 32px Gilda,Georgia,serif; }
+.horarios dd { font: 32px var(--marca); }
 .tinta { color: var(--crema); background: var(--tinta); }
 .tinta:hover { background: #503323; }
 #canal { display: block; margin-top: 10px; font-size: 12px; }
 .resenas { border-left: 1px solid #c5b5a2; padding-left: clamp(24px,5vw,85px); }
 .nota { display: flex; align-items: center; gap: 18px; }
-.nota strong { font: 400 clamp(68px,7vw,100px)/1 Gilda,Georgia,serif; letter-spacing: -.065em; color: #875530; }
-.nota h3 { font: 600 18px Inter,sans-serif; letter-spacing: -.03em; }
+.nota strong { font: 400 clamp(68px,7vw,100px)/1 var(--marca); letter-spacing: -.065em; color: #875530; }
+.nota h3 { font: 600 18px var(--interfaz); letter-spacing: -.03em; }
 .nota p { margin: 2px 0 0; font-size: 14px; }
 .puntuaciones { margin-top: 23px; }
 .puntuaciones div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #d5c8b8; font-size: 14px; }

@@ -12,7 +12,7 @@
 body{min-height:100vh}
 header{display:flex;align-items:center;gap:18px;padding:18px 24px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:rgba(20,17,14,.92);backdrop-filter:blur(10px);z-index:5}
 header img{width:44px}
-header h1{font-family:Gilda;font-weight:400;font-size:30px;margin:0}
+header h1{font-family:var(--marca);font-weight:400;font-size:30px;margin:0}
 header .cnt{display:flex;gap:10px;margin-left:auto;align-items:center}
 .pill{border:1px solid var(--linea);border-radius:30px;padding:8px 14px;font-size:13px;font-weight:600;letter-spacing:.06em;color:#cfc2b2}
 .pill b{color:var(--crema);font-size:15px;margin-right:4px}
@@ -25,12 +25,12 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:
 .t.tarde{border-color:rgba(228,106,82,.75)}
 .t.hecho{opacity:.45}
 .t .cab{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--panel2)}
-.t .cab b{font-size:20px;font-family:Gilda;font-weight:400}
+.t .cab b{font-size:20px;font-family:var(--marca);font-weight:400}
 .t .cab small{display:block;font-size:12px;color:#a8998a;letter-spacing:.08em;margin-top:2px}
-.t .min{font-family:Archivo;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.t .min{font-family:var(--interfaz);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
 .t.tarde .min{color:var(--rojo)}.t .min.medio{color:var(--ambar)}
 .it{display:flex;gap:12px;padding:12px 18px;border-top:1px solid var(--linea);align-items:flex-start}
-.it .q{font-family:Archivo;font-weight:800;font-size:22px;color:var(--cobre2);min-width:34px}
+.it .q{font-family:var(--interfaz);font-weight:800;font-size:22px;color:var(--cobre2);min-width:34px}
 .it .n{flex:1;font-size:17px;font-weight:600;line-height:1.3}
 .it .n small{display:block;font-weight:500;color:var(--ambar);font-size:14px;margin-top:3px}
 .it .e{font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:7px;white-space:nowrap}
@@ -42,6 +42,7 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:
 .vacio img{width:70px;opacity:.5;margin-bottom:16px}
 .cambio{margin-left:6px;color:#a8998a;font-size:13px;text-decoration:none;border-bottom:1px solid #554a40}
 </style>
+<link rel="stylesheet" href="../css/estaciones.css">
 </head>
 <body class="oscuro">
 <header><img src="../media/rombo-cobre.png" alt=""><div><h1 id="titulo">Cocina</h1></div>
