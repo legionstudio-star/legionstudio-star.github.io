@@ -56,6 +56,7 @@ $('#sonido').innerHTML=icono('sonido')+'Activar sonido';
 $('#sonido').onclick=()=>{activarSonido();timbre(1);$('#sonido').classList.add('on');};
 let pin=null,vistos=new Set(),primera=true,datos=[];
 const getPin=pedirPin(async p=>{datos=await rpc('estacion',{p_pin:p,p_estacion:EST});pin=p;pintar();setInterval(cargar,4000);setInterval(pintar,30000);});
+HakuAvisos.iniciar(()=>pin);
 async function cargar(){try{datos=await rpc('estacion',{p_pin:pin,p_estacion:EST});pintar();}catch(e){toast(e.message);}}
 function pintar(){
   const nuevos=datos.filter(i=>i.estado==='nuevo');

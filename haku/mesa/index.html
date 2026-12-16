@@ -166,7 +166,7 @@ let carta=[],carrito={},ultimos=0;
 const T={
  es:{hoTit:'Conoce el hotel',hoSub:'Cabañas con cama king y piscina en la terraza, a 3 min de la playa.',extraT:'¿Le agregamos algo?',agrega:'Agregar',tiendaNota:'Se entrega en la caja. Pregúntale al mesero por las tallas.',propina:'Propina sugerida 10 %',conProp:'Total con propina',subT:'Subtotal',desc:'Descuento',pagadaT:'Cuenta pagada',pagadaS:'Gracias por visitarnos. Tu factura electrónica ya fue enviada.',factura:'Factura',resT:'¿Cómo estuvo todo?',resS:'Si quieres, déjanos tu opinión. Es opcional.',resPh:'Cuéntanos (opcional)',resEnv:'Enviar opinión',resNo:'Ahora no',resOk:'¡Gracias! Tu opinión nos ayuda mucho.',google:'Compartir en Google',cerrar:'Cerrar',pedirCon:'Pago',mesa:n=>(+n>8?'Piscina ':'Mesa ')+n,cab:'Servicio a la habitación',tit:'Bienvenidos',sub:'Pide desde aquí. Tu pedido llega directo a la cocina y al bar.',mesero:'Llamar mesero',cuenta:'Pedir la cuenta',estado:'Mi pedido',
   ver:n=>`Ver pedido`,tPed:'Tu pedido',total:'Total',nota:'¿Alguna indicación? Ej: sin cebolla, término medio',cargo:'Cargar a mi cabaña',enviar:'Enviar a cocina y bar',enviado:'Listo. Tu pedido ya está en la cocina y el bar.',
-  llamado:'El mesero va para tu mesa.',tMesa:'Tu mesa',sinNada:'Aún no has pedido nada.',pagar:'¿Cómo quieres pagar?',efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cuentaPedida:'Listo. Ya llevamos tu cuenta.',
+  llamado:'El mesero va para tu mesa.',enPagoT:'Cuenta en pago',enPagoS:'El mesero va con tu cuenta. Esta cuenta ya no recibe más pedidos.',tMesa:'Tu mesa',sinNada:'Aún no has pedido nada.',pagar:'¿Cómo quieres pagar?',efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cuentaPedida:'Listo. Ya llevamos tu cuenta.',
   est:{nuevo:'RECIBIDO',preparando:'PREPARANDO',listo:'LISTO',entregado:'ENTREGADO'},legion:'Mesero virtual · en línea',ph:'Pregúntale a Legión…',
   hola:'¡Hola! Soy Legión, el mesero virtual de HÁKU. Te recomiendo platos, te explico la carta en tu idioma y te tomo el pedido. ¿Qué se te antoja?',
   rap:['¿Qué me recomiendas?','Algo vegetariano','Un cóctel','Del mar','Postre','Llamar al mesero'],
@@ -182,7 +182,7 @@ const T={
   wifi:'La red es HAKU-Restaurante y la clave palomino2026.',horario:'La cocina atiende de 7:00 a. m. a 10:00 p. m. y el bar hasta las 11:00 p. m.'},
  en:{hoTit:'Discover the hotel',hoSub:'Cabins with king beds and a rooftop pool, 3 min from the beach.',extraT:'Anything else?',agrega:'Add',tiendaNota:'Picked up at the cashier. Ask your waiter about sizes.',propina:'Suggested tip 10%',conProp:'Total with tip',subT:'Subtotal',desc:'Discount',pagadaT:'Bill paid',pagadaS:'Thank you for visiting. Your electronic invoice has been sent.',factura:'Invoice',resT:'How was everything?',resS:'Leave us a review if you like. It is optional.',resPh:'Tell us (optional)',resEnv:'Send review',resNo:'Not now',resOk:'Thank you! Your review means a lot.',google:'Share on Google',cerrar:'Close',pedirCon:'Payment',mesa:n=>(+n>8?'Pool ':'Table ')+n,cab:'Room service',tit:'Welcome',sub:'Order from here. Your order goes straight to the kitchen and the bar.',mesero:'Call waiter',cuenta:'Ask for the bill',estado:'My order',
   ver:n=>`View order`,tPed:'Your order',total:'Total',nota:'Any request? e.g. no onion, medium rare',cargo:'Charge to my cabin',enviar:'Send to kitchen & bar',enviado:'Done. Your order is in the kitchen and the bar.',
-  llamado:'Your waiter is on the way.',tMesa:'Your table',sinNada:'You have not ordered yet.',pagar:'How would you like to pay?',efectivo:'Cash',tarjeta:'Card',transferencia:'Transfer',cuentaPedida:'Done. Your bill is on its way.',
+  llamado:'Your waiter is on the way.',enPagoT:'Bill on its way',enPagoS:'Your waiter is bringing the bill. No more orders can be added to it.',tMesa:'Your table',sinNada:'You have not ordered yet.',pagar:'How would you like to pay?',efectivo:'Cash',tarjeta:'Card',transferencia:'Transfer',cuentaPedida:'Done. Your bill is on its way.',
   est:{nuevo:'RECEIVED',preparando:'PREPARING',listo:'READY',entregado:'SERVED'},legion:'Virtual waiter · online',ph:'Ask Legión…',
   hola:"Hi! I'm Legión, HÁKU's virtual waiter. I can recommend dishes, explain the menu in your language and take your order. What are you craving?",
   rap:['What do you recommend?','Something vegetarian','A cocktail','Seafood','Dessert','Call the waiter'],
@@ -198,7 +198,7 @@ const T={
   wifi:'Network HAKU-Restaurante, password palomino2026.',horario:'Kitchen open 7 am to 10 pm, bar until 11 pm.'},
  fr:{hoTit:'Découvrir l’hôtel',hoSub:'Cabanes avec lit king et piscine sur le toit, à 3 min de la plage.',extraT:'On ajoute quelque chose ?',agrega:'Ajouter',tiendaNota:'À récupérer à la caisse.',propina:'Pourboire suggéré 10 %',conProp:'Total avec pourboire',subT:'Sous-total',desc:'Remise',pagadaT:'Addition réglée',pagadaS:'Merci de votre visite. Votre facture électronique a été envoyée.',factura:'Facture',resT:'Tout s’est bien passé ?',resS:'Laissez-nous un avis si vous le souhaitez. C’est facultatif.',resPh:'Racontez-nous (facultatif)',resEnv:'Envoyer',resNo:'Plus tard',resOk:'Merci ! Votre avis compte beaucoup.',google:'Partager sur Google',cerrar:'Fermer',pedirCon:'Paiement',mesa:n=>(+n>8?'Piscine ':'Table ')+n,cab:'Service en chambre',tit:'Bienvenue',sub:'Commandez ici. Votre commande arrive directement en cuisine et au bar.',mesero:'Appeler le serveur',cuenta:"L'addition",estado:'Ma commande',
   ver:n=>'Voir la commande',tPed:'Votre commande',total:'Total',nota:'Une précision ? ex : sans oignon',cargo:'Mettre sur ma cabane',enviar:'Envoyer en cuisine et au bar',enviado:'Parfait. Votre commande est en cuisine et au bar.',
-  llamado:'Le serveur arrive.',tMesa:'Votre table',sinNada:'Pas encore de commande.',pagar:'Comment souhaitez-vous payer ?',efectivo:'Espèces',tarjeta:'Carte',transferencia:'Virement',cuentaPedida:"Parfait. On vous apporte l'addition.",
+  llamado:'Le serveur arrive.',enPagoT:'Addition demandée',enPagoS:'Le serveur apporte l’addition. Plus aucune commande sur cette addition.',tMesa:'Votre table',sinNada:'Pas encore de commande.',pagar:'Comment souhaitez-vous payer ?',efectivo:'Espèces',tarjeta:'Carte',transferencia:'Virement',cuentaPedida:"Parfait. On vous apporte l'addition.",
   est:{nuevo:'REÇU',preparando:'EN PRÉPARATION',listo:'PRÊT',entregado:'SERVI'},legion:'Serveur virtuel · en ligne',ph:'Demandez à Legión…',
   hola:"Bonjour ! Je suis Legión, le serveur virtuel de HÁKU. Je vous conseille, je vous explique la carte dans votre langue et je prends votre commande. Qu'est-ce qui vous ferait plaisir ?",
   rap:['Que me conseillez-vous ?','Végétarien','Un cocktail','Fruits de mer','Dessert','Appeler le serveur'],
@@ -213,7 +213,7 @@ const T={
   wifi:'Réseau HAKU-Restaurante, mot de passe palomino2026.',horario:'Cuisine de 7h à 22h, bar jusqu’à 23h.'},
  de:{hoTit:'Das Hotel entdecken',hoSub:'Hütten mit Kingsize-Bett und Dachpool, 3 Min. vom Strand.',extraT:'Noch etwas dazu?',agrega:'Dazu',tiendaNota:'Abholung an der Kasse.',propina:'Empfohlenes Trinkgeld 10 %',conProp:'Summe mit Trinkgeld',subT:'Zwischensumme',desc:'Rabatt',pagadaT:'Rechnung bezahlt',pagadaS:'Danke für deinen Besuch. Deine E-Rechnung wurde gesendet.',factura:'Rechnung',resT:'Wie war alles?',resS:'Wenn du magst, hinterlass eine Bewertung. Freiwillig.',resPh:'Erzähl uns (optional)',resEnv:'Senden',resNo:'Jetzt nicht',resOk:'Danke! Das hilft uns sehr.',google:'Auf Google teilen',cerrar:'Schließen',pedirCon:'Zahlung',mesa:n=>(+n>8?'Pool ':'Tisch ')+n,cab:'Zimmerservice',tit:'Willkommen',sub:'Bestelle hier. Deine Bestellung geht direkt an Küche und Bar.',mesero:'Kellner rufen',cuenta:'Rechnung',estado:'Meine Bestellung',
   ver:n=>'Bestellung ansehen',tPed:'Deine Bestellung',total:'Summe',nota:'Wünsche? z. B. ohne Zwiebeln',cargo:'Auf meine Hütte buchen',enviar:'An Küche und Bar senden',enviado:'Erledigt. Deine Bestellung ist in Küche und Bar.',
-  llamado:'Der Kellner kommt.',tMesa:'Dein Tisch',sinNada:'Noch nichts bestellt.',pagar:'Wie möchtest du zahlen?',efectivo:'Bar',tarjeta:'Karte',transferencia:'Überweisung',cuentaPedida:'Erledigt. Die Rechnung kommt.',
+  llamado:'Der Kellner kommt.',enPagoT:'Rechnung kommt',enPagoS:'Der Kellner bringt die Rechnung. Keine weiteren Bestellungen möglich.',tMesa:'Dein Tisch',sinNada:'Noch nichts bestellt.',pagar:'Wie möchtest du zahlen?',efectivo:'Bar',tarjeta:'Karte',transferencia:'Überweisung',cuentaPedida:'Erledigt. Die Rechnung kommt.',
   est:{nuevo:'EMPFANGEN',preparando:'IN ZUBEREITUNG',listo:'FERTIG',entregado:'SERVIERT'},legion:'Virtueller Kellner · online',ph:'Frag Legión…',
   hola:'Hallo! Ich bin Legión, der virtuelle Kellner von HÁKU. Ich empfehle Gerichte, erkläre die Karte in deiner Sprache und nehme deine Bestellung auf.',
   rap:['Was empfiehlst du?','Vegetarisch','Ein Cocktail','Meeresfrüchte','Dessert','Kellner rufen'],
@@ -285,6 +285,7 @@ $('#enviar').onclick=async e=>{
   const nota=$('#nota').value.trim(),items=Object.entries(carrito).map(([id,q],i)=>({id,cantidad:q,nota:i===0?nota:''}));
   try{
     const cargo=$('#cargoOn').checked;
+    if(!CAB&&!cargo&&ultimo?.estado==='pagando'){toast(t().enPagoS);b.disabled=false;return;}
     await rpc('pedir',{p_mesa:CAB?null:MESA,p_items:items,p_cabana:cargo?(CAB||$('#cabana').value):null,p_tel4:cargo?(CAB?CAB_CLAVE?.tel4:$('#tel4').value):null});
     carrito={};$('#nota').value='';pintarCarta();barra();$('#pedido').classList.remove('si');if(MESA)localStorage.setItem('haku.tuvo.'+MESA,Date.now());toast(t().enviado);setTimeout(verMesa,600);
   }catch(err){toast(err.message);}
@@ -301,7 +302,7 @@ async function verMesa(){
   $('#itemsMesa').innerHTML=d.items.length?d.items.map(i=>`<div class="li"><span>${i.cantidad} × ${esc(i.nombre)}<small>${hora(i.creado)}</small></span><span class="estado ${i.estado}">${x.est[i.estado]||''}</span></div>`).join(''):`<p style="color:var(--gris)">${x.sinNada}</p>`;
   const prop=Math.round(d.total*0.1);
   $('#tTotal2').textContent=x.total;$('#total2').textContent=peso(d.total);
-  $('#pagar').innerHTML=CAB||!d.items.length?'':`<label class="prop"><input type="checkbox" id="propOn" checked> ${esc(x.propina)} · ${peso(prop)}</label>
+  $('#pagar').innerHTML=d.estado==='pagando'?`<div class="pagada" style="margin-top:14px"><h3 style="font-size:22px">${esc(x.enPagoT)}${d.metodo?' · '+esc(x[d.metodo]||d.metodo):''}</h3><p>${esc(x.enPagoS)}</p></div>`:CAB||!d.items.length?'':`<label class="prop"><input type="checkbox" id="propOn" checked> ${esc(x.propina)} · ${peso(prop)}</label>
     <div class="tot" style="margin:12px 0 4px"><span>${esc(x.conProp)}</span><span id="conProp">${peso(d.total+prop)}</span></div>
     <p style="font-weight:600;margin:10px 0 0">${x.pagar}</p><div class="pagos">${['efectivo','tarjeta','transferencia'].map(k=>`<button data-pago="${k}">${x[k]}</button>`).join('')}</div>`;
   $('#miMesa').classList.add('si');
@@ -328,7 +329,7 @@ $('#pagar').addEventListener('click',async e=>{
   const rb=e.target.closest('[data-resena]');if(rb){rb.disabled=true;try{await rpc('resena',{p_cuenta:ultimo.cuenta,p_estrellas:estrellas,p_comentario:$('#resTxt').value});
     localStorage.removeItem('haku.tuvo.'+MESA);
     $('#res').innerHTML=`<h3 style="font-size:24px;margin-top:18px">${esc(t().resOk)}</h3>${estrellas>=4?`<a class="prim" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=HAKU+Hotel+Palomino">${esc(t().google)}</a>`:''}<button class="sec" data-cerrarpago>${esc(t().cerrar)}</button>`;}catch(err){toast(err.message);rb.disabled=false;}return;}
-  const b=e.target.closest('[data-pago]');if(!b)return;try{const pr=$('#propOn')?.checked;await rpc('llamar',{p_mesa:MESA,p_tipo:'cuenta',p_detalle:'Pago: '+b.dataset.pago+(pr?' · con propina 10 %':' · sin propina')});toast(t().cuentaPedida);$('#miMesa').classList.remove('si');}catch(err){toast(err.message);}});
+  const b=e.target.closest('[data-pago]');if(!b)return;try{const pr=$('#propOn')?.checked;await rpc('pedir_pago',{p_mesa:MESA,p_metodo:b.dataset.pago,p_propina:!!pr});toast(t().cuentaPedida);await verMesa();}catch(err){toast(err.message);}});
 $('#bEstado').onclick=verMesa;
 $('#bCuenta').onclick=verMesa;
 $('#bMesero').onclick=async()=>{try{await rpc('llamar',{p_mesa:MESA,p_tipo:'mesero'});toast(t().llamado);}catch(e){toast(e.message);}};

@@ -33,3 +33,30 @@ function pedirPin(alListo,base='../',clave='haku.pin',titulo='Equipo HÁKU',sub=
   if(pin){caja.hidden=true;probar(pin);}
   return ()=>localStorage.getItem(clave);
 }
+// ---------- Avisos de llamados (mesero, cuenta, ayuda) en cualquier pantalla del equipo
+const HakuAvisos={vistos:new Set(),primera:true,pin:null,
+  mesa:m=>/^\d+$/.test(m)?(+m>8?`Piscina ${m}`:`Mesa ${m}`):m,
+  txt:{mesero:'llama al mesero',cuenta:'pide la cuenta',ayuda:'necesita ayuda',cargo:'cargo a cabaña'},
+  // pantallas que no traen sus propios llamados (cocina, bar): los pide cada 4 s
+  iniciar(getPin){this.pin=getPin;this.montar();const f=async()=>{const p=this.pin();if(!p)return;try{this.recibir(await rpc('llamados',{p_pin:p}),true);}catch(e){}};f();setInterval(f,4000);},
+  montar(){if($('#hkAvisos'))return;const st=document.createElement('style');st.textContent=`#hkAvisos{position:fixed;left:12px;right:12px;bottom:70px;z-index:90;display:flex;flex-direction:column;gap:8px}@media(min-width:760px){#hkAvisos{left:auto;width:380px;right:14px}}#hkAvisos .mas{align-self:flex-end;background:#1b1b1b;color:#fff;border-radius:10px;padding:6px 10px;font-size:12px}
+#hkAvisos .ll{display:flex;align-items:center;gap:12px;background:#b8462f;color:#fff;border-radius:14px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:hkEntra .35s}
+#hkAvisos .ll.cuenta{background:#1f3a2e}#hkAvisos .ll b{font-size:16px;display:block}#hkAvisos .ll small{opacity:.85;font-size:13px}
+#hkAvisos .ll div{flex:1;min-width:0}#hkAvisos .ll button{border:0;background:#fff;color:#1b1b1b;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px}
+#hkActivar{position:fixed;right:14px;bottom:14px;z-index:90;border:0;background:#b8462f;color:#fff;border-radius:24px;padding:12px 18px;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#hkActivar svg{width:18px;height:18px}
+@keyframes hkEntra{from{transform:translateY(-12px);opacity:0}}`;document.head.appendChild(st);
+    const c=document.createElement('div');c.id='hkAvisos';c.setAttribute('aria-live','assertive');document.body.appendChild(c);
+    c.addEventListener('click',async e=>{const b=e.target.closest('[data-hkat]');if(!b)return;b.disabled=true;try{await rpc('atender',{p_pin:this.pin(),p_id:b.dataset.hkat});b.closest('.ll').remove();}catch(err){toast(err.message);b.disabled=false;}});
+    const listo=()=>audio&&audio.state==='running'&&(!('Notification' in window)||Notification.permission!=='default');
+    const a=document.createElement('button');a.id='hkActivar';a.innerHTML=icono('campana')+'Activar avisos de mesas';a.hidden=true;document.body.appendChild(a);
+    a.onclick=async()=>{activarSonido();timbre(1);try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();}catch(e){}a.hidden=listo();};
+    document.addEventListener('click',()=>activarSonido(),{once:true});
+    setInterval(()=>{a.hidden=listo();},2000);setTimeout(()=>{a.hidden=listo();},1500);},
+  // pinta (si propio) y suena: sonido + vibración + notificación del sistema
+  recibir(lista,pintar){lista=(lista||[]).filter(l=>l.tipo!=='cargo');const nuevos=lista.filter(l=>!this.vistos.has(l.id));lista.forEach(l=>this.vistos.add(l.id));
+    if(pintar){const c=$('#hkAvisos');if(c)c.innerHTML=(lista.length>3?`<div class="mas">${lista.length-3} llamados más esperando</div>`:'')+lista.slice(-3).map(l=>`<div class="ll ${l.tipo}"><div><b>${esc(this.mesa(l.ref))} · ${this.txt[l.tipo]||l.tipo}</b><small>${esc(l.detalle||'')} ${l.detalle?'· ':''}hace ${minutos(l.creado)} min</small></div><button data-hkat="${l.id}">Voy</button></div>`).join('');}
+    if(nuevos.length&&!this.primera){timbre(3);try{navigator.vibrate&&navigator.vibrate([250,120,250,120,250]);}catch(e){}
+      if('Notification' in window&&Notification.permission==='granted')nuevos.forEach(l=>{try{new Notification('HÁKU · '+this.mesa(l.ref),{body:(this.txt[l.tipo]||l.tipo)+(l.detalle?' · '+l.detalle:''),tag:'hk-'+l.id,icon:'../media/rombo-cobre.png',requireInteraction:true});}catch(e){}});}
+    this.primera=false;}
+};

@@ -78,11 +78,11 @@ aside h3{font-family:var(--marca);font-weight:400;font-size:28px;margin:0 0 4px}
 let pin=null,D={cuentas:[],llamados:[],cerradas:[],cabanas:[]},sel=null,metodo='tarjeta',persona='',vistos=new Set(),primera=true;
 const MESAS=[...Array(12)].map((_,i)=>String(i+1)), NOMBRE_MESA=m=>+m>8?`Piscina ${m}`:`Mesa ${m}`;
 pedirPin(async p=>{D=await rpc('caja',{p_pin:p});pin=p;pintar();setInterval(cargar,4000);});
-document.addEventListener('click',()=>activarSonido(),{once:true});
+HakuAvisos.montar();
 async function cargar(){try{D=await rpc('caja',{p_pin:pin});pintar();}catch(e){toast(e.message);}}
 const cuentaDe=(o,r)=>D.cuentas.find(c=>c.origen===o&&c.ref===r);
 function pintar(){
-  const nuevos=D.llamados.filter(l=>!vistos.has(l.id));D.llamados.forEach(l=>vistos.add(l.id));if(nuevos.length&&!primera)timbre(2);primera=false;
+  const nuevos=D.llamados.filter(l=>!vistos.has(l.id));D.llamados.forEach(l=>vistos.add(l.id));primera=false;HakuAvisos.recibir(D.llamados,false);
   $('#avisos').innerHTML=D.llamados.map(l=>`<div class="av ${l.tipo==='cargo'?'cargo':''} ${nuevos.includes(l)?'llega':''}"><div><b>${esc(NOMBRE_MESA(l.ref))} · ${{mesero:'llama al mesero',cuenta:'pide la cuenta',ayuda:'necesita ayuda',cargo:'cargo a cabaña'}[l.tipo]}</b><small>${esc(l.detalle||'')} · hace ${minutos(l.creado)} min</small></div><button data-at="${l.id}">Atendido</button></div>`).join('');
   const abierto=D.cuentas.reduce((a,c)=>a+c.total,0),hoyT=D.cerradas.filter(c=>c.cerrada_en.slice(0,10)>=hoy()).reduce((a,c)=>a+c.total,0);
   $('#pAb').innerHTML=`<b>${peso(abierto)}</b> ABIERTO`;$('#pHoy').innerHTML=`<b>${peso(D.cerradas.filter(c=>new Date(c.cerrada_en).toLocaleDateString('sv-SE',{timeZone:'America/Bogota'})===hoy()).reduce((a,c)=>a+c.total,0))}</b> COBRADO HOY`;
