@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4ede1">
+  <title>HÁKU Hotel Palomino</title>
+  <link rel="icon" href="../media/rombo-cobre.png">
+  <link rel="stylesheet" href="../css/haku.css">
+  <link rel="stylesheet" href="../css/logo-anim.css">
+  <link rel="stylesheet" href="hotel.css">
+  <script defer src="../js/logo-anim.js"></script>
+  <script defer src="hotel.js"></script>
+</head>
+<body>
+  <svg class="simbolos" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="flecha" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="salir" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="mundo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="bajar" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="pausa" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+  </svg>
+  <header class="cabecera">
+    <a id="regreso" href="../mesa/"><svg aria-hidden="true"><use href="#flecha"/></svg><span data-t="volver">Volver a la carta</span></a>
+    <div class="marca" aria-label="HÁKU Palomino" role="img">
+      <span id="insignia" aria-hidden="true"></span>
+      <span class="nombre-marca" aria-hidden="true"></span>
+    </div>
+    <div class="idiomas"><svg aria-hidden="true"><use href="#mundo"/></svg>
+      <select id="idioma" aria-label="Idioma">
+        <option value="es" lang="es">ES</option><option value="en" lang="en">EN</option>
+        <option value="fr" lang="fr">FR</option><option value="de" lang="de">DE</option>
+      </select><svg aria-hidden="true"><use href="#bajar"/></svg>
+    </div>
+  </header>
+  <main>
+    <section class="portada" aria-labelledby="titulo">
+      <picture class="poster"><source media="(max-width: 700px)" srcset="../media/video/banner-v.jpg"><img src="../media/video/banner-h.jpg" alt="" fetchpriority="high"></picture>
+      <video id="pelicula" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <div class="velo"></div>
+      <div class="portada-pie">
+        <div><p class="lugar" data-t="lugar">La Guajira, Colombia</p>
+          <h1 id="titulo" data-t="titulo">Quédate en Palomino.</h1>
+          <p class="bajada" data-t="bajada">Cabañas a tres minutos de la playa.</p>
+          <a class="reservar" data-reserva href="https://www.booking.com/hotel/co/haku.es.html" target="_blank" rel="noopener"><span data-t="reservar">Reservar por WhatsApp</span><svg aria-hidden="true"><use href="#salir"/></svg></a>
+        </div>
+        <button id="reproducir" class="redondo" aria-label="Reproducir video" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+      </div>
+    </section>
+    <section class="habitaciones ancho" aria-labelledby="habitaciones">
+      <div class="texto-habitacion"><h2 id="habitaciones" data-t="habitaciones">Las cabañas</h2>
+        <p data-t="descHab">La Suite Jardín y la Suite Piscina tienen un dormitorio con cama king. La madera, la luz y los tejidos marcan el ritmo de cada habitación.</p>
+      </div>
+      <figure class="galeria"><img id="foto-cabana" src="../media/fotos/cabana-3.webp" width="1280" height="853" alt="Dormitorio abierto a la terraza" loading="lazy">
+        <figcaption><span id="pie-foto" aria-live="polite">Dormitorio abierto a la terraza</span><span class="controles">
+          <button class="redondo" id="anterior" aria-label="Foto anterior"><svg aria-hidden="true"><use href="#flecha"/></svg></button>
+          <button class="redondo" id="siguiente" aria-label="Foto siguiente"><svg class="giro" aria-hidden="true"><use href="#flecha"/></svg></button></span></figcaption>
+      </figure>
+    </section>
+    <section class="vida" aria-labelledby="vida"><div class="ancho">
+      <h2 id="vida" data-t="vida">El día en HÁKU</h2>
+      <div class="experiencias">
+        <figure><img src="../media/fotos/piscina-2.webp" width="1280" height="720" alt="" loading="lazy">
+          <figcaption><h3 data-t="terraza">Piscina y bar</h3><p data-t="descTerraza">La piscina está en la terraza, a unos pasos del bar.</p></figcaption>
+        </figure>
+        <figure><img src="../media/fotos/restaurante.webp" width="1280" height="853" alt="" loading="lazy">
+          <figcaption><h3 data-t="restaurante">A la mesa</h3><p data-t="descMesa">Desayuno americano por la mañana. Al caer la noche, el restaurante se ilumina bajo el bambú.</p></figcaption>
+        </figure>
+      </div>
+    </div></section>
+    <section class="visita ancho" aria-labelledby="visita"><div>
+      <h2 id="visita" data-t="visita">Tu estancia</h2>
+      <p data-t="extras">Se aceptan mascotas y hay servicio de masajes.</p>
+      <dl class="horarios"><div><dt data-t="entrada">Entrada</dt><dd>13:00</dd></div><div><dt data-t="salida">Salida</dt><dd>11:00</dd></div></dl>
+      <a class="reservar tinta" data-reserva href="https://www.booking.com/hotel/co/haku.es.html" target="_blank" rel="noopener"><span data-t="reservar">Reservar por WhatsApp</span><svg aria-hidden="true"><use href="#salir"/></svg></a>
+      <small id="canal" data-t="canal">Las reservas se abren en Booking.com.</small>
+    </div><div class="resenas">
+      <div class="nota"><strong data-nota="8.9">8,9</strong><div><h3>Booking.com</h3><p data-t="opiniones">76 opiniones</p></div></div>
+      <dl class="puntuaciones"><div><dt data-t="personal">Personal</dt><dd data-nota="9.3">9,3</dd></div>
+        <div><dt data-t="ubicacion">Ubicación</dt><dd data-nota="9.5">9,5</dd></div>
+        <div><dt data-t="limpieza">Limpieza</dt><dd data-nota="9.1">9,1</dd></div></dl>
+    </div></section>
+  </main>
+  <footer>HÁKU Hotel Palomino <span data-t="lugar">La Guajira, Colombia</span></footer>
+</body>
+</html>

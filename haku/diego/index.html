@@ -66,6 +66,38 @@ main{padding:26px 28px 40px;min-width:0}
 .redes{display:flex;flex-direction:column;gap:8px}
 .rd{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px}
 .rd .e{font-size:9.5px;letter-spacing:.04em}.rd>span:nth-child(2){min-width:0}.rd img{width:54px;height:54px;object-fit:cover;border-radius:8px}.rd small{color:#a8998a;display:block;font-size:12px}
+/* equipo, nómina, VIP, reseñas */
+.tabla{width:100%;border-collapse:collapse;font-size:13.5px}
+.tabla th{text-align:right;font-size:10.5px;letter-spacing:.08em;color:#9d8f80;font-weight:700;padding:0 8px 8px;white-space:nowrap}
+.tabla th:first-child,.tabla td:first-child{text-align:left}
+.tabla td{text-align:right;padding:10px 8px;border-top:1px solid var(--linea);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabla td small{display:block;color:#a8998a;font-size:11.5px}
+.tabla td.neto{font-weight:700;color:var(--cobre2);font-size:15px}
+.tabla .menos{color:#ffb3a5}
+.tabla button{border:0;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700;background:var(--crema);color:var(--noche)}
+.tabla .pagado{color:var(--verde);font-weight:700;font-size:12px}
+.scroll{overflow-x:auto}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+.c h3:has(.ctl){flex-wrap:wrap;gap:10px}
+.ctl select{max-width:100%}
+.ctl select,.form input,.form select,.form textarea{background:var(--panel2);border:1px solid var(--linea);color:var(--crema);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.btn{border:1px solid var(--linea);background:none;color:var(--crema);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.btn svg{width:16px;height:16px}.btn.p{background:var(--crema);color:var(--noche);border-color:var(--crema)}
+.per{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13.5px;cursor:pointer;border:1px solid transparent;text-align:left;color:inherit;width:100%}
+.per:hover{border-color:var(--linea)}
+.per .av{width:36px;height:36px;border-radius:50%;background:#3a2d22;color:var(--cobre2);display:grid;place-items:center;font-weight:700;font-size:13px}
+.per small{display:block;color:#a8998a;font-size:12px;margin-top:2px}
+.per .d{font-size:11px;font-weight:800;color:var(--verde);background:rgba(95,207,143,.13);padding:4px 7px;border-radius:6px}
+.res{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.res .st{color:#e2a63b;letter-spacing:2px;font-size:13px}.res small{color:#a8998a;display:block;margin-top:4px;font-size:12px}
+.prom{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.prom b{font-family:Archivo;font-size:34px}.prom span{color:#e2a63b;letter-spacing:3px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+.form{background:var(--panel);border:1px solid var(--linea);border-radius:20px;padding:22px;width:min(520px,100%);display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:92vh;overflow:auto}
+.form h3{grid-column:1/3;margin:0 0 6px;font-family:Gilda;font-weight:400;font-size:26px}
+.form label{display:grid;gap:5px;font-size:11.5px;color:#a8998a;letter-spacing:.06em;font-weight:700}
+.form .w{grid-column:1/3}.form .acc{grid-column:1/3;display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.oculto{display:none!important}
 /* WhatsApp */
 aside{background:#0b0a09;border-left:1px solid var(--linea);position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .cel{width:100%;max-width:360px;height:min(780px,94vh);border-radius:44px;background:#000;padding:10px;box-shadow:0 0 0 2px #3a332c,0 40px 80px rgba(0,0,0,.6);display:flex}
@@ -112,6 +144,13 @@ aside{background:#0b0a09;border-left:1px solid var(--linea);position:sticky;top:
     <div class="c"><h3>FACTURAS ELECTRÓNICAS <em>LOGGRO · DIAN</em></h3><div class="lst" id="facs"></div></div>
     <div class="c"><h3>REDES SOCIALES <em>PROGRAMADAS</em></h3><div class="redes" id="redes"></div></div>
   </div>
+  <div class="fila"><div class="c"><h3>EQUIPO Y NÓMINA <span class="ctl"><select id="periodo" aria-label="Quincena"></select><button class="btn" data-nuevo="empleado" id="bNuevoE"></button></span></h3>
+    <div class="scroll"><table class="tabla" id="nomina"></table></div>
+    <p style="color:#8c7d6e;font-size:12px;margin:10px 0 0">Quincena: medio salario + medio auxilio + propinas del periodo repartidas entre el equipo − salud 4 % − pensión 4 % − consumos cargados a nómina (con 20 % de descuento). Las propinas son del equipo.</p></div></div>
+  <div class="fila f2">
+    <div class="c"><h3>CLIENTES VIP Y EQUIPO <span class="ctl"><button class="btn" data-nuevo="vip" id="bNuevoV"></button></span></h3><div class="lst" id="personas" style="max-height:420px"></div></div>
+    <div class="c"><h3>RESEÑAS DE CLIENTES <em id="resN"></em></h3><div id="resProm"></div><div class="lst" id="resenas" style="max-height:360px"></div></div>
+  </div>
 </main>
 <aside><div class="cel"><div class="pant">
   <div class="wa-top"><div class="a"><img src="../media/rombo-tinta.png" alt=""></div><div><b>Legión Quester</b><small id="waEst">en línea</small></div></div>
@@ -119,15 +158,16 @@ aside{background:#0b0a09;border-left:1px solid var(--linea);position:sticky;top:
   <form id="fwa" autocomplete="off"><input id="waTxt" placeholder="Escríbele a Legión…"><button aria-label="Enviar" id="waBtn"></button></form>
 </div></div></aside>
 </div>
+<div id="modal" hidden><form class="form" id="fPer" autocomplete="off"></form></div>
 <script src="../js/haku.js"></script>
 <script>
 let pin=null,G=null,vistosSol=new Set(),vistosInv=new Set(),primera=true;
 const SERV={toallas:'Toallas',limpieza:'Limpieza',mantenimiento:'Mantenimiento',salida_tarde:'Salida tarde',transporte:'Transporte',masaje:'Masaje',tour:'Tour',otro:'Mensaje'};
-pedirPin(async p=>{G=await rpc('gerencia',{p_pin:p});pin=p;pintar();setTimeout(()=>document.body.classList.add('ya'),1500);iniciarWA();setInterval(cargar,6000);});
+pedirPin(async p=>{G=await rpc('gerencia',{p_pin:p});pin=p;pintar();setTimeout(()=>document.body.classList.add('ya'),1500);iniciarWA();iniciarEquipo();setInterval(cargar,6000);},'../','haku.pin.gerencia','Gerencia HÁKU','Escribe el PIN de gerencia');
 document.addEventListener('click',()=>activarSonido(),{once:true});
 async function cargar(){try{G=await rpc('gerencia',{p_pin:pin});pintar();alertas();}catch(e){}}
-const ventasHoy=()=>{const v=G.ventas.at(-1)||{cocina:0,bar:0};return {coc:v.cocina,bar:v.bar,tot:v.cocina+v.bar};};
-function finanzas(){const mes=G.ventas.reduce((a,v)=>a+v.cocina+v.bar,0)*(30/14),gas=G.gastos.reduce((a,g)=>a+g.monto,0),costo=mes*.32;return {mes,gas,costo,util:mes-gas-costo};}
+const ventasHoy=()=>{const v=G.ventas.at(-1)||{cocina:0,bar:0,tienda:0};return {coc:v.cocina,bar:v.bar,tie:v.tienda||0,tot:v.cocina+v.bar+(v.tienda||0)-(v.descuentos||0)};};
+function finanzas(){const mes=G.ventas.reduce((a,v)=>a+v.cocina+v.bar+(v.tienda||0)-(v.descuentos||0),0)*(30/14),gas=G.gastos.reduce((a,g)=>a+g.monto,0),costo=mes*.32;return {mes,gas,costo,util:mes-gas-costo};}
 function pintar(){
   const h=new Date().toLocaleString('en-US',{hour:'numeric',hour12:false,timeZone:'America/Bogota'})*1;
   $('#saludo').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', Diego';
@@ -151,12 +191,67 @@ function pintar(){
   $('#sol').innerHTML=G.solicitudes.map(s=>`<div class="it"><span class="tag">${esc((s.idioma||'es').toUpperCase())}</span><span>${esc(SERV[s.tipo]||s.tipo)} · ${esc(s.cabana)}<small>«${esc(s.detalle||'')}»</small></span><span class="e ${s.estado}">${{nuevo:'NUEVO',en_proceso:'EN CURSO',listo:'LISTO',cancelado:'CANCELADO'}[s.estado]}</span>${s.estado==='nuevo'?`<div class="btns"><button data-sol="${s.id}" data-e="en_proceso">Enviar a alguien</button><button class="s" data-sol="${s.id}" data-e="listo">Resuelto</button></div>`:s.estado==='en_proceso'?`<div class="btns"><button data-sol="${s.id}" data-e="listo">Resuelto</button></div>`:''}</div>`).join('')||'<small style="color:#8c7d6e">Sin solicitudes.</small>';
   $('#top').innerHTML=G.top.map((t,i)=>`<div class="it"><span class="tag">${i+1}</span><span>${esc(t.nombre)}<small>${t.cantidad} vendidos</small></span><span>${peso(t.total)}</span></div>`).join('');
   $('#facs').innerHTML=G.facturas.slice(0,8).map(f=>`<div class="it"><span class="tag">FE</span><span>${esc(f.factura)}<small>${esc(f.donde)} · ${hora(f.cerrada_en)} · ${esc(f.metodo)}</small></span><span style="text-align:right">${peso(f.total)}<br><small style="color:var(--verde);font-size:10.5px;font-weight:700">DIAN OK</small></span></div>`).join('');
+  $('#resN').textContent=G.resenas_n?G.resenas_n+' en 30 días':'';
+  $('#resProm').innerHTML=G.resenas_prom?`<div class="prom"><b>${String(G.resenas_prom).replace('.',',')}</b><span>${'★'.repeat(Math.round(G.resenas_prom))}</span><small style="color:#a8998a">promedio · las de 4 y 5 se invitan a Google</small></div>`:'';
+  $('#resenas').innerHTML=(G.resenas||[]).map(r=>`<div class="res"><span class="st">${'★'.repeat(r.estrellas)}<span style="color:#4a3f36">${'★'.repeat(5-r.estrellas)}</span></span> ${r.comentario?esc(r.comentario):'<i style="color:#8c7d6e">Sin comentario</i>'}<small>${esc(r.donde)} · ${new Date(r.creado).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</small></div>`).join('')||'<small style="color:#8c7d6e">Aún no hay reseñas.</small>';
   $('#redes').innerHTML=[['piscina-noche','Reel · Noches en la piscina','Hoy 7:00 p. m. · Instagram y TikTok','PROGRAMADO'],['comedor','Carrusel · La carta de HÁKU','Jue 12:00 p. m. · Instagram','PROGRAMADO'],['cabana-2','Historia · Cabañas disponibles fin de semana','Vie 9:00 a. m. · Instagram','BORRADOR']]
     .map(r=>`<div class="rd"><img src="../media/fotos/${r[0]}.webp" alt=""><span>${r[1]}<small>${r[2]}</small></span><span class="e ${r[3]==='PROGRAMADO'?'listo':'en_proceso'}">${r[3]}</span></div>`).join('');
 }
 document.addEventListener('click',async e=>{
   const r=e.target.closest('[data-rep]');if(r){r.disabled=true;try{await rpc('stock',{p_pin:pin,p_producto:r.dataset.rep,p_cantidad:24});toast('Inventario actualizado.');await cargar();}catch(err){toast(err.message);}return;}
   const s=e.target.closest('[data-sol]');if(s){s.disabled=true;try{await rpc('solicitud_estado',{p_pin:pin,p_id:s.dataset.sol,p_estado:s.dataset.e});toast(s.dataset.e==='listo'?'Resuelto. Legión le avisó al huésped.':'Listo. Legión le avisó al huésped que van en camino.');await cargar();}catch(err){toast(err.message);}}
+});
+// ---------------- equipo, nómina y perfiles
+let P=[],N=null;
+function quincenas(){const h=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Bogota'}));let y=h.getFullYear(),m=h.getMonth()+1,q=h.getDate()>15?2:1;const out=[];
+  for(let i=0;i<6;i++){out.push(`${y}-${String(m).padStart(2,'0')}-Q${q}`);if(q===2)q=1;else{q=2;m--;if(!m){m=12;y--;}}}return out;}
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const nomPer=k=>{const [y,m,q]=k.split('-');return (q==='Q1'?'1 al 15 ':'16 al fin de ')+MESES[+m-1]+' '+y;};
+const netoDe=f=>f.base+f.auxilio+f.propinas-f.salud-f.pension-f.consumos;
+async function iniciarEquipo(){
+  $('#bNuevoE').innerHTML=icono('mas')+'Empleado';$('#bNuevoV').innerHTML=icono('mas')+'Cliente VIP';
+  const qs=quincenas(),hoy=+new Date().toLocaleString('en-US',{day:'numeric',timeZone:'America/Bogota'});
+  $('#periodo').innerHTML=qs.map((k,i)=>`<option value="${k}">${i===0?'En curso · ':''}${nomPer(k)}</option>`).join('');
+  $('#periodo').value=(hoy===1||hoy===16||hoy===17||hoy===2)?qs[1]:qs[0];
+  await cargarEquipo();
+}
+async function cargarEquipo(){
+  try{[P,N]=await Promise.all([rpc('personas_admin',{p_pin:pin}),rpc('nomina',{p_pin:pin,p_periodo:$('#periodo').value})]);}catch(e){toast(e.message);return;}
+  const tot=N.filas.reduce((a,f)=>a+netoDe(f),0);
+  $('#nomina').innerHTML=`<tr><th>EMPLEADO</th><th>BASE</th><th>AUXILIO</th><th>PROPINAS</th><th>SALUD 4 %</th><th>PENSIÓN 4 %</th><th>CONSUMOS</th><th>NETO</th><th></th></tr>`+
+    N.filas.map(f=>`<tr><td><b>${esc(f.nombre)}</b><small>${esc(f.cargo||'')}</small></td><td>${peso(f.base)}</td><td>${peso(f.auxilio)}</td><td>${peso(f.propinas)}</td><td class="menos">- ${peso(f.salud)}</td><td class="menos">- ${peso(f.pension)}</td><td class="menos">${f.consumos?'- '+peso(f.consumos):'$0'}</td><td class="neto">${peso(netoDe(f))}</td>
+      <td>${f.pagado?`<span class="pagado">PAGADO ${new Date(f.pagado).toLocaleDateString('es-CO',{day:'numeric',month:'short'})}</span>`:`<button data-pagar="${f.id}">Pagar</button>`}</td></tr>`).join('')+
+    `<tr><td><b>Total quincena</b><small>${N.empleados} empleados · propinas ${peso(N.propinas_total)}</small></td><td colspan="6"></td><td class="neto">${peso(tot)}</td><td></td></tr>`;
+  $('#personas').innerHTML=P.map(p=>`<button class="per" data-per="${p.id}" style="${p.activo?'':'opacity:.45'}"><span class="av">${esc(p.nombre.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span>
+    <span><b>${esc(p.nombre)}</b><small>${p.tipo==='vip'?'Cliente VIP':'Equipo'} · ${esc(p.cargo||'')}${p.visitas?` · ${p.visitas} visitas · consumo del mes ${peso(p.consumo_mes)}`:''}</small></span><span class="d">-${p.descuento} %</span></button>`).join('');
+}
+$('#periodo').onchange=cargarEquipo;
+function abrirPerfil(p){
+  const e=p||{tipo:'empleado',descuento:20};
+  $('#fPer').innerHTML=`<h3>${p?'Editar perfil':e.tipo==='vip'?'Nuevo cliente VIP':'Nuevo empleado'}</h3>
+   <label>TIPO<select name="tipo"><option value="empleado" ${e.tipo==='empleado'?'selected':''}>Empleado</option><option value="vip" ${e.tipo==='vip'?'selected':''}>Cliente VIP</option></select></label>
+   <label>DESCUENTO %<input name="descuento" type="number" min="0" max="100" value="${e.descuento??20}"></label>
+   <label class="w">NOMBRE COMPLETO<input name="nombre" required value="${esc(e.nombre||'')}"></label>
+   <label>CÉDULA<input name="documento" inputmode="numeric" value="${esc(e.documento||'')}"></label>
+   <label>CELULAR<input name="telefono" inputmode="tel" value="${esc(e.telefono||'')}"></label>
+   <label class="w">${e.tipo==='vip'?'DETALLE':'CARGO'}<input name="cargo" value="${esc(e.cargo||'')}"></label>
+   <label class="sal">SALARIO MENSUAL<input name="salario" type="number" min="0" step="1000" value="${e.salario||''}"></label>
+   <label class="sal">AUXILIO DE TRANSPORTE<input name="auxilio" type="number" min="0" step="1000" value="${e.auxilio||''}"></label>
+   <label class="w">NOTAS<textarea name="notas" rows="2">${esc(e.notas||'')}</textarea></label>
+   ${p?`<label class="w" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="activo" ${e.activo!==false?'checked':''}> ACTIVO</label>`:''}
+   <div class="acc"><button type="button" class="btn" data-cerrarmodal>Cancelar</button><button class="btn p">Guardar</button></div>`;
+  $('#fPer').dataset.id=p?.id||'';
+  const sal=()=>$$('#fPer .sal').forEach(l=>l.classList.toggle('oculto',$('#fPer [name=tipo]').value!=='empleado'));sal();
+  $('#fPer [name=tipo]').onchange=e2=>{sal();if(!p)$('#fPer [name=descuento]').value=e2.target.value==='empleado'?20:10;};
+  $('#modal').hidden=false;$('#fPer [name=nombre]').focus();
+}
+$('#fPer').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),d=Object.fromEntries(f);d.activo=f.has('activo')||!e.target.dataset.id;if(e.target.dataset.id)d.id=e.target.dataset.id;
+  try{await rpc('persona_guardar',{p_pin:pin,p:d});$('#modal').hidden=true;toast('Perfil guardado.');await cargarEquipo();}catch(err){toast(err.message);}};
+document.addEventListener('click',async e=>{
+  const n=e.target.closest('[data-nuevo]');if(n){abrirPerfil(null);$('#fPer [name=tipo]').value=n.dataset.nuevo;$('#fPer [name=tipo]').dispatchEvent(new Event('change'));$('#fPer h3').textContent=n.dataset.nuevo==='vip'?'Nuevo cliente VIP':'Nuevo empleado';return;}
+  const pe=e.target.closest('[data-per]');if(pe){abrirPerfil(P.find(x=>x.id===pe.dataset.per));return;}
+  if(e.target.closest('[data-cerrarmodal]')||e.target.id==='modal'){$('#modal').hidden=true;return;}
+  const pg=e.target.closest('[data-pagar]');if(pg){pg.disabled=true;try{const r=await rpc('nomina_pagar',{p_pin:pin,p_persona:pg.dataset.pagar,p_periodo:$('#periodo').value});toast('Pago registrado: '+peso(r.neto));await cargarEquipo();}catch(err){toast(err.message);pg.disabled=false;}}
 });
 // ---------------- WhatsApp de Diego con Legión Quester
 const wa=$('#wa');
@@ -188,6 +283,9 @@ async function preguntar(q){
   if(/(cabañ|cabana|ocupa|huésped|huesped|llega)/.test(x))return legion(G.cabanas.map(c=>`· ${esc(c.nombre)}: ${c.huesped?esc(c.huesped)+' ('+({ocupada:'en casa',llega:'llega hoy',sale:'sale hoy'}[c.estado]||c.estado)+')':'disponible'}`).join('\n'));
   if(/(factura|dian|loggro)/.test(x))return legion(`Hoy van ${G.hoy_facturas} facturas electrónicas por Loggro, todas aceptadas por la DIAN. La última: ${esc(G.facturas[0]?.factura||'-')} por ${peso(G.facturas[0]?.total||0)}.`);
   if(/(efectivo|tarjeta|transfer)/.test(x)){const m=G.hoy_metodos;return legion(`Hoy: tarjeta ${peso(m.tarjeta||0)}, efectivo ${peso(m.efectivo||0)}, transferencia ${peso(m.transferencia||0)}.`);}
+  if(/(n[oó]mina|quincena|sueldo|pagar al equipo)/.test(x)){if(!N)await cargarEquipo();const t=N.filas.reduce((a,f)=>a+netoDe(f),0),pend=N.filas.filter(f=>!f.pagado);return legion(`Nómina de ${nomPer(N.periodo)}: <b>${peso(t)}</b> para ${N.empleados} personas.\nIncluye ${peso(N.propinas_total)} de propinas repartidas.\n${pend.length?`Faltan por pagar: ${pend.map(f=>esc(f.nombre.split(' ')[0])).join(', ')}.`:'Ya está todo pagado.'}`);}
+  if(/(rese[ñn]a|opini|calificaci|estrellas)/.test(x)){const r=G.resenas?.[0];return legion(`Promedio de los últimos 30 días: <b>${String(G.resenas_prom||'-').replace('.',',')} de 5</b> (${G.resenas_n} reseñas).${r?`\nLa última: ${'★'.repeat(r.estrellas)} «${esc(r.comentario||'sin comentario')}» · ${esc(r.donde)}.`:''}`);}
+  if(/(vip|empleado|descuento)/.test(x)){if(!P.length)await cargarEquipo();const v=P.filter(p=>p.tipo==='vip'),em=P.filter(p=>p.tipo==='empleado'&&p.activo);return legion(`Tienes ${v.length} clientes VIP y ${em.length} empleados con 20 % de descuento.\nEste mes los descuentos suman ${peso(P.reduce((a,p)=>a+p.ahorro_mes,0))}.`);}
   if(/(redes|instagram|publica|post)/.test(x))return legion('Esta semana hay 3 publicaciones: reel de las noches en la piscina (hoy 7 p. m.), carrusel de la carta (jueves) y una historia de cabañas disponibles (viernes, en borrador). ¿Apruebo la del viernes?','<div class="bt"><button>Sí, apruébala</button></div>');
   if(/(gracias|listo|ok|perfecto)/.test(x))return legion('Con gusto, jefe. Aquí estoy.','',600);
   return legion('Puedo decirte ventas, bar, cocina, inventario, gastos, cabañas, facturas o redes. También te aviso solo cuando pase algo.');
@@ -196,7 +294,7 @@ $('#fwa').onsubmit=e=>{e.preventDefault();const q=$('#waTxt').value.trim();if(!q
 $('#waRap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;w('yo',esc(b.textContent));preguntar(b.textContent);});
 async function iniciarWA(){
   $('#waBtn').innerHTML=icono('enviar');
-  $('#waRap').innerHTML=['¿Cómo vamos hoy?','¿Cuánto lleva el bar?','¿Qué hay que reponer?','Finanzas del mes','Cabañas'].map(t=>`<button>${t}</button>`).join('');
+  $('#waRap').innerHTML=['¿Cómo vamos hoy?','¿Cuánto lleva el bar?','¿Qué hay que reponer?','Nómina de la quincena','Reseñas','Finanzas del mes','Cabañas'].map(t=>`<button>${t}</button>`).join('');
   const d=document.createElement('div');d.className='dia';d.textContent='HOY';wa.appendChild(d);
   w('ia',`<b>Buenos días, jefe.</b> Resumen de ayer y lo de hoy:\n\nAyer se vendieron ${peso((G.ventas.at(-2)?.cocina||0)+(G.ventas.at(-2)?.bar||0))}.\nHoy llegan ${G.cabanas.filter(c=>c.estado==='llega').length} huéspedes y sale ${G.cabanas.filter(c=>c.estado==='sale').length}.\n${G.inventario.filter(i=>i.stock<=i.stock_min).length} productos por reponer.`);
   wa.lastChild.querySelector('.h').textContent='7:00 a. m.';

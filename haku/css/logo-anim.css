@@ -1,0 +1,50 @@
+.hk-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: #f4ede1;
+  animation: hk-despedida 2.24s both;
+}
+.hk-intro__marca {
+  position: relative;
+  width: min(168px, 45vw);
+  aspect-ratio: 595 / 649;
+}
+.hk-intro__marca img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+.hk-intro__pieza {
+  clip-path: var(--hk-recorte);
+  animation: hk-ensamble .82s cubic-bezier(.18,.72,.26,1) both;
+  animation-delay: var(--hk-espera);
+}
+.hk-intro__palabra {
+  clip-path: inset(46% 0 0);
+  animation: hk-firma .72s .72s both;
+}
+.hk-mini { animation: hk-respirar 4.8s ease-in-out infinite; }
+.hk-mini > .hk-mini__rombo { display: block; width: 100%; height: 100%; object-fit: cover; }
+@keyframes hk-ensamble {
+  from { opacity: 0; transform: translate(var(--hk-x),var(--hk-y)); }
+  to { opacity: 1; transform: translate(0,0); }
+}
+@keyframes hk-firma {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hk-despedida {
+  0%, 79% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes hk-respirar { 0%, 100% { opacity: 1; } 50% { opacity: .74; } }
+@media (prefers-reduced-motion: reduce) {
+  .hk-intro, .hk-intro img, .hk-mini { animation: none; }
+  .hk-intro { display: none; }
+}

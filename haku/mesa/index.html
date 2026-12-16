@@ -8,13 +8,14 @@
 <title>Carta · HÁKU</title>
 <link rel="icon" href="../media/rombo-cobre.png">
 <link rel="stylesheet" href="../css/haku.css">
+<link rel="stylesheet" href="../css/logo-anim.css">
 <style>
 body{background:var(--crema)}
 .hero{position:relative;height:min(62vh,520px);color:var(--crema);display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 28px;overflow:hidden}
-.hero img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);animation:zoom 14s ease-out forwards}
+.hero .f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @keyframes zoom{to{transform:scale(1)}}
 .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.35),rgba(20,14,10,.1) 35%,rgba(20,14,10,.85))}
-.hero>*:not(img){position:relative;z-index:1}
+.hero>*:not(.f){position:relative;z-index:1}
 .hero .top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;z-index:2}
 .hero .top img{width:64px}
 .idi{display:flex;gap:4px;background:rgba(0,0,0,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:30px;padding:4px}
@@ -36,7 +37,7 @@ section h2::after{content:'';flex:1;height:1px;background:var(--arena)}
 .p b{font-size:17px;font-weight:600}
 .p span{color:var(--gris);font-size:14px;line-height:1.45;grid-column:1}
 .p em{font-style:normal;font-weight:600;color:var(--cobre);font-size:15.5px;grid-column:1}
-.p .ctl{grid-row:1/4;grid-column:2;align-self:center;display:flex;align-items:center;gap:8px}
+.p .ctl{grid-row:1/5;grid-column:2;align-self:center;display:flex;align-items:center;gap:8px}
 .p .ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--tinta);background:none;display:grid;place-items:center;color:var(--tinta)}
 .p .ctl button.add{background:var(--tinta);color:var(--crema)}
 .p .ctl i{font-style:normal;font-weight:700;min-width:16px;text-align:center}
@@ -69,6 +70,31 @@ textarea,input[type=text],input[type=tel],select{width:100%;border:1px solid var
 .estado.preparando::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;animation:late 1s infinite}
 .pagos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
 .pagos button{height:52px;border-radius:14px;border:1px solid var(--arena);background:#fff;font-weight:600}
+/* hotel, promo, adicionales, pago y reseña */
+.hotel{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;margin:8px 16px 4px;padding:10px 14px 10px 10px;border-radius:18px;background:var(--tinta);color:var(--crema);text-decoration:none}
+.hotel img{width:84px;height:64px;object-fit:cover;border-radius:12px}
+.hotel b{font-family:Gilda;font-weight:400;font-size:19px;display:block}.hotel small{opacity:.8;font-size:13px;line-height:1.35;display:block}
+.hotel svg{width:22px;height:22px;color:var(--cobre2)}
+.p.dest{background:#fff;border:1px solid var(--cobre2);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 10px 30px rgba(176,112,63,.12)}
+.p .tag{grid-column:1;justify-self:start;font-size:11px;font-weight:800;letter-spacing:.14em;color:#fff;background:var(--cobre);padding:4px 9px;border-radius:7px}
+.nota-sec{color:var(--gris);font-size:13.5px;margin:-2px 0 6px}
+.extra{margin:18px 0 4px}.extra h4{font-family:Gilda;font-weight:400;font-size:21px;margin:0 0 10px}
+.extra .fila{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.extra .su{flex:0 0 150px;background:#fff;border:1px solid var(--arena);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.extra .su b{font-size:14.5px;line-height:1.25}.extra .su em{font-style:normal;color:var(--cobre);font-weight:600;font-size:14px}
+.extra .su button{margin-top:auto;height:38px;border-radius:11px;border:1px solid var(--tinta);background:none;font-weight:600;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:6px}
+.extra .su button svg{width:16px;height:16px}
+.li.sub{border:0;padding:4px 0;color:var(--gris);font-size:14.5px}
+.prop{display:flex;gap:10px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--arena);font-weight:600;font-size:14.5px}
+.prop input{width:20px;height:20px;accent-color:var(--tinta)}
+.pagada{text-align:center;padding:8px 0 4px}
+.pagada .ok{width:78px;height:78px;border-radius:50%;background:#d9f0e1;color:#22744a;display:grid;place-items:center;margin:4px auto 14px;animation:entra .5s}
+.pagada .ok svg{width:40px;height:40px}
+.pagada h3{margin:0 0 4px}.pagada p{color:var(--gris);margin:0 0 14px}
+.recibo{background:#fff;border:1px solid var(--arena);border-radius:16px;padding:6px 16px;text-align:left}
+.estrellas{display:flex;justify-content:center;gap:8px;margin:14px 0 10px}
+.estrellas button{border:0;background:none;padding:4px;color:#d8c9b5}.estrellas button.on{color:#e2a63b}
+.estrellas svg{width:38px;height:38px}
 /* Legión, mesero virtual */
 #chat .p2{height:86dvh;display:flex;flex-direction:column;padding:0;overflow:hidden;background:#efe7db}
 #chat header{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--tinta);color:var(--crema)}
@@ -95,8 +121,8 @@ textarea,input[type=text],input[type=tel],select{width:100%;border:1px solid var
 </head>
 <body>
 <header class="hero">
-  <img class="f" src="../media/fotos/piscina-noche.webp" alt="">
-  <div class="top"><img src="../media/logo-blanco.png" alt="HÁKU Palomino"><nav class="idi" id="idi"></nav></div>
+  <video class="f" id="banner" autoplay muted loop playsinline preload="metadata" poster="../media/video/banner-v.jpg"><source src="../media/video/banner-v.webm" type="video/webm"><source src="../media/video/banner-v.mp4" type="video/mp4"></video>
+  <div class="top"><img id="logoTop" src="../media/logo-blanco.png" alt="HÁKU Palomino"><nav class="idi" id="idi"></nav></div>
   <small id="hMesa">Mesa 4</small>
   <h1 id="hTit">Bienvenidos</h1>
   <p id="hSub">Pide desde aquí. Tu pedido llega directo a la cocina y al bar.</p>
@@ -104,12 +130,14 @@ textarea,input[type=text],input[type=tel],select{width:100%;border:1px solid var
 <div class="acc">
   <button id="bMesero"></button><button id="bCuenta"></button><button id="bEstado"></button>
 </div>
+<a class="hotel" id="hotel" href="../hotel/"><img src="../media/fotos/cabana-1.webp" alt=""><span><b id="hoTit"></b><small id="hoSub"></small></span><span id="hoIco"></span></a>
 <nav class="cats" id="cats"></nav>
 <main id="carta"><p style="color:var(--gris)">Cargando la carta…</p></main>
 <div class="barra"><button id="verPedido"></button><button id="abrirLegion" aria-label="Legión, mesero virtual"><img src="../media/rombo-blanco.png" alt=""></button></div>
 
 <div class="hoja" id="pedido"><div class="p2"><div class="asa"></div><h3 id="tPed"></h3><div id="lista"></div>
   <div class="tot"><span id="tTotal"></span><span id="total"></span></div>
+  <div class="extra" id="extra"></div>
   <textarea id="nota" rows="2"></textarea>
   <div class="cargo" id="cargo"><label><input type="checkbox" id="cargoOn"> <span id="tCargo"></span></label>
     <div class="campos"><select id="cabana"></select><input type="tel" id="tel4" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></div></div>
@@ -126,14 +154,16 @@ textarea,input[type=text],input[type=tel],select{width:100%;border:1px solid var
 </div></div>
 
 <script src="../js/haku.js"></script>
+<script src="../js/logo-anim.js"></script>
 <script>
+if(!sessionStorage.getItem('haku.intro')&&window.HakuLogo){sessionStorage.setItem('haku.intro','1');HakuLogo.intro(document.body,{base:'../'});}
 const Q=new URLSearchParams(location.search);
 const MESA=(Q.get('m')||'').replace(/\D/g,'').slice(0,2), CAB=Q.get('c');
 const CAB_CLAVE=CAB?JSON.parse(localStorage.getItem('haku.cab')||'{}'):null;
 let L=localStorage.getItem('haku.lang')||((navigator.language||'es').slice(0,2)==='es'?'es':'en');
 let carta=[],carrito={},ultimos=0;
 const T={
- es:{mesa:n=>(+n>8?'Piscina ':'Mesa ')+n,cab:'Servicio a la habitación',tit:'Bienvenidos',sub:'Pide desde aquí. Tu pedido llega directo a la cocina y al bar.',mesero:'Llamar mesero',cuenta:'Pedir la cuenta',estado:'Mi pedido',
+ es:{hoTit:'Conoce el hotel',hoSub:'Cabañas con cama king y piscina en la terraza, a 3 min de la playa.',extraT:'¿Le agregamos algo?',agrega:'Agregar',tiendaNota:'Se entrega en la caja. Pregúntale al mesero por las tallas.',propina:'Propina sugerida 10 %',conProp:'Total con propina',subT:'Subtotal',desc:'Descuento',pagadaT:'Cuenta pagada',pagadaS:'Gracias por visitarnos. Tu factura electrónica ya fue enviada.',factura:'Factura',resT:'¿Cómo estuvo todo?',resS:'Si quieres, déjanos tu opinión. Es opcional.',resPh:'Cuéntanos (opcional)',resEnv:'Enviar opinión',resNo:'Ahora no',resOk:'¡Gracias! Tu opinión nos ayuda mucho.',google:'Compartir en Google',cerrar:'Cerrar',pedirCon:'Pago',mesa:n=>(+n>8?'Piscina ':'Mesa ')+n,cab:'Servicio a la habitación',tit:'Bienvenidos',sub:'Pide desde aquí. Tu pedido llega directo a la cocina y al bar.',mesero:'Llamar mesero',cuenta:'Pedir la cuenta',estado:'Mi pedido',
   ver:n=>`Ver pedido`,tPed:'Tu pedido',total:'Total',nota:'¿Alguna indicación? Ej: sin cebolla, término medio',cargo:'Cargar a mi cabaña',enviar:'Enviar a cocina y bar',enviado:'Listo. Tu pedido ya está en la cocina y el bar.',
   llamado:'El mesero va para tu mesa.',tMesa:'Tu mesa',sinNada:'Aún no has pedido nada.',pagar:'¿Cómo quieres pagar?',efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cuentaPedida:'Listo. Ya llevamos tu cuenta.',
   est:{nuevo:'RECIBIDO',preparando:'PREPARANDO',listo:'LISTO',entregado:'ENTREGADO'},legion:'Mesero virtual · en línea',ph:'Pregúntale a Legión…',
@@ -149,7 +179,7 @@ const T={
   alergia:'Cuéntame la alergia y la anoto en tu pedido para la cocina. Ej: "alergia al maní".',alergiaOk:'Anotado. La cocina lo verá en tu pedido.',
   gracias:'¡Con gusto! Disfruta HÁKU.',meseroOk:'Ya le avisé al mesero. Va en camino.',
   wifi:'La red es HAKU-Restaurante y la clave palomino2026.',horario:'La cocina atiende de 7:00 a. m. a 10:00 p. m. y el bar hasta las 11:00 p. m.'},
- en:{mesa:n=>(+n>8?'Pool ':'Table ')+n,cab:'Room service',tit:'Welcome',sub:'Order from here. Your order goes straight to the kitchen and the bar.',mesero:'Call waiter',cuenta:'Ask for the bill',estado:'My order',
+ en:{hoTit:'Discover the hotel',hoSub:'Cabins with king beds and a rooftop pool, 3 min from the beach.',extraT:'Anything else?',agrega:'Add',tiendaNota:'Picked up at the cashier. Ask your waiter about sizes.',propina:'Suggested tip 10%',conProp:'Total with tip',subT:'Subtotal',desc:'Discount',pagadaT:'Bill paid',pagadaS:'Thank you for visiting. Your electronic invoice has been sent.',factura:'Invoice',resT:'How was everything?',resS:'Leave us a review if you like. It is optional.',resPh:'Tell us (optional)',resEnv:'Send review',resNo:'Not now',resOk:'Thank you! Your review means a lot.',google:'Share on Google',cerrar:'Close',pedirCon:'Payment',mesa:n=>(+n>8?'Pool ':'Table ')+n,cab:'Room service',tit:'Welcome',sub:'Order from here. Your order goes straight to the kitchen and the bar.',mesero:'Call waiter',cuenta:'Ask for the bill',estado:'My order',
   ver:n=>`View order`,tPed:'Your order',total:'Total',nota:'Any request? e.g. no onion, medium rare',cargo:'Charge to my cabin',enviar:'Send to kitchen & bar',enviado:'Done. Your order is in the kitchen and the bar.',
   llamado:'Your waiter is on the way.',tMesa:'Your table',sinNada:'You have not ordered yet.',pagar:'How would you like to pay?',efectivo:'Cash',tarjeta:'Card',transferencia:'Transfer',cuentaPedida:'Done. Your bill is on its way.',
   est:{nuevo:'RECEIVED',preparando:'PREPARING',listo:'READY',entregado:'SERVED'},legion:'Virtual waiter · online',ph:'Ask Legión…',
@@ -165,7 +195,7 @@ const T={
   alergia:'Tell me the allergy and I will note it for the kitchen. e.g. "peanut allergy".',alergiaOk:'Noted. The kitchen will see it on your order.',
   gracias:'My pleasure! Enjoy HÁKU.',meseroOk:'I let your waiter know. On the way.',
   wifi:'Network HAKU-Restaurante, password palomino2026.',horario:'Kitchen open 7 am to 10 pm, bar until 11 pm.'},
- fr:{mesa:n=>(+n>8?'Piscine ':'Table ')+n,cab:'Service en chambre',tit:'Bienvenue',sub:'Commandez ici. Votre commande arrive directement en cuisine et au bar.',mesero:'Appeler le serveur',cuenta:"L'addition",estado:'Ma commande',
+ fr:{hoTit:'Découvrir l’hôtel',hoSub:'Cabanes avec lit king et piscine sur le toit, à 3 min de la plage.',extraT:'On ajoute quelque chose ?',agrega:'Ajouter',tiendaNota:'À récupérer à la caisse.',propina:'Pourboire suggéré 10 %',conProp:'Total avec pourboire',subT:'Sous-total',desc:'Remise',pagadaT:'Addition réglée',pagadaS:'Merci de votre visite. Votre facture électronique a été envoyée.',factura:'Facture',resT:'Tout s’est bien passé ?',resS:'Laissez-nous un avis si vous le souhaitez. C’est facultatif.',resPh:'Racontez-nous (facultatif)',resEnv:'Envoyer',resNo:'Plus tard',resOk:'Merci ! Votre avis compte beaucoup.',google:'Partager sur Google',cerrar:'Fermer',pedirCon:'Paiement',mesa:n=>(+n>8?'Piscine ':'Table ')+n,cab:'Service en chambre',tit:'Bienvenue',sub:'Commandez ici. Votre commande arrive directement en cuisine et au bar.',mesero:'Appeler le serveur',cuenta:"L'addition",estado:'Ma commande',
   ver:n=>'Voir la commande',tPed:'Votre commande',total:'Total',nota:'Une précision ? ex : sans oignon',cargo:'Mettre sur ma cabane',enviar:'Envoyer en cuisine et au bar',enviado:'Parfait. Votre commande est en cuisine et au bar.',
   llamado:'Le serveur arrive.',tMesa:'Votre table',sinNada:'Pas encore de commande.',pagar:'Comment souhaitez-vous payer ?',efectivo:'Espèces',tarjeta:'Carte',transferencia:'Virement',cuentaPedida:"Parfait. On vous apporte l'addition.",
   est:{nuevo:'REÇU',preparando:'EN PRÉPARATION',listo:'PRÊT',entregado:'SERVI'},legion:'Serveur virtuel · en ligne',ph:'Demandez à Legión…',
@@ -180,7 +210,7 @@ const T={
   noEnt:'Je n’ai pas bien compris. Je peux vous conseiller ou prendre votre commande. Ex : « 2 mojitos ».',
   alergia:'Dites-moi l’allergie, je la note pour la cuisine.',alergiaOk:'C’est noté pour la cuisine.',gracias:'Avec plaisir ! Profitez de HÁKU.',meseroOk:'J’ai prévenu le serveur. Il arrive.',
   wifi:'Réseau HAKU-Restaurante, mot de passe palomino2026.',horario:'Cuisine de 7h à 22h, bar jusqu’à 23h.'},
- de:{mesa:n=>(+n>8?'Pool ':'Tisch ')+n,cab:'Zimmerservice',tit:'Willkommen',sub:'Bestelle hier. Deine Bestellung geht direkt an Küche und Bar.',mesero:'Kellner rufen',cuenta:'Rechnung',estado:'Meine Bestellung',
+ de:{hoTit:'Das Hotel entdecken',hoSub:'Hütten mit Kingsize-Bett und Dachpool, 3 Min. vom Strand.',extraT:'Noch etwas dazu?',agrega:'Dazu',tiendaNota:'Abholung an der Kasse.',propina:'Empfohlenes Trinkgeld 10 %',conProp:'Summe mit Trinkgeld',subT:'Zwischensumme',desc:'Rabatt',pagadaT:'Rechnung bezahlt',pagadaS:'Danke für deinen Besuch. Deine E-Rechnung wurde gesendet.',factura:'Rechnung',resT:'Wie war alles?',resS:'Wenn du magst, hinterlass eine Bewertung. Freiwillig.',resPh:'Erzähl uns (optional)',resEnv:'Senden',resNo:'Jetzt nicht',resOk:'Danke! Das hilft uns sehr.',google:'Auf Google teilen',cerrar:'Schließen',pedirCon:'Zahlung',mesa:n=>(+n>8?'Pool ':'Tisch ')+n,cab:'Zimmerservice',tit:'Willkommen',sub:'Bestelle hier. Deine Bestellung geht direkt an Küche und Bar.',mesero:'Kellner rufen',cuenta:'Rechnung',estado:'Meine Bestellung',
   ver:n=>'Bestellung ansehen',tPed:'Deine Bestellung',total:'Summe',nota:'Wünsche? z. B. ohne Zwiebeln',cargo:'Auf meine Hütte buchen',enviar:'An Küche und Bar senden',enviado:'Erledigt. Deine Bestellung ist in Küche und Bar.',
   llamado:'Der Kellner kommt.',tMesa:'Dein Tisch',sinNada:'Noch nichts bestellt.',pagar:'Wie möchtest du zahlen?',efectivo:'Bar',tarjeta:'Karte',transferencia:'Überweisung',cuentaPedida:'Erledigt. Die Rechnung kommt.',
   est:{nuevo:'EMPFANGEN',preparando:'IN ZUBEREITUNG',listo:'FERTIG',entregado:'SERVIERT'},legion:'Virtueller Kellner · online',ph:'Frag Legión…',
@@ -195,9 +225,9 @@ const T={
 };
 const t=()=>T[L];
 const nom=p=>(L!=='es'&&p.nombre_en)?p.nombre_en:p.nombre, desc=p=>(L!=='es'&&p.descripcion_en)?p.descripcion_en:p.descripcion;
-const CATS_EN={'Desayunos':'Breakfast','Para compartir':'To share','Del mar':'From the sea','De la tierra':'From the land','Postres':'Desserts','Sin alcohol':'Soft drinks','Cervezas':'Beers','Cócteles':'Cocktails'};
-const CATS_FR={'Desayunos':'Petit-déjeuner','Para compartir':'À partager','Del mar':'La mer','De la tierra':'La terre','Postres':'Desserts','Sin alcohol':'Sans alcool','Cervezas':'Bières','Cócteles':'Cocktails'};
-const CATS_DE={'Desayunos':'Frühstück','Para compartir':'Zum Teilen','Del mar':'Aus dem Meer','De la tierra':'Vom Land','Postres':'Desserts','Sin alcohol':'Alkoholfrei','Cervezas':'Biere','Cócteles':'Cocktails'};
+const CATS_EN={'Promociones':'Deals','Crepes':'Crepes','Hamburguesas':'Burgers','Tienda HÁKU':'HÁKU shop','Desayunos':'Breakfast','Para compartir':'To share','Del mar':'From the sea','De la tierra':'From the land','Postres':'Desserts','Sin alcohol':'Soft drinks','Cervezas':'Beers','Cócteles':'Cocktails'};
+const CATS_FR={'Promociones':'Offres','Crepes':'Crêpes','Hamburguesas':'Burgers','Tienda HÁKU':'Boutique HÁKU','Desayunos':'Petit-déjeuner','Para compartir':'À partager','Del mar':'La mer','De la tierra':'La terre','Postres':'Desserts','Sin alcohol':'Sans alcool','Cervezas':'Bières','Cócteles':'Cocktails'};
+const CATS_DE={'Promociones':'Angebote','Crepes':'Crêpes','Hamburguesas':'Burger','Tienda HÁKU':'HÁKU-Shop','Desayunos':'Frühstück','Para compartir':'Zum Teilen','Del mar':'Aus dem Meer','De la tierra':'Vom Land','Postres':'Desserts','Sin alcohol':'Alkoholfrei','Cervezas':'Biere','Cócteles':'Cocktails'};
 const cat=c=>({en:CATS_EN,fr:CATS_FR,de:CATS_DE}[L]||{})[c]||c;
 function textos(){
   const x=t();document.documentElement.lang=L;
@@ -206,6 +236,7 @@ function textos(){
   if(CAB){$('#bMesero').style.display='none';$('#bCuenta').style.display='none';$('.acc').style.gridTemplateColumns='1fr';}
   $('#tPed').textContent=x.tPed;$('#tTotal').textContent=x.total;$('#tTotal2').textContent=x.total;$('#nota').placeholder=x.nota;$('#tCargo').textContent=x.cargo;
   $('#enviar').innerHTML=icono('enviar')+esc(x.enviar);$('#tMesa').textContent=CAB?x.cab:x.tMesa;$('#chEst').textContent=x.legion;$('#txt').placeholder=x.ph;
+  $('#hoTit').textContent=x.hoTit;$('#hoSub').textContent=x.hoSub;$('#hoIco').innerHTML=icono('flecha');if(CAB)$('#hotel').style.display='none';
   $('#cerrarChat').innerHTML=icono('cerrar');$('#fchat button').innerHTML=icono('enviar');
   $('#idi').innerHTML=['es','en','fr','de'].map(k=>`<button data-l="${k}" aria-pressed="${k===L}">${k.toUpperCase()}</button>`).join('');
   $('#rap').innerHTML=x.rap.map((r,i)=>`<button data-r="${i}">${esc(r)}</button>`).join('');
@@ -214,8 +245,8 @@ function textos(){
 function pintarCarta(){
   const cats=[...new Set(carta.map(p=>p.categoria))];
   $('#cats').innerHTML=cats.map((c,i)=>`<button data-c="${i}" class="${i?'':'on'}">${esc(cat(c))}</button>`).join('');
-  $('#carta').innerHTML=cats.map((c,i)=>`<section id="cat${i}"><h2>${esc(cat(c))}</h2>${carta.filter(p=>p.categoria===c).map(p=>{const q=carrito[p.id]||0;
-    return `<div class="p ${p.agotado?'agotado':''}"><b>${esc(nom(p))}</b>${desc(p)?`<span>${esc(desc(p))}</span>`:''}<em>${peso(p.precio)}</em>
+  $('#carta').innerHTML=cats.map((c,i)=>`<section id="cat${i}"><h2>${esc(cat(c))}</h2>${c==='Tienda HÁKU'?`<p class="nota-sec">${esc(t().tiendaNota)}</p>`:''}${carta.filter(p=>p.categoria===c).map(p=>{const q=carrito[p.id]||0;
+    return `<div class="p ${p.agotado?'agotado':''} ${p.destacado?'dest':''}">${p.destacado?`<span class="tag">${esc(p.destacado)}</span>`:''}<b>${esc(nom(p))}</b>${desc(p)?`<span>${esc(desc(p))}</span>`:''}<em>${peso(p.precio)}</em>
     <div class="ctl">${q?`<button data-menos="${p.id}" aria-label="-">${icono('menos')}</button><i>${q}</i>`:''}<button class="add" data-mas="${p.id}" ${p.agotado?'disabled':''} aria-label="+">${icono('mas')}</button></div></div>`;}).join('')}</section>`).join('');
 }
 function barra(){const n=Object.values(carrito).reduce((a,b)=>a+b,0),tot=Object.entries(carrito).reduce((a,[id,q])=>a+q*(carta.find(p=>p.id===id)?.precio||0),0);
@@ -228,9 +259,22 @@ document.addEventListener('click',async e=>{
   if(l){L=l.dataset.l;localStorage.setItem('haku.lang',L);textos();}
   if(e.target.classList.contains('hoja'))e.target.classList.remove('si');
 });
-$('#verPedido').onclick=()=>{
-  const x=t();$('#lista').innerHTML=Object.entries(carrito).map(([id,q])=>{const p=carta.find(z=>z.id===id);return `<div class="li"><span>${q} × ${esc(nom(p))}</span><span>${peso(q*p.precio)}</span></div>`;}).join('');
+function adicionales(){
+  const en=Object.keys(carrito),prods=en.map(id=>carta.find(p=>p.id===id)).filter(Boolean),ids=[];
+  prods.forEach(p=>(p.sugerir||[]).forEach(i=>ids.push(i)));
+  if(!prods.some(p=>p.estacion==='bar'))ids.push('limonada-coco','mojito','club');
+  if(prods.some(p=>['Del mar','De la tierra','Hamburguesas','Promociones'].includes(p.categoria))&&!prods.some(p=>['Postres','Crepes'].includes(p.categoria)))ids.push('crepe-arequipe');
+  return [...new Set(ids)].filter(i=>!en.includes(i)).map(i=>carta.find(p=>p.id===i)).filter(p=>p&&!p.agotado).slice(0,4);
+}
+function pintarPedido(){
+  const x=t(),su=adicionales();
+  $('#extra').innerHTML=su.length?`<h4>${esc(x.extraT)}</h4><div class="fila">${su.map(p=>`<div class="su"><b>${esc(nom(p))}</b><em>${peso(p.precio)}</em><button data-extra="${p.id}">${icono('mas')}${esc(x.agrega)}</button></div>`).join('')}</div>`:'';
+  $('#lista').innerHTML=Object.entries(carrito).map(([id,q])=>{const p=carta.find(z=>z.id===id);return `<div class="li"><span>${q} × ${esc(nom(p))}</span><span>${peso(q*p.precio)}</span></div>`;}).join('');
   $('#total').textContent=peso(Object.entries(carrito).reduce((a,[id,q])=>a+q*carta.find(p=>p.id===id).precio,0));
+}
+$('#extra').addEventListener('click',e=>{const b=e.target.closest('[data-extra]');if(!b)return;mas(b.dataset.extra,1);pintarPedido();});
+$('#verPedido').onclick=()=>{
+  pintarPedido();
   if(CAB){$('#cargo').classList.add('on');$('#cargoOn').checked=true;$('#cargoOn').disabled=true;}
   $('#pedido').classList.add('si');
 };
@@ -241,20 +285,49 @@ $('#enviar').onclick=async e=>{
   try{
     const cargo=$('#cargoOn').checked;
     await rpc('pedir',{p_mesa:CAB?null:MESA,p_items:items,p_cabana:cargo?(CAB||$('#cabana').value):null,p_tel4:cargo?(CAB?CAB_CLAVE?.tel4:$('#tel4').value):null});
-    carrito={};$('#nota').value='';pintarCarta();barra();$('#pedido').classList.remove('si');toast(t().enviado);setTimeout(verMesa,600);
+    carrito={};$('#nota').value='';pintarCarta();barra();$('#pedido').classList.remove('si');if(MESA)localStorage.setItem('haku.tuvo.'+MESA,Date.now());toast(t().enviado);setTimeout(verMesa,600);
   }catch(err){toast(err.message);}
   b.disabled=false;
 };
+let ultimo=null,estrellas=0;
 async function verMesa(){
-  const x=t();let d={items:[],total:0};
+  const x=t();let d={items:[],total:0,estado:'vacia'};
   try{d=CAB?await cuentaCab():await rpc('mi_mesa',{p_mesa:MESA});}catch(e){}
+  ultimo=d;
+  if(d.estado==='pagada'&&localStorage.getItem('haku.tuvo.'+MESA))return verPagada(d);
+  if(d.estado==='abierta'&&d.items.length&&MESA)localStorage.setItem('haku.tuvo.'+MESA,Date.now());
+  $('#tMesa').textContent=CAB?x.cab:x.tMesa;$('#tTotal2').parentElement.style.display='';
   $('#itemsMesa').innerHTML=d.items.length?d.items.map(i=>`<div class="li"><span>${i.cantidad} × ${esc(i.nombre)}<small>${hora(i.creado)}</small></span><span class="estado ${i.estado}">${x.est[i.estado]||''}</span></div>`).join(''):`<p style="color:var(--gris)">${x.sinNada}</p>`;
-  $('#total2').textContent=peso(d.total);
-  $('#pagar').innerHTML=CAB||!d.items.length?'':`<p style="font-weight:600;margin:6px 0 0">${x.pagar}</p><div class="pagos">${['efectivo','tarjeta','transferencia'].map(k=>`<button data-pago="${k}">${x[k]}</button>`).join('')}</div>`;
+  const prop=Math.round(d.total*0.1);
+  $('#tTotal2').textContent=x.total;$('#total2').textContent=peso(d.total);
+  $('#pagar').innerHTML=CAB||!d.items.length?'':`<label class="prop"><input type="checkbox" id="propOn" checked> ${esc(x.propina)} · ${peso(prop)}</label>
+    <div class="tot" style="margin:12px 0 4px"><span>${esc(x.conProp)}</span><span id="conProp">${peso(d.total+prop)}</span></div>
+    <p style="font-weight:600;margin:10px 0 0">${x.pagar}</p><div class="pagos">${['efectivo','tarjeta','transferencia'].map(k=>`<button data-pago="${k}">${x[k]}</button>`).join('')}</div>`;
+  $('#miMesa').classList.add('si');
+}
+const ESTRELLA='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.5 6.6L12 17.2l-6 3.3 1.5-6.6-5-4.5 6.6-.7z" fill="currentColor"/></svg>';
+function verPagada(d){
+  const x=t();estrellas=0;carrito={};pintarCarta();barra();
+  $('#tMesa').textContent='';$('#tTotal2').parentElement.style.display='none';
+  $('#itemsMesa').innerHTML=`<div class="pagada"><div class="ok">${icono('check')}</div><h3>${esc(x.pagadaT)}</h3><p>${esc(x.pagadaS)}</p>
+    <div class="recibo">${d.descuento?`<div class="li sub"><span>${esc(x.subT)}</span><span>${peso(d.subtotal)}</span></div><div class="li sub"><span>${esc(x.desc)}</span><span>- ${peso(d.descuento)}</span></div>`:''}
+    <div class="li"><span>${esc(x.total)}</span><b>${peso(d.total)}</b></div>${d.propina?`<div class="li sub"><span>${esc(x.propina.replace(/ sugerida| suggested| suggéré| Empfohlenes/i,''))}</span><span>${peso(d.propina)}</span></div>`:''}
+    <div class="li sub" style="border:0"><span>${esc(x.factura)}</span><span>${esc(d.factura||'')}</span></div></div></div>`;
+  $('#pagar').innerHTML=d.resena?`<button class="sec" data-cerrarpago>${esc(x.cerrar)}</button>`:`<div class="pagada" id="res"><h3 style="font-size:24px;margin-top:18px">${esc(x.resT)}</h3><p>${esc(x.resS)}</p>
+    <div class="estrellas">${[1,2,3,4,5].map(n=>`<button data-est="${n}" aria-label="${n}">${ESTRELLA}</button>`).join('')}</div>
+    <textarea id="resTxt" rows="2" placeholder="${esc(x.resPh)}"></textarea>
+    <button class="prim" data-resena disabled>${esc(x.resEnv)}</button><button class="sec" data-cerrarpago>${esc(x.resNo)}</button></div>`;
   $('#miMesa').classList.add('si');
 }
 async function cuentaCab(){const r=await rpc('cabana_entrar',{p_nfc:CAB_CLAVE.nfc,p_tel4:CAB_CLAVE.tel4});return {items:r.items||[],total:r.cuenta};}
-$('#pagar').addEventListener('click',async e=>{const b=e.target.closest('[data-pago]');if(!b)return;try{await rpc('llamar',{p_mesa:MESA,p_tipo:'cuenta',p_detalle:'Pago: '+b.dataset.pago});toast(t().cuentaPedida);$('#miMesa').classList.remove('si');}catch(err){toast(err.message);}});
+$('#pagar').addEventListener('change',e=>{if(e.target.id==='propOn'&&ultimo)$('#conProp').textContent=peso(ultimo.total+(e.target.checked?Math.round(ultimo.total*0.1):0));});
+$('#pagar').addEventListener('click',async e=>{
+  const st=e.target.closest('[data-est]');if(st){estrellas=+st.dataset.est;$$('.estrellas button').forEach(b=>b.classList.toggle('on',+b.dataset.est<=estrellas));$('[data-resena]').disabled=false;return;}
+  if(e.target.closest('[data-cerrarpago]')){localStorage.removeItem('haku.tuvo.'+MESA);$('#miMesa').classList.remove('si');return;}
+  const rb=e.target.closest('[data-resena]');if(rb){rb.disabled=true;try{await rpc('resena',{p_cuenta:ultimo.cuenta,p_estrellas:estrellas,p_comentario:$('#resTxt').value});
+    localStorage.removeItem('haku.tuvo.'+MESA);
+    $('#res').innerHTML=`<h3 style="font-size:24px;margin-top:18px">${esc(t().resOk)}</h3>${estrellas>=4?`<a class="prim" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=HAKU+Hotel+Palomino">${esc(t().google)}</a>`:''}<button class="sec" data-cerrarpago>${esc(t().cerrar)}</button>`;}catch(err){toast(err.message);rb.disabled=false;}return;}
+  const b=e.target.closest('[data-pago]');if(!b)return;try{const pr=$('#propOn')?.checked;await rpc('llamar',{p_mesa:MESA,p_tipo:'cuenta',p_detalle:'Pago: '+b.dataset.pago+(pr?' · con propina 10 %':' · sin propina')});toast(t().cuentaPedida);$('#miMesa').classList.remove('si');}catch(err){toast(err.message);}});
 $('#bEstado').onclick=verMesa;
 $('#bCuenta').onclick=verMesa;
 $('#bMesero').onclick=async()=>{try{await rpc('llamar',{p_mesa:MESA,p_tipo:'mesero'});toast(t().llamado);}catch(e){toast(e.message);}};
@@ -311,12 +384,11 @@ $('#abrirLegion').onclick=()=>{$('#chat').classList.add('si');if(!msgs.children.
 $('#cerrarChat').onclick=()=>$('#chat').classList.remove('si');
 // avisos de "listo" mientras la mesa está abierta
 let previo={};
-async function vigilar(){if(CAB||!MESA)return;try{const d=await rpc('mi_mesa',{p_mesa:MESA});for(const i of d.items){if(previo[i.id]&&previo[i.id]!==i.estado&&i.estado==='listo')toast((L==='es'?'Ya está listo: ':'Ready: ')+i.nombre);previo[i.id]=i.estado;}}catch(e){}}
+async function vigilar(){if(CAB||!MESA)return;try{const d=await rpc('mi_mesa',{p_mesa:MESA});if(d.estado==='pagada'&&localStorage.getItem('haku.tuvo.'+MESA)&&!$('#miMesa').classList.contains('si')){ultimo=d;verPagada(d);return;}if(d.estado==='abierta'&&d.items.length)localStorage.setItem('haku.tuvo.'+MESA,Date.now());for(const i of d.items||[]){if(previo[i.id]&&previo[i.id]!==i.estado&&i.estado==='listo')toast((L==='es'?'Ya está listo: ':'Ready: ')+i.nombre);previo[i.id]=i.estado;}}catch(e){}}
 (async()=>{
   if(!MESA&&!CAB){$('#carta').innerHTML='<p>Escanea el chip de tu mesa.</p>';}
   try{carta=await rpc('carta');}catch(e){$('#carta').innerHTML=`<p>${esc(e.message)}</p>`;}
-  if(+MESA>8)$('.hero img.f').src='../media/fotos/piscina-2.webp';
-  if(CAB)$('.hero img.f').src='../media/fotos/cabana-2.webp';
+  if(window.HakuLogo)HakuLogo.mini('#logoTop');
   textos();
   // cabañas para el cargo
   $('#cabana').innerHTML=[['c1','Cabaña 1'],['c2','Cabaña 2'],['c3','Cabaña 3'],['c4','Cabaña 4'],['c5','Suite Jardín'],['c6','Suite Piscina']].map(([c,n])=>`<option value="${c}">${n}</option>`).join('');

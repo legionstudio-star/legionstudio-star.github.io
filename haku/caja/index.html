@@ -74,7 +74,7 @@ aside h3{font-family:Gilda;font-weight:400;font-size:28px;margin:0 0 4px}
   <div class="num" id="fNum"></div><div class="cufe" id="fCufe"></div><button id="fOk">Listo</button></div></div>
 <script src="../js/haku.js"></script>
 <script>
-let pin=null,D={cuentas:[],llamados:[],cerradas:[],cabanas:[]},sel=null,metodo='tarjeta',vistos=new Set(),primera=true;
+let pin=null,D={cuentas:[],llamados:[],cerradas:[],cabanas:[]},sel=null,metodo='tarjeta',persona='',vistos=new Set(),primera=true;
 const MESAS=[...Array(12)].map((_,i)=>String(i+1)), NOMBRE_MESA=m=>+m>8?`Piscina ${m}`:`Mesa ${m}`;
 pedirPin(async p=>{D=await rpc('caja',{p_pin:p});pin=p;pintar();setInterval(cargar,4000);});
 document.addEventListener('click',()=>activarSonido(),{once:true});
@@ -97,12 +97,18 @@ function detalle(){
   const c=D.cuentas.find(x=>x.id===sel);
   if(!c){$('#detalle').innerHTML=`<div class="vacio">Toca una mesa para ver su cuenta y cobrar.</div>${facturas()}`;return;}
   const titulo=c.origen==='mesa'?NOMBRE_MESA(c.ref):(D.cabanas.find(k=>k.id===c.ref)?.nombre||c.nombre);
-  const prop=Math.round(c.total*.1);
+  const pe=(D.personas||[]).find(p=>p.id===persona);if(metodo==='nomina'&&pe?.tipo!=='empleado')metodo='tarjeta';
+  const des=pe&&metodo!=='cabana'?Math.round(c.total*pe.descuento/100):0,neto=c.total-des,prop=Math.round(neto*.1);
+  const emp=(D.personas||[]).filter(p=>p.tipo==='empleado'),vip=(D.personas||[]).filter(p=>p.tipo==='vip');
   $('#detalle').innerHTML=`<h3>${esc(titulo)}</h3><small style="color:#a8998a">${esc(c.nombre||'')} · abierta ${hora(c.abierta_en)}</small>
-   <div style="margin-top:12px">${c.items.map(i=>`<div class="li"><span>${i.cantidad} × ${esc(i.nombre)}<br><small>${i.estacion==='bar'?'Bar':'Cocina'} · ${{nuevo:'recibido',preparando:'preparando',listo:'listo',entregado:'entregado'}[i.estado]}</small></span><span>${peso(i.precio*i.cantidad)}</span></div>`).join('')}</div>
-   <div class="tot"><span>Total</span><b>${peso(c.total)}</b></div>
-   <label class="prop"><input type="checkbox" id="conProp" checked> Propina sugerida 10 % · ${peso(prop)}</label>
-   <div class="metodos">${[['tarjeta','Tarjeta'],['efectivo','Efectivo'],['transferencia','Transferencia'],...(c.origen==='mesa'?[['cabana','Cargar a cabaña']]:[])].map(([k,n])=>`<button data-m="${k}" class="${metodo===k?'on':''}">${n}</button>`).join('')}</div>
+   <div style="margin-top:12px">${c.items.map(i=>`<div class="li"><span>${i.cantidad} × ${esc(i.nombre)}<br><small>${{bar:'Bar',cocina:'Cocina',caja:'Tienda'}[i.estacion]||''} · ${{nuevo:'recibido',preparando:'preparando',listo:'listo',entregado:'entregado'}[i.estado]}</small></span><span>${peso(i.precio*i.cantidad)}</span></div>`).join('')}</div>
+   <div class="fac" style="margin-top:14px"><select id="persona"><option value="">Sin descuento</option>
+     <optgroup label="Equipo · descuento de empleado">${emp.map(p=>`<option value="${p.id}" ${p.id===persona?'selected':''}>${esc(p.nombre)} · ${esc(p.cargo||'')} · ${p.descuento} %</option>`).join('')}</optgroup>
+     <optgroup label="Clientes VIP">${vip.map(p=>`<option value="${p.id}" ${p.id===persona?'selected':''}>${esc(p.nombre)} · ${p.descuento} %</option>`).join('')}</optgroup></select></div>
+   ${des?`<div class="li" style="border:0;padding-bottom:0"><span>Subtotal</span><span>${peso(c.total)}</span></div><div class="li" style="color:var(--verde)"><span>Descuento ${pe.tipo==='empleado'?'empleado':'VIP'} · ${pe.descuento} %</span><span>- ${peso(des)}</span></div>`:''}
+   <div class="tot"><span>Total</span><b>${peso(neto)}</b></div>
+   ${metodo==='nomina'?`<div class="loggro" style="text-align:left;margin:0 0 8px">Se descuenta de la quincena de ${esc(pe.nombre)}. Sin propina.</div>`:`<label class="prop"><input type="checkbox" id="conProp" checked> Propina sugerida 10 % · ${peso(prop)}</label>`}
+   <div class="metodos">${[['tarjeta','Tarjeta'],['efectivo','Efectivo'],['transferencia','Transferencia'],...(pe?.tipo==='empleado'?[['nomina','Descontar de nómina']]:[]),...(c.origen==='mesa'&&!pe?[['cabana','Cargar a cabaña']]:[])].map(([k,n])=>`<button data-m="${k}" class="${metodo===k?'on':''}">${n}</button>`).join('')}</div>
    <div class="fac" id="fac">${metodo==='cabana'?`<select id="cabDest">${D.cabanas.map(k=>`<option value="${k.id}">${esc(k.nombre)} · ${esc(k.huesped)}</option>`).join('')}</select>`:
      `<select id="tipoFac"><option value="cf">Consumidor final</option><option value="nit">Con NIT o cédula</option></select><div id="datosFac" style="display:none;gap:8px" class="fac"><input id="fDoc" placeholder="NIT o cédula" inputmode="numeric"><input id="fNom" placeholder="Nombre o razón social"><input id="fMail" type="email" placeholder="Correo para la factura"></div>`}</div>
    <button id="cerrar">${metodo==='cabana'?'Cargar a la cabaña':'Cobrar y facturar'}</button>
@@ -110,13 +116,13 @@ function detalle(){
 }
 function facturas(){const l=D.cerradas.slice(0,6);return l.length?`<div class="facs"><h2>ÚLTIMAS FACTURAS</h2>${l.map(f=>`<div class="f"><span>${esc(f.factura)} · ${esc(f.origen==='mesa'?NOMBRE_MESA(f.ref):f.nombre)}<br><small>${hora(f.cerrada_en)} · ${esc(f.metodo)}</small></span><span style="text-align:right">${peso(f.total)}<br><span class="ok">DIAN OK</span></span></div>`).join('')}</div>`:'';}
 document.addEventListener('click',async e=>{
-  const c=e.target.closest('[data-c]');if(c){sel=c.dataset.c;metodo='tarjeta';pintar();if(innerWidth<900)$('#detalle').scrollIntoView({behavior:'smooth'});return;}
+  const c=e.target.closest('[data-c]');if(c){sel=c.dataset.c;metodo='tarjeta';persona='';pintar();if(innerWidth<900)$('#detalle').scrollIntoView({behavior:'smooth'});return;}
   const m=e.target.closest('[data-m]');if(m){metodo=m.dataset.m;detalle();return;}
   const a=e.target.closest('[data-at]');if(a){a.disabled=true;try{await rpc('atender',{p_pin:pin,p_id:a.dataset.at});await cargar();}catch(err){toast(err.message);}return;}
   if(e.target.id==='cerrar')cobrar(e.target);
   if(e.target.id==='fOk')$('#envio').classList.remove('si');
 });
-document.addEventListener('change',e=>{if(e.target.id==='tipoFac')$('#datosFac').style.display=e.target.value==='nit'?'grid':'none';});
+document.addEventListener('change',e=>{if(e.target.id==='persona'){persona=e.target.value;detalle();return;}if(e.target.id==='tipoFac')$('#datosFac').style.display=e.target.value==='nit'?'grid':'none';});
 const pausa=ms=>new Promise(r=>setTimeout(r,ms));
 async function cobrar(b){
   const c=D.cuentas.find(x=>x.id===sel);if(!c)return;b.disabled=true;
@@ -125,11 +131,12 @@ async function cobrar(b){
     const cliente=$('#tipoFac')?.value==='nit'?{tipo:'nit',documento:$('#fDoc').value,nombre:$('#fNom').value,correo:$('#fMail').value}:{tipo:'consumidor_final'};
     ['p1','p2','p3','p4'].forEach(p=>$('#'+p).className='paso');$('#fNum').textContent='';$('#fCufe').textContent='';$('#fOk').style.visibility='hidden';$('#envio').classList.add('si');
     $('#p1').className='paso on';
-    const r=await rpc('cerrar',{p_pin:pin,p_cuenta:c.id,p_metodo:metodo,p_propina:$('#conProp')?.checked?Math.round(c.total*.1):0,p_cliente:cliente});
+    const pe=(D.personas||[]).find(p=>p.id===persona),neto=c.total-(pe?Math.round(c.total*pe.descuento/100):0);
+    const r=await rpc('cerrar',{p_pin:pin,p_cuenta:c.id,p_metodo:metodo,p_propina:$('#conProp')?.checked?Math.round(neto*.1):0,p_cliente:cliente,p_persona:persona||null});
     await pausa(500);$('#p1').className='paso ok';$('#p2').className='paso on';await pausa(900);$('#p2').className='paso ok';$('#p3').className='paso on';await pausa(1000);$('#p3').className='paso ok';
     $('#p4').className='paso on';await pausa(600);$('#p4').className='paso ok';
-    $('#fNum').textContent=r.factura+' · '+peso(r.total);$('#fCufe').textContent='CUFE '+Array.from({length:96},()=>'0123456789abcdef'[Math.random()*16|0]).join('');$('#fOk').style.visibility='visible';
-    sel=null;await cargar();
+    $('#fNum').textContent=r.factura+' · '+peso(r.total)+(r.descuento?' (descuento '+peso(r.descuento)+')':'');$('#fCufe').textContent='CUFE '+Array.from({length:96},()=>'0123456789abcdef'[Math.random()*16|0]).join('');$('#fOk').style.visibility='visible';
+    sel=null;persona='';await cargar();
   }catch(err){$('#envio').classList.remove('si');toast(err.message);}
   b.disabled=false;
 }
