@@ -36,6 +36,8 @@ header{background:var(--tinta);color:#fff;padding:calc(env(safe-area-inset-top) 
 .avt img{width:28px}.avt::after{content:'';position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:#4fd18b;border:2px solid var(--tinta)}
 header .tt{flex:1;min-width:0}header b{display:block;font-size:17px}header small{font-size:13px;opacity:.85}
 header button{background:none;border:0;color:#fff;padding:6px}
+#insta{color:#fff;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.12)}
+#instaIntro{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;font-size:14px;letter-spacing:.04em;backdrop-filter:blur(6px);background:rgba(0,0,0,.18)}
 .idi{display:flex;gap:6px;padding:8px 12px;background:#3a2b20;overflow-x:auto;scrollbar-width:none}
 .idi button{flex-shrink:0;border:1px solid rgba(255,255,255,.25);background:none;color:#eadfd0;font-size:12px;font-weight:600;letter-spacing:.08em;padding:6px 11px;border-radius:20px}
 .idi button[aria-pressed=true]{background:var(--cobre);border-color:var(--cobre);color:#fff}
@@ -73,10 +75,10 @@ form#f button{width:48px;height:48px;border-radius:50%;border:0;background:var(-
   <section class="capa" id="intro"><img class="f" id="fondo" src="../media/fotos/cabana-1.webp" alt="">
     <img class="logo" src="../media/logo-blanco.png" alt="HÁKU">
     <div class="hola" id="hola"></div><h1 id="nomCab">HÁKU</h1>
-    <div class="ac" id="ac"></div></section>
+    <div class="ac" id="ac"></div><a id="instaIntro" href="https://www.instagram.com/haku_palomino/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg><span>@haku_palomino</span></a></section>
   <div id="app">
     <header><div class="avt"><img src="../media/rombo-tinta.png" alt=""></div><div class="tt"><b>Legión Quester</b><small id="estado"></small></div>
-      <button id="cuenta" aria-label="Mi cuenta"></button></header>
+      <a id="insta" href="https://www.instagram.com/haku_palomino/" target="_blank" rel="noopener" aria-label="Instagram de HÁKU"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><button id="cuenta" aria-label="Mi cuenta"></button></header>
     <nav class="idi" id="idi"></nav>
     <div id="msgs" aria-live="polite"></div><div id="rapidos"></div>
     <form id="f" autocomplete="off"><label for="foto" aria-label="Foto" id="lFoto"></label><input type="file" id="foto" accept="image/*"><input type="text" id="txt" enterkeyhint="send"><button aria-label="Enviar" id="bEnv"></button></form>
