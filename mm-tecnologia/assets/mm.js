@@ -39,7 +39,9 @@
   }
   const PIN = "1234";
   const META = 6;              // compras para el regalo
-  const REGALO = "Accesorio de regalo";
+  const REGALO = "Vidrio blindado";
+  const MITAD = 2;             // el sello de la mitad (3 de 6) trae 5% de descuento
+  const INCLUIDOS = 1;         // el Club regala el primer sello al unirse
   const KEY = "mm-tec-demo-v1";
 
   const PREMIOS = [
@@ -87,6 +89,7 @@
   // ====== íconos SVG de línea ======
   const I = (p, extra = "") => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
   const IC = {
+    mano: '<svg viewBox="0 0 24 24" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"><path d="M9 11V4.6a1.6 1.6 0 0 1 3.2 0V10l.1-1.2a1.5 1.5 0 0 1 3 .2v1.4a1.5 1.5 0 0 1 3 .1v1.2a1.4 1.4 0 0 1 2.8.2V15c0 3.6-2.6 6.5-6.3 6.5h-1.3c-2 0-3.5-.8-4.7-2.4l-3.4-4.7a1.5 1.5 0 0 1 2.3-1.9z"/></svg>',
     wa: I('<path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c0 3.4 3 6.4 6.4 6.4l1.2-1.6-2-1-1 .9c-1-.4-2-1.4-2.4-2.4l.9-1-1-2z"/>'),
     ig: I('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>'),
     fb: I('<path d="M14.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4a20 20 0 0 0-2.3-.1c-2.3 0-3.8 1.4-3.8 3.9v2.3H9v3h2.5V21"/>'),
@@ -197,7 +200,6 @@
           <div class="hbot">
             <p class="kick">ACCESORIOS PREMIUM</p>
             <h1 class="h">Bien y <span class="gold-t">mejorando</span></h1>
-            <a class="btn gold block spin-btn h" href="#ruleta">Gira y gana un premio ${IC.arrow}</a>
             <div class="chips"><span class="chip"><span class="dot"></span>Atendemos por WhatsApp</span><span class="chip">${IC.star}Club MM</span></div>
           </div>
         </div>
@@ -212,6 +214,9 @@
       <div class="big-links fade">
         <a class="bl" href="#catalogo"><span class="ic">${IC.cat}</span><span>Catálogo<small>Ver productos</small></span></a>
         <a class="bl" href="#ubicacion"><span class="ic">${IC.pin}</span><span>Ubicación<small>Cómo llegar</small></span></a>
+      </div>
+      <div class="gira-wrap fade">
+        <a class="btn gold block spin-btn gira h" href="#ruleta"><span class="gira-t">Gira y gana un premio</span> ${IC.arrow}<span class="mano" aria-hidden="true">${IC.mano}</span></a>
       </div>
 
       <section class="sec" id="ruleta">${ruletaHtml()}</section>
@@ -284,8 +289,9 @@
 
   function sellos(n) {
     return Array.from({ length: META }, (_, i) => {
-      const last = i === META - 1;
-      return `<span class="stamp ${i < n ? "on" : ""} ${last ? "last" : ""} ${i === popAt ? "pop" : ""}">${last ? IC.gift : IC.bag}</span>`;
+      const last = i === META - 1, mitad = i === MITAD;
+      const ico = last ? IC.gift : mitad ? `<b class="st-t">5%</b>` : i < INCLUIDOS ? `<b class="st-t">MM</b>` : IC.bag;
+      return `<span class="stamp ${i < n ? "on" : ""} ${last ? "last" : ""} ${mitad ? "mid" : ""} ${i === popAt ? "pop" : ""}" title="${last ? REGALO : mitad ? "5% de descuento" : i < INCLUIDOS ? "Sello de bienvenida" : "Sello"}">${ico}</span>`;
     }).join("");
   }
 
@@ -294,7 +300,7 @@
     const head = `<div class="sec-h"><div><span class="k">FIDELIZACIÓN</span><h2 class="h">Club <span class="gold-t">MM</span></h2></div></div>`;
     if (!m) return `${head}
       <div class="perks fade">
-        <div class="perk"><span class="ic">${IC.bag}</span><div><b>Cada compra suma un sello</b><span>Al completar ${META} sellos te llevas un ${REGALO.toLowerCase()}</span></div></div>
+        <div class="perk"><span class="ic">${IC.bag}</span><div><b>Tarjeta de ${META} sellos, el primero va por nuestra cuenta</b><span>Cada compra suma un sello. En el sello ${MITAD + 1} ganas 5% de descuento y al completar los ${META} te llevas un ${REGALO.toLowerCase()}</span></div></div>
         <div class="perk"><span class="ic">${IC.wheel}</span><div><b>Por cada compra puedes participar en la ruleta de premios</b><span>Descuentos, vidrios, cables y domicilios gratis</span></div></div>
         <div class="perk"><span class="ic">${IC.cake}</span><div><b>Regalo de cumpleaños</b><span>Te esperamos con un detalle en tu mes</span></div></div>
         <div class="perk"><span class="ic">${IC.phone}</span><div><b>Tu tarjeta vive en el celular</b><span>Sin descargar aplicaciones</span></div></div>
@@ -307,7 +313,7 @@
           <div class="top"><img src="assets/simbolo.webp" alt=""><div><div class="t1">CLUB MM</div><div class="t2">ACCESORIOS · TECNOLOGÍA</div></div></div>
           <div class="who"><div><div class="s">Miembro</div><div class="n">${esc(m.name)}</div></div><div style="text-align:right"><div class="s">N°</div><b>${m.id}</b></div></div>
           <div class="stamps">${sellos(Math.min(m.stamps, META))}</div>
-          <div class="progress">${lleno ? `<b class="gold-t">Tarjeta completa.</b> Reclama tu ${REGALO.toLowerCase()}.` : `Te ${falta === 1 ? "falta" : "faltan"} <b>${falta}</b> ${falta === 1 ? "compra" : "compras"} para tu <b>${REGALO.toLowerCase()}</b>`}</div>
+          <div class="progress">${lleno ? `<b class="gold-t">Tarjeta completa.</b> Reclama tu ${REGALO.toLowerCase()}.` : `${m.stamps > MITAD ? "" : `Sello ${MITAD + 1}: <b>5% de descuento</b>. `}Te ${falta === 1 ? "falta" : "faltan"} <b>${falta}</b> ${falta === 1 ? "compra" : "compras"} para tu <b>${REGALO.toLowerCase()}</b>`}</div>
         </div>
         <div class="box">
           <div class="qrbox">${qrSvg("CLUBMM-" + m.id)}</div>
@@ -352,7 +358,7 @@
       if (!name) return;
       if (!document.getElementById("jc").checked) { toast("Acepta unirte al Club para girar"); return; }
       S.me = { id: String(S.base.miembros + 1).padStart(4, "0"), name, phone: document.getElementById("jt").value.trim(), bmonth: +document.getElementById("jb").value,
-               stamps: 0, visits: 0, last: hoy(), joined: hoy(), premios: [] };
+               stamps: INCLUIDOS, visits: 0, last: hoy(), joined: hoy(), premios: [] };
       S.base.miembros++;
       render();
       notificar(`Bienvenido al Club MM, ${n1(name)}. Gira tu ruleta.`);
@@ -478,6 +484,7 @@
       popAt = m.stamps; m.stamps = Math.min(META, m.stamps + n); m.visits++; m.last = hoy(); S.base.ventasClub += 85000;
       render(); const f = META - m.stamps;
       if (f <= 0) { confeti(); setTimeout(() => notificar(`Completaste tu tarjeta, ${n1(m.name)}. Tu ${REGALO.toLowerCase()} te espera.`), 300); }
+      else if (popAt <= MITAD && m.stamps > MITAD) { confeti(); setTimeout(() => notificar(`Llegaste al sello ${MITAD + 1}, ${n1(m.name)}. Tienes 5% de descuento en esta compra.`), 300); }
       else setTimeout(() => notificar(`${doble ? "Sello doble" : "Sello"} agregado. Llevas ${m.stamps} de ${META}.`), 300);
     };
     const br = document.getElementById("bRegalo");
