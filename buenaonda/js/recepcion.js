@@ -23,7 +23,7 @@
     let a=hoy,b=BO.sumar(hoy,1);
     if(vista==='calendario'){a=inicio;b=BO.sumar(a,duracion);}
     if(vista==='reservas'){a=desde;b=hasta===desde?BO.sumar(hasta,1):hasta;}
-    if(vista==='voluntarios'){a=BO.sumar(hoy,-180);b=BO.sumar(hoy,400);}
+    if(vista==='voluntarios'){a=BO.sumar(hoy,-180);b=BO.sumar(hoy,200);} // bo_admin_tablero acepta máx. 400 días
     if(abrirQR){a='1900-01-01';b='2199-12-31';}
     const seq=++peticion,res=await rpc('bo_admin_tablero',{p_desde:a,p_hasta:b});if(seq!==peticion)return;db=res;dibujar();
     if(abrirQR){const c=abrirQR;abrirQR=null;history.replaceState(null,'',location.pathname);const r=db.reservas.find(x=>x.codigo===c);if(r)ficha(r);else BO.fallo(new Error('missing'));}
