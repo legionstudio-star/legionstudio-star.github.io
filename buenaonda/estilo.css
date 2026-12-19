@@ -250,3 +250,11 @@ h3{font-size:24px}
 @media (prefers-reduced-motion:reduce){.barra-reserva{transition:none}}
 .cupo-fila{display:grid!important;grid-template-columns:1fr 90px;gap:4px 12px!important;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .cupo-fila small:last-child{grid-column:1/-1}
+
+/* Reseñas (18-dic) */
+.notas-resena{display:grid;grid-template-columns:1fr 1fr;gap:18px}.review.nota{display:flex;flex-direction:column;gap:4px;color:inherit}.review.nota:nth-child(2){background:var(--white);color:var(--ink)}.review.nota:nth-child(2) small{color:var(--muted)}.review.nota:hover{transform:translateY(-2px)}.review.nota{transition:transform .2s}
+.estrellas{display:inline-flex;gap:2px;color:#e8a317}.estrellas .icon{width:18px;height:18px;fill:currentColor}
+.opiniones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.opinion{margin:0;border:1px solid var(--line);border-radius:6px 20px 6px 20px;background:var(--white);padding:20px;display:flex;flex-direction:column;gap:10px}.opinion blockquote{margin:0;font:400 18px/1.4 "Young Serif",Georgia,serif}.opinion figcaption{margin-top:auto;font-size:14px;color:var(--muted);font-weight:650}
+.resena-box h3{font-size:26px}.resena-pasos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.resena-pasos>div{border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.resena-pasos p{font-size:15px;color:var(--muted)}.resena-pasos .resena-destacada{background:#fff4d6;border-color:#e8a317}
+@media(max-width:700px){.notas-resena,.opiniones,.resena-pasos{grid-template-columns:1fr}.opiniones{gap:10px}.opinion{padding:16px}.opinion blockquote{font-size:17px}.resena-pasos .btn,.resena-pasos .soft{width:100%}}
+.review.nota:first-child,.review.nota:first-child b,.review.nota:first-child small{color:var(--paper)}.review.nota b{line-height:1}

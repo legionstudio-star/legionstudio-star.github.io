@@ -49,7 +49,7 @@
       ['leaf',t('Normas de la casa','House rules'),esc(texto(g,'normas'))],
       ['mail',t('Contactos y emergencias','Contacts and emergencies'),esc(texto(g,'emergencia'))+'<br><a class="textbtn" href="tel:123">123</a><br><a class="textbtn" href="mailto:buenaondahostal@gmail.com">'+t('Correo de recepción','Reception email')+'</a>'+(g.whatsapp?' <a class="textbtn" href="'+BO.whatsapp(g.whatsapp,r.codigo)+'">WhatsApp</a>':'')]
     ];
-    return '<div class="stack">'+miEstadia()+'<section class="shell">'+BO.horario(g.actividades||[],agendaO)+'<p class="error agenda-error" role="alert" hidden></p></section><div><h2>'+t('Guía del huésped','Guest guide')+'</h2><p class="smallgap">'+esc(texto(g,'guia'))+'</p></div><div class="guide-grid">'+cards.map(([k,s,v])=>'<article class="guide-card">'+ico(k)+'<h3>'+s+'</h3><p>'+v+'</p></article>').join('')+'</div></div>';
+    return '<div class="stack">'+miEstadia()+'<section class="shell">'+BO.horario(g.actividades||[],agendaO)+'<p class="error agenda-error" role="alert" hidden></p></section><div><h2>'+t('Guía del huésped','Guest guide')+'</h2><p class="smallgap">'+esc(texto(g,'guia'))+'</p></div><div class="guide-grid">'+cards.map(([k,s,v])=>'<article class="guide-card">'+ico(k)+'<h3>'+s+'</h3><p>'+v+'</p></article>').join('')+'</div>'+BO.bloqueResena(r.origen==='booking')+'</div>';
   }
   function pedir(){
     const hoy=BO.hoy(),min=r.llegada>hoy?r.llegada:hoy;
@@ -64,8 +64,7 @@
   async function cargarPedidos(){try{pedidos=await api('bo_mis_pedidos',acceso)||[];}catch(e){pedidos=[];}}
   function salida(){
     if(r.checkout_hecho){
-      const links=Object.entries(resena||{}).filter(([,url])=>BO.enlace(url));
-      return '<div class="shell stack"><h2>'+t('Salida registrada','Checkout complete')+'</h2><p>'+t('Gracias por compartir tu experiencia con Alan.','Thank you for sharing your experience with Alan.')+'</p><div class="inline">'+links.map(([k,url])=>'<a class="soft" href="'+BO.enlace(url)+'" target="_blank" rel="noopener">'+t('Opinar en ','Review on ')+(k==='google'?'Google':'Booking')+'</a>').join('')+'</div></div>';
+      return '<div class="stack"><div class="shell stack"><h2>'+t('Salida registrada','Checkout complete')+'</h2><p>'+t('Gracias por compartir tu experiencia con Alan. ¡Buen viaje!','Thank you for sharing your experience with Alan. Safe travels!')+'</p></div>'+BO.bloqueResena(r.origen==='booking')+'</div>';
     }
     if(!puedeSalir())return '<div class="shell"><h2>Check-out</h2><p class="gap">'+t('Se habilita desde el ','Available from ')+fecha(r.salida)+t(', con la llegada registrada en recepción.',', after reception has marked you as arrived.')+'</p></div>';
     const tareas=[[ 'Devolví la llave y el candado (si falta: llave $20.000, candado $30.000)','I returned the key and padlock (if missing: key COP 20,000, padlock COP 30,000)'],['Dejé las toallas','I left the towels'],['Revisé el casillero','I checked my locker'],['Devolví el cargador prestado y recogí los míos (perdido o dañado: $80.000)','I returned the borrowed charger and packed mine (lost or damaged: COP 80,000)']];

@@ -88,6 +88,23 @@
   const enlace=url=>{try{const u=new URL(url);return /^https?:$/.test(u.protocol)?esc(u.href):'';}catch{return '';}};
   const whatsapp=(num,mensaje)=>'https://wa.me/'+String(num).replace(/\D/g,'')+'?text='+encodeURIComponent(mensaje);
   function descargar(nombre,contenido,tipo){const u=URL.createObjectURL(new Blob([contenido],{type:tipo}));const a=document.createElement('a');a.href=u;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+
+  /* Reseñas: Google abre directo el formulario de opinión; Booking solo deja opinar a quien reservó por Booking (le llega un correo tras la salida). */
+  const RESENA={google:'https://www.google.com/maps/place/data=!4m3!3m2!1s0x8ef4b5007fdcdaa3:0xd05bf1d684fd4a7e!12e1',googleVer:'https://www.google.com/maps/place/data=!4m3!3m2!1s0x8ef4b5007fdcdaa3:0xd05bf1d684fd4a7e!9m1!1b1',booking:'https://secure.booking.com/myreservations.html',bookingVer:'https://www.booking.com/hotel/co/hostal-amp-dormitorio-buena-onda.html#tab-reviews'};
+  function bloqueResena(deBooking){
+    const g='<a class="btn" href="'+RESENA.google+'" target="_blank" rel="noopener">'+ico('star')+t('Opinar en Google','Review us on Google')+'</a>';
+    const b='<a class="soft" href="'+RESENA.booking+'" target="_blank" rel="noopener">'+t('Opinar en Booking','Review on Booking')+'</a>';
+    return '<section class="shell resena-box"><h3>'+t('Ayúdanos con tu reseña','Help us with a review')+'</h3><p class="smallgap">'+t('Somos un hostal pequeño y cada opinión nos ayuda a que más viajeros nos encuentren. Te toma un minuto.','We are a small hostel and every review helps more travellers find us. It takes one minute.')+'</p>'
+      +'<div class="resena-pasos"><div><b>1 · Google</b><p>'+t('Toca el botón, elige las estrellas y cuenta en una frase qué te gustó.','Tap the button, pick the stars and tell us in one line what you liked.')+'</p>'+g+'</div>'
+      +'<div'+(deBooking?' class="resena-destacada"':'')+'><b>2 · Booking</b><p>'+(deBooking?t('Reservaste por Booking: después de tu salida te llega un correo de Booking para calificar. Ábrelo o entra a la app en Reservas y toca “Escribir un comentario”.','You booked on Booking: after checkout Booking emails you to rate your stay. Open it, or go to Bookings in the app and tap “Write a review”.'):t('Si reservaste por Booking, después de tu salida te llega un correo para calificar. También lo encuentras en la app, en Reservas.','If you booked on Booking, you will get an email after checkout to rate your stay. You can also find it in the app, under Bookings.'))+'</p>'+b+'</div></div></section>';
+  }
+  function mensajeResena(r){
+    const n=String(r.nombre||'').replace(/\s*\(.*?\)\s*/g,' ').trim().split(' ')[0]||'';
+    const bk=r.origen==='booking',en=r.idioma==='en';
+    return en
+      ?'Hi '+n+'! Thank you for staying at Buena Onda Hostel in Palomino. If you enjoyed it, a short review helps us a lot:\n\nGoogle (1 minute): '+RESENA.google+(bk?'\n\nBooking: you will get an email from Booking to rate your stay, or open the app > Bookings > Write a review.':'')+'\n\nSee you soon! Alan'
+      :'¡Hola '+n+'! Gracias por quedarte en Buena Onda Hostel en Palomino. Si te gustó, una reseña corta nos ayuda muchísimo:\n\nGoogle (1 minuto): '+RESENA.google+(bk?'\n\nBooking: te llega un correo de Booking para calificar, o en la app > Reservas > Escribir un comentario.':'')+'\n\n¡Te esperamos de vuelta! Alan';
+  }
   function modal(titulo,html){
     const d=document.querySelector('dialog');d.innerHTML='<div class="dialogtop"><h2 id="modal-label">'+esc(titulo)+'</h2><button class="circle close" aria-label="'+t('Cerrar','Close')+'">'+ico('close')+'</button></div>'+html;
     d.querySelector('.close').onclick=()=>d.close();if(!d.open)d.showModal();d.scrollTop=0;return d;
@@ -123,6 +140,6 @@
     box.querySelectorAll('[data-apunto]').forEach(b=>b.onclick=async()=>{if(!onApunto)return;b.disabled=true;try{await onApunto(b.dataset.apunto,b.dataset.fecha);(o.apuntados=o.apuntados||new Set()).add(b.dataset.apunto+'|'+b.dataset.fecha);b.textContent=t('Apuntado','You’re in');b.classList.add('ok');}catch(e){b.disabled=false;fallo(e,box.querySelector('.agenda-error')||undefined);}});
     clearInterval(box._t);const tick=setInterval(()=>{if(!document.body.contains(box)){clearInterval(tick);return;}if((o.dia||0)===0&&!document.hidden)pintar();},60000);box._t=tick;
   }
-  Object.assign(A,{horario,vincularHorario,horaBonita,servicios,servicio,lang,base,t,esc,ico,estado,cabecera,msg,fallo,enviar,telefonoIntl,listaPaises,selectorIndicativo,vincularIndicativo,aviso,campo,opciones,area,dinero,fecha,imagen,texto,enlace,whatsapp,descargar,modal});
+  Object.assign(A,{horario,vincularHorario,horaBonita,servicios,servicio,lang,base,t,esc,ico,estado,cabecera,msg,fallo,enviar,telefonoIntl,listaPaises,selectorIndicativo,vincularIndicativo,aviso,campo,opciones,area,dinero,fecha,imagen,texto,enlace,whatsapp,descargar,modal,RESENA,bloqueResena,mensajeResena});
   cabecera();
 })();
