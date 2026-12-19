@@ -115,7 +115,7 @@
   }
   function enlaceExport(h){
     const c=db.config,base=(window.BO_CONFIG.supabaseUrl||'').replace(/\/+$/,'');
-    return base&&c.ical_clave?base+'/functions/v1/bo-ical?h='+encodeURIComponent(h.id)+'&k='+encodeURIComponent(c.ical_clave):'';
+    return base&&c.ical_clave?base+'/functions/v1/bo-ical?h='+encodeURIComponent(h.id)+'&k='+encodeURIComponent(c.ical_clave)+'&f=buenaonda.ics':''; // Booking pide que el enlace termine en .ics
   }
   function booking(){
     const ical=db.config.ical||{};
