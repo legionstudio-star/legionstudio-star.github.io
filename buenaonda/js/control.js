@@ -35,16 +35,16 @@
 
   function inventario(db){
     const q=BO.norm?BO.norm(st.buscar):st.buscar.toLowerCase();
-    const lista=db.items.filter(i=>(st.cat==='todo'||(st.cat==='reponer'?bajo(i):i.categoria===st.cat))&&(!q||(BO.norm?BO.norm(i.nombre):i.nombre.toLowerCase()).includes(q)));
+    const lista=db.items.filter(i=>(st.cat==='todo'||(st.cat==='reponer'?bajo(i):i.categoria===st.cat))&&(!q||(BO.norm?BO.norm(i.nombre+' '+(i.descripcion||'')+' '+(i.proveedor||'')):(i.nombre+' '+(i.descripcion||'')+' '+(i.proveedor||'')).toLowerCase()).includes(q)));
     const chips=[['todo',t('Todo','All')],['reponer',t('Por reponer','To restock')+' ('+db.items.filter(bajo).length+')'],...CAT_INV.filter(c=>db.items.some(i=>i.categoria===c[0]))];
     return '<div class="titleline"><div class="inline">'+chips.map(([k,s])=>'<button class="tab '+(st.cat===k?'active':'')+'" data-ctl-cat="'+k+'">'+esc(s)+'</button>').join('')+'</div><button class="btn" data-ctl-item>'+t('Agregar artículo','Add item')+'</button></div>'
       +'<label class="ctl-search gap">'+t('Buscar','Search')+'<input type="search" id="ctl-buscar" value="'+esc(st.buscar)+'" placeholder="'+t('Ej: papel, cloro, toallas','E.g. paper, bleach, towels')+'"></label>'
-      +'<div class="roster gap">'+(lista.map(i=>'<div class="rowitem ctl-row'+(bajo(i)?' ctl-low':'')+'"><button class="ctl-name" data-ctl-edit="'+i.id+'"><strong>'+esc(i.nombre)+'</strong><small>'+esc(nom(CAT_INV,i.categoria))+(i.costo?' · '+dinero(i.costo)+' / '+esc(i.unidad):'')+'</small></button>'
+      +'<div class="roster gap">'+(lista.map(i=>'<div class="rowitem ctl-row'+(bajo(i)?' ctl-low':'')+'"><button class="ctl-name" data-ctl-edit="'+i.id+'"><strong>'+esc(i.nombre)+'</strong><small>'+esc(nom(CAT_INV,i.categoria))+(i.costo?' · '+dinero(i.costo)+' / '+esc(i.unidad):'')+(i.proveedor?' · '+esc(i.proveedor):'')+'</small>'+(i.descripcion?'<small class="ctl-desc">'+esc(i.descripcion)+'</small>':'')+'<small class="ctl-edit">'+t('Editar','Edit')+'</small></button>'
         +'<div class="ctl-qty"><b>'+num(i.cantidad)+'</b> <span>'+esc(i.unidad)+'</span>'+(bajo(i)?'<span class="status s-pendiente">'+t('Reponer','Restock')+'</span>':'')+'<small>'+t('mín.','min.')+' '+num(i.minimo)+'</small></div>'
         +'<div class="inline ctl-acts"><button class="soft" data-ctl-mov="salida" data-id="'+i.id+'">'+t('Usé','Used')+'</button><button class="soft" data-ctl-mov="entrada" data-id="'+i.id+'">'+t('Compré','Bought')+'</button><button class="soft" data-ctl-mov="ajuste" data-id="'+i.id+'">'+t('Contar','Count')+'</button></div></div>').join('')
         ||'<p class="muted">'+t('No hay artículos con ese filtro.','No items match.')+'</p>')+'</div>'
-      +(db.movimientos.length?'<details class="pane gap"><summary><strong>'+t('Últimos movimientos','Latest movements')+'</strong></summary><div class="tablewrap smallgap"><table><thead><tr><th>'+t('Cuándo','When')+'</th><th>'+t('Artículo','Item')+'</th><th>'+t('Qué pasó','What')+'</th><th>'+t('Quedó','Now')+'</th><th>'+t('Quién','Who')+'</th></tr></thead><tbody>'
-        +db.movimientos.slice(0,40).map(m=>'<tr><td>'+fecha(String(m.creado).slice(0,10),true)+'</td><td>'+esc(m.nombre)+'</td><td>'+({entrada:'+ '+num(m.cantidad)+(m.costo_total?' · '+dinero(m.costo_total):''),salida:'− '+num(m.cantidad),ajuste:t('Conteo: ','Count: ')+num(m.cantidad)})[m.tipo]+(m.nota?'<br><small>'+esc(m.nota)+'</small>':'')+'</td><td>'+num(m.despues)+' '+esc(m.unidad)+'</td><td>'+esc(m.quien||'')+'</td></tr>').join('')+'</tbody></table></div></details>':'');
+      +(db.movimientos.length?'<details class="pane gap"'+(st.hist?' open':'')+'><summary><strong>'+t('Últimos movimientos','Latest movements')+'</strong></summary><div class="tablewrap smallgap"><table><thead><tr><th>'+t('Cuándo','When')+'</th><th>'+t('Artículo','Item')+'</th><th>'+t('Qué pasó','What')+'</th><th>'+t('Quedó','Now')+'</th><th>'+t('Quién','Who')+'</th><th></th></tr></thead><tbody>'
+        +db.movimientos.slice(0,40).map(m=>'<tr><td>'+fecha(String(m.creado).slice(0,10),true)+'</td><td>'+esc(m.nombre)+'</td><td>'+({entrada:'+ '+num(m.cantidad)+(m.costo_total?' · '+dinero(m.costo_total):''),salida:'− '+num(m.cantidad),ajuste:t('Conteo: ','Count: ')+num(m.cantidad)})[m.tipo]+(m.nota?'<br><small>'+esc(m.nota)+'</small>':'')+'</td><td>'+num(m.despues)+' '+esc(m.unidad)+'</td><td>'+esc(m.quien||'')+'</td><td>'+(m.tipo!=='ajuste'||m.ultimo?'<button class="textbtn" data-ctl-undo="'+m.id+'">'+t('Deshacer','Undo')+'</button>':'')+'</td></tr>').join('')+'</tbody></table></div></details>':'');
   }
 
   function gastos(db){
@@ -67,11 +67,13 @@
       +campo(t('Nombre','Name'),'nombre','text',i?.nombre||'')+opciones(t('Categoría','Category'),'categoria',CAT_INV,i?.categoria||'aseo')
       +campo(t('Unidad (rollos, litros, kg...)','Unit (rolls, liters, kg...)'),'unidad','text',i?.unidad||'unidades')
       +campo(t('Avisarme cuando queden','Warn me when there are'),'minimo','number',i?num(i.minimo):'1','min="0" step="any" required')
-      +(i?'':campo(t('Cuántos hay ahora','How many now'),'cantidad','number','0','min="0" step="any" required'))
+      +campo(t('Cuántos hay ahora','How many now'),'cantidad','number',i?num(i.cantidad).replace(',','.'):'0','min="0" step="any" required')
       +campo(t('Costo por unidad (opcional)','Cost per unit (optional)'),'costo','number',i?.costo??'','min="0" step="1"')
+      +campo(t('Dónde se compra (opcional)','Where to buy (optional)'),'proveedor','text',i?.proveedor||'','placeholder="'+t('Ej: Distribuidora Palomino, 300...','E.g. local store')+'"')
+      +area(t('Descripción o notas (opcional)','Description or notes (optional)'),'descripcion',i?.descripcion||'')
       +'</div>'+aviso+'<div class="btnrow"><button type="submit" class="btn">'+t('Guardar','Save')+'</button>'+(i?'<button type="button" class="soft" data-borrar>'+t('Quitar del inventario','Remove')+'</button>':'')+'</div></form>');
     enviar(dlg.querySelector('form'),async v=>{await ctx.rpc('bo_admin_item',{p_datos:{...v,...(i?{id:i.id}:{})}});dlg.close();ctx.ok(t('Artículo guardado','Item saved')+' · '+v.nombre);});
-    dlg.querySelector('[data-borrar]')?.addEventListener('click',async()=>{if(!confirm(t('¿Quitar ','Remove ')+i.nombre+'?'))return;try{await ctx.rpc('bo_admin_item',{p_datos:{id:i.id,borrar:true}});dlg.close();ctx.ok(t('Artículo quitado','Item removed'));}catch(e){BO.fallo(e,dlg.querySelector('[role=alert]'));}});
+    dlg.querySelector('[data-borrar]')?.addEventListener('click',()=>{const d2=modal(t('Quitar del inventario','Remove item'),'<form class="stack"><p>'+esc(i.nombre)+'</p><p class="muted">'+t('Deja de aparecer en el inventario. Los gastos ya anotados no se borran.','It disappears from the inventory. Logged expenses stay.')+'</p>'+aviso+'<button type="submit" class="btn">'+t('Quitar','Remove')+'</button></form>');enviar(d2.querySelector('form'),async()=>{await ctx.rpc('bo_admin_item',{p_datos:{id:i.id,borrar:true}});d2.close();ctx.ok(t('Artículo quitado','Item removed')+' · '+i.nombre);});});
   }
 
   function formMov(ctx,i,tipo){
@@ -96,7 +98,7 @@
       +area(t('Nota (opcional)','Note (optional)'),'nota',g?.nota||'')
       +'</div>'+aviso+'<div class="btnrow"><button type="submit" class="btn">'+t('Guardar','Save')+'</button>'+(g?'<button type="button" class="soft" data-borrar>'+t('Borrar gasto','Delete')+'</button>':'')+'</div></form>');
     enviar(dlg.querySelector('form'),async v=>{await ctx.rpc('bo_admin_gasto',{p_datos:{...v,...(g?{id:g.id}:{})}});if(v.fecha.slice(0,8)+'01'!==st.mes)st.mes=v.fecha.slice(0,8)+'01';dlg.close();ctx.ok(t('Gasto guardado','Expense saved')+' · '+dinero(Number(v.monto)));});
-    dlg.querySelector('[data-borrar]')?.addEventListener('click',async()=>{if(!confirm(t('¿Borrar este gasto?','Delete this expense?')))return;try{await ctx.rpc('bo_admin_gasto',{p_datos:{id:g.id,borrar:true}});dlg.close();ctx.ok(t('Gasto borrado','Expense deleted'));}catch(e){BO.fallo(e,dlg.querySelector('[role=alert]'));}});
+    dlg.querySelector('[data-borrar]')?.addEventListener('click',()=>{const d2=modal(t('Borrar gasto','Delete expense'),'<form class="stack"><p>'+esc(g.concepto)+' · '+dinero(g.monto)+'</p>'+aviso+'<button type="submit" class="btn">'+t('Borrar','Delete')+'</button></form>');enviar(d2.querySelector('form'),async()=>{await ctx.rpc('bo_admin_gasto',{p_datos:{id:g.id,borrar:true}});d2.close();ctx.ok(t('Gasto borrado','Expense deleted'));});});
   }
 
   /* ctx = {rpc, ok(mensaje)}: rpc con el token de recepción; ok vuelve a cargar mostrando el mensaje. */
@@ -115,6 +117,10 @@
     nodo.querySelector('[data-ctl-item]')?.addEventListener('click',()=>formItem(ctx));
     nodo.querySelectorAll('[data-ctl-gasto]').forEach(b=>b.onclick=()=>formGasto(ctx));
     nodo.querySelectorAll('[data-ctl-gedit]').forEach(b=>b.onclick=()=>formGasto(ctx,db.gastos.find(g=>g.id===b.dataset.ctlGedit)));
+    nodo.querySelector('details')?.addEventListener('toggle',e=>{st.hist=e.target.open;});
+    nodo.querySelectorAll('[data-ctl-undo]').forEach(b=>b.onclick=()=>{const m=db.movimientos.find(x=>x.id===b.dataset.ctlUndo);
+      const dlg=modal(t('Deshacer movimiento','Undo movement'),'<form class="stack"><p>'+esc(m.nombre)+' · '+esc(({entrada:t('compra de ','purchase of '),salida:t('salida de ','use of '),ajuste:t('conteo de ','count of ')})[m.tipo]+num(m.cantidad)+' '+m.unidad)+(m.costo_total?' · '+dinero(m.costo_total):'')+'</p><p class="muted">'+t('La cantidad vuelve a como estaba'+(m.costo_total?' y se borra el gasto de esa compra':'')+'.','The quantity goes back'+(m.costo_total?' and that purchase expense is deleted':'')+'.')+'</p>'+aviso+'<button type="submit" class="btn">'+t('Deshacer','Undo')+'</button></form>');
+      enviar(dlg.querySelector('form'),async()=>{const r=await ctx.rpc('bo_admin_mov_borrar',{p_id:m.id});dlg.close();ctx.ok(t('Movimiento deshecho','Movement undone')+' · '+m.nombre+' · '+t('quedan','now')+' '+num(r.cantidad)+' '+m.unidad);});});
     const bus=nodo.querySelector('#ctl-buscar');
     if(bus)bus.oninput=()=>{st.buscar=bus.value;const pos=bus.selectionStart;montar(nodo,rpc).then(()=>{const n=nodo.querySelector('#ctl-buscar');n.focus();n.setSelectionRange(pos,pos);});};
   }
