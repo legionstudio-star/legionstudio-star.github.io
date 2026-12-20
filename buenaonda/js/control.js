@@ -10,7 +10,7 @@
   let st={sub:'resumen',mes:hoy().slice(0,8)+'01',cat:'todo',buscar:'',db:null};
 
   function bajo(i){return Number(i.minimo)>0&&Number(i.cantidad)<=Number(i.minimo);}
-  function mesTxt(m){return new Intl.DateTimeFormat(t('es-CO','en-GB'),{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'T12:00:00Z'));}
+  function mesTxt(m){const x=new Intl.DateTimeFormat(t('es-CO','en-GB'),{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'T12:00:00Z'));return x.charAt(0).toUpperCase()+x.slice(1);}
   function mover(m,d){const x=new Date(m+'T12:00:00Z');x.setUTCMonth(x.getUTCMonth()+d);return x.toISOString().slice(0,8)+'01';}
 
   function resumen(db){
