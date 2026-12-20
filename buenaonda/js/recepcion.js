@@ -243,8 +243,8 @@
     enviar(app.querySelector('#vol-condiciones'),async v=>{await rpc('bo_admin_guardar',{p_config:{voluntariado_es:v.voluntariado_es},p_habitaciones:null});feedback=t('Mensaje guardado.','Message saved.');await cargar();});
   }
   function dibujar(){
-    const tabs=[['hoy',t('Hoy','Today')],['calendario',t('Calendario','Calendar')],['reservas',t('Reservas','Bookings')],['voluntarios',t('Voluntarios','Volunteers')],['pedidos',t('Pedidos','Requests')+(nPed?' <span class="contador">'+nPed+'</span>':'')],['consultas',t('Consultas','Inquiries')+(nCons?' <span class="contador">'+nCons+'</span>':'')],['booking','Booking'],['ajustes',t('Ajustes','Settings')],['opiniones',t('Opiniones','Feedback')]];
-    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Recepción','Reception')+'</h1><p>'+esc(sesion.nombre)+' · '+fecha(hoy)+(demo?t(' · Modo demo',' · Demo mode'):'')+'</p></div><button class="soft" id="salir">'+t('Cerrar sesión','Sign out')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button data-tab="'+k+'" class="tab '+(k===vista?'active':'')+'">'+s+'</button>').join('')+'</nav>'+(feedback?'<p class="feedback" role="status">'+esc(feedback)+'</p>':'')+({hoy:tablero,calendario,reservas,voluntarios,pedidos,consultas,booking,ajustes,opiniones})[vista]()+'</section>';
+    const tabs=[['hoy',t('Hoy','Today')],['calendario',t('Calendario','Calendar')],['reservas',t('Reservas','Bookings')],['voluntarios',t('Voluntarios','Volunteers')],['pedidos',t('Pedidos','Requests')+(nPed?' <span class="contador">'+nPed+'</span>':'')],['consultas',t('Consultas','Inquiries')+(nCons?' <span class="contador">'+nCons+'</span>':'')],['control',t('Control','Control')],['booking','Booking'],['ajustes',t('Ajustes','Settings')],['opiniones',t('Opiniones','Feedback')]];
+    app.innerHTML='<section class="pagehead"><div class="wrap topline"><div><h1>'+t('Recepción','Reception')+'</h1><p>'+esc(sesion.nombre)+' · '+fecha(hoy)+(demo?t(' · Modo demo',' · Demo mode'):'')+'</p></div><button class="soft" id="salir">'+t('Cerrar sesión','Sign out')+'</button></div></section><section class="wrap content"><nav class="subnav">'+tabs.map(([k,s])=>'<button data-tab="'+k+'" class="tab '+(k===vista?'active':'')+'">'+s+'</button>').join('')+'</nav>'+(feedback?'<p class="feedback" role="status">'+esc(feedback)+'</p>':'')+({hoy:tablero,calendario,reservas,voluntarios,pedidos,consultas,booking,ajustes,opiniones,control:()=>'<div id="control"></div>'})[vista]()+'</section>';
     feedback='';app.querySelector('#salir').onclick=salir;
     app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{vista=b.dataset.tab;cargar().catch(e=>BO.fallo(e));});
     app.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>ficha(db.reservas.find(r=>r.codigo===b.dataset.record)));
@@ -256,6 +256,7 @@
     enviar(app.querySelector('#rango-cal'),async v=>{inicio=v.inicio;duracion=Number(v.duracion);await cargar();});
     enviar(app.querySelector('#filtros'),async v=>{if(v.hasta<v.desde)throw new Error('dates');desde=v.desde;hasta=v.hasta;buscar=v.buscar;await cargar();});
     vincularAjustes();vincularBooking();vincularPedidos();vincularConsultas();vincularVoluntarios();
+    if(vista==='control')window.BOControl?.montar(app.querySelector('#control'),rpc).catch(e=>BO.fallo(e));
     app.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{vista=b.dataset.ir;cargar().catch(e=>BO.fallo(e));});
   }
   window.addEventListener('bo-lang',()=>db?dibujar():acceso(sesion?.cambiar_pin));

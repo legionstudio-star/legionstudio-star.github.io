@@ -133,6 +133,21 @@ window.BO = window.BO || {};
         db.config={...db.config,...p.p_config};db.habitaciones=nuevas;return {ok:true};
       }
       case 'bo_admin_pedidos': return {pedidos:[],ultima_reserva:null,ultimo_pedido:null};
+      // Control (demo): inventario y gastos guardados en el navegador.
+      case 'bo_admin_control': {
+        if(!db.inv)db.inv=[['Papel higiénico','bano','rollos',8,24],['Cloro','aseo','litros',5,4],['Jabón de manos','bano','litros',1,2],['Detergente de ropa','lenceria','kg',4,3],['Toallas','lenceria','unidades',18,10],['Café','cocina','kg',0.5,1]].map((x,i)=>({id:'i'+i,nombre:x[0],categoria:x[1],unidad:x[2],cantidad:x[3],minimo:x[4],costo:null}));
+        db.gas=db.gas||[];db.mov=db.mov||[];const m=(p.p_mes||hoy()).slice(0,7),g=db.gas.filter(x=>x.fecha.slice(0,7)===m),tot=g.reduce((s,x)=>s+x.monto,0),cat={};g.forEach(x=>cat[x.categoria]=(cat[x.categoria]||0)+x.monto);
+        const ing=db.reservas.filter(r=>['confirmada','en_casa','salio'].includes(r.estado)&&r.llegada.slice(0,7)===m).reduce((s,r)=>s+(r.total||0),0);
+        return {mes:m+'-01',items:db.inv,movimientos:db.mov.slice(0,60),gastos:g,por_categoria:cat,meses:[],resumen:{ingresos_reservas:ing,ingresos_pedidos:0,ingresos:ing,gastos:tot,ganancia:ing-tot,bajo_minimo:db.inv.filter(i=>i.minimo>0&&i.cantidad<=i.minimo).length,valor_inventario:db.inv.reduce((s,i)=>s+i.cantidad*(i.costo||0),0)}};
+      }
+      case 'bo_admin_item': {const d=p.p_datos;db.inv=db.inv||[];if(d.borrar){db.inv=db.inv.filter(i=>i.id!==d.id);return {ok:true};}exigir(d.nombre,'fields');
+        const i=d.id?db.inv.find(x=>x.id===d.id):{id:'i'+Date.now(),cantidad:Number(d.cantidad||0)};Object.assign(i,{nombre:d.nombre,categoria:d.categoria,unidad:d.unidad||'unidades',minimo:Number(d.minimo||0),costo:d.costo?Number(d.costo):null});if(!d.id)db.inv.push(i);return {ok:true,id:i.id};}
+      case 'bo_admin_mov': {const i=(db.inv||[]).find(x=>x.id===p.p_item);exigir(i,'missing');const antes=i.cantidad;i.cantidad=p.p_tipo==='entrada'?antes+p.p_cantidad:p.p_tipo==='salida'?Math.max(0,antes-p.p_cantidad):p.p_cantidad;
+        db.mov=[{id:'m'+Date.now(),item_id:i.id,nombre:i.nombre,unidad:i.unidad,tipo:p.p_tipo,cantidad:p.p_cantidad,antes,despues:i.cantidad,costo_total:p.p_costo,nota:p.p_nota,quien:'Demo',creado:new Date().toISOString()},...(db.mov||[])];
+        if(p.p_tipo==='entrada'&&p.p_costo>0){db.gas=db.gas||[];db.gas.unshift({id:'g'+Date.now(),fecha:hoy(),categoria:i.categoria==='cocina'?'comida':i.categoria==='bano'?'aseo':i.categoria,concepto:'Compra: '+i.nombre,monto:p.p_costo,metodo:'efectivo',quien:'Demo'});}
+        return {ok:true,cantidad:i.cantidad,bajo_minimo:i.minimo>0&&i.cantidad<=i.minimo};}
+      case 'bo_admin_gasto': {const d=p.p_datos;db.gas=db.gas||[];if(d.borrar){db.gas=db.gas.filter(g=>g.id!==d.id);return {ok:true};}exigir(d.concepto&&Number(d.monto)>0,'fields');
+        const g=d.id?db.gas.find(x=>x.id===d.id):{id:'g'+Date.now(),quien:'Demo'};Object.assign(g,{fecha:d.fecha||hoy(),categoria:d.categoria||'otro',concepto:d.concepto,monto:Number(d.monto),metodo:d.metodo||'efectivo',proveedor:d.proveedor||'',nota:d.nota||''});if(!d.id)db.gas.unshift(g);return {ok:true,id:g.id};}
       case 'bo_admin_consultas': {
         if(!db.consultas)db.consultas=[{id:'c1',creado:new Date(Date.now()-36e5).toISOString(),resumen:'Laura Gómez, WhatsApp 310 555 1234. Quiere cama en dormitorio para 2 personas del 27 al 30 de diciembre y pregunta por el tour de tubing.',ultimo:'¿El tubing incluye transporte?',llegada:BO.sumar(hoy(),13),salida:BO.sumar(hoy(),16),personas:2,estado:'nueva'},{id:'c2',creado:new Date(Date.now()-864e5).toISOString(),resumen:'Tom (correo tom@example.com) pregunta si hay descuento por una semana.',ultimo:'Do you have a weekly rate?',llegada:null,salida:null,personas:null,estado:'atendida'}];
         return db.consultas;
