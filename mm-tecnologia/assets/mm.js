@@ -128,6 +128,8 @@
     clock: I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
     scan: I('<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/>'),
     wheel: I('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 3.5V10M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.6 4.6M13.4 13.4 18 18M18 6l-4.6 4.6M10.6 13.4 6 18"/>'),
+    gear: I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+    eye: I('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
     users: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/>'),
     mega: I('<path d="M3.5 10v4a1 1 0 0 0 1 1H7l7 4.5V4.5L7 9H4.5a1 1 0 0 0-1 1z"/><path d="M17.5 9a4 4 0 0 1 0 6M8 15l1.2 5"/>'),
     check: I('<path d="M5 12.5l4.2 4.2L19 7"/>', 'stroke-width="2.6"'),
@@ -401,6 +403,40 @@
     document.getElementById("bTienda").onclick = () => { S.vista = "tienda"; render(); scrollTo(0, 0); };
   }
 
+  // ====== cambiar PIN (forzado tras reseteo y desde Ajustes) ======
+  // opts: { actual: PIN ya escrito (si se conoce), titulo, texto, boton, alListo(nuevo), alSalir }
+  function formPin(el, opts) {
+    const pedirActual = !opts.actual;
+    const campo = (id, ph) => `<div class="pinf"><input class="inp" id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="${ph}"><button type="button" class="ojo" data-ojo="${id}" aria-label="Mostrar u ocultar">${IC.eye}</button></div>`;
+    el.innerHTML = `<form class="stack pinform" novalidate>
+        ${opts.titulo ? `<h3 class="h" style="font-size:19px">${esc(opts.titulo)}</h3>` : ""}
+        ${opts.texto ? `<p class="mut">${opts.texto}</p>` : ""}
+        ${pedirActual ? `<div><label class="f">PIN actual</label>${campo("pA0", "PIN que usas hoy")}</div>` : ""}
+        <div><label class="f">PIN nuevo</label>${campo("pA1", "De 4 a 8 números")}</div>
+        <div><label class="f">Repite el PIN nuevo</label>${campo("pA2", "Escríbelo otra vez")}</div>
+        <button class="btn gold block" type="submit">${esc(opts.boton || "Guardar PIN")}</button>
+        ${opts.alSalir ? `<button class="btn ghost block" type="button" data-salir>Salir sin cambiar</button>` : ""}
+        <p class="merr"></p></form>`;
+    const f = el.querySelector("form"), err = f.querySelector(".merr"), v = (id) => (f.querySelector("#" + id) || {}).value?.trim() || "";
+    f.querySelectorAll("[data-ojo]").forEach((b) => (b.onclick = () => { const i = f.querySelector("#" + b.dataset.ojo); i.type = i.type === "password" ? "text" : "password"; }));
+    if (opts.alSalir) f.querySelector("[data-salir]").onclick = opts.alSalir;
+    setTimeout(() => f.querySelector("input")?.focus(), 60);
+    f.onsubmit = async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const actual = pedirActual ? v("pA0") : opts.actual, n1v = v("pA1"), n2v = v("pA2");
+      if (pedirActual && !actual) { err.textContent = "Escribe el PIN actual"; return; }
+      if (!/^[0-9]{4,8}$/.test(n1v)) { err.textContent = "El PIN nuevo debe tener de 4 a 8 números"; return; }
+      if (n1v !== n2v) { err.textContent = "Los dos PIN nuevos no coinciden"; return; }
+      const b = f.querySelector("[type=submit]"); b.disabled = true; b.textContent = "Guardando...";
+      try {
+        const r = await rpc("mm_cambiar_pin", { p_pin: actual, p_nuevo: n1v });
+        if (r && r.ok) { opts.alListo(n1v); return; }
+        err.textContent = (r && r.error) || "No se pudo cambiar";
+      } catch (er) { err.textContent = er.message === "BLOQUEADO" ? "Demasiados intentos. Espera 10 minutos." : er.message; }
+      b.disabled = false; b.textContent = opts.boton || "Guardar PIN";
+    };
+  }
+
   // ====== mini panel del dueño (doble toque en el logo) ======
   function abrirMini() {
     if (document.getElementById("mini")) return;
@@ -415,7 +451,13 @@
       box.querySelector(".mx").onclick = cerrar;
       const i = box.querySelector("#mpin"); setTimeout(() => i.focus(), 50);
       box.querySelector("#mpf").onsubmit = async (e) => { e.preventDefault(); pin = i.value.trim();
-        try { const r = await rpc("mm_entrar", { p_pin: pin }); r && r.ok ? vistaEditar() : vistaPinMini("PIN incorrecto"); } catch (er) { vistaPinMini(er.message); } };
+        try { const r = await rpc("mm_entrar", { p_pin: pin }); !r || !r.ok ? vistaPinMini("PIN incorrecto") : r.debe_cambiar ? vistaForzar() : vistaEditar(); } catch (er) { vistaPinMini(er.message); } };
+    };
+    const vistaForzar = () => {
+      box.innerHTML = `<div class="mbox"><button class="mx" aria-label="Cerrar">&times;</button><div id="mfz"></div></div>`;
+      box.querySelector(".mx").onclick = cerrar;
+      formPin(box.querySelector("#mfz"), { actual: pin, titulo: "Crea tu PIN personal", texto: "El PIN se reinició a 1234. Antes de seguir, elige uno nuevo que solo conozca la tienda.",
+        alListo: (nv) => { pin = nv; toast("PIN personal guardado"); vistaEditar(); } });
     };
     const vistaEditar = (msg = "") => {
       box.innerHTML = `<div class="mbox ed"><button class="mx" aria-label="Cerrar">&times;</button>
@@ -425,7 +467,7 @@
           <div><input class="inp" data-n="${k}" maxlength="40" placeholder="Nombre de la sección" value="${esc(x.n)}">
           <input class="inp sm" data-d="${k}" maxlength="80" placeholder="Descripción corta (opcional)" value="${esc(x.d)}"></div></div>`).join("")}</div>
         <div class="mbar"><button class="btn gold block" id="mgo">Guardar cambios</button></div></form>
-        <details class="mpin"><summary>Cambiar PIN</summary><div class="row"><input class="inp" id="mnp" type="password" inputmode="numeric" maxlength="8" placeholder="PIN nuevo (4 a 8 números)"><button class="btn dark" id="mcp" type="button">Cambiar</button></div></details>
+        <details class="mpin"><summary>Cambiar PIN</summary><div id="mcpf" style="margin-top:10px"></div></details>
         <p class="merr">${esc(msg)}</p></div>`;
       box.querySelector(".mx").onclick = cerrar;
       box.querySelector("#mef").onsubmit = async (e) => { e.preventDefault();
@@ -436,8 +478,8 @@
           ED = normalizar(nd); localStorage.setItem(KED, JSON.stringify(ED)); cerrar(); render(); toast("Catálogo actualizado");
           setTimeout(() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }), 150);
         } catch (er) { vistaEditar(er.message); } };
-      box.querySelector("#mcp").onclick = async () => { const nv = box.querySelector("#mnp").value.trim();
-        try { const r = await rpc("mm_cambiar_pin", { p_pin: pin, p_nuevo: nv }); if (r && r.ok) { pin = nv; toast("PIN cambiado"); box.querySelector("#mnp").value = ""; } else vistaEditar((r && r.error) || "No se pudo cambiar"); } catch (er) { vistaEditar(er.message); } };
+      const pintarCp = () => formPin(box.querySelector("#mcpf"), { actual: pin, boton: "Cambiar PIN", alListo: (nv) => { pin = nv; toast("PIN cambiado"); pintarCp(); box.querySelector(".mpin").open = false; } });
+      pintarCp();
     };
     box.onclick = (e) => { if (e.target === box) cerrar(); };
     document.body.appendChild(box); vistaPinMini();
@@ -470,17 +512,23 @@
     document.getElementById("bEntrar").onclick = async () => {
       const b = document.getElementById("bEntrar"); b.disabled = true; b.textContent = "Entrando...";
       try {
+        const escrito = pinTxt;
         const r = await rpc("mm_club_login", { p_pin: pinTxt, p_sede: SEDE || null });
         pinTxt = "";
         if (!r || !r.ok) { vistaPin("PIN incorrecto"); document.getElementById("pinBox").classList.add("err"); return; }
-        TK = r.token; try { sessionStorage.setItem("mm-club-tk", TK); } catch {}
-        S.unlocked = true; S.tab = "atender"; render();
+        const entrar = () => { TK = r.token; try { sessionStorage.setItem("mm-club-tk", TK); } catch {} S.unlocked = true; S.tab = "atender"; render(); };
+        if (!r.debe_cambiar) { entrar(); return; }
+        $app.innerHTML = `<div class="pin fade"><img src="assets/simbolo.webp" alt=""><div id="fz" style="max-width:340px;margin:14px auto 0;text-align:left"></div></div>`;
+        formPin(document.getElementById("fz"), { actual: escrito, titulo: "Crea tu PIN personal",
+          texto: "El PIN se reinició a <b>1234</b>. Elige uno nuevo que solo conozca la tienda. Lo puedes cambiar cuando quieras en <b>Ajustes</b>.",
+          boton: "Guardar y entrar", alListo: () => { toast("PIN personal guardado"); entrar(); },
+          alSalir: () => { S.vista = "cliente"; render(); scrollTo(0, 0); } });
       } catch (e) { pinTxt = ""; vistaPin(e.message); }
     };
   }
 
   function panel() {
-    const tabs = [["atender", "Atender", IC.scan], ["ruleta", "Ruleta", IC.wheel], ["clientes", "Clientes", IC.users], ["promos", "Mensajes", IC.mega]];
+    const tabs = [["atender", "Atender", IC.scan], ["ruleta", "Ruleta", IC.wheel], ["clientes", "Clientes", IC.users], ["promos", "Mensajes", IC.mega], ["ajustes", "Ajustes", IC.gear]];
     $app.innerHTML = `<div class="fade">
       <div class="panel-top"><img src="assets/simbolo.webp" alt="">
         <div style="flex:1"><h2 class="h" style="font-size:20px">Panel MM${SEDE ? ` · ${esc(SEDES_TXT(SEDE))}` : ""}</h2><span class="mut">${new Date().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" })}</span></div>
@@ -489,7 +537,7 @@
       <div id="tb" style="margin-top:16px"></div></div>`;
     $app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { pararCam(); S.tab = b.dataset.t; M = null; render(); }));
     document.getElementById("bVer").onclick = () => { pararCam(); salirPanel(); S.vista = "cliente"; render(); scrollTo(0, 0); };
-    ({ atender: tAtender, ruleta: tRuleta, clientes: tClientes, promos: tPromos })[S.tab]();
+    ({ atender: tAtender, ruleta: tRuleta, clientes: tClientes, promos: tPromos, ajustes: tAjustes })[S.tab]();
   }
 
   // --- cámara: Android usa BarcodeDetector, iPhone usa jsQR ---
@@ -704,6 +752,17 @@
     };
     $b.querySelectorAll("[data-p]").forEach((c) => (c.onclick = () => { t.value = PLANT[+c.dataset.p]; pintar(); }));
     t.oninput = pintar; a.onchange = pintar; pintar();
+  }
+
+  function tAjustes() {
+    const $b = document.getElementById("tb");
+    $b.innerHTML = `<div class="stack fade"><div class="box" id="ajPin"></div>
+      <div class="box stack"><h3 class="h" style="font-size:17px">Catálogo y horario</h3>
+        <p class="mut">Los nombres de las secciones y el horario se editan con doble toque en el logo de la página, con este mismo PIN.</p></div></div>`;
+    const pintar = () => formPin(document.getElementById("ajPin"), { titulo: "PIN de la tienda",
+      texto: "Es el mismo PIN para el panel de los tres locales y para editar el catálogo. Escribe el actual y el nuevo dos veces.",
+      boton: "Cambiar PIN", alListo: () => { toast("PIN cambiado"); pintar(); } });
+    pintar();
   }
 
   render();
