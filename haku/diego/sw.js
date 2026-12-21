@@ -1,8 +1,8 @@
 // Panel de gerencia HÁKU: se instala como app. Red primero (los datos siempre frescos), copia guardada si no hay señal.
-const VERSION='haku-gerencia-v2';
+const VERSION='haku-gerencia-v3';
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(VERSION);
-  await c.addAll(['./','./manifest.webmanifest','./icono-192.png','../css/haku.css','../css/gerencia.css','./vista.js','../js/haku.js','../media/logo-blanco.png','../media/rombo-cobre.png','../media/rombo-tinta.png','../media/fuentes/EBGaramond-400.woff2','../media/fotos/piscina-jardin.webp'].map(u=>new Request(u,{cache:'reload'}))).catch(()=>{});
+  await c.addAll(['./','./manifest.webmanifest','./icono-192.png','../css/haku.css','../css/gerencia.css','./vista.js','./inventario.js','./inventario.css','../js/haku.js','../media/logo-blanco.png','../media/rombo-cobre.png','../media/rombo-tinta.png','../media/fuentes/EBGaramond-400.woff2','../media/fotos/piscina-jardin.webp'].map(u=>new Request(u,{cache:'reload'}))).catch(()=>{});
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
