@@ -468,3 +468,8 @@ html[data-sede]{
 .pinform .f{display:block;margin-bottom:6px}
 .tabs button{min-width:0;font-size:12px}
 @media (max-width:380px){.tabs{gap:3px;padding:4px}.tabs button{font-size:11px;padding:9px 2px}}
+
+/* 21-dic · botón Google Wallet (estilo oficial: negro, redondeado) */
+.gwallet{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:999px;background:#000;color:#fff;border:1px solid #3c4043;font:600 15px/1 Manrope,system-ui,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s}
+.gwallet:hover{border-color:#5f6368}.gwallet:active{transform:scale(.98)}.gwallet:disabled{opacity:.7}
+.gw-nota{text-align:center;font-size:12.5px;margin-top:-4px}

@@ -21,6 +21,25 @@
   const SB = "https://cbvzwwhdfxwlujmninov.supabase.co";
   const SBK = "sb_publishable_o-pcQCGPXSuvRdxovVmSIA_F9qyR1-9";
   const NSEC = 15, KED = "mm-tec-editable";
+  // ====== Google Wallet (Edge Function mm-wallet, 21-dic) ======
+  const WL = `${SB}/functions/v1/mm-wallet`;
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let WALLET_ON = false;
+  async function wl(body) {
+    const r = await fetch(WL, { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return r.json().catch(() => ({ ok: false }));
+  }
+  wl({ accion: "estado" }).then((d) => { if (d && d.wallet) { WALLET_ON = true; if (S.vista === "cliente" && S.me) repintarClub(); } }).catch(() => {});
+  // la tienda sella/edita: la tarjeta del Wallet se actualiza sola (si el cliente la tiene guardada)
+  function walletSync(id, aviso) { if (WALLET_ON && TK) wl({ accion: "actualizar", token: TK, id, aviso: aviso || "" }).catch(() => {}); }
+  function walletBorrar(id) { if (WALLET_ON && TK) wl({ accion: "borrar", token: TK, id }).catch(() => {}); }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("#bWallet"); if (!b || !S.me) return;
+    b.disabled = true; const t = b.innerHTML; b.innerHTML = "Preparando tu tarjeta...";
+    try { const r = await wl({ accion: "guardar", clave: S.me.clave }); if (r && r.ok && r.url) { location.href = r.url; return; } toast("No se pudo crear la tarjeta. Intenta de nuevo."); }
+    catch { toast("No se pudo conectar. Revisa tu internet."); }
+    b.disabled = false; b.innerHTML = t;
+  });
   const vacio = () => ({ secciones: Array.from({ length: NSEC }, () => ({ n: "", d: "" })), horario: "" });
   let ED = (() => { try { return JSON.parse(localStorage.getItem(KED)) || vacio(); } catch { return vacio(); } })();
   async function rpc(fn, args) {
@@ -113,6 +132,7 @@
 
   // ====== íconos SVG de línea ======
   const I = (p, extra = "") => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
+  const IC_GW = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5V9H3z"/><path fill="#34A853" d="M3 9h18v3H3z"/><path fill="#FBBC04" d="M3 12h18v3H3z"/><path fill="#EA4335" d="M3 15h18v1.5A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/></svg>`;
   const IC = {
     mano: '<svg viewBox="0 0 24 24" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"><path d="M9 11V4.6a1.6 1.6 0 0 1 3.2 0V10l.1-1.2a1.5 1.5 0 0 1 3 .2v1.4a1.5 1.5 0 0 1 3 .1v1.2a1.4 1.4 0 0 1 2.8.2V15c0 3.6-2.6 6.5-6.3 6.5h-1.3c-2 0-3.5-.8-4.7-2.4l-3.4-4.7a1.5 1.5 0 0 1 2.3-1.9z"/></svg>',
     wa: I('<path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c0 3.4 3 6.4 6.4 6.4l1.2-1.6-2-1-1 .9c-1-.4-2-1.4-2.4-2.4l.9-1-1-2z"/>'),
@@ -347,6 +367,8 @@
           <div class="qrbox">${qrSvg("CLUBMM-" + m.clave)}</div>
           <p class="qrcap">MUESTRA ESTE CÓDIGO EN CADA COMPRA · ${m.id}</p>
         </div>
+        ${WALLET_ON && !IOS ? `<button class="gwallet" id="bWallet" type="button" aria-label="Agregar a Google Wallet">${IC_GW}<span>Agregar a Google Wallet</span></button>
+        <p class="mut gw-nota">Tu tarjeta queda en el celular, se actualiza sola con cada sello y te avisa tus premios.</p>` : ""}
         ${(m.premios || []).length ? `<div><p class="mut" style="margin-bottom:8px;font-weight:700">Mis premios</p><div class="mylist">${m.premios.map((p) => `
           <div class="mi"><span style="color:var(--g1)">${IC.gift}</span><div style="flex:1;min-width:0"><b style="font-size:13.5px">${esc(PREMIOS[p.i].full)}</b><div class="c">${p.code}</div></div>
           <span class="pill ${p.usado ? "off" : "ok"}">${p.usado ? "Usado" : "Disponible"}</span></div>`).join("")}</div></div>` : ""}
@@ -628,13 +650,13 @@
     document.getElementById("fEd").onsubmit = async (e) => {
       e.preventDefault(); const v = (k) => document.getElementById(k).value;
       try { const r = await rpcP("mm_club_editar", { p_id: M.id, p_nombre: v("eN"), p_tel: v("eT"), p_bmes: +v("eB"), p_sellos: +v("eS"), p_giros: +v("eG") });
-        if (!r.ok) return toast(r.error); M = r.m; render(); toast("Datos guardados");
+        if (!r.ok) return toast(r.error); M = r.m; walletSync(M.id, ""); render(); toast("Datos guardados");
       } catch (er) { if (er.message !== "SESION") toast(er.message); }
     };
     const bb = document.getElementById("bBorrar"); let armado = false;
     bb.onclick = async () => {
       if (!armado) { armado = true; bb.textContent = "Toca otra vez para eliminar (no se puede deshacer)"; setTimeout(() => { armado = false; if (bb.isConnected) bb.textContent = "Eliminar miembro del Club"; }, 4000); return; }
-      try { const r = await rpcP("mm_club_borrar", { p_id: M.id }); if (!r.ok) return toast("No se pudo"); toast(`${n1(m.name)} salió del Club`); M = null; render(); }
+      try { const r = await rpcP("mm_club_borrar", { p_id: M.id }); if (!r.ok) return toast("No se pudo"); walletBorrar(M.id); toast(`${n1(m.name)} salió del Club`); M = null; render(); }
       catch (er) { if (er.message !== "SESION") toast(er.message); }
     };
     $b.querySelectorAll("[data-del]").forEach((x) => (x.onclick = async () => {
@@ -648,7 +670,7 @@
       try {
         const r = await rpcP("mm_club_sello", { p_id: M.id });
         if (!r.ok) { toast(r.error); bs.disabled = false; return; }
-        M = r.m; popAt = r.antes; render(); const s = M.sellos, f = META - s;
+        M = r.m; popAt = r.antes; render(); walletSync(M.id, "sello"); const s = M.sellos, f = META - s;
         if (f <= 0) { confeti(); toast(`Tarjeta completa: entrega el ${REGALO.toLowerCase()}`); }
         else if (r.antes <= MITAD && s > MITAD) { confeti(); toast("Llegó al sello 3: aplica 5% de descuento en esta compra"); }
         else toast(`${r.doble ? "Sello doble" : "Sello"} agregado. Lleva ${s} de ${META}`);
@@ -657,7 +679,7 @@
     const br = document.getElementById("bRegalo");
     if (br) br.onclick = async () => {
       br.disabled = true;
-      try { const r = await rpcP("mm_club_regalo", { p_id: M.id }); if (!r.ok) { toast(r.error); br.disabled = false; return; } M = r.m; confeti(); toast("Regalo entregado. La tarjeta empieza de nuevo"); render(); }
+      try { const r = await rpcP("mm_club_regalo", { p_id: M.id }); if (!r.ok) { toast(r.error); br.disabled = false; return; } M = r.m; walletSync(M.id, "regalo"); confeti(); toast("Regalo entregado. La tarjeta empieza de nuevo"); render(); }
       catch (e) { if (e.message !== "SESION") { toast(e.message); br.disabled = false; } }
     };
     $b.querySelectorAll("[data-c]").forEach((b) => (b.onclick = async () => {
