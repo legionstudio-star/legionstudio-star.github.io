@@ -65,6 +65,7 @@
   function dibujar(){
     app.innerHTML=portada()+buscador()+'<section class="wrap section" id="habitaciones">'+tarjetas()+'</section>'+resto();
     if(desde())barra();
+    if(location.hash.length>1&&scrollY<60){const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView(),60);}
     try{const u=JSON.parse(localStorage.getItem('bo.ultima')||'null');if(u&&u.salida>=BO.hoy()){const el=document.createElement('a');el.className='soft wrap';el.style.cssText='display:flex;margin:12px auto;justify-content:center';el.href='mi-reserva.html?c='+encodeURIComponent(u.codigo)+'&t='+encodeURIComponent(u.tel4);el.textContent=t('Tienes una reserva ('+u.codigo+'). Ver mi reserva','You have a booking ('+u.codigo+'). View my booking');app.prepend(el);}}catch(e){}
     BO.vincularHorario(app.querySelector('#actividades'),datos.config.actividades||[],agendaO);
     app.onclick=e=>{
