@@ -42,7 +42,7 @@ UM.modulo({
       { id: 'conjunto', t: 'Datos del conjunto' },
       { id: 'aptos', t: 'Torres y apartamentos' },
       { id: 'personal', t: 'Claves del personal' },
-      { id: 'tarifas', t: 'Tarifas de parqueadero' },
+      tiene('parqueadero') && { id: 'tarifas', t: 'Tarifas de parqueadero' },
       tiene('cartera') && { id: 'cuota', t: 'Cuota de administración' },
       tiene('citofonia') && { id: 'celulares', t: 'Conectar los celulares' },
       tiene('citofonia') && { id: 'prueba', t: 'Probar la citofonía' },
@@ -128,7 +128,7 @@ UM.modulo({
           <p><a class="btn" href="#/citofonia">Abrir la citofonía ahora</a></p>${nav('Terminé la prueba')}`,
         listo: () => `<p class="guia-paso">Último paso</p><h2>El sistema quedó listo</h2>
           <p>Lo que sigue en el día a día:</p>
-          <ul class="guia-lista"><li>Entrégale al portero su clave: él trabaja en Parqueadero, Visitantes, Correspondencia, Minuta${tiene('citofonia') ? ' y Citofonía' : ''}.</li>
+          <ul class="guia-lista"><li>Entrégale al portero su clave para trabajar en ${UM.modulosDelPlan(plan.id).map(id => UM.MOD[id]).filter(m => m?.grupo === 'Portería').map(m => UM.esc(m.nombre)).join(', ')}.</li>
           ${tiene('unidades') ? '<li>Carga los nombres y celulares reales en Residentes y unidades.</li>' : ''}
           ${tiene('cartera') ? '<li>Genera las cuotas del mes en Cartera y pagos.</li>' : ''}
           ${tiene('informe') ? '<li>A fin de mes, imprime el Informe al consejo.</li>' : ''}</ul>

@@ -43,11 +43,11 @@ function umPantallaPlanes() {
   r.className = 'pantalla-planes';
   r.innerHTML = `
   <header class="planes-top"><div class="marca-h">${UM.SIMBOLO}<span>UMBRAL</span></div><small>Software para conjuntos</small></header>
-  <div class="planes-intro"><h1>Escoge el plan del conjunto</h1><p>${UM.esc(UM.conjunto.nombre)} · Cada plan incluye todo lo del anterior.</p></div>
+  <div class="planes-intro"><h1>Escoge el plan del conjunto</h1><p>${UM.esc(UM.conjunto.nombre)} · Elija los servicios que necesita.</p></div>
   <div class="planes">${UM.PLANES.map((p, i) => {
     const propios = p.modulos.map((m) => UM.MOD[m]).filter(Boolean);
-    return `<button class="plan ${i === 3 ? 'destacado' : ''}" data-p="${p.id}">
-      <span class="nivel">Plan ${i + 1}</span>${i === 3 ? '<span class="cinta">Más completo</span>' : ''}
+    return `<button class="plan ${p.id === 'integral' ? 'destacado' : ''}" data-p="${p.id}">
+      <span class="nivel">${p.id === 'bici' ? 'Especializado' : 'Plan ' + i}</span>${p.id === 'integral' ? '<span class="cinta">Más completo</span>' : ''}
       <h2>${UM.esc(p.nombre)}</h2><p>${UM.esc(p.lema)}</p>
       <ul>${propios.map((m) => `<li>${UM.icono(m.icono)}${UM.esc(m.nombre)}</li>`).join('')}</ul>
       <span class="entrar">Abrir este plan</span></button>`;
@@ -174,7 +174,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (c.rol === 'vendedor') {
     // Si estaba en una demostración, vuelve a ella
     const s = sessionStorage.getItem('umbral_sesion');
-    if (s) { UM.modo = 'demo'; UM.conjunto = { ...UM.DEMO }; UM.usuario = JSON.parse(s); if (UM.planActual()) return umSistema(); }
+    if (s) { UM.modo = 'demo'; UM.usuario = JSON.parse(s); UM.conjunto = UM.conjuntoDemo(UM.usuario.planDemo); if (UM.planActual()) return umSistema(); }
     return umPanelComercial();
   }
   umEntrarCuenta(c);

@@ -6,6 +6,7 @@
     const reglas=config(), limite=mes+'-'+String(Math.min(reglas.limite,+ultimo(mes).slice(-2))).padStart(2,'0');
     return {id:UM.uid(),creado:Date.now(),unidad:u.id,mes,concepto,valor,principal:valor,pagado:0,ordinaria,vence,limite,descuento:ordinaria?reglas.descuento:0,tasa:reglas.mora,movimientos:[]};
   }
+  UM.cuotaExtra = (unidad, mes, concepto, valor, vence) => nueva({id:unidad}, mes, concepto, valor, false, vence);
   // Interés simple por días de mora sobre el capital pendiente, sin capitalizar intereses.
   function liquidar(c,corte=dia()) {
     if(c.mes>corte.slice(0,7)) return {capital:0,interes:0,descuento:0,saldo:0,pagado:0};

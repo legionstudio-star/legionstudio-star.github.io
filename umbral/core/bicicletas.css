@@ -1,0 +1,49 @@
+/* Identificación física y digital. El margen blanco del QR forma parte de la imagen. */
+.bici-tarjeta,.bici-marco {box-sizing:border-box;color:#142b41;background:#fff;font:12px/1.2 Arial,sans-serif;overflow:hidden;break-inside:avoid;break-after:page}
+.bici-tarjeta {width:85.6mm;max-width:100%;height:54mm;padding:2.8mm 4mm;border-top:2mm solid #142b41;display:flex;flex-direction:column;justify-content:space-between}
+.bici-tarjeta header,.bici-titular,.bici-pie,.bici-marco {display:flex;align-items:center;gap:8px}
+.bici-tarjeta header,.bici-pie {justify-content:space-between}
+.bici-tarjeta header b {letter-spacing:.12em}
+.bici-tarjeta strong {font-size:16px}
+.bici-tarjeta small,.bici-lista small {display:block}
+.bici-tarjeta strong,.bici-tarjeta small,.bici-tarjeta b {overflow-wrap:anywhere}
+.bici-titular {min-height:0}
+.bici-foto,.bici-sinfoto {width:78px;height:55px;object-fit:contain;flex:none;background:#edf0ef;border-radius:5px}
+.bici-sinfoto {display:grid;place-content:center;justify-items:center;color:#405564;font-size:11px}
+.bici-sinfoto svg {width:32px;height:27px;fill:none;stroke:currentColor;stroke-width:1.5}
+.bici-pie>div:last-child {text-align:center;flex:none}
+.bici-qr {width:23mm;height:23mm;display:block;image-rendering:pixelated;background:white}
+.bici-marco {width:60mm;height:30mm;padding:2mm;border:1px solid #bbb}
+.bici-tarjeta:last-child,.bici-marco:last-child {break-after:auto}
+@media print {.bici-tarjeta,.bici-marco {print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.bici-digital {min-height:100vh;display:grid;place-items:center;padding:12px}
+.bici-digital main {display:grid;gap:16px;width:min(100%,85.6mm)}
+.bici-digital .bici-tarjeta {border-radius:12px;box-shadow:0 4px 18px #142b4122}
+.bici-tabs {display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--borde);padding-bottom:8px}
+.bici-tabs button {min-height:44px}
+.bici-lector {max-width:650px;border-top:4px solid var(--oro)}
+.bici-lector form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.bici-lector label {margin:0}
+.bici-lector .btn,.bici-lector input {min-height:46px}
+.bici-lector video {max-width:100%;max-height:230px;background:#142b41;border-radius:8px}
+.bici-respuesta {border-left:5px solid currentColor;padding:12px 14px;display:grid;gap:4px;border-radius:5px;overflow-wrap:anywhere}
+.bici-respuesta.error {color:#8b1823;background:#ffeaeb}
+.bici-respuesta.ok {color:#10563c;background:#e2f6ea}
+.bici-respuesta strong {font-size:clamp(18px,3vw,26px)}
+.bici-ficha {display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.bici-ficha small {display:block;color:var(--suave)}
+.bici-lista {display:grid;gap:4px;max-height:55vh;overflow:auto}
+.bici-lista .btn {width:100%;justify-content:flex-start;text-align:left}
+.bici-mapa {display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}
+.bici-mapa span {padding:6px;border:1px solid var(--borde);border-radius:5px;text-align:center}
+.bici-mapa .asignado {background:var(--tinta);color:var(--panel)}
+.bici-mapa small {display:block;font-size:10px}
+.bici-flujos {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+@media(min-width:1100px){.planes {grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:480px){.bici-lector form {grid-template-columns:1fr}.bici-lector form .btn {width:100%}.bici-tabs .btn {padding:8px 10px}}
+
+/* Portería: el botón Escanear es la acción principal, grande y arriba (uso con una mano) */
+.bici-lector {display:flex;flex-direction:column;gap:12px}
+.bici-lector > .btn.oro {order:-1;width:100%;min-height:64px;font-size:18px}
+.bici-lector > h2 {order:-2}
+.bici-respuesta {order:-1}

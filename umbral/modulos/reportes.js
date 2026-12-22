@@ -16,6 +16,12 @@
       const filtros=herramientas(v.filtro('desde','Desde',desde,'date'),v.filtro('hasta','Hasta',hasta,'date'));
       if(!desde||!hasta||desde>hasta) return filtros+panel('Rango de fechas','Selecciona un rango válido.');
       const rango=t=>t && dia(t)>=desde && dia(t)<=hasta;
+      if (UM.planActual().id === 'bici') {
+        const filas = lista('biciHistorial').filter(x => rango(x.creado));
+        const columnas = [['Fecha',x=>UM.fechaHora(x.creado)],['Movimiento','tipo'],['Unidad','unidad'],['Titular','nombre'],['Detalle','detalle']];
+        const detalle = panel('Movimientos de bicicletas',tabla(columnas,filas));
+        return filtros+herramientas(v.boton('Imprimir reporte',()=>print('Biciparqueadero · '+desde+' a '+hasta,detalle),'oro'))+detalle;
+      }
       const todos=lista('parq'), entradas=todos.filter(x=>rango(x.entrada)), pagos=todos.filter(x=>rango(x.salida));
       const resumen=cifras([['Ingresos de vehículos',entradas.length],['Salidas',pagos.length],['Recaudo',UM.pesos(suma(pagos,'valor'))]]);
       const cuerpo=resumen+barras('Recaudo por día',agrupar(pagos,x=>dia(x.salida)))+barras('Por tipo de vehículo',agrupar(pagos,x=>x.tipo))+barras('Por medio de pago',agrupar(pagos,x=>x.medio||'Sin medio'));

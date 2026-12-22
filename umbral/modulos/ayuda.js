@@ -4,6 +4,7 @@
   const VACIAS = new Set('el la los las un una unos unas de del a al y o que como cual cuales donde cuando por para con sin se me mi mis su sus es en lo le hago puedo hacer quiero necesito tengo hay esto eso ese esta'.split(' '));
   const palabras = (t) => norm(t).split(' ').filter((w) => w.length > 2 && !VACIAS.has(w));
   const idxPlan = (id) => UM.PLANES.findIndex((p) => p.id === id);
+  const incluido = e => e.m ? UM.modulosDelPlan(UM.planActual().id).includes(e.m) : idxPlan(e.plan) <= idxPlan(UM.planActual().id);
   const rol = () => (UM.usuario || {}).rol || 'porteria';
   const CLAVE = 'umbral_chat';
 
@@ -24,17 +25,18 @@
   }
 
   function sugeridas() {
-    const plan = UM.planActual(), ip = idxPlan(plan.id);
+    const plan = UM.planActual();
     const deRol = rol() === 'porteria'
       ? ['¿Cómo registro la entrada de un carro?', '¿Cómo cobro la salida?', '¿Cómo registro un visitante?', '¿Cómo recibo un paquete?', '¿Cómo llamo a un apartamento?', '¿Cómo hago el cierre de caja?']
       : ['¿Por dónde empiezo?', '¿Cómo conecto los celulares de los residentes?', '¿Cómo genero las cuotas de administración?', '¿Cómo cambio las claves de los cargos?', '¿Cómo capacito a un vigilante nuevo?', '¿Cuándo vence mi suscripción y cómo pago?'];
-    return deRol.map((p) => UM.AYUDA.find((e) => e.p === p)).filter((e) => e && idxPlan(e.plan) <= ip).slice(0, 5);
+    if (UM.modulosDelPlan(plan.id).includes('bicicletas')) deRol.unshift('¿Cómo registro una salida de bicicleta?');
+    return deRol.map(p => UM.AYUDA.find(e => e.p === p)).filter(e => e && incluido(e)).slice(0, 5);
   }
 
   function respuestaHtml(e, otras) {
-    const plan = UM.planActual(), ip = idxPlan(plan.id), ie = idxPlan(e.plan);
+    const plan = UM.planActual(), ie = idxPlan(e.plan);
     const conj = (UM.conjunto || {}).nombre || 'nuestro conjunto';
-    if (ie > ip) {
+    if (!incluido(e)) {
       const p = UM.PLANES[ie];
       return `<p><b>${UM.esc(e.p)}</b></p><p>Eso viene en <b>${UM.esc(p.nombre)}</b>. Su plan actual es ${UM.esc(plan.nombre)}.</p>
         <div class="ay-acc"><a class="btn chico oro" target="_blank" rel="noopener" href="${UM.soporteWa(`Hola, somos ${conj} y tenemos ${plan.nombre}. Nos interesa ${p.nombre}.`)}">Quiero mejorar mi plan</a></div>`;
@@ -54,8 +56,7 @@
       return `<p>No encontré eso. ¿Le escribimos a soporte?</p><div class="ay-acc"><a class="btn chico verde" target="_blank" rel="noopener" href="${UM.soporteWa(`Hola, somos ${conj}. Tengo una pregunta sobre UMBRAL: ${q}`)}">Escribir a soporte por WhatsApp</a></div>
         <p class="ay-tam">O pruebe con otras palabras, por ejemplo "cobrar parqueadero" o "paz y salvo".</p>`;
     }
-    const ip = idxPlan(UM.planActual().id);
-    const otras = r.slice(1).map((x) => x.e).filter((e) => idxPlan(e.plan) <= ip).slice(0, 3);
+    const otras = r.slice(1).map(x => x.e).filter(incluido).slice(0, 3);
     return respuestaHtml(r[0].e, otras);
   }
 

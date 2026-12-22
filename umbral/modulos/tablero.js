@@ -6,10 +6,11 @@ UM.modulo({
     const plan = UM.planActual();
     const tiene = (id) => UM.modulosDelPlan(plan.id).includes(id) && UM.MOD[id];
     const parq = UM.DB.list('parq');
-    const items = [
+    const items = tiene('parqueadero') ? [
       { l: 'Vehículos adentro', v: parq.filter((x) => !x.salida).length, s: 'parqueadero de visitantes' },
       { l: 'Recaudo parqueadero hoy', v: UM.pesos(parq.filter((x) => x.salida && UM.mismoDia(x.salida)).reduce((s, x) => s + (x.valor || 0), 0)), cls: 'oro' },
-    ];
+    ] : [];
+    if (tiene('bicicletas')) items.push({ l: 'Bicicletas adentro', v: UM.DB.list('bicicletas').filter(b => b.adentro).length });
     if (tiene('visitantes')) items.push({ l: 'Visitantes adentro', v: UM.DB.list('visitantes').filter((x) => !x.salida).length });
     if (tiene('correspondencia')) items.push({ l: 'Paquetes por entregar', v: UM.DB.list('paquetes').filter((x) => !x.entregado).length });
     if (tiene('cartera')) {

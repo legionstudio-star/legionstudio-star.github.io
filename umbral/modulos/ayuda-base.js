@@ -1,13 +1,16 @@
 // ===== Base de conocimiento del chat de ayuda (local, sin internet) =====
 // p: pregunta · c: palabras clave y sinónimos · r: respuesta en pasos · m: módulo · plan: plan mínimo · v: video
 UM.AYUDA = [
+  { p: '¿Cómo registro una salida de bicicleta?', c: ['bicicleta', 'bici', 'calcomanía', 'retirar bici'], m: 'bicicletas', plan: 'bici', r: 'En Control de portería escanee la calcomanía del marco. Para salir, lea la tarjeta del dueño o compruebe el documento original de una persona autorizada e ingrese su número. Entregue la bicicleta solo al ver Salida autorizada.' },
+  { p: '¿Cómo imprimo la tarjeta de la bici?', c: ['credencial', 'tarjeta bici', 'imprimir lote'], m: 'bicicletas', plan: 'bici', r: 'En Inscripciones abra la ficha. Imprima la calcomanía para el marco y la tarjeta para el dueño. Cada pieza tiene su propio código.' },
+  { p: '¿Hasta cuándo sirve el pase de visitante con bici?', c: ['pase temporal', 'visitante con bici'], m: 'bicicletas', plan: 'bici', r: 'En Pases registre a la persona y su destino. Portería puede leer el QR hasta las 23:59 del día de emisión.' },
   // ---------- Generales ----------
   { p: '¿Por dónde empiezo?', c: ['empezar', 'inicio', 'primera vez', 'configurar', 'arrancar', 'comenzar'], m: 'guia', plan: 'parqueadero', v: 'primeros-pasos',
     r: 'Abra la Guía de inicio. Le pide, paso a paso, los datos del conjunto, los apartamentos, las claves de su personal y las tarifas. Cuando termine, todo queda listo para el primer turno.' },
   { p: '¿Qué incluye mi plan?', c: ['plan', 'incluye', 'contratado', 'modulos', 'que tengo'], m: 'miplan', plan: 'parqueadero',
     r: 'En Mi plan ve su plan, todo lo que incluye, cómo funciona cada parte y cuándo vence el próximo pago.' },
   { p: '¿Cómo mejoro mi plan?', c: ['mejorar', 'subir', 'cambiar plan', 'mas modulos', 'upgrade', 'ampliar'], m: 'miplan', plan: 'parqueadero',
-    r: 'En Mi plan, al final, aparece el siguiente nivel con lo que trae. Toque "Quiero mejorar mi plan" y le escribimos por WhatsApp. Los planes se suman: el nuevo trae todo lo que ya tiene.' },
+    r: 'En Mi plan, al final, aparece el siguiente nivel con los módulos que incluye. Toque "Quiero mejorar mi plan" para consultar por WhatsApp.' },
   { p: '¿Cuándo vence mi suscripción y cómo pago?', c: ['vence', 'pagar', 'pago', 'suscripcion', 'renovar', 'mensualidad', 'factura umbral'], m: 'miplan', plan: 'parqueadero',
     r: 'En Mi plan ve la fecha de vencimiento y los días que faltan. Con el botón "Pagar o renovar por WhatsApp" le enviamos los datos de pago. Después de vencer tiene 10 días de gracia.' },
   { p: '¿Cómo entran mis vigilantes?', c: ['vigilante', 'guarda', 'porteria entra', 'cargo', 'turno', 'ingresar personal'], plan: 'parqueadero',

@@ -1,5 +1,8 @@
 // ===== Módulo: Mi plan (qué tiene contratado, vencimiento, cómo funciona y cómo mejorar) =====
 UM.COMO_FUNCIONA = {
+  bici: [
+    ['Control de bicicletas', 'Escanee el marco al entrar y valide la tarjeta o el documento autorizado al salir.', 'M3 8h4V4M17 4h4v4M21 16v4h-4M7 20H3v-4'],
+  ],
   parqueadero: [
     ['Entrada del visitante', 'Portería escribe la placa y el apartamento. El sistema guarda la hora y el cupo.', 'M5 17h14M7 17l1.5-5h7L17 17M8 21v-2M16 21v-2'],
     ['Salida y cobro', 'Al salir, el sistema calcula el valor según las tarifas y entrega el recibo.', 'M3 7h18v10H3zM7 12h.01M12 12h4'],
@@ -32,9 +35,10 @@ UM.modulo({
   render(el) {
     const plan = UM.planActual();
     const idx = UM.PLANES.findIndex((p) => p.id === plan.id);
-    const sig = UM.PLANES[idx + 1];
+    const sig = plan.id === 'bici' ? UM.PLANES.find(p => p.id === 'porteria') : UM.PLANES[idx + 1];
     const sus = UM.suscripcion || null;
-    const incluidos = UM.PLANES.slice(0, idx + 1);
+    const modulos = UM.modulosDelPlan(plan.id);
+    const incluidos = UM.PLANES.filter(p => p.modulos.every(id => modulos.includes(id)));
     const conj = UM.conjunto.nombre || 'el conjunto';
 
     let bloqueSus = '';
@@ -57,7 +61,7 @@ UM.modulo({
     el.innerHTML = `
       <div class="mp-cabeza">
         <div class="mp-plan"><span class="mp-et">Su plan</span><h2>${UM.esc(plan.nombre)}</h2><p>${UM.esc(plan.lema)}</p>
-          <div class="mp-niveles">${UM.PLANES.map((p, i) => `<span class="${i <= idx ? 'on' : ''}">${UM.esc(p.corto || p.nombre)}</span>`).join('')}</div></div>
+          <div class="mp-niveles">${UM.PLANES.map(p => `<span class="${incluidos.includes(p) ? 'on' : ''}">${UM.esc(p.corto || p.nombre)}</span>`).join('')}</div></div>
         ${bloqueSus}
       </div>
       <div class="panel"><h2>Lo que incluye</h2>

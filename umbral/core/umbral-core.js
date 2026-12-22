@@ -9,12 +9,15 @@ UM.SIMBOLO = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="s-marco
 
 // ---------- Planes (acumulativos) ----------
 UM.PLANES = [
+  { id: 'bici', nombre: 'UMBRAL Bici', corto: 'Bici',
+    lema: 'Inscripción, credenciales y control de entrada y salida de bicicletas.',
+    modulos: ['tablero', 'guia', 'miplan', 'tutoriales', 'bicicletas', 'reportes', 'ajustes'] },
   { id: 'parqueadero', nombre: 'UMBRAL Parqueadero', corto: 'Parqueadero',
     lema: 'Tarificación de parqueadero de visitantes, caja y cierres de turno.',
     modulos: ['tablero', 'guia', 'miplan', 'tutoriales', 'parqueadero', 'caja', 'reportes', 'ajustes'] },
   { id: 'porteria', nombre: 'UMBRAL Portería', corto: 'Portería',
     lema: 'Todo lo de Parqueadero, más minuta de visitantes, correspondencia y novedades.',
-    modulos: ['visitantes', 'correspondencia', 'minuta'] },
+    modulos: ['bicicletas', 'visitantes', 'correspondencia', 'minuta'] },
   { id: 'administracion', nombre: 'UMBRAL Administración', corto: 'Administración',
     lema: 'Todo lo de Portería, más residentes, cartera, reservas, PQRS, comunicados y proveedores.',
     modulos: ['unidades', 'cartera', 'reservas', 'pqrs', 'comunicados', 'proveedores'] },
@@ -23,9 +26,10 @@ UM.PLANES = [
     modulos: ['citofonia', 'asambleas', 'mantenimiento', 'informe'] },
 ];
 UM.modulosDelPlan = (planId) => {
-  const out = [];
-  for (const p of UM.PLANES) { out.push(...p.modulos); if (p.id === planId) break; }
-  return out;
+  const plan = UM.PLANES.find(p => p.id === planId);
+  if (!plan) return [];
+  if (planId === 'bici') return [...plan.modulos];
+  return UM.PLANES.slice(1, UM.PLANES.indexOf(plan) + 1).flatMap(p => p.modulos);
 };
 
 // ---------- Registro de módulos ----------
@@ -157,9 +161,10 @@ UM.imprimir = (titulo, cuerpo) => {
   <body>${cuerpo}</body></html>`);
   w.document.close();
   let hecho = false;
-  const ir = () => { if (hecho) return; hecho = true; w.focus(); w.print(); };
+  const ir = () => { if (hecho || w.closed) return; hecho = true; w.focus(); w.print(); };
   if (w.document.readyState === 'complete') setTimeout(ir, 200); else w.onload = ir;
   setTimeout(ir, 1500);
+  return w;
 };
 UM.encabezadoImpresion = () => {
   const c = UM.conjunto;

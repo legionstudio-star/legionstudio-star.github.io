@@ -56,7 +56,7 @@ UM.modulo({
   render(el, pest) {
     const plan = UM.planActual(), ip = UM.PLANES.findIndex((p) => p.id === plan.id);
     const esPorteria = (UM.usuario || {}).rol === 'porteria';
-    const delPlan = UM.VIDEOS.filter((v) => UM.PLANES.findIndex((p) => p.id === v.plan) <= ip);
+    const delPlan = UM.VIDEOS.filter(v => plan.id === 'bici' ? v.id === 'primeros-pasos' : UM.PLANES.findIndex(p => p.id === v.plan) <= ip);
     pest = esPorteria ? 'vigilante' : (pest || UM._tuPest || 'admin');
     UM._tuPest = pest;
     const lista = delPlan.filter((v) => v.para === pest);

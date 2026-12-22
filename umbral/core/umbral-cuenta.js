@@ -142,7 +142,11 @@ async function umCerrarCuenta() {
 }
 
 // ---------- Panel comercial (vendedor) ----------
+UM.conjuntoDemo = plan => plan === 'bici'
+  ? { ...UM.DEMO, id: 'demo_altos', nombre: 'Conjunto Residencial Altos de Madrid', direccion: 'Madrid, Cundinamarca', nit: '' }
+  : { ...UM.DEMO };
 UM.PRECIOS = {
+  bici: 'Valor por acordar',
   parqueadero: 'Desde $120.000 al mes', porteria: '$120.000 + $700 por apto (mín. $230.000)',
   administracion: '$120.000 + $1.500 por apto (mín. $380.000)', integral: '$120.000 + $2.500 por apto (mín. $600.000)',
 };
@@ -168,14 +172,14 @@ function umPanelComercial(pest = 'demo') {
   if (pest === 'demo') {
     cu.innerHTML = `<div class="planes">${UM.PLANES.map((p, i) => {
       const propios = p.modulos.map((m) => UM.MOD[m]).filter((m) => m && m.id !== 'guia');
-      return `<button class="plan ${i === 3 ? 'destacado' : ''}" data-p="${p.id}">
-        <span class="nivel">Plan ${i + 1}</span>${i === 3 ? '<span class="cinta">Más completo</span>' : ''}
+      return `<button class="plan ${p.id === 'integral' ? 'destacado' : ''}" data-p="${p.id}">
+        <span class="nivel">${p.id === 'bici' ? 'Especializado' : 'Plan ' + i}</span>${p.id === 'integral' ? '<span class="cinta">Más completo</span>' : ''}
         <h2>${UM.esc(p.nombre)}</h2><p>${UM.esc(p.lema)}</p>
         <ul>${propios.map((m) => `<li>${UM.icono(m.icono)}${UM.esc(m.nombre)}</li>`).join('')}</ul>
         <p class="precio">${UM.esc(UM.PRECIOS[p.id])}</p>
         <span class="entrar">Abrir demostración</span></button>`;
     }).join('')}</div>
-    <p class="nota" style="margin-top:16px">La demostración usa el Conjunto Mirador del Parque con datos de ejemplo, guardados solo en este equipo. Todo se puede crear, editar y borrar. <a href="#" id="reiniciar">Reiniciar los datos de la demostración</a></p>`;
+    <p class="nota" style="margin-top:16px">UMBRAL Bici usa Altos de Madrid y los demás planes usan Mirador del Parque. Los datos de ejemplo se guardan en este equipo. <a href="#" id="reiniciar">Reiniciar los datos de la demostración</a></p>`;
     UM.$$('.plan', cu).forEach((b) => b.onclick = () => umAbrirDemo(b.dataset.p));
     UM.$('#reiniciar').onclick = (e) => {
       e.preventDefault();
@@ -343,7 +347,7 @@ function umMasCliente(x, c, listo) {
 }
 
 function umAbrirDemo(planId) {
-  UM.modo = 'demo'; UM.conjunto = { ...UM.DEMO };
+  UM.modo = 'demo'; UM.conjunto = UM.conjuntoDemo(planId);
   const v = new Date(); v.setDate(v.getDate() + 23);
   UM.suscripcion = { plan: planId, pago: 'mensual', inicio: UM.hoy(), vence: UM.local(v).slice(0, 10), valor: UM.precioSugerido(planId, 60), unidades: 60, demo: true };
   // Si cambian los datos de ejemplo, la demo se renueva sola
@@ -354,7 +358,7 @@ function umAbrirDemo(planId) {
   UM.DB.setConf('plan', planId);
   UM.DB.setConf('guia_ok', true); // en la demo la guía no se abre sola; está en el menú
   UM.semillaBase();
-  UM.usuario = { rol: 'admin', nombre: (UM.cuenta() || {}).nombre || 'Administración', demo: true };
+  UM.usuario = { rol: 'admin', nombre: (UM.cuenta() || {}).nombre || 'Administración', demo: true, planDemo: planId };
   sessionStorage.setItem('umbral_sesion', JSON.stringify(UM.usuario));
   location.hash = '#/tablero';
   umSistema();

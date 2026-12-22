@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icono-app-180.png"><title>Mi tarjeta · UMBRAL</title>
+<link rel="stylesheet" href="core/umbral-app.css?v=12"><link rel="stylesheet" href="core/bicicletas.css?v=12">
+<script src="core/umbral-core.js?v=12"></script><script src="vendor/qrcode.js?v=12"></script><script src="core/bici-credencial.js?v=12"></script></head>
+<body class="bici-digital"><main><h1>Mi tarjeta de bicicleta</h1><div id="tarjeta"></div><button class="btn" id="agregar" hidden>Agregar a pantalla de inicio</button><p hidden id="ayuda">En iPhone, abre Compartir en Safari y elige Agregar a inicio. En Android, abre el menú de Chrome y elige Agregar a la pantalla principal.</p></main>
+<script>
+const parametros = new URLSearchParams(location.search);
+function mostrar() {
+  UM.conjunto = {id:parametros.get('c')};
+  const token = parametros.get('t');
+  const bici = UM.conjunto.id && token && UM.DB.list('bicicletas').find(b => b.tarjeta === token);
+  const disponible = bici && bici.estado === 'Activa';
+  document.querySelector('#agregar').hidden = !disponible;
+  document.querySelector('#ayuda').hidden = true;
+  UM.conjunto.nombre = bici?.conjuntoNombre || '';
+  document.querySelector('#tarjeta').innerHTML = disponible ? UM.biciCredencial.tarjeta(bici)
+    : bici ? 'Credencial inactiva. Consulta en administración.' : 'Esta tarjeta no está disponible en este navegador. En la demo, ábrela en el equipo donde se inscribió la bicicleta.';
+}
+mostrar(); window.addEventListener('storage', mostrar);
+document.querySelector('#agregar').onclick = () => { document.querySelector('#ayuda').hidden = false; };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script></body></html>
