@@ -11,9 +11,9 @@ export function azarSemilla(semilla) {
 export function oleada(semilla, duracion, estacion='lobby', gente=1) {
   const azar=azarSemilla(semilla), elegir=a=>a[Math.floor(azar()*a.length)], lista=[];
   const cfg=CONFIG.estaciones[estacion]||CONFIG.estaciones.lobby;
-  const paso=Math.max(.42,1.4/(1+(gente-1)*.4)),ancho=Math.min(3,1.9+(gente-1)*.15);
+  const paso=Math.max(.42,1.4/(1+(gente-1)*.4)),ancho=Math.min(5.4,2.6+(gente-1)*.35);
   const agregar=(clase,tipo,en,ttl=11)=>lista.push({id:lista.length,clase,tipo,en,ttl,
-    angulo:(azar()-.5)*ancho,altura:(azar()-.5)*.5,fase:azar()*6});
+    angulo:(azar()-.5)*ancho,altura:(azar()-.5)*.4,fase:azar()*6});
   for(let s=0;s<duracion-3;s+=paso)agregar('enemigo',elegir(cfg.enemigos),Math.round(s*1000)/1000);
   for(let s=5;s<duracion-8;s+=11)agregar('animal',elegir(cfg.animales),s,14);
   const poderes=['ola','escudo','rafaga','coco','aliada','reloj'];
@@ -24,12 +24,12 @@ export function oleada(semilla, duracion, estacion='lobby', gente=1) {
 export function nuevoJugador(id,nombre,orden=0) {
   return {id,nombre:String(nombre||'Guardián').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20)||'Guardián',
     orden,equipo:orden%2?'sol':'selva',color:COLORES[orden%COLORES.length],conectado:true,
-    puntos:0,combo:0,maxCombo:0,limpiados:0,fotos:0,vida:5,cargas:1,ultimo:-100,ultimoPoder:-100,
+    puntos:0,combo:0,maxCombo:0,limpiados:0,fotos:0,vida:5,cargas:1,ultimo:-100,ultimoRey:-100,ultimoPoder:-100,
     escudo:0,cocos:0,rafaga:0,aliada:0,proximoAliado:0,niebla:0,lluvia:0,caido:0,muertos:[],fotosIds:[],recogidos:[],escapados:[]};
 }
 export function crearEstado(host,modo='coop',duracion=60,estacion='lobby') {
   return {version:1,host,fase:'lobby',modo:MODOS.includes(modo)?modo:'coop',duracion:DURACIONES.includes(duracion)?duracion:60,
-    estacion:Object.hasOwn(CONFIG.estaciones,estacion)?estacion:'lobby',jugadores:[],revision:0,ronda:0,partida:'',inicio:0,semilla:0,gente:1,vidaMax:18,mandato:0,
+    estacion:Object.hasOwn(CONFIG.estaciones,estacion)?estacion:'lobby',jugadores:[],revision:0,ronda:0,partida:'',inicio:0,semilla:0,gente:1,vidaMax:45,mandato:0,
     muertos:[],recogidos:[],jefes:{},eventos:[],eventoId:0,extra:0,resultados:null};
 }
 export function evento(s,tipo,datos={}) { s.eventos.push({n:++s.eventoId,tipo,...datos});s.eventos=s.eventos.slice(-8); }
@@ -38,14 +38,14 @@ export function comenzarRonda(s,ahora,semilla,id) {
   if(s.modo==='equipos'&&!['selva','sol'].every(e=>s.jugadores.some(p=>p.conectado&&p.equipo===e)))return false;
   s.jugadores=s.jugadores.filter(p=>p.conectado).map(p=>({...nuevoJugador(p.id,p.nombre,p.orden),equipo:p.equipo}));
   const n=s.jugadores.length,mayor=Math.max(...['selva','sol'].map(e=>s.jugadores.filter(p=>p.equipo===e).length));
-  s.gente=s.modo==='coop'?n:1;s.vidaMax=18+10*((s.modo==='coop'?n:s.modo==='equipos'?mayor:1)-1);
+  s.gente=s.modo==='coop'?n:1;s.vidaMax=45+25*((s.modo==='coop'?n:s.modo==='equipos'?mayor:1)-1);
   Object.assign(s,{fase:'jugando',ronda:s.ronda+1,partida:id,semilla:semilla>>>0,inicio:ahora+4000,
     muertos:[],recogidos:[],jefes:{},eventos:[],eventoId:0,extra:0,resultados:null});return true;
 }
 export const segundos=(s,ahora)=>(ahora-s.inicio)/1000;
 export const grupo=(s,p)=>s.modo==='coop'?'todos':s.modo==='equipos'?p.equipo:p.id;
 export const bajas=(s,p)=>s.modo==='coop'?s.muertos:p.muertos;
-export const vidaJefe=(s,p)=>s.jefes[grupo(s,p)]??s.vidaMax??18;
+export const vidaJefe=(s,p)=>s.jefes[grupo(s,p)]??s.vidaMax??45;
 export function visible(s,p,e,t) {
   if(t<e.en||t>e.en+e.ttl)return false;
   if(e.clase==='jefe')return vidaJefe(s,p)>0;
@@ -73,7 +73,7 @@ function recoger(s,p,e,lista,t) {
   if(e.tipo==='ola') {
     // En cooperativo se limpia la oleada activa para todos, aunque miren en otra dirección.
     const afectados=s.modo==='coop'?[p]:equipo;
-    for(const q of afectados)for(const objetivo of lista)if(['enemigo','jefe'].includes(objetivo.clase)&&visible(s,q,objetivo,t))herir(s,q,objetivo,8);
+    for(const q of afectados)for(const objetivo of lista)if(['enemigo','jefe'].includes(objetivo.clase)&&visible(s,q,objetivo,t))herir(s,q,objetivo,20);
   }
   for(const q of equipo){
     if(e.tipo==='escudo')q.escudo=3;
@@ -106,15 +106,16 @@ export function aplicarAccion(s,a,ahora,lista) {
   }
   // Se juzga con la hora del disparo (acotada), no con la de llegada: el wifi irregular no roba tiros.
   const tiro=Number.isFinite(a.t)?Math.min(t+.3,Math.max(t-1.5,a.t)):t;
-  if(a.tipo!=='golpe'||tiro-p.ultimo<(p.rafaga>tiro?.10:.24))return false;
+  if(a.tipo!=='golpe'||tiro-p.ultimo<.07&&!a.n)return false;
   const e=lista.find(e=>e.id===a.id);
   if(a.id===-1){p.ultimo=tiro;p.combo=0;return true;}
   if(!e||!visible(s,p,e,tiro))return false;
+  if(e.clase==='jefe'){if(!Number.isInteger(a.n)||a.n<1||a.n>8||tiro-p.ultimoRey<.2)return false;p.ultimoRey=tiro;herir(s,p,e,p.cocos>0?(p.cocos--,15):a.n);return true;}
   p.ultimo=tiro;
   if(a.foto){if(e.clase!=='animal')return false;p.fotosIds.push(e.id);p.fotos++;p.puntos+=180;return true;}
   if(e.clase==='animal'){p.combo=0;p.puntos=Math.max(0,p.puntos-75);return true;}
   if(e.clase==='poder'){recoger(s,p,e,lista,t);return true;}
-  if(p.cocos>0){p.cocos--;for(const q of lista)if(['enemigo','jefe'].includes(q.clase)&&visible(s,p,q,t)&&Math.abs(q.angulo-e.angulo)<.5)herir(s,p,q,6);}
+  if(p.cocos>0){p.cocos--;for(const q of lista)if(['enemigo','jefe'].includes(q.clase)&&visible(s,p,q,t)&&Math.abs(q.angulo-e.angulo)<.5)herir(s,p,q,15);}
   else herir(s,p,e,1);
   return true;
 }
@@ -131,7 +132,7 @@ export function avanzarEstado(s,ahora,lista) {
         else{p.vida--;p.combo=0;p.puntos=Math.max(0,p.puntos-25);if(!p.vida){p.caido=t;evento(s,'caido',{de:p.id});}}
       }
     }
-    if(p.vida>0&&p.aliada>t&&p.proximoAliado<=t){p.proximoAliado=t+.55;const e=lista.find(e=>['enemigo','jefe'].includes(e.clase)&&visible(s,p,e,t));if(e)herir(s,p,e,2);}
+    if(p.vida>0&&p.aliada>t&&p.proximoAliado<=t){p.proximoAliado=t+.55;const e=lista.find(e=>['enemigo','jefe'].includes(e.clase)&&visible(s,p,e,t));if(e)herir(s,p,e,4);}
   }
   if(t>=s.duracion+s.extra){s.fase='final';s.resultados=resultados(s);return true;}return false;
 }

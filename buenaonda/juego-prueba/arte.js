@@ -31,7 +31,8 @@ export function arte(tipo) {
 export function icono(tipo) {
  const trazos={
   camara:'<path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/>',
-  disparo:'<path d="M12 3C9 8 5 11 5 15a7 7 0 0 0 14 0c0-4-4-7-7-12Z"/><path d="M9 16q0 3 3 3"/>',
+  disparo:'<path d="M8 21V10c0-4 2-6 4-8 2 2 4 4 4 8v11zM8 11h8M7 21h10"/>',
+  recarga:'<path d="M19 8a8 8 0 1 0 1 6M20 3v5h-5"/>', cambio:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
   pausa:'<path d="M8 4v16M16 4v16"/>', centro:'<circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>',
   flecha:'<path d="m9 5 7 7-7 7"/>', cerrar:'<path d="m6 6 12 12M6 18 18 6"/>',
   album:'<path d="M4 4h16v16H4zM8 4v16m4-11h4m-4 5h4"/>', sello:'<circle cx="12" cy="10" r="7"/><path d="m8 16-1 6 5-3 5 3-1-6M9 10l2 2 4-4"/>',

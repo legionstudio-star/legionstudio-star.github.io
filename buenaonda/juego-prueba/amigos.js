@@ -1,6 +1,7 @@
 import { Sala,codigoSala } from './sala.js';
 import { MotorRed } from './motor-red.js';
 import { tr } from './textos-red.js';
+import { pantallaCompleta,horizontal,soltarPantalla } from './pantalla.js';
 import { t } from './idioma.js';
 import { persistente,premioGrupo,cerrarPartida } from './datos.js';
 const $=id=>document.getElementById(id);
@@ -25,12 +26,12 @@ export function instalarAmigos({obtenerMotor,obtenerAudio,pedirCamara,pedirSenso
     <p id="amigos-estado" class="aviso" role="status"></p><div id="amigos-error" hidden><button id="amigos-reintentar" class="boton suave" data-red="reintentar"></button><button id="amigos-solo" class="boton principal" data-red="solo"></button></div></div>`;
   document.body.append(panel);
   const marcador=nodo('div',undefined,'red-marcador');marcador.id='red-marcador';marcador.hidden=true;
-  marcador.innerHTML='<div id="red-resumen"></div><ol id="red-tabla"></ol>';document.querySelector('.hud-segunda').after(marcador);
+  marcador.innerHTML='<div id="red-resumen"></div><ol id="red-tabla"></ol>';$('partida').append(marcador);
   const overlay=nodo('div');overlay.id='red-ambiente';overlay.setAttribute('aria-hidden','true');$('mundo').after(overlay);
   const cuenta=nodo('div');cuenta.id='red-cuenta';cuenta.hidden=true;cuenta.setAttribute('role','status');$('partida').append(cuenta);
   const herramientas=nodo('div');herramientas.id='red-herramientas';herramientas.hidden=true;
   herramientas.innerHTML='<p id="red-vida" role="status"></p><div id="red-poderes" class="red-poderes"></div><small id="red-cargas"></small>';
-  document.querySelector('.inferior').prepend(herramientas);
+  $('partida').append(herramientas);
   const fin=nodo('dialog',undefined,'panel resultado final-red');fin.id='final-red';
   fin.innerHTML='<div class="panel-interior"><div class="confeti-red" aria-hidden="true"></div><p class="subtitulo">Buena Onda · Palomino</p><h2 data-red="final"></h2><p id="red-ganador"></p><div id="red-podio"></div><p id="red-mvp"></p><ol id="red-final-tabla"></ol><div id="red-premio"></div><button id="red-revancha" class="boton principal" data-red="revancha"></button><p id="red-espera-revancha" class="nota" data-red="esperaRevancha"></p><button id="red-salir-final" class="boton suave" data-red="salir"></button></div>';
   document.body.append(fin);
@@ -60,7 +61,7 @@ export function instalarAmigos({obtenerMotor,obtenerAudio,pedirCamara,pedirSenso
     if(!/^[A-Z]{4}$/.test(codigo)){estado(tr('codigoError'));return;}
     entrando=true;$('amigos-error').hidden=true;estado(tr('conectando'));$('amigos-crear').disabled=$('amigos-unir').disabled=true;
     // Solicitudes de permisos dentro del gesto del usuario, antes de esperar la red.
-    const sensoresPromesa=pedirSensores(),camaraPromesa=pedirCamara();obtenerAudio().iniciar($('usar-sonido').checked,$('usar-musica').checked);
+    const sensoresPromesa=pedirSensores(),camaraPromesa=pedirCamara();obtenerAudio().iniciar($('usar-sonido').checked,$('usar-musica').checked,document.documentElement.lang);pantallaCompleta();
     formaIntento={crear};const nueva=new Sala({cambio:actualizar,error:fallo});sala=nueva;
     try{
       const permisos=await Promise.all([sensoresPromesa,camaraPromesa]);
@@ -84,7 +85,7 @@ export function instalarAmigos({obtenerMotor,obtenerAudio,pedirCamara,pedirSenso
     if(iniciando||ronda===s.partida)return;iniciando=true;const actual=sala;
     ronda=s.partida;evento=0;finalMostrado='';panel.close();fin.close();$('pausa').close();
     $('inicio').hidden=true;$('partida').hidden=false;document.body.classList.add('jugando');
-    const motor=obtenerMotor();motor.red=null;dormirCamara(false);motor.redimensionar();await motor.iniciar({estacion:s.estacion,stream,sensores});
+    const motor=obtenerMotor();motor.red=null;dormirCamara(false);horizontal();motor.redimensionar();await motor.iniciar({estacion:s.estacion,stream,sensores});
     if(sala!==actual||ronda!==s.partida){motor.abandonar();iniciando=false;return;}
     motor.red=new MotorRed(motor,sala,hud);motor.alTerminar=()=>{};marcador.hidden=false;herramientas.hidden=false;
     document.querySelector('#pausa [data-t="pausatexto"]').textContent=tr('pausa');iniciando=false;actualizar(sala.estado);
@@ -175,7 +176,7 @@ export function instalarAmigos({obtenerMotor,obtenerAudio,pedirCamara,pedirSenso
     }else $('red-premio').append(nodo('p',tr('sinPremio'),'nota'));
     const confeti=fin.querySelector('.confeti-red');confeti.replaceChildren();
     for(let i=0;i<22;i++){const papel=nodo('i');papel.style.setProperty('--i',i);papel.style.left=(i*31%100)+'%';papel.style.background=['#1f4d3a','#f4b43a','#c4532f'][i%3];confeti.append(papel);}
-    obtenerAudio().reanudar();obtenerAudio().efecto('victoria');m.vibrar('combo');refrescar();fin.showModal();
+    obtenerAudio().reanudar();obtenerAudio().efecto('victoria');m.vibrar('combo');refrescar();fin.showModal();fin.scrollTop=0;
   }
   boton.onclick=()=>{estado('');abrir();};$('amigos-crear').onclick=()=>entrar(true);$('amigos-unir').onclick=()=>entrar(false);
   $('amigos-codigo').addEventListener('input',()=>{$('amigos-codigo').value=$('amigos-codigo').value.toUpperCase();});

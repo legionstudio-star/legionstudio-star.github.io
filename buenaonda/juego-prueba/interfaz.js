@@ -2,6 +2,7 @@ import { CONFIG, FAUNA } from './config.js';
 import { datos, guardar, persistente, cerrarPartida } from './datos.js';
 import { t, lang, nombre, traducir, cambiarIdioma } from './idioma.js';
 import { arte, icono } from './arte.js';
+import { pantallaCompleta, horizontal, soltarPantalla } from './pantalla.js';
 const $=id=>document.getElementById(id);
 const parametro=new URLSearchParams(location.search).get('e');
 const estacion=Object.hasOwn(CONFIG.estaciones,parametro)?parametro:'lobby';
@@ -49,45 +50,49 @@ function mostrarFinal(r){
   const estadisticas=$('resultado-datos');estadisticas.replaceChildren();
   for(const [n,k]of[[r.limpiados,'derrotados'],[r.fotos,'fotos'],[r.racha,'mejorracha']]){const div=document.createElement('div'),strong=document.createElement('strong'),span=document.createElement('span');strong.textContent=n;span.textContent=t(k);div.append(strong,span);estadisticas.append(div);}
   $('resultado-sello').textContent=nombre(CONFIG.estaciones[estacion])+' · '+datos.sellos.length+'/6';const span=document.createElement('span');span.textContent=t('sellonuevo');$('resultado-sello').append(span);
+  if(r.zonas.length>1||r.metros){const p=document.createElement('span');p.textContent=t('recorriste',{n:r.metros,z:r.zonas.length});$('resultado-sello').append(p);}
   if(r.albumNuevo.length){const p=document.createElement('span');p.textContent=t('album')+': '+r.albumNuevo.map(k=>nombre(FAUNA[k])).join(', ');$('resultado-sello').append(p);}
   $('resultado-premios').replaceChildren(...premios.map(fichaPremio));
   if(!premios.length){const p=document.createElement('p');p.className='nota';p.textContent=t('vacio',{n:CONFIG.puntosPremio});$('resultado-premios').append(p);}
-  $('resultado-guardado').textContent=t(persistente?'guardado':'noguardado');$('final').showModal();refrescar();
+  $('resultado-guardado').textContent=t(persistente?'guardado':'noguardado');$('final').showModal();$('final').scrollTop=0;refrescar();
 }
 function volver(){
-  motor?.abandonar();$('final').close();$('partida').hidden=true;$('inicio').hidden=false;document.body.classList.remove('jugando');refrescar();$('jugar').focus();
+  soltarPantalla();motor?.abandonar();$('final').close();$('partida').hidden=true;$('inicio').hidden=false;document.body.classList.remove('jugando');refrescar();$('jugar').focus();
 }
 async function pedirCamara(){
   if(!$('usar-camara').checked||!navigator.mediaDevices?.getUserMedia)return null;
   let expiro=false, reloj;
-  const peticion=navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(stream=>{if(expiro){stream.getTracks().forEach(t=>t.stop());return null;}return stream;}).catch(()=>null);
+  const peticion=navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:false}).then(stream=>{if(expiro){stream.getTracks().forEach(t=>t.stop());return null;}return stream;}).catch(()=>null);
   const limite=new Promise(resolve=>{reloj=setTimeout(()=>{expiro=true;resolve(null);},9000);});
   const stream=await Promise.race([peticion,limite]);clearTimeout(reloj);return stream;
 }
 function pedirSensores(){
   // Debe ejecutarse directamente dentro del toque, antes de cualquier await (Safari).
   try {
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().catch(()=>{});
     if(typeof DeviceOrientationEvent==='undefined')return Promise.resolve(false);
     if(typeof DeviceOrientationEvent.requestPermission==='function')return DeviceOrientationEvent.requestPermission().then(r=>r==='granted').catch(()=>false);
     return Promise.resolve(true);
   }catch{return Promise.resolve(false);}
 }
-async function comenzar(){
-  if(preparando||!motor)return;preparando=true;$('jugar').disabled=true;$('estado-carga').textContent=t('cargando');
-  const sensores=pedirSensores();const camara=pedirCamara();audio.iniciar($('usar-sonido').checked,$('usar-musica').checked);
+let modoActual='clasico';
+async function comenzar(modo){
+  if(preparando||!motor)return;preparando=true;modoActual=typeof modo==='string'?modo:'clasico';$('jugar').disabled=true;$('estado-carga').textContent=t('cargando');
+  const sensores=pedirSensores();const camara=pedirCamara();audio.iniciar($('usar-sonido').checked,$('usar-musica').checked,lang());pantallaCompleta().then(horizontal);
   const [permitidos,stream]=await Promise.all([sensores,camara]);
   $('inicio').hidden=true;$('partida').hidden=false;document.body.classList.add('jugando');$('final').close();motor.redimensionar();
-  await motor.iniciar({estacion,stream,sensores:permitidos});motor.alTerminar=mostrarFinal;
+  if(modoActual==='recorrido'&&!stream){$('estado-carga').textContent=t('faltacamara');$('jugar').disabled=false;preparando=false;volver();return;}
+  await motor.iniciar({estacion,stream,sensores:permitidos,modo:modoActual});motor.alTerminar=mostrarFinal;
   if(document.hidden)motor.pausar();$('estado-carga').textContent='';$('jugar').disabled=false;preparando=false;
 }
 document.querySelector('[data-idioma]').addEventListener('click',()=>{cambiarIdioma();refrescar();});
 document.querySelectorAll('[data-abrir]').forEach(el=>el.addEventListener('click',()=>abrirColeccion(el.dataset.abrir)));
 document.querySelector('[data-cerrar]').addEventListener('click',()=>$('coleccion').close());
-$('jugar').addEventListener('click',comenzar);$('abandonar').addEventListener('click',volver);$('inicio-volver').addEventListener('click',volver);
-$('repetir').addEventListener('click',()=>{volver();comenzar();});
+$('jugar').addEventListener('click',comenzar);$('jugar-recorrido').addEventListener('click',()=>comenzar('recorrido'));$('abandonar').addEventListener('click',volver);$('inicio-volver').addEventListener('click',volver);
+$('repetir').addEventListener('click',()=>{const m=modoActual;volver();comenzar(m);});
 $('final').addEventListener('cancel',e=>{e.preventDefault();volver();});
 guardar();refrescar();$('jugar').disabled=true;$('estado-carga').textContent=t('cargando');
-import('./juego.js').then(async modulo=>{motor=await modulo.prepararJuego();audio=modulo.audio;$('jugar').disabled=false;$('estado-carga').textContent='';
+import('./juego.js').then(async modulo=>{motor=await modulo.prepararJuego();audio=modulo.audio;$('jugar').disabled=$('jugar-recorrido').disabled=false;$('estado-carga').textContent='';
   // Un fallo del multijugador no debe impedir jugar solo.
   import('./amigos.js').then(m=>{m.instalarAmigos({obtenerMotor:()=>motor,obtenerAudio:()=>audio,pedirCamara,pedirSensores,volver,estacion,refrescar});$('jugar-amigos').disabled=false;}).catch(error=>{console.error(error);$('jugar-amigos').hidden=true;});}).catch(error=>{
   $('estado-carga').textContent=error.message===t('sinwebgl')?error.message:t('error');$('jugar').disabled=false;

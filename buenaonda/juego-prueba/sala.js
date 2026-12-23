@@ -76,7 +76,7 @@ export class Sala {
   }
   conciliar(){
     const s=this.estado;if(!s)return;
-    for(const p of s.jugadores)p.conectado=this.presencias.has(p.id)&&(this.reloj()-(this.latidos.get(p.id)??this.reloj())<7000||p.id===this.id);
+    for(const p of s.jugadores)p.conectado=this.presencias.has(p.id)&&(this.reloj()-(this.latidos.get(p.id)??this.reloj())<10000||p.id===this.id);
     if(s.fase==='lobby'){
       s.jugadores=s.jugadores.filter(p=>p.conectado);
       for(const p of this.presencias.values())if(!s.jugadores.some(q=>q.id===p.id)&&s.jugadores.length<12){
@@ -87,7 +87,7 @@ export class Sala {
   }
   elegirAnfitrion(){
     const s=this.estado;if(!s)return;
-    const vivo=id=>this.presencias.has(id)&&(id===this.id||this.reloj()-(this.latidos.get(id)||0)<7000);
+    const vivo=id=>this.presencias.has(id)&&(id===this.id||this.reloj()-(this.latidos.get(id)||0)<10000);
     if(vivo(s.host))return;
     const siguiente=[...s.jugadores].filter(p=>vivo(p.id)).sort((a,b)=>a.orden-b.orden||a.id.localeCompare(b.id))[0];
     if(!siguiente)return;

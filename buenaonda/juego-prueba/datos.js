@@ -44,10 +44,10 @@ export function premioGrupo() {
   if(datos.diasGrupo.includes(hoy)) return null;
   datos.diasGrupo.push(hoy); return emitirPremio(4);
 }
-export function cerrarPartida({ puntos, estacion, dorada }) {
+export function cerrarPartida({ puntos, estacion, dorada, zonas=[estacion] }) {
   const nuevos = [];
   datos.record = Math.max(datos.record, puntos);
-  if(!datos.sellos.includes(estacion)) datos.sellos.push(estacion);
+  for(const z of zonas) if(!datos.sellos.includes(z)) datos.sellos.push(z);
   if(dorada) nuevos.push(emitirPremio(1));
   const hoy = new Date().toLocaleDateString('en-CA');
   if(puntos >= CONFIG.puntosPremio && !datos.diasPuntaje.includes(hoy)) {

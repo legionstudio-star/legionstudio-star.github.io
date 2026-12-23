@@ -2,7 +2,8 @@
 export const CONFIG = {
   urlPublica: 'https://legionestudio.com/buenaonda/juego-prueba/',
   duracion: 60,
-  jefeEn: 50,
+  jefeEn: 38,
+  recorrido: { inicio: 90, porZona: 45 }, // segundos del modo Recorre el hostal
   puntosPremio: 3000,
   probabilidadDorada: 0.05,
   maxObjetivos: 18,
