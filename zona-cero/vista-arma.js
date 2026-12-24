@@ -19,9 +19,15 @@ export class VistaArma{
     this.manos=[1,-1].map(l=>{const g=new THREE.Group();g.add(new THREE.Mesh(fundir([...mano(l),...puno(l)]),this.guante),new THREE.Mesh(fundir(manga(l)),this.tela));return g;});
     this.fogonazo=new THREE.Sprite(new THREE.SpriteMaterial({map:texturaFuego(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));this.escena.add(this.fogonazo);
     this.humo=new THREE.Sprite(new THREE.SpriteMaterial({color:'#b9b4aa',transparent:true,opacity:0,depthWrite:false,map:humo()}));this.escena.add(this.humo);
+    // Cuchillo de combate con su mano: aparece solo durante el tajo.
+    const hoja=new THREE.Shape();hoja.moveTo(0,-.016);hoja.lineTo(.13,-.016);hoja.quadraticCurveTo(.185,-.01,.205,.016);hoja.lineTo(.15,.013);hoja.lineTo(0,.013);
+    const filo=new THREE.Mesh(new THREE.ExtrudeGeometry(hoja,{depth:.003,bevelEnabled:true,bevelSize:.0035,bevelThickness:.0025,bevelSegments:1}),new THREE.MeshStandardMaterial({color:'#c3cad0',metalness:.95,roughness:.24})),negro=new THREE.MeshStandardMaterial({color:'#1b1d20',roughness:.75}),cacha=new THREE.Mesh(new THREE.CapsuleGeometry(.0145,.1,4,10).rotateZ(Math.PI/2),negro),guarda=new THREE.Mesh(new THREE.BoxGeometry(.012,.062,.022),negro);
+    cacha.position.set(-.062,-.001,.001);guarda.position.x=-.002;const acero=new THREE.Group();acero.add(filo,cacha,guarda);acero.quaternion.setFromUnitVectors(new V(1,0,0),new V(-.35,.8,-.48).normalize());acero.position.set(-.012,.035,-.03);acero.scale.setScalar(1.15);
+    this.cuchillo=new THREE.Group();this.cuchillo.add(acero,...this.manos[0].children.map(m=>new THREE.Mesh(m.geometry,m.material)));this.cuchillo.visible=false;this.escena.add(this.cuchillo);this.tajoEn=-9;
     const cg=new THREE.CylinderGeometry(.0042,.0042,.022,8),cm=new THREE.MeshStandardMaterial({color:'#d9a441',metalness:1,roughness:.3});this.cas=Array.from({length:10},()=>{const m=new THREE.Mesh(cg,cm);m.visible=false;m.v=new V();this.escena.add(m);return m;});this.ic=0;
     this.r=0;this.retro=new V();this.rv=new V();this.ads=0;this.reloj=0;this.cambio=0;this.sway=new THREE.Vector2();
   }
+  tajo(){this.tajoEn=this.reloj;}
   vestir(pintura){repintar(this.tela,pintura);}
   poner(k,pintura){if(this.a)this.escena.remove(this.a.g);this.tipo=k;this.a=crearArma(k,pintura);this.a.g.add(...this.manos);this.escena.add(this.a.g);this.cambio=1;
     this.manos[0].position.copy(this.a.mano).add(new V(.004,-.012,.012));this.manos[1].position.copy(this.a.mano2).add(new V(-.004,-.03,0));this.manos[1].rotation.set(k==='pistola'?0:.5,0,k==='pistola'?0:-.5);}
@@ -37,7 +43,9 @@ export class VistaArma{
     const s=recarga?Math.sin(Math.min(1,recarga*1.15)*Math.PI):0;g.position.set(x+this.retro.x*.2,y+this.retro.y*.25-s*.07,z+this.retro.z*.5+k*.05);
     g.rotation.set(this.retro.y*1.4+s*.55-this.cambio*.7,.06*h+this.retro.x*.5+s*.35+this.sway.x*.12,s*-.6+this.sway.x*.15*h);
     const m=this.manos[1],b0=this.a.mano2;m.position.set(b0.x-.004,b0.y-.03-(recarga>.1&&recarga<.8?Math.sin((recarga-.1)/.7*Math.PI)*.2:0),b0.z+(recarga>.1&&recarga<.8?.1:0));
-    g.visible=!(d.mirilla&&k>.85);const f=t<(this.brilla||0)&&g.visible;this.fogonazo.visible=f;this.luz.intensity=f?6:0;
+    const j=(t-this.tajoEn)/.42,c=this.cuchillo;c.visible=j<1;
+    if(c.visible){const p=j<.25?j/.25*.18:j<.6?.18+(1-Math.pow(1-(j-.25)/.35,3))*.82:1,s=j>.6?(j-.6)/.4:0;c.position.set(.2-.36*p,-.1-.05*Math.sin(p*Math.PI)-s*.28,-.42-.06*Math.sin(p*Math.PI)+s*.1);c.rotation.set(-.15*p,-.35+.7*p,-.55+1.5*p);}
+    g.visible=!(d.mirilla&&k>.85)&&!c.visible;const f=t<(this.brilla||0)&&g.visible;this.fogonazo.visible=f;this.luz.intensity=f?6:0;
     g.updateMatrixWorld(true);g.localToWorld(this.humo.position.set(0,0,-d.largo-.03));if(f){this.fogonazo.position.copy(this.humo.position);this.luz.position.copy(this.humo.position);this.fogonazo.scale.setScalar(this.escF);}
     const e=t-(this.humo.nace??-9);this.humo.visible=e<.5&&g.visible;if(this.humo.visible){this.humo.material.opacity=.26*(1-e/.5);this.humo.scale.setScalar(.06+e*.35);this.humo.position.y+=e*.12;}
     for(const c of this.cas)if(c.visible){c.v.y-=5.5*dt;c.position.addScaledVector(c.v,dt);c.rotation.x+=dt*19;c.rotation.z+=dt*13;if(t>c.hasta)c.visible=false;}

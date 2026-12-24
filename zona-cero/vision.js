@@ -1,5 +1,7 @@
 // Puente entre la cámara y el detector. Cada persona se sigue entre cuadros y se guarda en píxeles de video medidos desde la mira.
+const piernas=f=>f.some((x,i)=>i>15&&x>0);
 const ALTO=1.7,HOMBROS=.55; // metros
+import { parecido } from './identidad.js';
 export class Vision{
   constructor(video){this.video=video;this.pistas=[];this.poses=[];this.n=0;this.cuadro=0;this.alcance=40;this.lista=false;this.activa=false;this.ms=0;this.ultimo=-9e9;this.lienzo=document.createElement('canvas');this.lienzo.width=this.lienzo.height=320;this.c=this.lienzo.getContext('2d');}
   iniciar(){
@@ -14,9 +16,10 @@ export class Vision{
   escala(){const v=this.video;return Math.max(innerWidth/v.videoWidth,innerHeight/v.videoHeight);} // object-fit: cover
   get focal(){return .755*Math.max(this.video.videoWidth,this.video.videoHeight);} // Cámara trasera normal: unos 67° a lo ancho.
   // Hacia dónde apuntaba el celular en cada momento: corrige lo que se movió mientras el detector pensaba.
-  pose(yaw,pitch){const t=performance.now();this.poses.push([t,yaw,pitch]);while(this.poses[0][0]<t-2500)this.poses.shift();}
+  // mira: hacia dónde apunta la retícula cuando el estabilizador de la mira telescópica está activo.
+  pose(yaw,pitch,miraY=yaw,miraP=pitch){const t=performance.now();this.poses.push([t,yaw,pitch,miraY,miraP]);while(this.poses[0][0]<t-2500)this.poses.shift();}
   poseEn(t){let r=this.poses[0];for(const p of this.poses){if(p[0]>t)break;r=p;}return r;}
-  donde(p,t){const a=this.poseEn(p.en),b=this.poseEn(t);if(!a||!b)return{x:p.x,y:p.y};const d=Math.atan2(Math.sin(b[1]-a[1]),Math.cos(b[1]-a[1]));return{x:p.x+d*this.focal,y:p.y+(b[2]-a[2])*this.focal};}
+  donde(p,t,crudo=false){const a=this.poseEn(p.en),b=this.poseEn(t);if(!a||!b)return{x:p.x,y:p.y};const d=b[crudo?1:3]-a[1],g=Math.atan2(Math.sin(d),Math.cos(d));return{x:p.x+g*this.focal,y:p.y+(b[crudo?2:4]-a[2])*this.focal};}
   recorte(){
     const v=this.video,z=this.zoom||1,amplio=Math.min(v.videoWidth,v.videoHeight)*.95/Math.max(1,z*.75);
     // Cerrado: una persona al límite del alcance del arma todavía ocupa buena parte del cuadro.
@@ -36,19 +39,22 @@ export class Vision{
     this.ultimo=en;const libres=new Set(this.pistas);
     for(const k of [...cajas].sort((a,b)=>b.p-a.p)){
       const n={x:(k.x+k.w/2-.5)*lado,y:(k.y+k.h/2-.5)*lado,w:k.w*lado,h:k.h*lado},cortada=k.y<.015||k.y+k.h>.985;let mejor=null,md=1;
-      for(const p of libres){const q=this.donde(p,en),d=Math.hypot(q.x-n.x,(q.y-n.y)*.6)/Math.max(p.w,n.w)/.9;if(d<md){md=d;mejor=p;}}
-      if(!mejor){if(k.p<.36)continue;this.pistas.push({...n,en,v:k.v,id:++this.n,falta:0});continue;}
-      libres.delete(mejor);const q=this.donde(mejor,en);
+      for(const p of libres){const q=this.donde(p,en,true),s=parecido(p.f,k.f),d=Math.hypot(q.x-n.x,(q.y-n.y)*.6)/Math.max(p.w,n.w)/.9+(s!==null&&s<.4?.45:0); // Si la ropa no se parece, es otra persona que se cruzó.
+        if(d<md){md=d;mejor=p;}}
+      if(!mejor){if(k.p<(k.h>.6?.3:.36))continue;this.pistas.push({...n,en,v:k.v,f:k.f,id:++this.n,falta:0});continue;}
+      libres.delete(mejor);const q=this.donde(mejor,en,true);
       // El recorte cerrado puede cortar a la persona: se conserva el tamaño ya visto y solo se corrige a los lados.
       if(cortada&&mejor.h>n.h*1.08)Object.assign(mejor,{x:n.x,y:q.y,en,falta:0});else Object.assign(mejor,n,{en,falta:0});
-      const v={};for(const c of new Set([...Object.keys(mejor.v),...Object.keys(k.v)]))v[c]=(mejor.v[c]||0)*.6+(k.v[c]||0)*.4;mejor.v=v;
+      const v={};for(const c of new Set([...Object.keys(mejor.v),...Object.keys(k.v)]))v[c]=(mejor.v[c]||0)*.6+(k.v[c]||0)*.4;mejor.v=v;if(k.f)mejor.f=mejor.f?mejor.f.map((x,i)=>i>15&&!piernas(k.f)?x:i>15&&!piernas(mejor.f)?k.f[i]:x*.6+k.f[i]*.4):k.f;
     }
-    for(const p of libres){const q=this.donde(p,en);if(Math.abs(q.x)<lado*.45&&Math.abs(q.y)<lado*.45&&p.h>lado*.1)p.falta++;}
-    this.pistas=this.pistas.filter(p=>p.falta<3&&en-p.en<1500);
+    for(const p of libres){const q=this.donde(p,en,true);if(Math.abs(q.x)<lado*.45&&Math.abs(q.y)<lado*.45&&p.h>lado*.1)p.falta++;}
+    this.pistas=this.pistas.filter(p=>p.falta<(this.encima(p)?7:3)&&en-p.en<2300);
   }
   // Un celular lento tarda más por cuadro: la espera se ajusta a él en vez de descartar los tiros.
   get vigencia(){return Math.min(1500,Math.max(650,this.ms*2.4+350));}
-  viva(p,t){return t-p.en<this.vigencia;}
+  // Muy cerca la persona no cabe en la foto y el detector la pierde a ratos: se le da más tiempo.
+  encima(p){return p.h>Math.min(this.video.videoWidth,this.video.videoHeight)*.62;}
+  viva(p,t){return t-p.en<this.vigencia*(this.encima(p)?1.6:1);}
   get fresca(){return performance.now()-this.ultimo<this.vigencia;}
   get cajas(){const t=performance.now();return this.pistas.filter(p=>this.viva(p,t));}
   metros(p){const f=this.focal;return Math.min(f*ALTO/p.h,f*HOMBROS/p.w);}
@@ -56,7 +62,7 @@ export class Vision{
   enMira(ayuda=.12,t=performance.now()){
     let m=null;
     for(const p of this.pistas){
-      if(!this.viva(p,t))continue;const q=this.donde(p,t),extra=ayuda+Math.max(0,t-p.en)/1000*.18,px=p.w*(.5+extra)+5,py=p.h*.53+5;if(Math.abs(q.x)>px||Math.abs(q.y)>py)continue;
+      if(!this.viva(p,t))continue;const q=this.donde(p,t),extra=ayuda+Math.abs(t-p.en)/1000*.18,px=p.w*(.5+extra)+5,py=p.h*.53+5;if(Math.abs(q.x)>px||Math.abs(q.y)>py)continue;
       const f=Math.abs(q.x)/p.w;if(m&&f>=m.f)continue;const alto=p.h/p.w>1.5?.17:.34,dy=.5-q.y/p.h;m={caja:p,f,cab:dy<alto&&f<.26,dist:this.metros(p)};
     }
     return m;

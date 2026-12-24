@@ -1,5 +1,6 @@
 import { crearEstado,nuevoJugador,comenzarRonda,aplicarAccion,avanzarEstado,DURACIONES,evento } from './reglas.js';
-import { MODOS } from './config.js';
+import { MODOS,UNIFORMES } from './config.js';
+import { ropaValida } from './identidad.js';
 const URL_SUPABASE='https://cbvzwwhdfxwlujmninov.supabase.co';
 const CLAVE_PUBLICA='sb_publishable_o-pcQCGPXSuvRdxovVmSIA_F9qyR1-9';
 const cargarCliente=()=>globalThis.supabase?.createClient?Promise.resolve(globalThis.supabase):import('./lib/supabase-2.45.4.js').then(()=>globalThis.supabase);
@@ -26,7 +27,7 @@ export class Sala {
     }
     if(this.cerrada)throw new Error('cancelada');
     this.canal=this.cliente.channel('zc-sala-'+codigo,{config:{broadcast:{self:false,ack:false},presence:{key:this.id}}});
-    for(const tipo of ['unirse','equipo','empezar','accion','marcador','fin','pulso','reloj','salir','rechazo'])
+    for(const tipo of ['unirse','equipo','empezar','accion','marcador','fin','pulso','reloj','salir','rechazo','ropa'])
       this.canal.on('broadcast',{event:tipo},({payload})=>this.recibir(tipo,payload));
     this.canal.on('presence',{event:'sync'},()=>this.presencia());
     await new Promise((resolve,reject)=>{
@@ -118,7 +119,7 @@ export class Sala {
           if(mandato<actual||(mandato===actual&&m.de!==mio.host&&orden(m.de)>=orden(mio.host)))return;
           if(m.de!==mio.host){this.revision=-1;this.mejorRTT=Infinity;this.historial=null;}
         }
-        if(s.host!==m.de||s.version!==3||!Object.hasOwn(MODOS,s.modo)||!DURACIONES.includes(s.minutos)||!Array.isArray(s.jugadores)||s.jugadores.length>12||!Number.isFinite(s.revision))return;
+        if(s.host!==m.de||s.version!==4||!Object.hasOwn(MODOS,s.modo)||!DURACIONES.includes(s.minutos)||!Array.isArray(s.jugadores)||s.jugadores.length>12||!Number.isFinite(s.revision))return;
         if(this.estado&&s.revision<this.revision)return;
         this.estado=s;
       }else{
@@ -141,9 +142,13 @@ export class Sala {
       if(!this.estado.jugadores.some(p=>p.id===m.de))this.enviar('rechazo',{de:this.id,a:m.de,motivo:this.estado.fase==='lobby'?'llena':'encurso'});
       else this.publicar('marcador',true);return;
     }
+    if(tipo==='ropa'){
+      const p=this.estado.jugadores.find(p=>p.id===m.id);if(!p||this.estado.fase!=='lobby')return;
+      if(Object.hasOwn(UNIFORMES,m.uniforme))p.uniforme=m.uniforme;p.ropa=ropaValida(m.ropa)?m.ropa:null;this.publicar('equipo',true);return;
+    }
     if(tipo==='accion'){
       const p=this.estado.jugadores.find(p=>p.id===m.de),k=Number.isInteger(m.k)?m.k:0;
-      if(k&&p){p.vistos||=[];this.porEnviar='marcador';if(p.vistos.includes(k))return;p.vistos=[...p.vistos.slice(-15),k];} // Ya se aplicó: solo se vuelve a confirmar.
+      if(k&&p){p.vistos||=[];this.porEnviar='marcador';if(p.vistos.includes(k))return;p.vistos=[...p.vistos.slice(-29),k];} // Ya se aplicó: solo se vuelve a confirmar.
       const ev=this.estado.eventoId;if(aplicarAccion(this.estado,{...m,tipo:m.que_es},this.ahora())||this.estado.eventoId!==ev){this.porEnviar='marcador';this.cambio(this.estado);}return;
     }
   }
@@ -171,6 +176,8 @@ export class Sala {
     this.cola=this.cola.filter(x=>!v.includes(x.m.k)&&x.m.partida===this.estado?.partida&&ahora-x.desde<4000);
     for(const x of this.cola)if(ahora-x.ult>400){x.ult=ahora;if(this.anfitrion)this.recibir('accion',x.m);else this.enviar('accion',x.m);}
   }
+  // Cómo va vestido un jugador: el color que eligió o lo que vio la cámara al registrarlo.
+  vestir(id,uniforme,ropa=null){const m={de:this.id,id,uniforme,ropa};if(this.anfitrion)this.recibir('ropa',m);else this.enviar('ropa',m);}
   configurar(modo,minutos){if(!this.anfitrion||this.estado.fase!=='lobby'||!Object.hasOwn(MODOS,modo)||!DURACIONES.includes(minutos))return;Object.assign(this.estado,{modo,minutos});this.publicar('equipo',true);}
   equipo(id,equipo){if(!this.anfitrion||this.estado.fase!=='lobby'||!['alfa','bravo'].includes(equipo))return;const p=this.estado.jugadores.find(p=>p.id===id);if(p){p.equipo=equipo;this.publicar('equipo',true);}}
   equilibrar(){if(!this.anfitrion||this.estado.fase!=='lobby')return;this.estado.jugadores.forEach((p,i)=>p.equipo=i%2?'bravo':'alfa');this.publicar('equipo',true);}

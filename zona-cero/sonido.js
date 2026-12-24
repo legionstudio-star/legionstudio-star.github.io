@@ -55,6 +55,9 @@ export class Sonido{
       case'pin':this.tono(3200,.09,'sine',.35,2900);this.metal(0,1100,.5);break;
       case'caja':this.metal(0,240,1);[523,784,1046].forEach((f,i)=>this.tono(f,.16,'triangle',.4,f,.06+i*.07));break;
       case'escudo':this.tono(180,.5,'sawtooth',.35,920);this.tono(360,.55,'sine',.5,1500);break;
+      case'hielo':this.ruido(.4,.9,2600,9000,'highpass');[1500,2100,2900].forEach((f,i)=>this.tono(f,.2,'triangle',.3,f*1.2,i*.05));break;
+      case'hielogolpe':this.ruido(.07,.8,9000,4200,'highpass');this.tono(2400,.05,'triangle',.4,1700);break;
+      case'hieloroto':this.ruido(.5,1.1,9500,1500,'highpass');[3100,2300,1700,1200].forEach((f,i)=>this.tono(f,.14,'triangle',.35,f*.6,i*.05));break;
       case'burbuja':this.tono(700,.12,'sine',.6,1500);break;
       case'escudoroto':this.ruido(.35,1,9000,1800,'highpass');this.tono(1400,.3,'triangle',.5,160);break;
       case'huir':this.ruido(.5,.7,500,3600,'bandpass',0,1.5);break;
