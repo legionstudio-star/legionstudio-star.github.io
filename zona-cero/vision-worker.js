@@ -11,7 +11,7 @@ function votos(bm,k){ // color dominante del torso
 onmessage=async({data:m})=>{
   if(m.tipo==='iniciar'){try{
     const v=await import(base+'vision_bundle.mjs');
-    det=await v.ObjectDetector.createFromOptions({wasmLoaderPath:base+'vision_wasm_internal.js',wasmBinaryPath:base+'vision_wasm_internal.wasm'},{baseOptions:{modelAssetPath:base+'persona.tflite',delegate:'CPU'},runningMode:'IMAGE',scoreThreshold:.36,categoryAllowlist:['person'],maxResults:5});
+    det=await v.ObjectDetector.createFromOptions({wasmLoaderPath:base+'vision_wasm_internal.js',wasmBinaryPath:base+'vision_wasm_internal.wasm'},{baseOptions:{modelAssetPath:base+'persona.tflite',delegate:'CPU'},runningMode:'IMAGE',scoreThreshold:.28,categoryAllowlist:['person'],maxResults:5});
     postMessage({tipo:'lista'});}catch(e){postMessage({tipo:'error',e:String(e).slice(0,200)});}return;}
   const t0=performance.now(),bm=m.bm;let cajas=[];
   try{cajas=det.detect(bm).detections.map(d=>{const b=d.boundingBox,k={x:b.originX/bm.width,y:b.originY/bm.height,w:b.width/bm.width,h:b.height/bm.height,p:d.categories[0].score};k.v=votos(bm,k);return k;});}catch{/* Cuadro perdido. */}

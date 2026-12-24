@@ -14,10 +14,13 @@ export class Sonido{
     // Cola de espacio abierto para los disparos.
     this.eco=c.createConvolver();const l=Math.floor(n*1.1),e=c.createBuffer(2,l,n);for(let h=0;h<2;h++){const x=e.getChannelData(h);for(let i=0;i<l;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/l,3.6)*(i<n*.03?0:1);}this.eco.buffer=e;const g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2300;g.gain.value=.42;this.eco.connect(f);f.connect(g);g.connect(this.salida);
   }
-  cargar(){
-    const cola=[...MUESTRAS.map(k=>[this.m,k,'audio/'+k+'.mp3']),...VOCES.map(k=>[this.v,k,'voz/'+k+'.mp3'])];
+  // Cambia las voces al idioma elegido.
+  hablar(l){this.lengua=l;this.v={};if(this.c)this.bajar(this.listaVoces());}
+  listaVoces(){const d=this.v,r='voz/'+(this.lengua&&this.lengua!=='es'?this.lengua+'/':'');return VOCES.map(k=>[d,k,r+k+'.mp3']);}
+  cargar(){this.carga=this.bajar([...MUESTRAS.map(k=>[this.m,k,'audio/'+k+'.mp3']),...this.listaVoces()]);}
+  bajar(cola){
     const pide=([d,k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>this.c.decodeAudioData(b)).then(b=>{d[k]=b;});
-    const turno=async()=>{for(let x;x=cola.shift();)await pide(x).catch(()=>pide(x)).catch(()=>{});};this.carga=Promise.all([turno(),turno(),turno(),turno()]);
+    const turno=async()=>{for(let x;x=cola.shift();)await pide(x).catch(()=>pide(x)).catch(()=>{});};return Promise.all([turno(),turno(),turno(),turno()]);
   }
   get listo(){return this.activo&&this.c?.state==='running';}
   muestra(k,{vol=1,vel=1,pan=0,corte=0,eco=true,en=0}={}){

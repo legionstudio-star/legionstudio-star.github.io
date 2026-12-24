@@ -4,14 +4,16 @@ export const DURACIONES=[3,5,10];
 export function nuevoJugador(id,nombre,orden=0,uniforme='negro',look=''){
   return{id,nombre:String(nombre||'Soldado').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,14)||'Soldado',orden,uniforme:Object.hasOwn(UNIFORMES,uniforme)?uniforme:'negro',look:String(look||'').slice(0,140),equipo:orden%2?'bravo':'alfa',conectado:true,...limpio()};
 }
-const limpio=()=>({vida:REGLAS.vida,placas:REGLAS.chaleco,vivo:true,bajas:0,muertes:0,puntos:0,racha:0,mejor:0,cabezas:0,listas:[],caidoEn:0,inmune:0,ultGolpe:-9,ultDano:-9,ultCaja:-9,doble:0,furia:0,escudos:0,escudo:0,escudoHasta:0,huye:0,ultHuida:-99});
+const limpio=()=>({vida:REGLAS.vida,placas:REGLAS.chaleco,vivo:true,bajas:0,muertes:0,puntos:0,racha:0,mejor:0,cabezas:0,listas:[],caidoEn:0,inmune:0,ultGolpe:-9,ultDano:-9,ultCaja:-9,doble:0,furia:0,escudos:0,escudo:0,escudoHasta:0,huye:0,ultHuida:-99,fuego:-9,ultGran:-9});
 export function crearEstado(host,modo='royale',minutos=5){
-  return{version:2,host,mandato:0,fase:'lobby',modo:MODOS[modo]?modo:'royale',minutos:DURACIONES.includes(minutos)?minutos:5,jugadores:[],revision:0,partida:'',inicio:0,ronda:0,oleada:0,faltan:0,pausaHasta:0,bots:0,solo:false,eventos:[],eventoId:0,resultados:null};
+  return{version:3,host,mandato:0,fase:'lobby',modo:MODOS[modo]?modo:'royale',minutos:DURACIONES.includes(minutos)?minutos:5,jugadores:[],revision:0,partida:'',inicio:0,ronda:0,oleada:0,faltan:0,pausaHasta:0,bots:0,solo:false,eventos:[],eventoId:0,resultados:null};
 }
-export function evento(s,tipo,d={}){s.eventos.push({n:++s.eventoId,tipo,...d});s.eventos=s.eventos.slice(-10);}
+export function evento(s,tipo,d={}){s.eventos.push({n:++s.eventoId,tipo,...d});s.eventos=s.eventos.slice(-24);}
 export const seg=(s,ahora)=>(ahora-s.inicio)/1000;
 export const rival=(s,p,q)=>p.id!==q.id&&s.modo!=='horda'&&(s.modo!=='equipos'||p.equipo!==q.equipo);
-export const gasDe=(s,t)=>s.modo==='royale'&&t>REGLAS.gasEn?1.5+Math.floor((t-REGLAS.gasEn)/REGLAS.gasPaso)*1.5:0;
+export const gasDe=(s,t)=>s.modo==='royale'&&t>REGLAS.gasEn?1+Math.floor((t-REGLAS.gasEn)/REGLAS.gasPaso):0;
+// Parte del daño que conserva la bala a esa distancia.
+export const alcance=(w,d)=>!(d>w.ef)?1:d>w.max?0:1-.65*(d-w.ef)/(w.max-w.ef);
 export function comenzarRonda(s,ahora,id){
   const vivos=s.jugadores.filter(p=>p.conectado);
   if(s.fase!=='lobby'||(!s.solo&&s.modo!=='horda'&&vivos.length<2))return false;
@@ -23,30 +25,34 @@ export function comenzarRonda(s,ahora,id){
 function nuevaOleada(s){s.oleada++;s.faltan=(4+s.oleada*2)*Math.max(1,Math.ceil(s.jugadores.filter(p=>p.conectado).length*.75));for(const p of s.jugadores)if(!p.vivo)revivir(p,0);evento(s,'oleada',{num:s.oleada});}
 function revivir(p,t){p.vivo=true;p.vida=REGLAS.vida;p.placas=REGLAS.chaleco;p.inmune=t+REGLAS.inmune;p.caidoEn=0;p.escudo=0;p.escudoHasta=0;p.huye=0;p.ultHuida=-99;}
 function sumarBaja(s,p,cab){
-  p.bajas++;p.racha++;p.mejor=Math.max(p.mejor,p.racha);p.puntos+=100+(cab?50:0);if(cab)p.cabezas++;p.vida=Math.min(REGLAS.vida,p.vida+20);
+  p.bajas++;p.racha++;p.mejor=Math.max(p.mejor,p.racha);p.puntos+=100+(cab?50:0);if(cab)p.cabezas++;if(p.vivo)p.vida=Math.min(REGLAS.vida,p.vida+20);
   for(const [k,r]of Object.entries(RACHAS))if(p.racha%7===r.en%7&&p.racha>=r.en&&!p.listas.includes(k)){p.listas.push(k);evento(s,'premio',{de:p.id,r:k});}
 }
 export function herir(s,q,dano,t,p=null,d={}){
-  if(!q.vivo||t<q.inmune)return false;
+  if(!q.vivo)return false;if(t<q.inmune){if(p)evento(s,'protegido',{de:p.id,a:q.id});return false;}
   if(t<q.huye)dano=Math.max(1,Math.round(dano*.35));
+  const total=dano;
   // Orden: escudo temporal, chaleco y por último la vida.
   const burbuja=t<q.escudoHasta?Math.min(q.escudo,dano):0;q.escudo-=burbuja;dano-=burbuja;if(burbuja&&!q.escudo)evento(s,'escudoroto',{de:q.id});
   const escudo=Math.min(q.placas,dano);q.placas-=escudo;q.vida=Math.max(0,q.vida-(dano-escudo));q.ultDano=t;
-  if(p)evento(s,'golpe',{de:p.id,a:q.id,cab:!!d.cab,placa:escudo>0&&q.vida>0,burbuja:burbuja>0});
-  if(q.vida<=0){q.vivo=false;q.caidoEn=t;q.muertes++;q.racha=0;q.listas=[];evento(s,'baja',{de:p?.id||null,a:q.id,cab:!!d.cab,arma:d.arma||null});if(p)sumarBaja(s,p,d.cab);}
+  if(p)evento(s,'golpe',{de:p.id,a:q.id,cab:!!d.cab,placa:escudo>0&&q.vida>0,burbuja:burbuja>0,x:total});
+  if(q.vida<=0){q.vivo=false;q.caidoEn=t;q.muertes++;q.racha=0;q.listas=[];evento(s,'baja',{de:p?.id||null,a:q.id,cab:!!d.cab,arma:d.arma||null,dist:d.dist||0});if(p)sumarBaja(s,p,d.cab);}
   return true;
 }
 export function aplicarAccion(s,a,ahora){
   const p=s.jugadores.find(p=>p.id===a.de),t=seg(s,ahora);
-  if(s.fase!=='jugando'||a.partida!==s.partida||!p?.conectado||!p.vivo||t<0)return false;
+  if(s.fase!=='jugando'||a.partida!==s.partida||!p?.conectado||t<0)return false;
+  // Un tiro que salió antes de caer cuenta aunque el mensaje llegue tarde.
+  if(!p.vivo&&!(a.tipo==='golpe'&&t-p.caidoEn<.6))return false;
   if(a.tipo==='golpe'){
-    if(t<p.huye)return false; // Quien huye no dispara.
+    if(t<p.huye&&t>p.ultHuida+.4)return false; // Quien huye no dispara.
     const q=s.jugadores.find(q=>q.id===a.a),w=ARMAS[a.arma],granada=a.arma==='granada';
     if(!q?.conectado||!q.vivo||!rival(s,p,q)||(!w&&!granada)||!Number.isInteger(a.n)||a.n<1||a.n>6)return false;
     // La cantidad de impactos no puede superar la cadencia real del arma.
-    const espera=granada?1:a.n*w.cad*.55;if(t-p.ultGolpe<espera-.12)return false;p.ultGolpe=t;
-    const base=granada?80:w.dano*a.n*(a.cab?w.cab:1)*(w.corto?Math.min(1,Math.max(.25,Number(a.cerca)||.25)):1);
-    return herir(s,q,Math.round(base*(p.doble>t||p.furia>t?2:1)),t,p,{cab:a.cab,arma:a.arma});
+    // Se admite que varios lleguen juntos: el internet del celular los atrasa y los suelta de golpe.
+    if(granada){if(t-p.ultGran<1)return false;p.ultGran=t;}else{const f=Math.max(p.fuego,t-1.3)+a.n*w.cad*.8;if(f>t+.1)return false;p.fuego=f;}
+    const dist=Math.max(0,Number(a.dist)||0),base=granada?80:w.dano*REGLAS.danoAmigos*a.n*(a.cab?w.cab:1)*alcance(w,dist);if(base<=0)return false;
+    return herir(s,q,Math.round(base*(p.doble>t||p.furia>t?2:1)),t,p,{cab:a.cab,arma:a.arma,dist:Math.round(dist)});
   }
   if(a.tipo==='dano'){if(!Number.isInteger(a.n)||a.n<1||a.n>80)return false;return herir(s,p,a.n,t);}
   if(a.tipo==='bot'){
@@ -73,7 +79,7 @@ export function avanzarEstado(s,ahora){
   const dt=Math.min(1,Math.max(0,t-(s.tick||0)));s.tick=t;const gas=gasDe(s,t),con=s.jugadores.filter(p=>p.conectado);
   for(const p of con){
     if(p.vivo){
-      if(gas&&t>=p.inmune){p.vida=Math.max(0,p.vida-gas*dt);if(p.vida<=0)herir(s,p,p.placas+1,t);}
+      if(gas&&t>=p.inmune){p.vida=Math.max(0,p.vida-gas*dt);if(p.vida<=0)herir(s,p,p.placas+1,t,null,{arma:'gas'});}
       else if(t-p.ultDano>5&&p.vida<REGLAS.vida)p.vida=Math.min(REGLAS.vida,p.vida+14*dt);
     }else if(['equipos','libre'].includes(s.modo)&&t-p.caidoEn>=REGLAS.reaparece){revivir(p,t);evento(s,'vuelve',{de:p.id});}
   }

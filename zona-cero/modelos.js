@@ -57,5 +57,5 @@ export class Soldado{
     for(let i=0;i<2;i++){girarHueso(h.LowerArmR,h.WristR,m1);girarHueso(h.UpperArmR,h.WristR,m1);girarHueso(h.LowerArmL,h.WristL,m2);girarHueso(h.UpperArmL,h.WristL,m2);}
   }
   boca(v){return this.arma.g.localToWorld(v.set(0,0,-this.arma.def.largo));}
-  soltar(){for(const k in this.mats)this.mats[k].dispose();for(const m of this.arma.mats)m.dispose();this.mezcla.stopAllAction();this.mezcla.uncacheRoot(this.cuerpo);}
+  soltar(){this.cuerpo.traverse(m=>m.isSkinnedMesh&&m.skeleton.dispose()); /* Sin esto cada soldado deja texturas en la memoria y el celular se cae. */for(const k in this.mats)this.mats[k].dispose();for(const m of this.arma.mats)m.dispose();this.mezcla.stopAllAction();this.mezcla.uncacheRoot(this.cuerpo);}
 }

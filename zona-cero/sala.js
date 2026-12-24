@@ -12,6 +12,7 @@ export class Sala {
     this.id=crypto.randomUUID();this.cambio=cambio;this.error=error;this.cliente=cliente;this.reloj=reloj;
     this.estado=null;this.canal=null;this.presencias=new Map();this.latidos=new Map();this.desfase=0;this.mejorRTT=Infinity;
     this.cerrada=false;this.conectada=false;this.ultimoEstado=0;this.ultimoEnvio=0;this.ultimoPulso=0;this.revision=-1;this.historial=null;
+    this.cola=[];this.serie=0;
   }
   ahora(){return this.reloj()+this.desfase;}
   get anfitrion(){return this.estado?.host===this.id;}
@@ -117,7 +118,7 @@ export class Sala {
           if(mandato<actual||(mandato===actual&&m.de!==mio.host&&orden(m.de)>=orden(mio.host)))return;
           if(m.de!==mio.host){this.revision=-1;this.mejorRTT=Infinity;this.historial=null;}
         }
-        if(s.host!==m.de||s.version!==2||!Object.hasOwn(MODOS,s.modo)||!DURACIONES.includes(s.minutos)||!Array.isArray(s.jugadores)||s.jugadores.length>12||!Number.isFinite(s.revision))return;
+        if(s.host!==m.de||s.version!==3||!Object.hasOwn(MODOS,s.modo)||!DURACIONES.includes(s.minutos)||!Array.isArray(s.jugadores)||s.jugadores.length>12||!Number.isFinite(s.revision))return;
         if(this.estado&&s.revision<this.revision)return;
         this.estado=s;
       }else{
@@ -141,7 +142,9 @@ export class Sala {
       else this.publicar('marcador',true);return;
     }
     if(tipo==='accion'){
-      if(aplicarAccion(this.estado,{...m,tipo:m.que_es},this.ahora())){this.porEnviar='marcador';this.cambio(this.estado);}return;
+      const p=this.estado.jugadores.find(p=>p.id===m.de),k=Number.isInteger(m.k)?m.k:0;
+      if(k&&p){p.vistos||=[];this.porEnviar='marcador';if(p.vistos.includes(k))return;p.vistos=[...p.vistos.slice(-15),k];} // Ya se aplicó: solo se vuelve a confirmar.
+      const ev=this.estado.eventoId;if(aplicarAccion(this.estado,{...m,tipo:m.que_es},this.ahora())||this.estado.eventoId!==ev){this.porEnviar='marcador';this.cambio(this.estado);}return;
     }
   }
   publicar(tipo='marcador',completo=false){
@@ -157,9 +160,16 @@ export class Sala {
     this.historial=copia;this.ultimoEstado=this.reloj();this.cambio(s);
   }
   accion(tipo,datos){
-    if(!this.estado||!this.conectada)return;
+    if(!this.estado)return;
     const m={...datos,que_es:tipo,de:this.id,partida:this.estado.partida};
-    if(this.anfitrion)this.recibir('accion',m);else this.enviar('accion',m);
+    if(this.anfitrion){this.recibir('accion',m);return;}
+    m.k=++this.serie;this.cola.push({m,desde:this.reloj(),ult:this.reloj()});this.enviar('accion',m);
+  }
+  // Nada se pierde en silencio: cada acción se repite hasta que el anfitrión confirma que la recibió.
+  repetir(ahora){
+    const v=this.estado?.jugadores.find(p=>p.id===this.id)?.vistos||[];
+    this.cola=this.cola.filter(x=>!v.includes(x.m.k)&&x.m.partida===this.estado?.partida&&ahora-x.desde<4000);
+    for(const x of this.cola)if(ahora-x.ult>400){x.ult=ahora;if(this.anfitrion)this.recibir('accion',x.m);else this.enviar('accion',x.m);}
   }
   configurar(modo,minutos){if(!this.anfitrion||this.estado.fase!=='lobby'||!Object.hasOwn(MODOS,modo)||!DURACIONES.includes(minutos))return;Object.assign(this.estado,{modo,minutos});this.publicar('equipo',true);}
   equipo(id,equipo){if(!this.anfitrion||this.estado.fase!=='lobby'||!['alfa','bravo'].includes(equipo))return;const p=this.estado.jugadores.find(p=>p.id===id);if(p){p.equipo=equipo;this.publicar('equipo',true);}}
@@ -174,7 +184,7 @@ export class Sala {
     if(this.cerrada)return;const ahora=this.reloj();
     if(this.caida&&ahora-this.caida>GRACIA){this.fallar('conexion');return;}
     if(ahora-this.ultimoPulso>1500){this.ultimoPulso=ahora;this.latidos.set(this.id,ahora);this.enviar('pulso',{de:this.id,hora:ahora});}
-    this.elegirAnfitrion();
+    this.elegirAnfitrion();if(this.cola.length)this.repetir(ahora);
     if(this.anfitrion){
       const fin=avanzarEstado(this.estado,this.ahora());
       if(fin)this.publicar('fin',true);
