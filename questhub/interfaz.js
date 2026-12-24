@@ -18,6 +18,7 @@ const lineas = {
   ok:'m4 12 5 5L20 6',
   editar:'M4 20h4L19 9l-4-4L4 16z M14 6l4 4',
   camara:'M4 8h3.5l2-3h5l2 3H20v11H4z M12 16.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7',
+  sumar:'M12 5v14M5 12h14',
   quitar:'M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13',
   tema:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',
   nuevo:'M3 12a9 9 0 0 1 15.5-6.2L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15.5 6.2L3 16 M3 21v-5h5',

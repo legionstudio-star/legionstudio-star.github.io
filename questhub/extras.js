@@ -8,7 +8,7 @@ function leerFav(){try{const v=JSON.parse(localStorage.getItem(CLAVE_FAV));retur
 export const favoritos = () => leerFav();
 export const esFavorito = codigo => leerFav().some(f=>f.codigo===codigo);
 // Guarda una copia resumida para mostrarla aunque no haya señal.
-const resumenFicha=f=>({codigo:f.codigo,categoria:f.categoria,nombre:f.nombre,ciudad:f.ciudad,barrio:f.barrio??f.ubicacion?.barrio,subtipo:f.subtipo??f.tipo?.subtipo,
+export const resumenFicha=f=>({codigo:f.codigo,categoria:f.categoria,nombre:f.nombre,ciudad:f.ciudad,barrio:f.barrio??f.ubicacion?.barrio,subtipo:f.subtipo??f.tipo?.subtipo,
   portada:f.portada,rango:f.rango??f.oferta?.rango,calificacion:f.calificacion??f.redes?.calificacion,idiomas:f.idiomas,lat:f.lat??f.ubicacion?.lat,lng:f.lng??f.ubicacion?.lng,horarios:f.horarios});
 // Últimas 8 fichas abiertas en este dispositivo.
 const CLAVE_REC = demo ? 'qh.demo.recientes' : 'qh.publico.recientes';

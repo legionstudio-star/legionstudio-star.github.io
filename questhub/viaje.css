@@ -1,0 +1,35 @@
+/* Mi viaje: usa los colores y botones de la app en los dos temas. */
+.viaje-portada{display:flex;align-items:center;gap:14px;margin-block:26px 6px;padding:16px;border:1px solid var(--linea);border-radius:16px;background:var(--superficie)}
+.viaje-portada>span:nth-child(2){flex:1;min-width:0}.viaje-portada b{display:block;font-size:1.1rem;line-height:1.25}.viaje-portada small{color:var(--muted);font-size:.9rem}
+.viaje-portada>svg{width:20px;flex:none}.viaje-portada svg path{stroke:var(--oro)}[dir=rtl] .viaje-portada>svg{transform:scaleX(-1)}
+.viaje-sello{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;border:1px solid var(--linea)}.viaje-sello svg{width:26px}
+.agregar-viaje{margin-block:6px 12px}.agregar-viaje.activo svg path{stroke:var(--oro)}
+.viaje{max-width:820px}.viaje button svg,.viaje .boton svg,.viaje-compartir svg,.viaje-dias-elegir svg{width:20px;height:20px;flex:none}
+.viaje .vacio>.primario,.viaje .vacio>.boton{margin:6px auto 0}
+.viaje-cab,.viaje-pie,.viaje-compartir{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.viaje-pie{margin-top:18px}
+.viaje .crece{flex:1 1 220px}
+.viaje label{display:grid;gap:4px;min-width:0}.viaje label span{color:var(--muted);font-size:.82rem}
+.viaje input,.viaje select{min-width:0}
+.viaje input,.viaje select,.viaje-compartir input{width:100%;min-height:44px;padding:.5rem .75rem;border:1px solid var(--linea);border-radius:10px;background:var(--fondo);color:var(--texto);font-size:16px;color-scheme:dark}
+.viaje-dias{margin-block:22px 4px;padding-block:4px}
+.viaje-dias button{display:grid;gap:0;justify-items:start;flex:none;min-width:92px;padding:.5rem .9rem}.viaje-dias small{color:var(--muted);font-weight:400}
+.viaje-dias button[aria-pressed=true]{background:var(--oro);border-color:var(--oro);color:#10283e}.viaje-dias button[aria-pressed=true] small{color:#33475a}
+.viaje-dia h2{margin:18px 0 12px;font-size:1.45rem}.viaje-dia h2 small{color:var(--muted);font-size:1rem;font-weight:400;letter-spacing:0}
+.viaje-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.viaje-tramo{margin:0 0 10px;padding-inline-start:44px;color:var(--muted);font-size:.86rem;position:relative}.viaje-tramo::before{content:"";position:absolute;inset-inline-start:30px;top:-6px;bottom:-6px;border-inline-start:2px dotted var(--oro)}
+.viaje-lugar{padding:12px;border:1px solid var(--linea);border-radius:16px;background:var(--superficie)}
+.viaje-ficha{display:flex;gap:12px;align-items:center;min-height:56px}.viaje-ficha>span:last-child{min-width:0}.viaje-ficha b{display:block;font-size:1.08rem;line-height:1.25;overflow-wrap:anywhere}.viaje-ficha small{display:block;color:var(--muted)}
+.viaje-foto{display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:12px;overflow:hidden;background:var(--fondo)}.viaje-foto img{width:100%;height:100%;object-fit:cover}.viaje-foto svg{width:26px}
+.viaje-alerta{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#5a2a22;color:#ffe3dc;font-size:.93rem}.viaje-alerta svg{width:18px;flex:none}
+.viaje-datos{display:flex;gap:10px;margin-top:12px}.viaje-datos label:first-child{flex:0 0 146px}.viaje-datos .crece{flex:1 1 0}
+.viaje-acciones{display:flex;gap:8px;margin-top:10px;align-items:center}.viaje-acciones select{width:auto;max-width:130px}.viaje-acciones [data-acc=quitar]{margin-inline-start:auto}.viaje button:disabled{opacity:.35;cursor:default}
+.viaje-nota{color:var(--muted);margin-block:14px}
+.viaje-dias-elegir{display:grid;gap:8px}.viaje-dias-elegir button{justify-content:flex-start;text-align:start;min-height:54px}.viaje-dias-elegir small{color:var(--muted);margin-inline-start:auto}.viaje-dias-elegir [aria-current]{border-color:var(--oro)}
+.viaje-ver{width:100%;margin-top:12px}
+html[data-tema=oscuro] .viaje input,html[data-tema=oscuro] .viaje select{background:rgba(255,255,255,.06)}html[data-tema=oscuro] .viaje option{background:#1c1c1e}
+html:not([data-tema=oscuro]) :is(.viaje,.viaje-compartir) a.boton.primario{background:var(--oro);border-color:var(--oro);color:#10283e}
+html[data-tema=oscuro] :is(.viaje,.viaje-compartir) a.boton.primario{background:#f5f5f7;color:#000}
+:is(.viaje,.viaje-compartir) a.boton.primario svg path{stroke:currentColor}
+html[data-tema=oscuro] .viaje-dias button[aria-pressed=true] small{color:#33475a}
+/* Títulos largos (alemán, ruso) empujaban el enlace fuera de la pantalla en celulares de 360. */
+.seccion-titulo>h2{min-width:0;overflow-wrap:anywhere}.seccion-titulo>.enlace{flex:none}

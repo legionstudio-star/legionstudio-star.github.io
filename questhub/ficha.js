@@ -7,6 +7,7 @@ import {posicion,mostrarMapa} from './mapa.js';
 import {abrirSolicitud,accionSolicitud} from './solicitud.js';
 import {comoLlegar} from './rutas.js';
 import {tc} from './comunidad-textos.js';
+import {botonViaje,activarBotonViaje} from './viaje.js';
 const seccion=(label,body)=>body?`<section class="bloque"><h2>${esc(label)}</h2>${body}</section>`:'';
 const chip=v=>`<span class="chip">${esc(valor(v))}</span>`;
 const etiqueta=(k,v)=>`<span class="dato"><small>${esc(k)}</small><b>${esc(v)}</b></span>`;
@@ -73,7 +74,7 @@ export function dibujarFicha(el,f,volver){
   vistos.set(f.codigo,f);
   el.innerHTML=`<article class="ficha"><div class="fila-cab"><a href="${esc(volver)}" class="enlace">${icon('back')}${t('volver')}</a><span class="acciones-ficha"><button id="guardar" class="redondo corazon-ficha ${esFavorito(f.codigo)?'activo':''}" aria-pressed="${esFavorito(f.codigo)}" aria-label="${esc(esFavorito(f.codigo)?t('quitarGuardado'):t('guardar'))}">${icon('corazon')}</button><button id="compartir" aria-label="${t('compartido')}" class="redondo">${icon('compartir')}</button></span></div>
   ${galeria?`<div class="galeria ${urls.length===1?'unica':''}">${galeria}</div>`:''}
-  <div class="cuerpo-ficha"><div class="ficha-titulo"><span class="verificado">${icon('seguridad')}${t('verificado')}</span><h1>${esc(f.nombre)}</h1><p>${esc([cat(f.categoria),f.subtipo].filter(Boolean).join(' · '))}</p><p>${icon('pin')} ${esc([f.barrio,f.ciudad].filter(Boolean).join(', '))} ${f.calificacion?' · '+icon('estrella')+' '+esc(f.calificacion):''}</p></div>
+  <div class="cuerpo-ficha"><div class="ficha-titulo"><span class="verificado">${icon('seguridad')}${t('verificado')}</span><h1>${esc(f.nombre)}</h1><p>${esc([cat(f.categoria),f.subtipo].filter(Boolean).join(' · '))}</p><p>${icon('pin')} ${esc([f.barrio,f.ciudad].filter(Boolean).join(', '))} ${f.calificacion?' · '+icon('estrella')+' '+esc(f.calificacion):''}</p>${botonViaje(f)}</div>
   <div class="texto-ficha">${textos.filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${traducir}${seccion(t('especial'),negocio.especial&&`<p>${esc(negocio.especial)}</p>`)}
   ${seccion(t('oferta'),datos&&`<div class="chips">${datos}</div>`)}${catalogo(f,botonFoto)}
   ${pagos.beneficio?`<aside class="beneficio">${icon('ticket')}<div><h2>${t('beneficio')}</h2><p>${esc(pagos.beneficio)}</p></div></aside>`:''}
@@ -88,7 +89,7 @@ export function dibujarFicha(el,f,volver){
   guardar.onclick=()=>{const activo=alternarFavorito(f);guardar.classList.toggle('activo',activo);guardar.setAttribute('aria-pressed',activo);guardar.setAttribute('aria-label',activo?t('quitarGuardado'):t('guardar'));};
   const llegar=el.querySelector('#llegar');
   if(llegar?.tagName==='BUTTON')llegar.onclick=()=>comoLlegar(f,pos,maps);else llegar?.addEventListener('click',()=>visita('como_llegar',f.codigo));
-  verReciente(f);
+  verReciente(f);activarBotonViaje(el,f);
   el.querySelector('#compartir-wa').addEventListener('click',()=>visita('compartir',f.codigo));
   el.querySelector('#compartir').onclick=async()=>{
     const url=compartible;visita('compartir',f.codigo);
