@@ -6,7 +6,7 @@ export function nuevoJugador(id,nombre,orden=0,uniforme='negro',look=''){
 }
 const limpio=()=>({vida:REGLAS.vida,placas:REGLAS.chaleco,vivo:true,bajas:0,muertes:0,puntos:0,racha:0,mejor:0,cabezas:0,listas:[],caidoEn:0,inmune:0,ultGolpe:-9,ultDano:-9,ultCaja:-9,doble:0,furia:0,escudos:0,escudo:0,escudoHasta:0,huye:0,ultHuida:-99,fuego:-9,ultGran:-9,hielos:REGLAS.hielos,muro:0,muroHasta:0,ultHielo:-9});
 export function crearEstado(host,modo='royale',minutos=5){
-  return{version:4,host,mandato:0,fase:'lobby',modo:MODOS[modo]?modo:'royale',minutos:DURACIONES.includes(minutos)?minutos:5,jugadores:[],revision:0,partida:'',inicio:0,ronda:0,oleada:0,faltan:0,pausaHasta:0,bots:0,solo:false,eventos:[],eventoId:0,resultados:null};
+  return{version:5,host,mandato:0,fase:'lobby',modo:MODOS[modo]?modo:'royale',minutos:DURACIONES.includes(minutos)?minutos:5,jugadores:[],revision:0,partida:'',inicio:0,ronda:0,oleada:0,faltan:0,pausaHasta:0,bots:0,solo:false,eventos:[],eventoId:0,resultados:null};
 }
 export function evento(s,tipo,d={}){s.eventos.push({n:++s.eventoId,tipo,...d});s.eventos=s.eventos.slice(-24);}
 export const seg=(s,ahora)=>(ahora-s.inicio)/1000;

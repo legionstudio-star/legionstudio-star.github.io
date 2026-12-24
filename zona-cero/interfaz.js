@@ -53,7 +53,8 @@ async function pedirCamara(){
   const p=navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:false}).then(s=>{if(tarde){s.getTracks().forEach(t=>t.stop());return null;}return s;}).catch(()=>null);
   return stream=await Promise.race([p,new Promise(r=>setTimeout(()=>{tarde=true;r(null);},20000))]);
 }
-async function permisos(camara=true){const s=pedirSensores(),c=camara?pedirCamara():Promise.resolve(null);audio.iniciar(true);pantallaCompleta().then(horizontal);return Promise.all([s,c]);}
+const enlazar=()=>{if(motor)motor.pedirCamara=()=>{stream=null;return pedirCamara();};};
+async function permisos(camara=true){const s=pedirSensores(),c=camara?pedirCamara():Promise.resolve(null);audio.iniciar(true);enlazar();pantallaCompleta().then(horizontal);return Promise.all([s,c]);}
 // ---------- Solo ----------
 $('ir-solo').addEventListener('click',async()=>{
   if(ocupado||!motor)return;ocupado=true;$('ir-solo').disabled=true;const [sensores,s]=await permisos($('con-camara').checked);$('ir-solo').disabled=false;ocupado=false;
@@ -62,24 +63,25 @@ $('ir-solo').addEventListener('click',async()=>{
 // ---------- Sala con amigos ----------
 const ERR={codigo:'El código tiene 4 letras.',conexion:'Se perdió la conexión. Revisa el internet y vuelve a intentar.',ocupada:'Ese código ya está en uso. Intenta otra vez.',inexistente:'No encontramos esa sala. Revisa el código.',llena:'La sala está llena (máximo 12).',encurso:'La partida ya empezó. Entra cuando termine.',cancelada:''};
 async function entrar(crearSala){
-  if(ocupado||!motor)return;perfil.nombre=$('nombre').value.trim().slice(0,14);guardar();const codigo=crearSala?codigoSala():$('codigo').value.trim().toUpperCase();if(!UNIFORMES[perfil.uniforme]){$('error').textContent=T('Elige el color de la camiseta que llevas puesta');$('uniformes').scrollIntoView({block:'center',behavior:'smooth'});return;}if(!/^[A-Z]{4}$/.test(codigo)){$('error').textContent=T(ERR.codigo);return;}
+  if(ocupado||!motor)return;perfil.nombre=$('nombre').value.trim().slice(0,14);guardar();const codigo=crearSala?codigoSala():$('codigo').value.trim().toUpperCase();if(!UNIFORMES[perfil.uniforme]){$('error').textContent=T('Elige el color de tu ropa');$('uniformes').scrollIntoView({block:'center',behavior:'smooth'});return;}if(!/^[A-Z]{4}$/.test(codigo)){$('error').textContent=T(ERR.codigo);return;}
   ocupado=true;$('crear').disabled=$('unirse').disabled=true;$('error').textContent='';const pide=permisos();$('error').textContent=T('Entrando');
   try{const [sensores,s]=await pide;sala=new Sala({cambio:alCambiar,error:e=>{dejar();$('error').textContent=T(ERR[e]||ERR.conexion);}});motor.entrar({sala,stream:s,sensores,perfil});if(s)motor.vision.iniciar();
-    await sala.entrar({codigo,nombre:perfil.nombre||T('Soldado'),uniforme:perfil.uniforme,look:mio(),crear:crearSala});$('error').textContent='';mostrarSala();}
+    await sala.entrar({codigo,nombre:perfil.nombre||T('Soldado'),uniforme:perfil.uniforme,look:mio(),crear:crearSala});$('error').textContent='';if(perfil.sin)sala.vestir(sala.id,perfil.uniforme,null,true);mostrarSala();}
   catch(e){const m=T(ERR[e.message]??ERR.conexion);await dejar();$('error').textContent=m;}
   finally{ocupado=false;$('crear').disabled=$('unirse').disabled=false;}
 }
 function alCambiar(e){motor.cambio(e);if(e.fase==='lobby'&&['sala','final'].includes(actual))mostrarSala();}
 function mostrarSala(){
   const e=sala?.estado;if(!e||e.fase!=='lobby')return;if(actual!=='sala'){firmaSala='';avisado=false;ir('sala');}
-  const f=JSON.stringify([e.modo,e.minutos,e.host,e.jugadores.map(p=>[p.id,p.nombre,p.equipo,p.uniforme,p.look,p.ropa]),motor.vision.lista,avisado,idioma()]);if(f===firmaSala)return;firmaSala=f;
+  const f=JSON.stringify([e.modo,e.minutos,e.host,e.jugadores.map(p=>[p.id,p.nombre,p.equipo,p.uniforme,p.look,p.ropa,p.sin]),motor.vision.lista,avisado,idioma()]);if(f===firmaSala)return;firmaSala=f;
   const jefe=sala.anfitrion,url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('sala',sala.codigo);
   if($('sala-codigo').textContent!==sala.codigo){$('sala-codigo').textContent=sala.codigo;$('qr').replaceChildren();qr(url.href);}
   $('jugadores').replaceChildren(...e.jugadores.map(p=>{const i=crear('i');i.style.background=UNIFORMES[p.uniforme]?.[1]||'#888';const l=crear('div',{className:'jug sala'+(p.id===sala.id?' yo':'')},i,crear('span',{textContent:p.nombre}));
     if(p.id===sala.id)i.className='mia';else if(e.modo!=='horda'&&e.jugadores.length>2&&stream&&motor.vision.lista)l.append(crear('button',{className:ropaValida(p.ropa)?'hecho':'claro',textContent:T(ropaValida(p.ropa)?'Registrado':'Registrar'),onclick:()=>registrar(p.id,p.nombre)}));
     if(e.modo==='equipos')l.append(jefe?crear('button',{textContent:EQUIPOS[p.equipo],onclick:()=>sala.equipo(p.id,p.equipo==='alfa'?'bravo':'alfa')}):crear('span',{textContent:EQUIPOS[p.equipo]}));l.append(crear('span',{className:'menor',textContent:p.id===e.host?T('Anfitrión'):''}));return l;}));
-  const r=e.modo==='horda'?[]:confundibles(e.jugadores);$('repetidos').hidden=!r.length;$('repetidos').textContent=r.length?T('La cámara puede confundir a: {x}. Regístrenlos o cambien de color. Si no, los tiros entre ellos no harán daño.',{x:r.slice(0,3).map(([a,b])=>a.nombre+' / '+b.nombre).join(', ')}):'';repetidos=r.length;
-  $('ayuda-registro').hidden=e.modo==='horda'||e.jugadores.length<3;elegir('mi-color',Object.entries(UNIFORMES).map(([k,[n,c]])=>[k,T(n),c]),e.jugadores.find(p=>p.id===sala.id)?.uniforme,k=>{perfil.uniforme=k;sala.vestir(sala.id,k);});
+  const r=e.modo==='horda'?[]:confundibles(e.jugadores);$('repetidos').hidden=!r.length;$('repetidos').textContent=r.length?T('La cámara puede confundir a: {x}. Regístrenlos o cambien de color. Si no, el juego preguntará a quién le disparas.',{x:r.slice(0,3).map(([a,b])=>a.nombre+' / '+b.nombre).join(', ')}):'';repetidos=r.length;
+  $('ayuda-registro').hidden=e.modo==='horda'||e.jugadores.length<3;elegir('mi-color',Object.entries(UNIFORMES).map(([k,[n,c]])=>[k,T(n),c]),e.jugadores.find(p=>p.id===sala.id)?.uniforme,k=>{perfil.uniforme=k;sala.vestir(sala.id,k,null,perfil.sin);});
+  $('sin-sala').checked=!!e.jugadores.find(p=>p.id===sala.id)?.sin;$('comprobar').hidden=$('registrar-todos').hidden=e.modo==='horda'||e.jugadores.length<3||!stream||!motor.vision.lista;
   $('ajustes').hidden=!jefe;$('empezar').hidden=!jefe;$('espera').hidden=jefe;elegir('modos',Object.entries(MODOS).map(([k,m])=>[k,[T(m.n),T(m.d)]]),e.modo,k=>sala.configurar(k,e.minutos));
   const tiempo=['equipos','libre'].includes(e.modo);$('minutos').hidden=!tiempo;elegir('minutos',DURACIONES.map(n=>[n,n+' min']),e.minutos,n=>sala.configurar(e.modo,n));$('resumen').textContent=jefe?'':T(MODOS[e.modo].n)+(tiempo?` · ${e.minutos} min`:'');
   const falta=e.modo==='equipos'?!['alfa','bravo'].every(q=>e.jugadores.some(p=>p.equipo===q)):e.modo!=='horda'&&e.jugadores.length<2;$('empezar').disabled=falta;$('empezar').textContent=T(falta?'Faltan jugadores':repetidos&&avisado?'Empezar así':'Empezar');
@@ -94,8 +96,12 @@ let registrando=0;
 async function registrar(id,nombre){
   if(registrando||!sala)return;const mia=sala,n=registrando=Date.now();$('registro').hidden=false;document.body.classList.add('registrando');$('reg-quien').textContent=T('Apunta a {x}',{x:nombre});$('reg-barra').style.width='0';
   const r=await motor.registrar(k=>{$('reg-barra').style.width=k*100+'%';},()=>registrando===n&&sala===mia&&mia.estado.fase==='lobby');
-  registrando=0;$('registro').hidden=true;document.body.classList.remove('registrando');if(!r||sala!==mia)return;avisado=false;audio.efecto('caja');mia.vestir(id,r.uniforme||mia.estado.jugadores.find(p=>p.id===id)?.uniforme,r.ropa);
+  registrando=0;$('registro').hidden=true;document.body.classList.remove('registrando');if(!r||sala!==mia)return false;avisado=false;audio.efecto('caja');mia.vestir(id,r.uniforme||mia.estado.jugadores.find(p=>p.id===id)?.uniforme,r.ropa,r.sin);return true;
 }
+$('registrar-todos').addEventListener('click',async()=>{const l=sala.estado.jugadores.filter(p=>p.id!==sala.id&&p.conectado).sort((a,b)=>!!a.ropa-!!b.ropa);for(const p of l){if(!await registrar(p.id,p.nombre))return;await new Promise(r=>setTimeout(r,700));}});
+$('comprobar').addEventListener('click',async()=>{if(registrando||!sala)return;const mia=sala,n=registrando=Date.now();$('registro').hidden=false;$('registro').classList.add('ver');document.body.classList.add('registrando');$('reg-quien').textContent=T('Apunta a tus amigos');
+  await motor.comprobar(()=>registrando===n&&sala===mia&&mia.estado.fase==='lobby');registrando=0;$('registro').hidden=true;$('registro').classList.remove('ver');document.body.classList.remove('registrando');});
+for(const id of['sin','sin-sala'])$(id).addEventListener('change',e=>{perfil.sin=e.target.checked;$('sin').checked=perfil.sin;if(sala&&perfil.uniforme)sala.vestir(sala.id,perfil.uniforme,null,perfil.sin);});
 $('reg-cancelar').addEventListener('click',()=>{registrando=0;});$('crear').addEventListener('click',()=>entrar(true));$('unirse').addEventListener('click',()=>entrar(false));
 async function dejar(destino='amigos'){const s=sala;sala=null;firmaSala='';motor?.salir();stream=null;soltarPantalla();ir(destino);await s?.salir().catch(()=>{});}
 $('dejar').addEventListener('click',()=>dejar('inicio'));$('salir').addEventListener('click',()=>dejar('inicio'));$('f-salir').addEventListener('click',()=>dejar('inicio'));

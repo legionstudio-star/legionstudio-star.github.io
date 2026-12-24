@@ -119,7 +119,7 @@ export class Sala {
           if(mandato<actual||(mandato===actual&&m.de!==mio.host&&orden(m.de)>=orden(mio.host)))return;
           if(m.de!==mio.host){this.revision=-1;this.mejorRTT=Infinity;this.historial=null;}
         }
-        if(s.host!==m.de||s.version!==4||!Object.hasOwn(MODOS,s.modo)||!DURACIONES.includes(s.minutos)||!Array.isArray(s.jugadores)||s.jugadores.length>12||!Number.isFinite(s.revision))return;
+        if(s.host!==m.de||s.version!==5||!Object.hasOwn(MODOS,s.modo)||!DURACIONES.includes(s.minutos)||!Array.isArray(s.jugadores)||s.jugadores.length>12||!Number.isFinite(s.revision))return;
         if(this.estado&&s.revision<this.revision)return;
         this.estado=s;
       }else{
@@ -144,7 +144,7 @@ export class Sala {
     }
     if(tipo==='ropa'){
       const p=this.estado.jugadores.find(p=>p.id===m.id);if(!p||this.estado.fase!=='lobby')return;
-      if(Object.hasOwn(UNIFORMES,m.uniforme))p.uniforme=m.uniforme;p.ropa=ropaValida(m.ropa)?m.ropa:null;this.publicar('equipo',true);return;
+      if(Object.hasOwn(UNIFORMES,m.uniforme))p.uniforme=m.uniforme;p.ropa=ropaValida(m.ropa)?m.ropa:null;p.sin=!!m.sin;this.publicar('equipo',true);return;
     }
     if(tipo==='accion'){
       const p=this.estado.jugadores.find(p=>p.id===m.de),k=Number.isInteger(m.k)?m.k:0;
@@ -177,7 +177,7 @@ export class Sala {
     for(const x of this.cola)if(ahora-x.ult>400){x.ult=ahora;if(this.anfitrion)this.recibir('accion',x.m);else this.enviar('accion',x.m);}
   }
   // Cómo va vestido un jugador: el color que eligió o lo que vio la cámara al registrarlo.
-  vestir(id,uniforme,ropa=null){const m={de:this.id,id,uniforme,ropa};if(this.anfitrion)this.recibir('ropa',m);else this.enviar('ropa',m);}
+  vestir(id,uniforme,ropa=null,sin=false){const m={de:this.id,id,uniforme,ropa,sin};if(this.anfitrion)this.recibir('ropa',m);else this.enviar('ropa',m);}
   configurar(modo,minutos){if(!this.anfitrion||this.estado.fase!=='lobby'||!Object.hasOwn(MODOS,modo)||!DURACIONES.includes(minutos))return;Object.assign(this.estado,{modo,minutos});this.publicar('equipo',true);}
   equipo(id,equipo){if(!this.anfitrion||this.estado.fase!=='lobby'||!['alfa','bravo'].includes(equipo))return;const p=this.estado.jugadores.find(p=>p.id===id);if(p){p.equipo=equipo;this.publicar('equipo',true);}}
   equilibrar(){if(!this.anfitrion||this.estado.fase!=='lobby')return;this.estado.jugadores.forEach((p,i)=>p.equipo=i%2?'bravo':'alfa');this.publicar('equipo',true);}
