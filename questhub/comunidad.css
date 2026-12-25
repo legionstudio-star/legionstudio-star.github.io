@@ -247,6 +247,8 @@ html[data-tema=oscuro] .burbujas li.mio { background: #f5f5f7; color: #000; }
 .mi-pub { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--cvidrio); border: 1px solid var(--linea); }
 .mi-pub img, .mi-pub .sin-foto { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--superficie); color: var(--oro); }
 .mi-pub > div { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.mis-pubs { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 420px) { .mi-pub { flex-wrap: wrap; justify-content: flex-end; } .mi-pub > div { flex: 1 1 calc(100% - 90px); } }
 .mi-pub b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mi-pub small { color: var(--muted); font-size: .74rem; display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
 .mi-pub small svg { width: 13px; height: 13px; }

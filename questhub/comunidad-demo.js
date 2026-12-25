@@ -92,6 +92,9 @@ function resenas(codigo){
     mia:mia?{id:mia.id,estrellas:mia.estrellas,texto:mia.texto}:null,
     lista:lista.map(r=>({...r,mio:r.autor===YO,autor:autor(r.autor)})).sort((a,b)=>b.creado.localeCompare(a.creado))};
 }
+// Cupones: uno de otro viajero para probar cómo lo recibe el dueño (código CAFE2345).
+const CUPONES=[{pub:'p5',de:'otro',codigo:'CAFE2345',usado:null}];
+const cuponJson=c=>{const p=S.pubs.find(x=>x.id===c.pub)||{};return {codigo:c.codigo,titulo:p.titulo,antes:p.antes,ahora:p.ahora,creado:p.creado,vence:p.vence,usado:c.usado,vencido:false,negocio:NEG[p.codigo]};};
 let n=100;const nuevoId=()=>'n'+(++n);
 const err=c=>{throw new Error(c);};
 
@@ -156,6 +159,12 @@ export async function demoApi(nombre,a={}){
       if(r)Object.assign(r,{estrellas:a.p_estrellas,texto:a.p_texto,editado:new Date().toISOString()});else l.push({id:nuevoId(),autor:YO,estrellas:a.p_estrellas,texto:a.p_texto,creado:new Date().toISOString()});return resenas(a.p_codigo);}
     case 'qh_resena_borrar':S.resenas[a.p_codigo]=(S.resenas[a.p_codigo]||[]).filter(r=>r.autor!==YO);return resenas(a.p_codigo);
     case 'qh_resena_responder':{for(const k in S.resenas){const r=S.resenas[k].find(x=>x.id===a.p_id);if(r){r.respuesta=a.p_texto;r.respuesta_fecha=new Date().toISOString();return resenas(k);}}err('NO_EXISTE');}
+    case 'qh_cupon_tomar':{const p=S.pubs.find(x=>x.id===a.p_publicacion&&x.tipo==='oferta');if(!p)err('TERMINO');if(S.duenio.has(p.codigo))err('PROPIO');
+      let c=CUPONES.find(x=>x.pub===p.id&&x.de===YO);if(!c)CUPONES.unshift(c={pub:p.id,de:YO,codigo:'QHDEM'+(222+CUPONES.length),usado:null});return cuponJson(c);}
+    case 'qh_mis_cupones':return CUPONES.filter(c=>c.de===YO).map(cuponJson);
+    case 'qh_cupon_cobrar':{const c=CUPONES.find(x=>x.codigo===String(a.p_codigo).toUpperCase().replace(/[^A-Z0-9]/g,'')&&S.duenio.has(S.pubs.find(p=>p.id===x.pub)?.codigo));if(!c)err('NO_EXISTE');
+      if(a.p_usar){if(c.usado)err('YA_USADO');c.usado=new Date().toISOString();}return {...cuponJson(c),cliente:'Kenji'};}
+    case 'qh_cupones_negocio':{const l=CUPONES.filter(c=>S.pubs.find(p=>p.id===c.pub)?.codigo===a.p_codigo);return {pedidos:l.length,usados:l.filter(c=>c.usado).length};}
     case 'qh_mis_negocios':return [...S.duenio].map(c=>({...NEG[c],estado:'publicado',activas:S.pubs.filter(p=>p.codigo===c).length}));
     case 'qh_negocio_mis_publicaciones':return S.pubs.filter(p=>p.codigo===a.p_codigo).map(p=>({...pubJson(p),vistas:37,...social(p.id)}));
     case 'qh_negocio_publicar':{const p=a.p;const v=p.tipo==='historia'?dias(1):p.tipo==='nota'?dias(30):(p.vence?new Date(p.vence+'T23:59:59').toISOString():dias(7));

@@ -15,6 +15,8 @@ import {paginaViaje,tarjetaViaje,cuentaViaje} from './viaje.js';
 import {tv} from './viaje-textos.js';
 import {paginaKit,tarjetaKit} from './kit.js';
 import {tk} from './kit-textos.js';
+import {paginaCupones} from './cupones.js';
+import {tq} from './cupones-textos.js';
 import {CLAVES_FILTRO,aplicarFiltros,botonFiltros,activarFiltros} from './filtros.js';
 import {actualizarTasas,ATRIBUCION} from './tasas.js';
 aplicarPreferenciasLocales();
@@ -95,12 +97,12 @@ function pintarCuentaBtn(page){
   b.innerHTML=u?caraPerfil(p):icon('usuario')+`<span class="entrar-txt">${t('entrar')}</span>`;
   b.classList.toggle('con-sesion',!!u);
 }
-addEventListener('qh:cuenta',()=>{pintarCuentaBtn();pintarInsignia();if(location.hash.startsWith('#/cuenta')||location.hash.startsWith('#/comunidad')||location.hash.startsWith('#/notificaciones')||enAjustes()||location.hash==='#/guardados'||location.hash==='#/registrar')ruta();});
+addEventListener('qh:cuenta',()=>{pintarCuentaBtn();pintarInsignia();if(location.hash.startsWith('#/cuenta')||location.hash.startsWith('#/comunidad')||location.hash.startsWith('#/notificaciones')||location.hash.startsWith('#/cupones')||enAjustes()||location.hash==='#/guardados'||location.hash==='#/registrar')ruta();});
 const PAGINAS=[['inicio','#/','casa'],['explorar','#/explorar','buscar'],['experiencias','#/experiencias','brujula'],['comunidad','#/comunidad','gente'],['mas','#/mas','mas']];
 function marco(page,mapa){
   idiomaBtn.innerHTML=icon('globo')+'<span>'+idioma.toUpperCase()+'</span>';idiomaBtn.setAttribute('aria-label',t('idioma')+': '+nombreIdioma(idioma));
   pintarCuentaBtn(page);
-  const activo=k=>k==='explorar'?page==='explorar'||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta','guardados','viaje','kit','configuracion'].includes(page):page===k;
+  const activo=k=>k==='explorar'?page==='explorar'||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta','guardados','viaje','kit','cupones','configuracion'].includes(page):page===k;
   const enlaces=lista=>lista.map(([k,url,ic])=>`<a ${activo(k)?'aria-current="page"':''} href="${url}">${icon(ic)}<span>${k==='comunidad'?tc('comunidad'):t(k)}</span></a>`).join('');
   document.querySelector('#nav').innerHTML=enlaces(PAGINAS);
   document.querySelector('#abajo').innerHTML=enlaces(PAGINAS);document.querySelector('#abajo').setAttribute('aria-label',t('menu'));document.querySelector('#nav')?.setAttribute('aria-label',t('menu')+' · QuestHub');
@@ -228,12 +230,12 @@ function guardados(){
     `<div class="vacio">${icon('corazon')}<h2 class="t3">${t('sinGuardados')}</h2><p>${t('sinGuardadosTexto')}</p><a class="boton" href="#/explorar">${t('explorar')}</a></div>`}</section>`;
 }
 function mas(){
-  const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${k==="viajeFila"?tv("titulo"):k==="kitFila"?tk("titulo"):k==="notifTitulo"?tc("notificaciones"):k==="invitarAmigos"?tc("invitar"):k==="appRutaFila"?tc("appRuta"):t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
+  const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${k==="viajeFila"?tv("titulo"):k==="kitFila"?tk("titulo"):k==="cuponesFila"?tq("titulo"):k==="notifTitulo"?tc("notificaciones"):k==="invitarAmigos"?tc("invitar"):k==="appRutaFila"?tc("appRuta"):t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
   const p=datosPerfil(),u=usuario();
   const cab=u?`<a class="mas-perfil" href="#/cuenta">${caraPerfil(p)}<span><b>${esc(p?.nombre||t('cuenta'))}</b><small>${esc(t('editarPerfil')||'')}</small></span>${icon('arrow')}</a>`:
     `<a class="mas-perfil invitado" href="#/cuenta"><span class="mas-ic">${icon('usuario')}</span><span><b>${esc(t('entrar'))}</b><small>${esc(t('cuentaTexto')||'')}</small></span>${icon('arrow')}</a>`;
   main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1>${cab}<ul class="menu-mas">
-<li><a class="fila-mas fila-config" href="#/configuracion">${ico('engrane')}<span>${esc(tf('configYPrivacidad'))}</span>${icon('arrow')}</a></li>${fila('href="#/viaje"','t_viajero','viajeFila',cuentaViaje()?`<small>${cuentaViaje()}</small>`:'')}${fila('href="#/kit"','traducir','kitFila')}${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('data-ruta-app','pin','appRutaFila',`<small>${esc(nombreApp())}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
+<li><a class="fila-mas fila-config" href="#/configuracion">${ico('engrane')}<span>${esc(tf('configYPrivacidad'))}</span>${icon('arrow')}</a></li>${fila('href="#/viaje"','t_viajero','viajeFila',cuentaViaje()?`<small>${cuentaViaje()}</small>`:'')}${fila('href="#/cupones"','ticket','cuponesFila')}${fila('href="#/kit"','traducir','kitFila')}${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('data-ruta-app','pin','appRutaFila',`<small>${esc(nombreApp())}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
     ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-invitar','gente','invitarAmigos')}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
     ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul>
     <a class="emergencia" href="tel:123">${icon('ayuda')}<span><b>${t('emergencia')}</b><small>${t('emergenciaTexto')}</small></span></a></section>`;
@@ -305,6 +307,7 @@ async function ruta(){
     else if(page==='guardados'){meta(t('guardados')+' · QuestHub App',t('sinGuardadosTexto'));guardados();}
     else if(page==='viaje'){meta(tv('titulo')+' · QuestHub App',tv('armaTexto'));if(id)main.innerHTML=esqueleto();await paginaViaje(main,id,signal,()=>actual===turno);}
     else if(page==='kit'){meta(tk('titulo')+' · QuestHub App',tk('texto'));paginaKit(main,()=>actual===turno);}
+    else if(page==='cupones'){meta(tq('titulo')+' · QuestHub App',tq('intro'));await paginaCupones(main,path.split('/').slice(2),()=>actual===turno);}
     else if(page==='mas')mas();
     else if(page==='configuracion'){meta(tf('configYPrivacidad')+' · QuestHub App',tf('configYPrivacidad'));await paginaConfiguracion(main,path.split('/').slice(2));}
     else if(page==='comunidad'){meta(tc('comunidad')+' · QuestHub App',tc('introTexto'));await paginaComunidad(main,path.split('/').slice(2));}

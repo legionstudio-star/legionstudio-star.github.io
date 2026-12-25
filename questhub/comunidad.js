@@ -9,12 +9,13 @@ import {token,usuario,asegurarSesion,paginaCuenta} from './cuenta.js';
 import {avatarSVG,esAvatar} from './avatares.js';
 import {tc} from './comunidad-textos.js';
 import {tf} from './configuracion-textos.js';
+import {tq} from './cupones-textos.js';
 import {estadoPush,activarPush} from './push.js';
 const {URL_API,LLAVE_PUBLICA}=await import(new URL('config.js',REGISTRO));
 const demoApi=demo?(await import('./comunidad-demo.js')).demoApi:null;
 
 // ---------- Utilidades ----------
-async function api(nombre,args={}){
+export async function api(nombre,args={}){
   if(demo)return demoApi(nombre,args);
   const r=await fetch(URL_API+'/rest/v1/rpc/'+nombre,{method:'POST',headers:{apikey:LLAVE_PUBLICA,Authorization:'Bearer '+(token()||LLAVE_PUBLICA),'Content-Type':'application/json'},body:JSON.stringify(args)});
   const d=r.status===204?null:await r.json().catch(()=>null);
@@ -43,7 +44,7 @@ function hace(f){
   if(a<86400)return rel.format(Math.round(s/3600),'hour');if(a<604800)return rel.format(Math.round(s/86400),'day');
   return new Intl.DateTimeFormat(locale,{day:'numeric',month:'short'}).format(new Date(f));
 }
-const fechaCorta=f=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'long'}).format(new Date(f));
+export const fechaCorta=f=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'long'}).format(new Date(f));
 const mensajeError=e=>e?.message==='NO_ACEPTA'?tf('noAceptaError'):tc({PRONTO:'pronto',VIDEO_LARGO:'videoLargo',VIDEO_NO:'videoNoDisponible',LIMITE:'limite',FOTO:'errFoto',PROPIO:'propio',USUARIO:'usuarioInvalido',USUARIO_TOMADO:'usuarioTomado',NO_EXISTE:'noVisible'}[e?.message]||'error');
 function avisar(el,e){const p=el.querySelector('.error')||el.appendChild(Object.assign(document.createElement('p'),{className:'error'}));p.setAttribute('role','alert');p.textContent=mensajeError(e);p.hidden=false;}
 const vacioCom=(ic,txt,extra='')=>`<div class="vacio vacio-com">${icon(ic)}<p>${esc(txt)}</p>${extra}</div>`;
@@ -226,7 +227,7 @@ function activarSocial(raiz){
     s.querySelector('.s-compartir')?.addEventListener('click',()=>compartirEnlace(s.dataset.enlace,s.closest('.pub')?.querySelector('h3,.pub-cuerpo p')?.textContent||'QuestHub'));
   });
 }
-async function pedirSesion(){
+export async function pedirSesion(){
   if(demo||usuario())return true;
   sessionStorage.setItem('qh.volver',location.hash);location.hash='#/cuenta';return false;
 }
@@ -570,7 +571,7 @@ const botonMenu=`<button type="button" class="pub-menu" data-menu aria-label="${
 function tarjetaPub(o,{conNegocio=true}={}){
   const n=o.negocio,enlace=n?'#/n/'+encodeURIComponent(n.codigo):'';
   const contenido=`<span class="etq-tipo">${icon(o.tipo==='oferta'?'ticket':'chat')}${esc(tc(o.tipo))}</span>${o.titulo?`<h2>${esc(o.titulo)}</h2>`:''}${precio(o)}${pieTexto('',o.texto)}
-    ${o.tipo==='oferta'?`<small class="vence">${esc(tc('hasta',{f:fechaCorta(o.vence)}))}</small>`:''}`;
+    ${o.tipo==='oferta'?`<small class="vence">${esc(tc('hasta',{f:fechaCorta(o.vence)}))}</small><button type="button" class="primario pedir-cupon" data-cupon="${esc(o.id)}">${icon('ticket')}${esc(tq('quiero'))}</button>`:''}`;
   return `<article class="pub pub-${esc(o.tipo)}" data-enlace="${esc(enlace)}" ${n?`data-negocio="${esc(n.codigo)}" data-nombre="${esc(n.nombre)}"`:''} ${o.sigo?'data-sigo="1"':''}>
     ${conNegocio&&n?`<header class="pub-cab"><a href="${esc(enlace)}"><span class="cc cc-neg">${icon(n.categoria)}</span><span><b>${esc(n.nombre)}</b><small>${esc([cat(n.categoria),n.ciudad].filter(Boolean).join(' · '))}</small></span></a>
       ${o.sigo===false?`<button type="button" class="texto seguir-mini" data-seguir-neg="${esc(n.codigo)}">${esc(tc('seguir'))}</button>`:''}${botonMenu}</header>`:''}
@@ -925,7 +926,7 @@ async function perfil(main,yo,id){
 }
 
 // Tarjeta con el QR del perfil (como la "nametag" de Instagram).
-async function cargarQR(){
+export async function cargarQR(){
   if(window.qrcode)return;
   await new Promise((ok,mal)=>{const sc=Object.assign(document.createElement('script'),{src:new URL('assets/qrcode.js',import.meta.url).href,onload:ok,onerror:mal});document.head.append(sc);});
 }
@@ -994,14 +995,15 @@ async function misNegocios(main){
       vacioCom('t_negocio',tc('sinNegocios'),`<a class="boton" href="#/registrar">${t('registrar')}</a>`)}</section>`;
 }
 async function gestionarNegocio(main,codigo,unico=false){
-  let neg,pubs;
-  try{[neg,pubs]=await Promise.all([api('qh_mis_negocios').then(l=>l.find(n=>n.codigo===codigo)),api('qh_negocio_mis_publicaciones',{p_codigo:codigo})]);}
+  let neg,pubs,cup;
+  try{[neg,pubs,cup]=await Promise.all([api('qh_mis_negocios').then(l=>l.find(n=>n.codigo===codigo)),api('qh_negocio_mis_publicaciones',{p_codigo:codigo}),api('qh_cupones_negocio',{p_codigo:codigo}).catch(()=>null)]);}
   catch(e){main.innerHTML=vacioCom('t_negocio',mensajeError(e));return;}
   if(!neg){main.innerHTML=vacioCom('t_negocio',tc('sinNegocios'));return;}
   const manana=new Date(Date.now()+864e5).toISOString().slice(0,10),max=new Date(Date.now()+89*864e5).toISOString().slice(0,10);
   main.innerHTML=`<section class="lectura com-negocio">
     <a class="enlace" href="${unico?'#/cuenta':'#/comunidad/negocios'}">${icon('back')} ${esc(unico?t('cuenta'):tc('misNegocios'))}</a>
     <h1>${esc(neg.nombre)}</h1><p>${esc([cat(neg.categoria),neg.ciudad].filter(Boolean).join(' · '))} · <a href="#/n/${esc(codigo)}">${esc(tc('verNegocio'))}</a></p>
+    ${cup?`<div class="cupones-negocio"><dl><div><dt>${esc(tq('pedidos'))}</dt><dd>${+cup.pedidos||0}</dd></div><div><dt>${esc(tq('usados'))}</dt><dd>${+cup.usados||0}</dd></div></dl><a class="boton" href="#/cupones/cobrar">${icon('qr')}${esc(tq('cobrar'))}</a></div>`:''}
     <form class="form-solicitud publicar-negocio" id="f-pub"><h2>${esc(tc('publicarNegocio'))}</h2>
       <div class="tipo-pub tres" role="radiogroup" aria-label="${esc(tc('tipoPub'))}">${[['oferta','ticket','dOferta'],['nota','chat','dNota'],['historia','reloj','dHistoria']].map(([k,ic,dk],n)=>`<label><input type="radio" name="tipo" value="${k}" ${n?'':'checked'}><span>${icon(ic)}<b>${esc(tc(k))}</b><small>${esc(tc(dk))}</small></span></label>`).join('')}</div>
       <div class="sitio-medio"></div><div class="previa-marco" hidden><img class="vista-previa" alt=""><video class="vista-video" playsinline loop muted autoplay hidden></video></div>

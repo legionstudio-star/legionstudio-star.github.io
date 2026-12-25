@@ -1,0 +1,19 @@
+/* Cupones: lista del viajero, QR y revisión del dueño. */
+.pedir-cupon { justify-self: start; margin: 6px 0; }
+.lista-cupones { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; }
+.cupon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px; border-radius: 20px; background: var(--cvidrio); border: 1px solid var(--linea); }
+.cupon > div { display: grid; gap: 6px; min-width: 0; flex: 1 1 210px; }
+.cupon h2 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.cupon p { margin: 0; }
+.cupon small { color: var(--muted); }
+.cupon-fin h2, .cupon-fin .precio-oferta { opacity: .6; }
+.cupon-ok { border-color: var(--oro); }
+.cupon-revisado { margin-top: 20px; }
+.cupon-codigo { font-size: 1.7rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.form-cupon input { text-transform: uppercase; letter-spacing: .08em; }
+.form-cupon input::placeholder { letter-spacing: .08em; }
+.cupones-negocio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 18px 0; padding: 18px; border-radius: 20px; background: var(--cvidrio); border: 1px solid var(--linea); }
+.cupones-negocio dl { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
+.cupones-negocio dt { color: var(--muted); font-size: .8rem; }
+.cupones-negocio dd { margin: 0; font-size: 1.6rem; font-weight: 600; }
+[dir=rtl] .cupon .primario svg, [dir=rtl] .pedir-cupon.primario svg { transform: none; }
