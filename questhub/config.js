@@ -1,6 +1,6 @@
-// Tasas fijas solo para mostrar un aproximado (no se cobra con ellas).
-export const COP_POR_USD = 4000;
-export const COP_POR_EUR = 4400;
+// Respaldo mientras llega la tasa del día (tasas.js). Valores del 24-dic-2026; no se cobra con ellas.
+export const COP_POR_USD = 3480;
+export const COP_POR_EUR = 3715;
 // Líneas de WhatsApp de QH. La sugerida se elige por la zona horaria del visitante.
 export const WHATSAPP_QH = [
   {region:'colombia', numero:'573024906366', visible:'+57 302 490 6366'},

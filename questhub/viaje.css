@@ -33,3 +33,18 @@ html[data-tema=oscuro] :is(.viaje,.viaje-compartir) a.boton.primario{background:
 html[data-tema=oscuro] .viaje-dias button[aria-pressed=true] small{color:#33475a}
 /* Títulos largos (alemán, ruso) empujaban el enlace fuera de la pantalla en celulares de 360. */
 .seccion-titulo>h2{min-width:0;overflow-wrap:anywhere}.seccion-titulo>.enlace{flex:none}
+/* Armar viaje, gastos y filtros. */
+.viaje-datos{flex-wrap:wrap}.viaje-datos label:nth-child(2){flex:1 1 120px}.viaje-datos .crece{flex:1 1 100%}
+.viaje-gastos{display:flex;flex-wrap:wrap;gap:4px 28px;margin:16px 0 0;padding:14px 16px;border:1px solid var(--linea);border-radius:16px}.viaje-gastos div{min-width:0}.viaje-gastos dt{color:var(--muted);font-size:.86rem}.viaje-gastos dd{margin:0;font-weight:600;font-size:1.08rem;font-variant-numeric:tabular-nums}.viaje-gastos p{flex:1 1 100%;margin:4px 0 0;color:var(--muted);font-size:.86rem}
+.armar{display:grid;gap:14px}.armar p{margin:0;color:var(--muted)}.armar label{display:grid;gap:4px;min-width:0}.armar label>span,.armar legend,.filtro-grupo legend{color:var(--muted);font-size:.9rem}
+.armar :is(select,input[type=date]){width:100%;min-width:0;min-height:48px;padding:.5rem .75rem;border:1px solid var(--linea);border-radius:10px;background:var(--fondo);color:var(--texto);font-size:max(16px,1rem);color-scheme:dark}
+html[data-tema=oscuro] .armar :is(select,input[type=date]){background:rgba(255,255,255,.06)}html[data-tema=oscuro] .armar option{background:#1c1c1e}
+.armar fieldset,.filtro-grupo{border:0;margin:0;padding:0;min-width:0}.armar legend,.filtro-grupo legend{padding:0;margin-bottom:8px}
+.armar fieldset>div,.filtro-grupo>div{display:flex;flex-wrap:wrap;gap:8px}
+.armar fieldset button,.filtro-grupo button{min-width:46px;min-height:44px;padding:.4rem .9rem;text-align:start}
+:is(.armar fieldset,.filtro-grupo) button[aria-pressed=true]{background:var(--oro);border-color:var(--oro);color:#10283e}:is(.armar fieldset,.filtro-grupo) button[aria-pressed=true] svg path{stroke:#10283e}
+.armar button svg{width:20px;height:20px;flex:none}.armar>.primario{min-height:52px}.armar .viaje-alerta{margin:0;color:#ffe3dc}
+.filtro-grupo+.filtro-grupo{margin-top:20px}.filtro-pie{display:flex;gap:10px;margin-top:24px}.filtro-pie .primario{flex:1;min-height:50px}
+button.filtro{color:inherit}button.filtro b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--oro);color:#10283e;font-size:.8rem}
+.armar [hidden]{display:none}
+.viaje-acciones .redondo{width:44px;min-height:44px}#filtros{min-height:44px}

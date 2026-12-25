@@ -1,4 +1,5 @@
-import {COP_POR_USD, COP_POR_EUR, REGISTRO} from './config.js';
+import {REGISTRO} from './config.js';
+import {pesosPor} from './tasas.js';
 import {idioma, cat, t, locale, valor} from './idiomas.js';
 import {esFavorito, estadoHorario, posicionActual, km, textoKm} from './extras.js';
 export const {esc, urlSegura, icon:iconoRegistro} = await import(new URL('ui.js', REGISTRO));
@@ -55,13 +56,13 @@ export function enlaceExplorar(filtros={}) {
 // Preferencia guardada: 'auto' (según idioma), 'COP' (solo pesos), 'USD' o 'EUR'.
 export const MONEDAS=['auto','COP','USD','EUR'];
 export const moneda=MONEDAS.includes(localStorage.getItem('qh.publico.moneda'))?localStorage.getItem('qh.publico.moneda'):'auto';
-const extra=moneda==='auto'?(idioma==='es'?null:['fr','de','it','nl'].includes(idioma)?'EUR':'USD'):moneda==='COP'?null:moneda;
-const aprox=n=>{const tasa=extra==='EUR'?COP_POR_EUR:COP_POR_USD;return new Intl.NumberFormat(locale,{style:'currency',currency:extra,maximumFractionDigits:n/tasa<100?2:0}).format(n/tasa);};
+export const extra=moneda==='auto'?(idioma==='es'?null:['fr','de','it','nl'].includes(idioma)?'EUR':'USD'):moneda==='COP'?null:moneda;
+const aprox=n=>{const tasa=pesosPor(extra);return new Intl.NumberFormat(locale,{style:'currency',currency:extra,maximumFractionDigits:n/tasa<100?2:0}).format(n/tasa);};
 const cop=n=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}).format(n)+' COP';
 // En automático, las experiencias conservan su moneda de origen salvo en los idiomas que usan euros.
 export function precioExperiencia(valor, origen) {
   const destino = moneda === 'auto' ? (extra || origen) : moneda;
-  const tasas = {COP:1, USD:COP_POR_USD, EUR:COP_POR_EUR};
+  const tasas = {COP:1, USD:pesosPor('USD'), EUR:pesosPor('EUR')};
   const importe = valor * tasas[origen] / tasas[destino];
   const formato = new Intl.NumberFormat(locale, {style:'currency', currency:destino, maximumFractionDigits:0});
   return formato.formatToParts(importe).map(p => {

@@ -65,6 +65,13 @@ export async function leer(codigo,signal) {
   if(!negocio) throw new Error('NO_EXISTE');
   return negocio;
 }
+// Fichas para abrir sin internet: usan la misma copia que deja leer(). Falla si no hay señal o espacio.
+const claveFicha=codigo=>(demo?'qh.demo.cache.ficha.':'qh.cache.ficha.')+codigo;
+export const fichaEnDispositivo=codigo=>{try{return localStorage.getItem(claveFicha(codigo))!=null;}catch{return false;}};
+export async function bajarFicha(codigo,signal){
+  const f=demo?await leer(codigo,signal):await rpc('qh_publico_leer',{p_codigo:codigo},signal);
+  localStorage.setItem(claveFicha(codigo),JSON.stringify(f));
+}
 export async function solicitar(campos) {
   if(demo) return {ok:true,numero:'DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase()};
   return rpc('qh_solicitud_crear',{...campos,p_quester:quester()},undefined,true);

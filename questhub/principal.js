@@ -3,7 +3,7 @@ import {logoViajero} from './marca.js';
 import {REGISTRO,MARCA} from './config.js';
 import {idioma,rtl,IDIOMAS,nombreIdioma,cambiarIdioma,t,cat,CATEGORIAS} from './idiomas.js';
 import {demo,resumen,listar,leer,quester,sinConexion} from './datos.js';
-import {esc,icon,tarjeta,vacio,enlaceExplorar,dialogo,vistos,MONEDAS,moneda} from './interfaz.js';
+import {esc,icon,tarjeta,vacio,enlaceExplorar,dialogo,vistos,MONEDAS,moneda,extra as monedaExtra} from './interfaz.js';
 import {mostrarMapa,limpiarMapa,posicion} from './mapa.js';
 import {dibujarFicha} from './ficha.js';
 import {iniciar as iniciarCuenta,paginaCuenta,usuario,datosPerfil,caraPerfil} from './cuenta.js';
@@ -13,6 +13,10 @@ import {paginaConfiguracion,aplicarPreferenciasLocales,ico} from './configuracio
 import {tf} from './configuracion-textos.js';
 import {paginaViaje,tarjetaViaje,cuentaViaje} from './viaje.js';
 import {tv} from './viaje-textos.js';
+import {paginaKit,tarjetaKit} from './kit.js';
+import {tk} from './kit-textos.js';
+import {CLAVES_FILTRO,aplicarFiltros,botonFiltros,activarFiltros} from './filtros.js';
+import {actualizarTasas,ATRIBUCION} from './tasas.js';
 aplicarPreferenciasLocales();
 const enAjustes=()=>location.hash==='#/mas'||location.hash.startsWith('#/configuracion');
 import {elegirAppRuta,nombreApp} from './rutas.js';
@@ -30,6 +34,7 @@ logoViajero(document.querySelector('#qhLogo'));
 import('./apertura.js').catch(()=>{});
 quester();
 visita('inicio');
+actualizarTasas();
 
 // ---------- Instalar como app ----------
 let instalarPrompt=null;
@@ -95,7 +100,7 @@ const PAGINAS=[['inicio','#/','casa'],['explorar','#/explorar','buscar'],['exper
 function marco(page,mapa){
   idiomaBtn.innerHTML=icon('globo')+'<span>'+idioma.toUpperCase()+'</span>';idiomaBtn.setAttribute('aria-label',t('idioma')+': '+nombreIdioma(idioma));
   pintarCuentaBtn(page);
-  const activo=k=>k==='explorar'?page==='explorar'||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta','guardados','viaje','configuracion'].includes(page):page===k;
+  const activo=k=>k==='explorar'?page==='explorar'||page==='n':k==='mas'?['mas','como','terminos','privacidad','cuenta','guardados','viaje','kit','configuracion'].includes(page):page===k;
   const enlaces=lista=>lista.map(([k,url,ic])=>`<a ${activo(k)?'aria-current="page"':''} href="${url}">${icon(ic)}<span>${k==='comunidad'?tc('comunidad'):t(k)}</span></a>`).join('');
   document.querySelector('#nav').innerHTML=enlaces(PAGINAS);
   document.querySelector('#abajo').innerHTML=enlaces(PAGINAS);document.querySelector('#abajo').setAttribute('aria-label',t('menu'));document.querySelector('#nav')?.setAttribute('aria-label',t('menu')+' · QuestHub');
@@ -105,7 +110,7 @@ function marco(page,mapa){
   document.querySelector('#pie').innerHTML=`<div class="pie-marca"><strong>QuestHub Worldwide</strong><p>${t('verificados')}</p></div>
     <nav aria-label="${esc(t('terminos'))}">${['como','terminos','privacidad'].map(k=>`<a href="#/${k}">${t(k)}</a>`).join('')}<button type="button" class="texto" data-idiomas>${icon('globo')} ${esc(nombreIdioma(idioma))}</button></nav>
     <div class="pie-wa"><button type="button" class="boton" data-hablar>${icon('chat')} ${t('hablar')}</button><button type="button" class="boton secundario" data-registrar>${t('registrar')}</button></div>
-    <small>© ${new Date().getFullYear()} QuestHub Worldwide · ${lineasQH().map(l=>t(l.region)+' '+esc(l.visible)).join(' · ')}</small>`;
+    <small>© ${new Date().getFullYear()} QuestHub Worldwide · ${lineasQH().map(l=>t(l.region)+' '+esc(l.visible)).join(' · ')}${monedaExtra?`<span class="pie-tasas">${ATRIBUCION}</span>`:''}</small>`;
 }
 document.addEventListener('click',e=>{
   const botonPais=e.target.closest('[data-pais]');
@@ -171,7 +176,7 @@ function inicio(s,filas){
   const categorias=Object.keys(CATEGORIAS).sort((a,b)=>(s.categorias[b]||0)-(s.categorias[a]||0));
   main.innerHTML=`<section class="postal">${selectorPais(paisActual())}<div class="postal-int"><h1>${t('titulo')}</h1>${buscador(s,{},true)}</div><small class="lugar">${icon('pin')} Cartagena de Indias</small></section>
     ${destacadoExperiencias(paisActual())}
-    ${tarjetaViaje()}
+    ${tarjetaViaje()}${tarjetaKit()}
     <section class="coleccion novedades" id="novedades" hidden></section>
     <section class="secciones-tipo"><h2>${t('tipoPregunta')}</h2><div class="tipos-inicio">${['viajero','profesional','negocio','digital'].map(k=>`<a href="${k==='viajero'?'#/explorar':k==='negocio'?'#/registrar':usuario()&&datosPerfil()?.completo?'#/cuenta/editar':'#/cuenta'}" data-tipo-pre="${k}">${icon('t_'+k)}<b>${t('t_'+k)}</b><small>${t('d_'+k)}</small></a>`).join('')}</div></section>
     <section class="categorias"><div class="seccion-titulo"><h2>${t('categorias')}</h2><a href="#/explorar" class="enlace">${t('explorar')} ${icon('arrow')}</a></div>
@@ -195,17 +200,17 @@ function ordenar(filas,orden){
 }
 function explorar(s,todas,f){
   const mapa=f.vista==='mapa';
-  const filas=ordenar(f.abiertos?todas.filter(x=>abiertoAhora(x.horarios)):todas,f.orden);
+  const base=f.abiertos?todas.filter(x=>abiertoAhora(x.horarios)):todas, filas=ordenar(aplicarFiltros(base,f),f.orden);
   const sinPunto=filas.filter(x=>!posicion(x));
   const ordenes=[['','recomendados'],['nota','mejorCalificados'],['precio','precioMenor'],['cerca','cercanos']];
   main.innerHTML=`<section class="explora"><h1>${t('explorar')}</h1>${buscador(s,f)}
     <div class="herramientas"><label class="elegir orden">${icon('ordenar')}<select id="orden" aria-label="${t('ordenar')}">${ordenes.map(([k,l])=>`<option value="${k}" ${k===(f.orden||'')?'selected':''}>${t(l)}</option>`).join('')}</select></label>
-      <a class="filtro ${f.abiertos?'activo':''}"${f.abiertos?' aria-current="true"':''} href="${esc(enlaceExplorar({...f,abiertos:f.abiertos?'':'1'}))}">${icon('reloj')}${t('soloAbiertos')}</a></div>
+      <a class="filtro ${f.abiertos?'activo':''}"${f.abiertos?' aria-current="true"':''} href="${esc(enlaceExplorar({...f,abiertos:f.abiertos?'':'1'}))}">${icon('reloj')}${t('soloAbiertos')}</a>${botonFiltros(f)}</div>
     <div class="carril chips-cat">${Object.keys(CATEGORIAS).filter(k=>s.categorias[k]||k===f.categoria).map(k=>`<a ${k===f.categoria?'aria-current="true"':''} href="${esc(enlaceExplorar({...f,categoria:k===f.categoria?'':k}))}">${icon(k)}<span>${esc(cat(k))}</span><small>${s.categorias[k]||0}</small></a>`).join('')}</div>
     <p id="aviso-ubicacion" class="aviso" hidden>${t('sinUbicacion')}</p>
     <div class="seccion-titulo"><h2 class="cuenta">${t('resultados')} <span>${filas.length}</span></h2><div class="conmutador">${['lista','mapa'].map(k=>`<a aria-current="${(mapa?k==='mapa':k==='lista')}" href="${esc(enlaceExplorar({...f,vista:k==='mapa'?k:''}))}">${icon(k)}${t(k)}</a>`).join('')}</div></div>
-    ${!filas.length?vacio(!!(f.categoria||f.buscar||f.ciudad||f.abiertos)):mapa?`<div id="mapa" class="mapa"></div>${sinPunto.length?`<h2 class="t3">${t('sinPunto')}</h2><div class="rejilla">${sinPunto.map(tarjeta).join('')}</div>`:''}`:`<div class="rejilla">${filas.map(tarjeta).join('')}</div>`}</section>`;
-  activarBusqueda(f);
+    ${!filas.length?vacio(!!(f.categoria||f.buscar||f.ciudad||f.abiertos||CLAVES_FILTRO.some(k=>f[k]))):mapa?`<div id="mapa" class="mapa"></div>${sinPunto.length?`<h2 class="t3">${t('sinPunto')}</h2><div class="rejilla">${sinPunto.map(tarjeta).join('')}</div>`:''}`:`<div class="rejilla">${filas.map(tarjeta).join('')}</div>`}</section>`;
+  activarBusqueda(f);activarFiltros(main,f,base);
   main.querySelector('#orden').onchange=async e=>{
     const orden=e.target.value;
     if(orden==='cerca'){try{await pedirUbicacion();}catch{main.querySelector('#aviso-ubicacion').hidden=false;e.target.value=f.orden||'';return;}}
@@ -223,12 +228,12 @@ function guardados(){
     `<div class="vacio">${icon('corazon')}<h2 class="t3">${t('sinGuardados')}</h2><p>${t('sinGuardadosTexto')}</p><a class="boton" href="#/explorar">${t('explorar')}</a></div>`}</section>`;
 }
 function mas(){
-  const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${k==="viajeFila"?tv("titulo"):k==="notifTitulo"?tc("notificaciones"):k==="invitarAmigos"?tc("invitar"):k==="appRutaFila"?tc("appRuta"):t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
+  const fila=(attr,ic,k,extra='')=>`<li><${attr.startsWith('href')?'a':'button type="button"'} class="fila-mas" ${attr}>${icon(ic)}<span>${k==="viajeFila"?tv("titulo"):k==="kitFila"?tk("titulo"):k==="notifTitulo"?tc("notificaciones"):k==="invitarAmigos"?tc("invitar"):k==="appRutaFila"?tc("appRuta"):t(k)}</span>${extra}${icon('arrow')}</${attr.startsWith('href')?'a':'button'}></li>`;
   const p=datosPerfil(),u=usuario();
   const cab=u?`<a class="mas-perfil" href="#/cuenta">${caraPerfil(p)}<span><b>${esc(p?.nombre||t('cuenta'))}</b><small>${esc(t('editarPerfil')||'')}</small></span>${icon('arrow')}</a>`:
     `<a class="mas-perfil invitado" href="#/cuenta"><span class="mas-ic">${icon('usuario')}</span><span><b>${esc(t('entrar'))}</b><small>${esc(t('cuentaTexto')||'')}</small></span>${icon('arrow')}</a>`;
   main.innerHTML=`<section class="lectura mas"><h1>${t('mas')}</h1>${cab}<ul class="menu-mas">
-<li><a class="fila-mas fila-config" href="#/configuracion">${ico('engrane')}<span>${esc(tf('configYPrivacidad'))}</span>${icon('arrow')}</a></li>${fila('href="#/viaje"','t_viajero','viajeFila',cuentaViaje()?`<small>${cuentaViaje()}</small>`:'')}${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('data-ruta-app','pin','appRutaFila',`<small>${esc(nombreApp())}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
+<li><a class="fila-mas fila-config" href="#/configuracion">${ico('engrane')}<span>${esc(tf('configYPrivacidad'))}</span>${icon('arrow')}</a></li>${fila('href="#/viaje"','t_viajero','viajeFila',cuentaViaje()?`<small>${cuentaViaje()}</small>`:'')}${fila('href="#/kit"','traducir','kitFila')}${fila('href="#/guardados"','corazon','guardados',favoritos().length?`<small>${favoritos().length}</small>`:'')}${fila('href="#/notificaciones"','campana','notifTitulo')}${fila('data-idiomas','globo','idioma',`<small>${esc(nombreIdioma(idioma))}</small>`)}${fila('data-moneda-abrir','ticket','moneda',`<small>${esc(moneda==='auto'?t('monedaAuto'):moneda)}</small>`)}${fila('data-tema-abrir','tema','tema',`<small>${esc(nombreTema(temaGuardado()))}</small>`)}${fila('data-ruta-app','pin','appRutaFila',`<small>${esc(nombreApp())}</small>`)}${fila('href="#/experiencias"','brujula','experiencias')}${fila('href="#/explorar?vista=mapa"','mapa','mapa')}
     ${!instalada()&&(instalarPrompt||esIOS)?fila('data-instalar','casa','instalar'):''}${fila('data-invitar','gente','invitarAmigos')}${fila('data-hablar','chat','hablar')}${fila('data-registrar','ticket','registrar')}
     ${fila('href="#/como"','ayuda','como')}${fila('href="#/terminos"','lista','terminos')}${fila('href="#/privacidad"','seguridad','privacidad')}</ul>
     <a class="emergencia" href="tel:123">${icon('ayuda')}<span><b>${t('emergencia')}</b><small>${t('emergenciaTexto')}</small></span></a></section>`;
@@ -279,7 +284,7 @@ async function ruta(){
   const [path,query='']=location.hash.slice(1).split('?');
   const [,parte,id]=path.split('/'),page=parte||'inicio';
   const p=new URLSearchParams(query);
-  const f=Object.fromEntries(['ciudad','categoria','buscar','vista','orden','abiertos'].map(k=>[k,p.get(k)||'']));
+  const f=Object.fromEntries(['ciudad','categoria','buscar','vista','orden','abiertos',...CLAVES_FILTRO].map(k=>[k,p.get(k)||'']));
   marco(page,f.vista==='mapa');document.body.classList.toggle('con-reserva',page==='n');document.body.classList.toggle('en-chat',location.hash.startsWith('#/comunidad/chat/'));document.body.classList.toggle('en-comunidad',/^#\/comunidad(\/(feed|siguiendo|cerca|solicitudes))?\/?$/.test(location.hash));
   window.scrollTo(0,0);
   const pais=paisActual();
@@ -299,6 +304,7 @@ async function ruta(){
     }else if(['como','terminos','privacidad'].includes(page)){meta(t(page)+' · QuestHub App',t('verificados'));lectura(page);}
     else if(page==='guardados'){meta(t('guardados')+' · QuestHub App',t('sinGuardadosTexto'));guardados();}
     else if(page==='viaje'){meta(tv('titulo')+' · QuestHub App',tv('armaTexto'));if(id)main.innerHTML=esqueleto();await paginaViaje(main,id,signal,()=>actual===turno);}
+    else if(page==='kit'){meta(tk('titulo')+' · QuestHub App',tk('texto'));paginaKit(main,()=>actual===turno);}
     else if(page==='mas')mas();
     else if(page==='configuracion'){meta(tf('configYPrivacidad')+' · QuestHub App',tf('configYPrivacidad'));await paginaConfiguracion(main,path.split('/').slice(2));}
     else if(page==='comunidad'){meta(tc('comunidad')+' · QuestHub App',tc('introTexto'));await paginaComunidad(main,path.split('/').slice(2));}

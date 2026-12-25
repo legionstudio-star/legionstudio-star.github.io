@@ -1,18 +1,22 @@
 // "Mi viaje": plan por días con los lugares de QuestHub. Vive solo en este dispositivo (localStorage);
 // para compartirlo, el plan viaja dentro del enlace (sin notas) y se arma con las fichas publicadas.
-import {demo,listar,quester} from './datos.js';
-import {esc,icon,imagen,dialogo,enlaceFicha,vistos} from './interfaz.js';
+import {demo,listar,quester,bajarFicha,fichaEnDispositivo} from './datos.js';
+import {esc,icon,imagen,dialogo,enlaceFicha,vistos,dinero} from './interfaz.js';
 import {t,cat,locale} from './idiomas.js';
 import {favoritos,resumenFicha,tramos,km,textoKm,enlaceWA} from './extras.js';
 import {posicion} from './mapa.js';
 import {URL_PUBLICA} from './config.js';
 import {tv} from './viaje-textos.js';
+import {tk} from './kit-textos.js';
+import {leerNumero} from './kit.js';
+import {tp} from './plan-textos.js';
+import {GUSTOS,armarPlan,archivoCalendario,entregarCalendario} from './plan.js';
 
 const CLAVE=demo?'qh.demo.viaje':'qh.publico.viaje';
 const MAX_DIAS=21, MAX_LUGARES=11, POR_DIA=4; // 11 = salida + 9 paradas + llegada, el tope de una ruta de Google Maps
 const FECHA=/^\d{4}-\d{2}-\d{2}$/, HORA=/^([01]\d|2[0-3]):[0-5]\d$/, CODIGO=/^[\w-]{3,40}$/;
 const nuevo=()=>({nombre:'',inicio:'',dias:[[]]});
-let diaActivo=0;
+let diaActivo=0, abierto=false; // abierto: la primera vez se entra por el día de hoy
 // Si el viaje cambia en otra pestaña, la página abierta se pone al día en vez de pisar esos cambios.
 let alCambiarFuera=null;
 addEventListener('storage',e=>{if(e.key===CLAVE&&/^#\/viaje\/?$/.test(location.hash))alCambiarFuera?.();});
@@ -32,6 +36,12 @@ const avisar=txt=>import('./comunidad.js').then(m=>m.aviso(txt)).catch(()=>{});
 // ---------- Fechas y horarios ----------
 const fechaDia=(v,i)=>{if(!v.inicio)return null;const d=new Date(v.inicio+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i);return d;};
 const textoFecha=(d,largo)=>new Intl.DateTimeFormat(locale,{weekday:largo?'long':'short',day:'numeric',month:largo?'long':'short',timeZone:'UTC'}).format(d);
+// Día del viaje que corresponde a hoy en Colombia, o -1.
+function diaHoy(v){
+  if(!v?.inicio)return -1;
+  const hoy=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  return v.dias.findIndex((_,i)=>fechaDia(v,i).toISOString().slice(0,10)===hoy);
+}
 // Festivos de Colombia: fijos, trasladados al lunes y los que dependen de la Pascua.
 function esFestivo(d){
   const y=d.getUTCFullYear(), utc=(m,x)=>new Date(Date.UTC(y,m-1,x,12)), mas=(f,n)=>new Date(+f+n*864e5), dia=f=>f.toISOString().slice(0,10);
@@ -139,17 +149,20 @@ export function activarBotonViaje(el,f){
       const n=Number(x.dataset.dia), v=leerViaje()||nuevo(), de=v.dias.findIndex(l=>l.some(y=>y.codigo===f.codigo));
       const previo=de>=0?v.dias[de].splice(v.dias[de].findIndex(y=>y.codigo===f.codigo),1)[0]:null;
       while(v.dias.length<=n)v.dias.push([]);
-      v.dias[n].push({...resumenFicha(f),hora:previo?.hora||'',nota:previo?.nota||''});
+      v.dias[n].push({...resumenFicha(f),hora:previo?.hora||'',nota:previo?.nota||'',gasto:previo?.gasto||0});
       if(!guardar(v))return;
-      diaActivo=n;d.close();b.outerHTML=botonViaje(f);activarBotonViaje(el,f);el.querySelector('#agregar-viaje').focus({preventScroll:true});
+      diaActivo=n;abierto=true;d.close();b.outerHTML=botonViaje(f);activarBotonViaje(el,f);el.querySelector('#agregar-viaje').focus({preventScroll:true});
       avisar(tv('agregado',{n:n+1}));
     });
   };
 }
+// La tarjeta que anuncia el día de hoy abre siempre en ese día.
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-viaje-hoy]'))abierto=false;});
 // Tarjeta de la portada: invita a armar el viaje o muestra el que ya existe.
 export function tarjetaViaje(){
-  const v=leerViaje(), n=total(v);
-  return `<a class="viaje-portada" href="#/viaje"><span class="viaje-sello">${icon('t_viajero')}</span><span><b>${esc(n?v.nombre||tv('titulo'):tv('arma'))}</b><small>${esc(n?tv('resumen',{d:v.dias.length,l:n}):tv('armaTexto'))}</small></span>${icon('arrow')}</a>`;
+  const v=leerViaje(), n=total(v), hoy=diaHoy(v);
+  const plan=hoy>=0?[t('hoy'),tv('dia',{n:hoy+1}),v.dias[hoy].map(x=>x.nombre).join(', ')||tv('libre')].join(' · '):'';
+  return `<a class="viaje-portada" href="#/viaje" ${hoy>=0?'data-viaje-hoy':''}><span class="viaje-sello">${icon('t_viajero')}</span><span><b>${esc(n?v.nombre||tv('titulo'):tv('arma'))}</b><small>${esc(n&&plan?plan:n?tv('resumen',{d:v.dias.length,l:n}):tv('armaTexto'))}</small></span>${icon('arrow')}</a>`;
 }
 export const cuentaViaje=()=>total(leerViaje());
 
@@ -161,10 +174,27 @@ function lugar(x,i,lista,v,n,editable){
   const flecha=arriba=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${arriba?'M6 14l6-6 6 6':'M6 10l6 6 6-6'}"/></svg>`;
   return `<li>${cab}<article class="viaje-lugar"><a class="viaje-ficha" href="${enlaceFicha(x.codigo)}"><span class="viaje-foto">${imagen(x.portada,'')||icon(x.categoria)}</span><span><b>${esc(x.nombre)}</b><small>${esc([cat(x.categoria),x.barrio,x.ciudad].filter(Boolean).join(' · '))}</small>${!editable&&x.hora?`<small>${esc(x.hora)}</small>`:''}</span></a>
     ${mal?`<p class="viaje-alerta">${icon('reloj')}${esc(mal)}</p>`:''}
-    ${editable?`<div class="viaje-datos"><label><span>${esc(tv('hora'))}</span><input type="time" data-hora="${i}" value="${esc(x.hora||'')}"></label><label class="crece"><span>${esc(tv('nota'))}</span><input type="text" maxlength="140" data-nota="${i}" value="${esc(x.nota||'')}"></label></div>
+    ${editable?`<div class="viaje-datos"><label><span>${esc(tv('hora'))}</span><input type="time" data-hora="${i}" value="${esc(x.hora||'')}"></label><label><span>${esc(tp('gasto'))}</span><input type="text" inputmode="numeric" autocomplete="off" maxlength="14" data-gasto="${i}" value="${x.gasto?esc(new Intl.NumberFormat(locale).format(x.gasto)):''}"></label><label class="crece"><span>${esc(tv('nota'))}</span><input type="text" maxlength="140" data-nota="${i}" value="${esc(x.nota||'')}"></label></div>
     <div class="viaje-acciones">${boton('subir',flecha(true),tv('subir'),!i)}${boton('bajar',flecha(false),tv('bajar'),i===lista.length-1)}
       ${v.dias.length>1?`<select data-mover="${i}" aria-label="${esc(tv('mover')+': '+x.nombre)}">${v.dias.map((d,k)=>`<option value="${k}" ${k===n?'selected':''} ${k!==n&&d.length>=MAX_LUGARES?'disabled':''}>${esc(tv('dia',{n:k+1}))}</option>`).join('')}</select>`:''}
       ${boton('quitar',icon('quitar'),tv('quitar'))}</div>`:''}</article></li>`;
+}
+// Copia de las fichas del viaje para abrirlas sin internet.
+const pendientes=v=>[...new Set(v.dias.flat().map(x=>x.codigo))].filter(c=>!fichaEnDispositivo(c));
+// El avance vive fuera del botón: la página se puede redibujar (cambiar de día) mientras se guarda.
+let bajando=null, alTerminarBajada=null;
+const textoBajada=()=>tk('guardando',bajando);
+const sinRed=v=>`<div class="viaje-sinred" role="status">${bajando||pendientes(v).length?`<button type="button" data-acc="sinred" ${bajando?'disabled':''}>${icon('bajar')}<span>${esc(bajando?textoBajada():tk('sinInternet'))}</span></button>`:`<p><b>${icon('ok')}${esc(tk('listo'))}</b></p>`}<small>${esc(tk('nota'))}</small></div>`;
+async function bajarViaje(v){
+  if(bajando)return;
+  const cola=pendientes(v);let fallas=0;
+  bajando={a:0,b:cola.length};
+  const avance=()=>{const b=document.querySelector('[data-acc="sinred"]');if(b){b.disabled=true;b.querySelector('span').textContent=textoBajada();}};avance();
+  // De a cuatro: rápido sin saturar una conexión lenta.
+  await Promise.all(Array.from({length:4},async()=>{for(let c;(c=cola.shift());){try{await bajarFicha(c);}catch{fallas++;}bajando.a++;avance();}}));
+  bajando=null;
+  if(fallas)avisar(tk('faltan',{n:fallas}));
+  if(document.querySelector('.viaje-sinred'))alTerminarBajada?.();
 }
 const pestanas=(v)=>`<div class="carril viaje-dias" role="group" aria-label="${esc(tv('titulo'))}">${v.dias.map((d,i)=>{const f=fechaDia(v,i);return `<button type="button" data-ir="${i}" aria-pressed="${i===diaActivo}"><b>${esc(tv('dia',{n:i+1}))}</b><small>${esc(f?textoFecha(f):tv('lugares',{n:d.length}))}</small></button>`;}).join('')}</div>`;
 // Deja a la vista el día elegido sin mover la página (sirve también de derecha a izquierda).
@@ -172,17 +202,79 @@ function centrarDia(main){
   const c=main.querySelector('.viaje-dias'),b=c?.querySelector('[aria-pressed=true]');if(!b)return;
   const x=c.getBoundingClientRect(),y=b.getBoundingClientRect();c.scrollLeft+=y.left+y.width/2-x.left-x.width/2;
 }
+// Gastos del día y del viaje; nada si no se ha anotado ninguno.
+const suma=l=>l.reduce((s,x)=>s+(Number(x.gasto)||0),0);
+function gastos(v){
+  const todo=suma(v.dias.flat()), dia=suma(v.dias[diaActivo]);
+  return todo?`<dl class="viaje-gastos"><div><dt>${esc(tp('gastoDia'))}</dt><dd>${esc(dinero(dia))}</dd></div>${v.dias.length>1?`<div><dt>${esc(tp('gastoTotal'))}</dt><dd>${esc(dinero(todo))}</dd></div>`:''}<p>${esc(tp('soloTu'))}</p></dl>`:'';
+}
+// ---------- Armar el viaje solo ----------
+const hoyColombia=mas=>new Date(Date.now()-5*36e5+mas*864e5).toISOString().slice(0,10);
+let abriendo=false;
+async function abrirArmador(v,alListo){
+  if(abriendo)return;
+  let filas;abriendo=true;
+  try{filas=await listar();}catch{return avisar(t('fallo'));}finally{abriendo=false;}
+  if(!/^#\/viaje\/?$/.test(location.hash))return;
+  const ciudades=new Map();
+  for(const f of filas)if(f.ciudad&&GUSTOS.includes(f.categoria))ciudades.set(f.ciudad,(ciudades.get(f.ciudad)||0)+1);
+  const orden=[...ciudades].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  if(!orden.length)return avisar(tp('nada'));
+  const elige={ciudad:orden[0][0],dias:Math.min(2,MAX_DIAS),gustos:new Set(['restaurante','tours','bar'])};
+  const d=dialogo(tp('armar'),`<form class="armar"><p>${esc(tp('armarTexto'))}</p>
+    <label><span>${esc(t('ciudad'))}</span><select name="ciudad">${orden.map(([c,n])=>`<option value="${esc(c)}">${esc(c)} (${n})</option>`).join('')}</select></label>
+    <label><span>${esc(tv('inicio'))}</span><input type="date" name="inicio" required min="${hoyColombia(0)}" value="${esc(v.inicio>=hoyColombia(0)?v.inicio:hoyColombia(1))}"></label>
+    <fieldset><legend>${esc(tp('cuantos'))}</legend><div>${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}</div></fieldset>
+    <fieldset><legend>${esc(tp('gustos'))}</legend><div data-gustos></div></fieldset>
+    <p class="viaje-alerta" data-nada role="alert" hidden></p>
+    ${total(v)?`<p class="viaje-alerta">${icon('ayuda')}${esc(tv('reemplazar'))}</p>`:''}
+    <button type="submit" class="primario">${icon('estrella')}${esc(tp('crear'))}</button></form>`,'hoja');
+  const form=d.querySelector('form'), caja=d.querySelector('[data-gustos]');
+  const pintar=()=>{
+    form.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.n)===elige.dias));
+    const hay=GUSTOS.filter(g=>filas.some(f=>f.ciudad===elige.ciudad&&f.categoria===g));
+    if(!hay.some(g=>elige.gustos.has(g)))hay.forEach(g=>elige.gustos.add(g));
+    caja.innerHTML=hay.map(g=>`<button type="button" data-g="${g}" aria-pressed="${elige.gustos.has(g)}">${icon(g)}${esc(cat(g))}</button>`).join('');
+    caja.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
+      const g=b.dataset.g, activos=hay.filter(x=>elige.gustos.has(x));
+      if(elige.gustos.has(g)){if(activos.length>1)elige.gustos.delete(g);}else elige.gustos.add(g);
+      b.setAttribute('aria-pressed',elige.gustos.has(g));
+    });
+  };
+  form.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{elige.dias=Number(b.dataset.n);pintar();});
+  form.elements.ciudad.onchange=e=>{elige.ciudad=e.target.value;pintar();};
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const inicio=form.elements.inicio.value;if(!fechaValida(inicio)||abriendo)return;
+    // La lista general llega hasta 300 negocios; si se llena, se pide la ciudad completa.
+    if(filas.length>=300){abriendo=true;try{filas=await listar({ciudad:elige.ciudad});}catch{}finally{abriendo=false;}if(!d.open)return;}
+    const base={inicio}, dias=armarPlan(filas,{ciudad:elige.ciudad,dias:elige.dias,gustos:[...elige.gustos]},(f,i,hora)=>problema(f.horarios,fechaDia(base,i),hora));
+    while(dias.length&&!dias.at(-1).length)dias.pop();
+    // Dentro del cuadro: un aviso flotante quedaría tapado por él.
+    const nada=form.querySelector('[data-nada]');nada.hidden=!!dias.length;
+    if(!dias.length){nada.textContent=tp('nada');return;}
+    d.close();
+    alListo({nombre:elige.ciudad,inicio,dias:dias.map(l=>l.map(x=>({...resumenFicha(x),hora:x.hora,nota:'',gasto:0})))});
+    if(dias.length<elige.dias)avisar(tp('pocos',{n:dias.length}));
+  };
+  pintar();
+}
+function alCalendario(v,main){
+  if(!v.inicio){avisar(tp('ponFecha'));main.querySelector('#viaje-inicio')?.focus();return;}
+  entregarCalendario(archivoCalendario(v,fechaDia,c=>URL_PUBLICA+'#/n/'+encodeURIComponent(c)),'questhub-'+v.inicio+'.ics');
+}
 const cabDia=(v)=>{const f=fechaDia(v,diaActivo),fest=f&&esFestivo(f);return `<h2>${esc(tv('dia',{n:diaActivo+1}))}${f?` <small>${esc(textoFecha(f,true)+(fest?' · '+tv('festivo'):''))}</small>`:''}</h2>`;};
 const botonRuta=lista=>{const u=enlaceRuta(lista);return u?`<a class="boton primario" target="_blank" rel="noopener" href="${esc(u)}">${icon('mapa')}${esc(tv('ruta'))}</a>`:'';};
 
 export async function paginaViaje(main,datos,signal,vigente){
   if(datos)return paginaCompartida(main,datos,signal,vigente);
   const v=leerViaje()||nuevo();
+  if(!abierto){abierto=true;diaActivo=Math.max(0,diaHoy(v));}
   diaActivo=Math.min(diaActivo,v.dias.length-1);
   const pintar=(foco)=>{
     const lista=v.dias[diaActivo], n=total(v), faltan=faltantes(v);
     main.innerHTML=`<section class="explora viaje"><h1>${esc(tv('titulo'))}</h1>
-      ${!n?`<div class="vacio">${icon('t_viajero')}<h2 class="t3">${esc(tv('arma'))}</h2><p>${esc(tv('armaTexto'))}</p>${faltan?`<button type="button" class="primario" data-acc="guardados">${icon('corazon')}${esc(tv('conGuardados',{n:faltan}))}</button>`:''}<a class="boton" href="#/explorar">${t('explorar')}</a></div>`:`
+      ${!n?`<div class="vacio">${icon('t_viajero')}<h2 class="t3">${esc(tv('arma'))}</h2><p>${esc(tv('armaTexto'))}</p><button type="button" class="primario" data-acc="armar">${icon('estrella')}${esc(tp('armar'))}</button>${faltan?`<button type="button" class="boton" data-acc="guardados">${icon('corazon')}${esc(tv('conGuardados',{n:faltan}))}</button>`:''}<a class="boton" href="#/explorar">${t('explorar')}</a></div>`:`
       <div class="viaje-cab"><label class="crece"><span>${esc(tv('nombre'))}</span><input id="viaje-nombre" type="text" maxlength="60" placeholder="${esc(tv('titulo'))}" value="${esc(v.nombre)}"></label>
         <label><span>${esc(tv('inicio'))}</span><input id="viaje-inicio" type="date" value="${esc(v.inicio)}"></label>
         <button type="button" data-acc="compartir">${icon('compartir')}${esc(tv('compartir'))}</button></div>
@@ -190,11 +282,12 @@ export async function paginaViaje(main,datos,signal,vigente){
       <div class="viaje-dia">${cabDia(v)}
         ${lista.length?`<ol class="viaje-lista">${lista.map((x,i)=>lugar(x,i,lista,v,diaActivo,true)).join('')}</ol>
           <div class="viaje-pie">${botonRuta(lista)}${lista.filter(posicion).length>2?`<button type="button" data-acc="ordenar">${icon('ordenar')}${esc(tv('ordenar'))}</button>`:''}</div>`
-          :`<p class="viaje-nota">${esc(tv('diaVacio'))}</p><a class="boton" href="#/explorar">${icon('buscar')}${t('explorar')}</a>`}</div>
-      <div class="viaje-pie">${faltan?`<button type="button" data-acc="guardados">${icon('corazon')}${esc(tv('conGuardados',{n:faltan}))}</button>`:''}
+          :`<p class="viaje-nota">${esc(tv('diaVacio'))}</p><a class="boton" href="#/explorar">${icon('buscar')}${t('explorar')}</a>`}${gastos(v)}</div>
+      <div class="viaje-pie"><button type="button" data-acc="calendario">${icon('reloj')}${esc(tp('calendario'))}</button><button type="button" data-acc="armar">${icon('estrella')}${esc(tp('armar'))}</button>${faltan?`<button type="button" data-acc="guardados">${icon('corazon')}${esc(tv('conGuardados',{n:faltan}))}</button>`:''}
         ${v.dias.length<MAX_DIAS?`<button type="button" data-acc="dia">${icon('sumar')}${esc(tv('nuevoDia'))}</button>`:''}
         ${v.dias.length>1&&!lista.length?`<button type="button" data-acc="quitardia">${icon('quitar')}${esc(tv('quitarDia'))}</button>`:''}
-        <button type="button" class="texto" data-acc="borrar">${esc(tv('borrar'))}</button></div>`}
+        <button type="button" class="texto" data-acc="borrar">${esc(tv('borrar'))}</button></div>
+      ${sinRed(v)}`}
       <p class="viaje-nota">${esc(tv('local'))}</p></section>`;
     centrarDia(main);
     if(foco){
@@ -208,6 +301,7 @@ export async function paginaViaje(main,datos,signal,vigente){
     main.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{diaActivo=Number(b.dataset.ir);redibujar(`[data-ir="${diaActivo}"]`);});
     main.querySelectorAll('[data-hora]').forEach(e=>e.onchange=()=>{v.dias[diaActivo][e.dataset.hora].hora=HORA.test(e.value)?e.value:'';cambiar(`[data-hora="${e.dataset.hora}"]`);});
     main.querySelectorAll('[data-nota]').forEach(e=>e.oninput=()=>{v.dias[diaActivo][e.dataset.nota].nota=e.value.slice(0,140);guardar(v);});
+    main.querySelectorAll('[data-gasto]').forEach(e=>e.onchange=()=>{v.dias[diaActivo][e.dataset.gasto].gasto=Math.min(leerNumero(e.value,true)||0,1e10);cambiar(`[data-gasto="${e.dataset.gasto}"]`);});
     main.querySelectorAll('[data-mover]').forEach(e=>e.onchange=()=>{const [x]=v.dias[diaActivo].splice(Number(e.dataset.mover),1),n=Number(e.value);v.dias[n].push(x);if(cambiar())avisar(tv('agregado',{n:n+1}));});
     const nombre=main.querySelector('#viaje-nombre'), inicio=main.querySelector('#viaje-inicio');
     if(nombre)nombre.oninput=()=>{v.nombre=nombre.value.trim().slice(0,60);guardar(v);};
@@ -215,6 +309,9 @@ export async function paginaViaje(main,datos,signal,vigente){
     main.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{
       const i=Number(b.dataset.i), lista=v.dias[diaActivo], acc=b.dataset.acc;
       if(acc==='compartir')return compartir(v);
+      if(acc==='armar')return void abrirArmador(v,nuevoViaje=>{Object.assign(v,nuevoViaje);diaActivo=0;cambiar('[data-ir="0"]');});
+      if(acc==='calendario')return alCalendario(v,main);
+      if(acc==='sinred')return void bajarViaje(v);
       if(acc==='subir'||acc==='bajar'){const j=i+(acc==='subir'?-1:1);[lista[i],lista[j]]=[lista[j],lista[i]];return cambiar(`[data-acc="${acc}"][data-i="${j}"]`);}
       if(acc==='quitar'){lista.splice(i,1);return cambiar();}
       if(acc==='ordenar'){v.dias[diaActivo]=porCercania(lista);return cambiar('[data-acc="ordenar"]');}
@@ -231,6 +328,7 @@ export async function paginaViaje(main,datos,signal,vigente){
   const recargar=()=>{Object.assign(v,leerViaje()||nuevo());diaActivo=Math.min(diaActivo,v.dias.length-1);};
   // Si no se pudo guardar, la pantalla vuelve a lo que de verdad quedó guardado.
   const cambiar=foco=>{const bien=guardar(v);if(!bien)recargar();redibujar(foco);return bien;};
+  alTerminarBajada=()=>{main.querySelector('.viaje-sinred').outerHTML=sinRed(v);enlazar();};
   alCambiarFuera=()=>{recargar();redibujar();};
   redibujar();
 }

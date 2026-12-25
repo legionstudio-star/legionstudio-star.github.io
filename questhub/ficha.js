@@ -8,6 +8,7 @@ import {abrirSolicitud,accionSolicitud} from './solicitud.js';
 import {comoLlegar} from './rutas.js';
 import {tc} from './comunidad-textos.js';
 import {botonViaje,activarBotonViaje} from './viaje.js';
+import {cercaDe} from './kit.js';
 const seccion=(label,body)=>body?`<section class="bloque"><h2>${esc(label)}</h2>${body}</section>`:'';
 const chip=v=>`<span class="chip">${esc(valor(v))}</span>`;
 const etiqueta=(k,v)=>`<span class="dato"><small>${esc(k)}</small><b>${esc(v)}</b></span>`;
@@ -80,6 +81,7 @@ export function dibujarFicha(el,f,volver){
   ${pagos.beneficio?`<aside class="beneficio">${icon('ticket')}<div><h2>${t('beneficio')}</h2><p>${esc(pagos.beneficio)}</p></div></aside>`:''}
   ${seccion(t('horarios'),horarios(f.horarios))}${seccion(t('pagos'),medios&&`<div class="chips">${medios}</div>`)}
   ${seccion(t('ubicacion'),`<p>${esc(local)}</p>${pos?'<div id="mapa-ficha" class="mapa mini"></div>':''}<div class="rutas">${pos?`<button type="button" class="primario" id="llegar">${icon('pin')}${esc(tc('comoLlegar'))}</button>`:maps?`<a class="boton" id="llegar" href="${esc(maps)}" target="_blank" rel="noopener">${icon('pin')}${t('llegar')}</a>`:''}</div>`)}
+  <section class="bloque" id="cerca" hidden></section>
   ${seccion(t('redes'),enlaces(f.redes))}
   <a class="boton secundario compartir-wa" id="compartir-wa" target="_blank" rel="noopener" href="${esc(enlaceWA('',t('waFicha')+' '+f.nombre+' '+compartible))}">${icon('chat')}${t('compartirWA')}</a></div></div>
   <div class="reserva-fija"><div class="ancho"><div><b>${esc(f.nombre)}</b><small>${esc(f.ciudad)}</small></div>${urlSegura(f.redes?.reservas)?`<a class="boton primario" id="reservar-web" target="_blank" rel="noopener" href="${esc(urlSegura(f.redes.reservas))}">${t('reserva')} ${icon('arrow')}</a>`:`<button class="primario" id="solicitar">${t(accionSolicitud(f))} ${icon('arrow')}</button>`}</div></div></article>`;
@@ -89,7 +91,7 @@ export function dibujarFicha(el,f,volver){
   guardar.onclick=()=>{const activo=alternarFavorito(f);guardar.classList.toggle('activo',activo);guardar.setAttribute('aria-pressed',activo);guardar.setAttribute('aria-label',activo?t('quitarGuardado'):t('guardar'));};
   const llegar=el.querySelector('#llegar');
   if(llegar?.tagName==='BUTTON')llegar.onclick=()=>comoLlegar(f,pos,maps);else llegar?.addEventListener('click',()=>visita('como_llegar',f.codigo));
-  verReciente(f);activarBotonViaje(el,f);
+  verReciente(f);activarBotonViaje(el,f);cercaDe(el,f);
   el.querySelector('#compartir-wa').addEventListener('click',()=>visita('compartir',f.codigo));
   el.querySelector('#compartir').onclick=async()=>{
     const url=compartible;visita('compartir',f.codigo);

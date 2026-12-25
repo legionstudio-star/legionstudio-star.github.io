@@ -43,10 +43,13 @@ export function etiquetaOferta(campo, categoria){
   return dic.oferta?.[id] || EN.oferta[id] || campo.label;
 }
 // Traduce valores fijos del registro (Sí, Wifi, Efectivo, Lunes...). Lo libre se deja como viene.
+// Nombres de idiomas que escribe el negocio y no están en el diccionario (Alemán, Italiano...).
+const LENGUAS={'Español':'es','Inglés':'en','Francés':'fr','Portugués':'pt','Alemán':'de','Italiano':'it','Neerlandés':'nl','Holandés':'nl','Chino':'zh','Mandarín':'zh','Japonés':'ja','Coreano':'ko','Ruso':'ru','Árabe':'ar','Hebreo':'he','Catalán':'ca'};
+const lengua=v=>{try{const n=LENGUAS[v]&&new Intl.DisplayNames([idioma],{type:'language'}).of(LENGUAS[v]);return n?n.charAt(0).toLocaleUpperCase(idioma)+n.slice(1):undefined;}catch{}};
 export const valor = v => {
   if(idioma==='es' || v == null) return v;
   if(Array.isArray(v)) return v.map(valor);
-  return dic.val?.[v] ?? EN.val[v] ?? v;
+  return dic.val?.[v] ?? lengua(v) ?? EN.val[v] ?? v;
 };
 // Locale para Intl (fechas, números, días).
 export const locale = {es:'es-CO',en:'en-US',fr:'fr-FR',pt:'pt-BR',de:'de-DE',it:'it-IT',nl:'nl-NL',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',ru:'ru-RU',ar:'ar-u-nu-latn'}[idioma];
