@@ -13,7 +13,7 @@ function generar(){
       i++;const url=new URL(base);url.search='';url.hash='';url.searchParams.set('e',id);
       const qr=window.qrcode(0,'M');qr.addData(url.href);qr.make();
       const cartel=document.createElement('article');cartel.className='cartel-qr';
-      const logo=document.createElement('img');logo.src='img/logo.webp';logo.alt='Buena Onda Hostel';logo.className='logo';
+      const logo=document.createElement('img');logo.src='img/logo.webp?v=27dic';logo.alt='Buena Onda Hostel';logo.className='logo';
       const h=document.createElement('h2');h.textContent='Guardianes de Buena Onda';
       const titulo=document.createElement('h3');titulo.textContent=estacion.es+' / '+estacion.en;
       const imagen=document.createElement('div');imagen.className='qr';imagen.innerHTML=qr.createSvgTag({cellSize:4,margin:16,scalable:true});imagen.setAttribute('role','img');imagen.setAttribute('aria-label','QR '+estacion.es);imagen.dataset.url=url.href;
