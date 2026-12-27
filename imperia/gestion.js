@@ -64,7 +64,7 @@ function listaPiezas() {
   return `<div class="cab-lista" aria-hidden="true"><span>Pieza</span><span>Categoría</span><span>Precio</span><span>Unidades</span><span>En tienda</span><span></span></div>` +
     visibles.map(p => `<div class="pieza">
       <div class="identidad"><img src="${esc(p.image)}" alt="" loading="lazy"><span>${esc(p.name)}</span></div>
-      <span class="dato-categoria">${esc(categorias[p.category])}</span><span class="dato-precio">${precioCOP.format(p.price)}</span>
+      <span class="dato-categoria">${esc(categorias[p.category])}</span><span class="dato-precio">${p.price ? precioCOP.format(p.price) : "Por definir"}</span>
       <span class="dato-stock">${controlStock(p)}</span><span class="dato-visible">${interruptor(p)}</span>
       <button class="secundario editar" data-accion="producto" data-id="${esc(p.id)}" aria-label="Editar ${esc(p.name)}">Editar</button></div>`).join("");
 }
@@ -179,7 +179,7 @@ function producto(p) {
   if (!datos.categories.length) { aviso.textContent = "Crea una categoría antes de agregar piezas."; vista = "categorias"; mostrar(); return; }
   abrirModal(p ? "Editar pieza" : "Nueva pieza", `<form><label>Nombre de la pieza<input required maxlength="120" name="nombre" value="${esc(p?.name)}"></label>
     <label>Categoría<select name="categoria">${datos.categories.map(c => `<option value="${esc(c.id)}"${c.id === p?.category ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
-    <div class="pareja"><label>Precio en COP<input required type="number" inputmode="numeric" name="precio" min="1" max="1000000000000" step="1" value="${esc(p?.price)}"></label>
+    <div class="pareja"><label>Precio en COP (0 = a consultar)<input required type="number" inputmode="numeric" name="precio" min="0" max="1000000000000" step="1" value="${esc(p?.price ?? 0)}"></label>
     <label>Unidades<input required type="number" inputmode="numeric" name="stock" min="0" max="99999" step="1" value="${p?.stock ?? 0}"></label></div>
     <label>Descripción<textarea name="descripcion" rows="3" maxlength="1800">${esc(p?.description)}</textarea></label>
     <div class="foto-label"><img id="miniatura" ${p ? `src="${esc(p.image)}"` : "hidden"} alt=""><label>Fotografía<input type="file" accept="image/jpeg,image/png,image/webp" name="foto" ${p ? "" : "required"}><span class="nota">JPG, PNG o WebP. Hasta 4 MB.</span></label></div>
@@ -282,7 +282,7 @@ function resumen() {
   const pend = datos.orders.filter(o => ["Recibido", "En preparación"].includes(o.status)).length;
   const v = validos(), ticket = v.length ? Math.round(v.reduce((s, o) => s + o.total, 0) / v.length) : 0;
   const valorInv = datos.products.reduce((s, p) => s + p.price * p.stock, 0), uds = datos.products.reduce((s, p) => s + p.stock, 0);
-  const bajos = datos.products.filter(p => p.stock <= 2).sort((a, b) => a.stock - b.stock);
+  const bajos = datos.products.filter(p => p.active && p.stock <= 1).sort((a, b) => a.stock - b.stock);
   return `<div class="kpis">
     <div class="kpi"><small>Ventas · 7 días</small><strong>${precioCOP.format(sem)}</strong><div class="tend">${tendencia(sem, ant)}</div>${spark(s14)}</div>
     <div class="kpi"><small>Pedidos por atender</small><strong>${pend}</strong><div class="tend">${pend ? '<a href="#" data-accion="ir" data-id="pedidos" style="color:var(--oro2)">Atender ahora →</a>' : "Todo al día"}</div></div>
@@ -293,7 +293,7 @@ function resumen() {
     <div class="tarjeta"><div class="tarjeta-cab"><div><h3>Meta del mes</h3><p class="nota">Cada venta suma al anillo</p></div></div>${anilloMeta()}</div>
     <div class="tarjeta"><div class="tarjeta-cab"><div><h3>Ventas por categoría</h3><p class="nota">Participación en ingresos</p></div></div>${dona()}</div>
     <div class="tarjeta"><div class="tarjeta-cab"><div><h3>Las favoritas</h3><p class="nota">Piezas más vendidas</p></div></div>${topPiezas()}</div>
-    <div class="tarjeta"><div class="tarjeta-cab"><div><h3>Alertas de inventario</h3><p class="nota">Reponer con un toque</p></div></div>${bajos.length ? `<ul class="alertas">${bajos.map(p => `<li><img src="${esc(p.image)}" alt=""><div><strong style="font-size:14px">${esc(p.name)}</strong><div class="estado ${p.stock ? "bajo" : "cero"}">${p.stock ? `Quedan ${p.stock}` : "Agotada"}</div></div>${controlStock(p)}</li>`).join("")}</ul>` : '<p class="ok">Todo el inventario está sano.</p>'}</div>
+    <div class="tarjeta"><div class="tarjeta-cab"><div><h3>Alertas de inventario</h3><p class="nota">Reponer con un toque</p></div></div>${bajos.length ? `<ul class="alertas">${bajos.slice(0, 5).map(p => `<li><img src="${esc(p.image)}" alt=""><div><strong style="font-size:14px">${esc(p.name)}</strong><div class="estado ${p.stock ? "bajo" : "cero"}">${p.stock ? `Quedan ${p.stock}` : "Agotada"}</div></div>${controlStock(p)}</li>`).join("")}</ul>${bajos.length > 5 ? `<p class="nota">Y ${bajos.length - 5} piezas más con una unidad o menos.</p>` : ""}` : '<p class="ok">Todo el inventario está sano.</p>'}</div>
     <div class="tarjeta"><div class="tarjeta-cab"><div><h3>Últimos pedidos</h3><p class="nota">En tiempo real desde la tienda</p></div><button class="secundario" data-accion="ir" data-id="pedidos">Ver todos</button></div><ul class="ultimos">${datos.orders.slice(0, 5).map(o => `<li><span>${esc(o.name)}</span><strong>${precioCOP.format(o.total)}</strong><span class="q">${esc(o.reference)} · ${esc(fechaLocal.format(new Date(o.created)))}</span><span><span class="chip ${esc(o.status.split(" ")[0])}">${esc(o.status)}</span></span></li>`).join("") || '<li class="nota">Aún no hay pedidos.</li>'}</ul></div>
   </div>`;
 }

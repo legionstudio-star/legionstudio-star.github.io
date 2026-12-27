@@ -73,3 +73,33 @@ h1,h2,h3{letter-spacing:-.01em!important}
 .portada-foto>img{animation:none!important}
 .foto-pie>span{font-family:var(--serif);font-size:20px}.foto-pie .foto-firma{font:400 11px var(--sans);letter-spacing:.3em;text-transform:uppercase;opacity:.8}
 @media(max-width:680px){.foto-pie .foto-firma{display:none}}
+
+/* ===== Mostrario: la joya puesta ===== */
+.mostrario{background:#0e0d0c;color:#efe6d4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:center;padding:clamp(40px,5vw,84px) var(--gutter)}
+.mostrario[hidden]{display:none}
+.mostrario-foto-caja{position:relative;width:100%;max-width:620px;justify-self:center;aspect-ratio:4/5;max-height:82vh;overflow:hidden;background:#1a1613}
+.mostrario-foto{position:absolute;inset:0;transition:transform .7s cubic-bezier(.2,.7,.1,1);transform-origin:50% 52%}
+.mostrario-foto[data-cuerpo=anillos-hombre]{transform-origin:50% 50%}.mostrario-foto[data-cuerpo=aretes]{transform-origin:46% 74%}.mostrario-foto[data-cuerpo=cadenas]{transform-origin:50% 66%}
+.mostrario-foto.cerca{transform:scale(1.7)}
+.mostrario-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+.mostrario-foto img.activa{opacity:1}
+.paso{position:absolute;top:50%;width:46px;height:46px;margin-top:-23px;display:grid;place-items:center;color:#fff;background:#0e0d0c80;border-radius:50%}.paso.atras{left:12px}.paso.sigue{right:12px}.paso:hover{background:#0e0d0c}
+#mostrario-cuenta{position:absolute;left:16px;bottom:18px;font-size:14px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 6px #000}
+.acercar{position:absolute;right:12px;bottom:12px;min-height:40px;padding:0 18px;border-radius:20px;background:#0e0d0c80;color:#fff;font-size:14px}.acercar:hover{background:#0e0d0c}
+.mostrario-lado{min-width:0}.mostrario h2{font-size:clamp(46px,5vw,88px);line-height:1}
+.mostrario-guia{color:#b9ae9a;margin:12px 0 22px;max-width:40ch}
+.mostrario-cuerpos{display:flex;gap:22px;border-bottom:1px solid #38342c;overflow-x:auto;scrollbar-width:none}
+.mostrario-cuerpos button{flex:none;min-height:46px;padding:0;color:#b9ae9a;font-size:15px;border-bottom:2px solid transparent}.mostrario-cuerpos button[aria-pressed=true]{color:#fff;border-color:#d8c8a7}
+.mostrario-bandeja{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin:18px 0;max-height:282px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#5c5445 transparent}
+.mostrario-bandeja button{aspect-ratio:1;padding:0;background:#000;border:1px solid #2f2b24;overflow:hidden;transition:border-color .2s}.mostrario-bandeja button:hover{border-color:#8d7b58}.mostrario-bandeja button[aria-pressed=true]{border-color:#e6d3a6;box-shadow:inset 0 0 0 1px #e6d3a6}
+.mostrario-bandeja img{width:100%;height:100%;object-fit:cover;transform:scale(1.18)}
+.mostrario-bandeja button{position:relative}.mostrario-bandeja button[aria-pressed=true]:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px #e6d3a6}
+.mostrario-datos{min-height:176px}.mostrario-datos h3{font-size:clamp(28px,2.4vw,40px);line-height:1.1}.mostrario-datos p{color:#cfc5b2;margin-top:6px;max-width:46ch}.mostrario-datos .mostrario-precio{color:#e6d3a6}.mostrario-datos .boton{margin-top:16px}
+.mostrario-aviso{font-size:13px;color:#9a907e;margin-top:18px;max-width:52ch}
+.marco img.marco-puesto{position:absolute;inset:0;opacity:0;transition:opacity .4s,transform .65s cubic-bezier(.22,.62,.3,1)}
+@media(hover:hover){.pieza-link:hover .marco-puesto{opacity:1}}
+.mas-joyas{display:flex;margin:38px auto 0}.mas-joyas[hidden]{display:none}
+.ver-modo{display:grid;grid-template-columns:1fr 1fr;border:1px solid #b9b1a5;margin-bottom:12px}.ver-modo button{min-height:44px;font-size:15px}.ver-modo button[aria-pressed=true]{background:var(--ink);color:#fff}
+.detail-img{object-fit:contain;background:#000;height:clamp(260px,44vh,460px)}.detail-img.puesta{object-fit:cover;background:#1a1613;height:auto;aspect-ratio:4/5}
+.nota-foto{font-size:13px;color:#746657;margin-top:6px}
+@media(max-width:680px){.mostrario{display:block;padding:0 0 38px}.mostrario-foto-caja{max-width:none;max-height:none}.mostrario-lado{padding:24px 0 0}.mostrario-lado>h2,.mostrario-guia,.mostrario-datos,.mostrario-aviso{margin-left:var(--gutter);margin-right:var(--gutter)}.mostrario-guia{margin-top:8px;margin-bottom:12px}.mostrario-cuerpos{padding:0 var(--gutter);gap:20px}.mostrario-bandeja{display:flex;overflow-x:auto;overflow-y:hidden;max-height:none;padding:0 var(--gutter);scrollbar-width:none}.mostrario-bandeja button{flex:0 0 78px}.mostrario-datos{min-height:190px}.mostrario-datos .boton{width:100%}}

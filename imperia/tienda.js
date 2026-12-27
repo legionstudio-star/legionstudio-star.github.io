@@ -11,10 +11,12 @@ const shapes = {
 const icon = key => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+shapes[key]+'</svg>';
 document.querySelectorAll('[data-i]').forEach(el=>{el.innerHTML=icon(el.dataset.i)});
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const price = value => '$ '+new Intl.NumberFormat('es-CO').format(value);
+const money = value => '$ '+new Intl.NumberFormat('es-CO').format(value);
+const price = value => value>0?money(value):'Precio a consultar';
+const priceCop = value => value>0?money(value)+' COP':'Precio a consultar';
 const read = (key,fallback) => {try{return JSON.parse(localStorage.getItem('imperia.'+key)) ?? fallback}catch{return fallback}};
 const save = (key,value) => {try{localStorage.setItem('imperia.'+key,JSON.stringify(value))}catch{}};
-const state={products:[],categories:[],filter:'',sort:'destacadas',view:'',selected:'',quantity:1,query:'',ready:false};
+const state={products:[],categories:[],filter:'',sort:'destacadas',view:'',selected:'',quantity:1,query:'',ready:false,limit:12,wear:false};
 let bag=read('bolsa',[]), saved=read('favoritos',[]), pending=read('intento',null);
 if(!Array.isArray(bag))bag=[];if(!Array.isArray(saved))saved=[];
 const product=id=>state.products.find(p=>p.id===id);
@@ -32,18 +34,20 @@ $('#cerrar').onclick=closePanel;
 panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right)closePanel()}});
 const empty=(msg,action='Explorar la colección')=>'<p class="mensaje">'+esc(msg)+'</p><button class="boton" data-act="explorar">'+action+'</button>';
 function renderCatalogue(){
-  const tabs=[{id:'',name:'Todas'},...state.categories];
+  const tabs=[{id:'',name:'Todas'},...state.categories.filter(c=>state.products.some(p=>p.category===c.id))];
   $('#filtros').innerHTML=tabs.map(c=>'<button data-cat="'+esc(c.id)+'" aria-pressed="'+(state.filter===c.id)+'">'+esc(c.name)+'</button>').join('');
   let list=state.products.filter(p=>!state.filter||p.category===state.filter);
-  if(state.sort==='asc')list.sort((a,b)=>a.price-b.price);if(state.sort==='desc')list.sort((a,b)=>b.price-a.price);
+  if(state.sort==='asc')list.sort((a,b)=>(a.price||Infinity)-(b.price||Infinity)||0);if(state.sort==='desc')list.sort((a,b)=>b.price-a.price);
   if(state.sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name,'es'));
-  $('#rejilla').innerHTML=list.map(p=>'<article class="pieza"><button class="pieza-link" data-act="pieza" data-id="'+esc(p.id)+'"><span class="marco"><img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'"></span><span class="cat-meta">'+esc(category(p.category))+'</span><span class="pieza-nombre">'+esc(p.name)+'</span><span class="precio">'+price(p.price)+'</span></button><button class="fav-btn" data-act="favorito" data-id="'+esc(p.id)+'" aria-label="'+(saved.includes(p.id)?'Quitar de favoritos':'Guardar en favoritos')+' '+esc(p.name)+'" aria-pressed="'+saved.includes(p.id)+'">'+icon('corazon')+'</button>'+(!p.stock?'<span class="agotada">Agotada</span>':'')+'</article>').join('') || '<p class="vacio">Todavía no hay piezas en esta categoría.</p>';
+  const total=list.length;list=list.slice(0,state.limit);
+  $('#mas-joyas').hidden=total<=list.length;$('#mas-joyas').textContent='Ver más joyas ('+(total-list.length)+')';
+  $('#rejilla').innerHTML=list.map(p=>'<article class="pieza"><button class="pieza-link" data-act="pieza" data-id="'+esc(p.id)+'"><span class="marco"><img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'">'+(p.puesto?'<img class="marco-puesto" loading="lazy" src="'+esc(p.puesto)+'" alt="">':'')+'</span><span class="cat-meta">'+esc(category(p.category))+'</span><span class="pieza-nombre">'+esc(p.name)+'</span><span class="precio">'+price(p.price)+'</span></button><button class="fav-btn" data-act="favorito" data-id="'+esc(p.id)+'" aria-label="'+(saved.includes(p.id)?'Quitar de favoritos':'Guardar en favoritos')+' '+esc(p.name)+'" aria-pressed="'+saved.includes(p.id)+'">'+icon('corazon')+'</button>'+(!p.stock?'<span class="agotada">Agotada</span>':'')+'</article>').join('') || '<p class="vacio">Todavía no hay piezas en esta categoría.</p>';
 }
 async function loadCatalog(){
   const response=await fetch('/api/catalog',{cache:'no-store'});if(!response.ok)throw Error('Catálogo no disponible');
   const data=await response.json();state.products=data.products;state.categories=data.categories;state.ready=true;
   if(state.filter&&!state.categories.some(c=>c.id===state.filter))state.filter='';
-  renderCatalogue();persistBag();
+  renderCatalogue();renderShowcase();persistBag();
 }
 function fav(id){saved=saved.includes(id)?saved.filter(v=>v!==id):[...saved,id];save('favoritos',saved);renderCatalogue();
   if(panel.open&&state.view==='favoritos')openFavorites();
@@ -53,30 +57,32 @@ function fav(id){saved=saved.includes(id)?saved.filter(v=>v!==id):[...saved,id];
 const counter=(minus,plus,qty,min,max,id='')=>'<div class="contador"><button data-act="'+minus+'" data-id="'+esc(id)+'" aria-label="Restar una unidad" '+(qty<=min?'disabled':'')+'>−</button><span aria-label="Cantidad">'+qty+'</span><button data-act="'+plus+'" data-id="'+esc(id)+'" aria-label="Sumar una unidad" '+(qty>=max?'disabled':'')+'>+</button></div>';
 function detail(id,reset=true){
   const p=product(id);if(!p)return show('pieza','Pieza no disponible',empty('Esta joya ya no está disponible.'));
-  state.selected=id;if(reset)state.quantity=1;
+  state.selected=id;if(reset){state.quantity=1;state.wear=false}
   const inBag=bag.find(l=>l.id===id)?.quantity||0,max=Math.max(0,p.stock-inBag);
   state.quantity=Math.min(Math.max(1,state.quantity),Math.max(1,max));
   const addButton=max?'Añadir a la bolsa':p.stock?'Todas las unidades están en tu bolsa':'Agotada';
-  show('pieza','Detalle de la joya','<img class="detail-img" src="'+esc(p.image)+'" alt="'+esc(p.name)+'"><p class="cat-meta">'+esc(category(p.category))+'</p><h3 class="detail-name">'+esc(p.name)+'</h3><p class="detalle-precio">'+price(p.price)+' COP</p><p class="detail-desc">'+esc(p.description)+'</p><p class="stock">'+(p.stock?'Disponibles: '+p.stock:'Sin existencias')+'</p><div class="acciones">'+(max?counter('menos','mas',state.quantity,1,max):'')+'<button class="boton" data-act="agregar" '+(!max?'disabled':'')+'>'+addButton+'</button></div><button class="text-link" data-act="favorito" data-id="'+esc(id)+'">'+(saved.includes(id)?'Quitar de favoritos':'Guardar en favoritos')+'</button>');
+  show('pieza','Detalle de la joya',(p.puesto?'<div class="ver-modo" role="group" aria-label="Forma de ver la joya"><button data-act="ver-joya" aria-pressed="'+!state.wear+'">La joya</button><button data-act="ver-puesta" aria-pressed="'+state.wear+'">Puesta</button></div>':'')+'<img class="detail-img'+(state.wear&&p.puesto?' puesta':'')+'" src="'+esc(state.wear&&p.puesto?p.puesto:p.image)+'" alt="'+esc(p.name)+(state.wear&&p.puesto?', puesta':'')+'">'+(state.wear&&p.puesto?'<p class="nota-foto">Imagen ilustrativa. El tamaño puede variar.</p>':'')+'<p class="cat-meta">'+esc(category(p.category))+'</p><h3 class="detail-name">'+esc(p.name)+'</h3><p class="detalle-precio">'+priceCop(p.price)+'</p><p class="detail-desc">'+esc(p.description)+'</p><p class="stock">'+(!p.stock?'Sin existencias':p.price?'Disponibles: '+p.stock:'Añádela a tu bolsa y te confirmamos precio y disponibilidad.')+'</p><div class="acciones">'+(max?counter('menos','mas',state.quantity,1,max):'')+'<button class="boton" data-act="agregar" '+(!max?'disabled':'')+'>'+addButton+'</button></div><button class="text-link" data-act="favorito" data-id="'+esc(id)+'">'+(saved.includes(id)?'Quitar de favoritos':'Guardar en favoritos')+'</button>');
 }
 function mini(p){return '<div class="mini"><img src="'+esc(p.image)+'" alt=""><div><button class="mini-nombre" data-act="pieza" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button><p>'+price(p.price)+'</p></div></div>'}
 function openFavorites(){const list=saved.map(product).filter(Boolean);show('favoritos','Tus favoritos',list.length?list.map(mini).join(''):empty('Guarda tus joyas con el corazón que aparece en cada fotografía.'))}
 function searchResults(){
   const norm=s=>s.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const term=norm(state.query.trim());const list=state.products.filter(p=>norm(p.name+' '+category(p.category)+' '+p.description).includes(term));
-  $('#resultados').innerHTML=list.length?list.map(mini).join(''):'<p class="hint">No encontramos piezas. Prueba con «anillo» o «perla».</p>';
+  $('#resultados').innerHTML=list.length?list.map(mini).join(''):'<p class="hint">No encontramos piezas. Prueba con «corazón» o «mariposa».</p>';
 }
-function openSearch(){state.query='';show('buscar','Buscar una joya','<label class="campo">Nombre o categoría<input id="busqueda" type="search" autocomplete="off" placeholder="Por ejemplo, perla"></label><div id="resultados" aria-live="polite"></div>');searchResults();$('#busqueda').focus();$('#busqueda').oninput=e=>{state.query=e.target.value;searchResults()}}
+function openSearch(){state.query='';show('buscar','Buscar una joya','<label class="campo">Nombre o categoría<input id="busqueda" type="search" autocomplete="off" placeholder="Por ejemplo, mariposa"></label><div id="resultados" aria-live="polite"></div>');searchResults();$('#busqueda').focus();$('#busqueda').oninput=e=>{state.query=e.target.value;searchResults()}}
 function sum(){return bag.reduce((s,l)=>s+(product(l.id)?.price||0)*l.quantity,0)}
+const porConsultar=()=>bag.reduce((n,l)=>n+(product(l.id)&&!product(l.id).price?l.quantity:0),0);
+function totalText(){const s=sum(),n=porConsultar();return !n?money(s)+' COP':!s?'Precio a consultar':money(s)+' COP + '+n+' por consultar'}
 function conflicts(){return bag.some(l=>!product(l.id)||product(l.id).stock<l.quantity||l.price!==product(l.id).price)}
 function openBag(){
   if(!bag.length)return show('bolsa','Tu bolsa',empty('Tu bolsa está vacía. Descubre las piezas de la colección.'));
   const rows=bag.map(l=>{const p=product(l.id);return '<div class="mini">'+(p?'<img src="'+esc(p.image)+'" alt="">':'<span></span>')+'<div><span class="mini-nombre">'+esc(p?.name||'Pieza retirada')+'</span><p>'+(p?price(p.price):'Sin disponibilidad')+'</p>'+counter('bolsa-menos','bolsa-mas',l.quantity,1,p?.stock||0,l.id)+(p&&l.quantity>p.stock?'<small>Solo quedan '+p.stock+'.</small>':'')+(p&&l.price!==p.price?'<small>Precio actualizado.</small>':'')+'</div><button class="quitar" data-act="quitar" data-id="'+esc(l.id)+'">Quitar</button></div>'}).join('');
-  show('bolsa','Tu bolsa',rows+'<div class="total"><span>Subtotal</span><strong>'+price(sum())+' COP</strong></div>'+(conflicts()?'<p class="hint">Cambió el precio o la disponibilidad de una joya.</p><button class="boton ancho" data-act="ajustar">Actualizar bolsa</button>':'<button class="boton ancho" data-act="pedido">Continuar con el pedido</button>')+'<button class="text-link" data-act="explorar">Seguir explorando</button>');
+  show('bolsa','Tu bolsa',rows+'<div class="total"><span>Subtotal</span><strong>'+totalText()+'</strong></div>'+(conflicts()?'<p class="hint">Cambió el precio o la disponibilidad de una joya.</p><button class="boton ancho" data-act="ajustar">Actualizar bolsa</button>':'<button class="boton ancho" data-act="pedido">Continuar con el pedido</button>')+'<button class="text-link" data-act="explorar">Seguir explorando</button>');
 }
 function checkout(){
   if(!bag.length||conflicts())return openBag();
-  show('pedido','Reservar las joyas','<p class="mensaje">Tu selección de '+bag.reduce((n,l)=>n+l.quantity,0)+' pieza(s) suma <strong>'+price(sum())+' COP</strong>.</p><form id="pedido"><label class="campo">Nombre<input name="name" required maxlength="100" autocomplete="name"></label><label class="campo">Correo o teléfono<input name="contact" required maxlength="120" autocomplete="off"></label><p class="hint">Pedido de demostración. Usa datos de ejemplo. La reserva descuenta inventario y queda en el panel. No se realiza ningún cobro.</p><p id="fallo" class="error" role="alert"></p><button class="boton ancho">Registrar reserva</button></form><button class="text-link" data-act="bolsa">Volver a la bolsa</button>');
+  show('pedido','Reservar las joyas','<p class="mensaje">Tu selección: '+bag.reduce((n,l)=>n+l.quantity,0)+' pieza(s). <strong>'+totalText()+'</strong>.</p><form id="pedido"><label class="campo">Nombre<input name="name" required maxlength="100" autocomplete="name"></label><label class="campo">Correo o teléfono<input name="contact" required maxlength="120" autocomplete="off"></label><p class="hint">Usamos estos datos solo para confirmarte precio y disponibilidad. En la página no se hace ningún cobro.</p><p id="fallo" class="error" role="alert"></p><button class="boton ancho">Registrar reserva</button></form><button class="text-link" data-act="bolsa">Volver a la bolsa</button>');
   $('#pedido').onsubmit=submitOrder;
 }
 async function submitOrder(e){
@@ -93,13 +99,13 @@ async function submitOrder(e){
       if(res.status===409){await loadCatalog();openBag();body.insertAdjacentHTML('afterbegin','<p class="error" role="alert">'+esc(out.error||'Revisa las existencias y el precio.')+'</p>');return}
       throw Error(out.error||'No se pudo registrar la reserva.');
     }
-    bag=[];pending=null;save('intento',null);persistBag();
-    show('listo','Reserva registrada','<div class="confirmacion"><h3>Tus joyas están reservadas.</h3><p>Referencia <strong>'+esc(out.reference)+'</strong></p><p>Total de la reserva: '+price(out.total)+' COP.</p><button class="boton" data-act="explorar">Volver a la colección</button></div>');loadCatalog().catch(()=>{});
+    const consulta=porConsultar();bag=[];pending=null;save('intento',null);persistBag();
+    show('listo','Reserva registrada','<div class="confirmacion"><h3>Tus joyas están reservadas.</h3><p>Referencia <strong>'+esc(out.reference)+'</strong></p><p>'+(out.total>0&&!consulta?'Total de la reserva: '+money(out.total)+' COP.':'Imperia te confirma el precio y la disponibilidad al contacto que dejaste.')+'</p><button class="boton" data-act="explorar">Volver a la colección</button></div>');loadCatalog().catch(()=>{});
   }catch(err){const fail=$('#fallo');if(fail)fail.textContent=err instanceof TypeError?'No se pudo conectar. Vuelve a intentar con los mismos datos.':err.message}
   finally{checking=false;btn.disabled=false;btn.textContent='Registrar reserva'}
 }
 function openView(view){
-  if(view==='menu'){show('menu','Imperia Jewelry','<button class="menu-link" data-act="explorar">Colección</button><button class="menu-link" data-act="casa">La casa</button><button class="menu-link" data-act="favoritos">Mis favoritos</button><button class="menu-link" data-act="buscar">Buscar una joya</button>');return}
+  if(view==='menu'){show('menu','Imperia Jewelry','<button class="menu-link" data-act="explorar">Colección</button><button class="menu-link" data-act="mostrario">Mostrario</button><button class="menu-link" data-act="casa">La casa</button><button class="menu-link" data-act="favoritos">Mis favoritos</button><button class="menu-link" data-act="buscar">Buscar una joya</button>');return}
   if(view==='bolsa')openBag();if(view==='favoritos')openFavorites();if(view==='buscar')openSearch();
 }
 const slides=[['hero2.webp','Estudio de luz','Detalle de argolla y anillos dorados en una modelo'],['hero3.webp','El gesto dorado','Perfil de una mujer con collar y arete dorados'],['hero4.webp','Oro en la sombra','Retrato en claroscuro con joyas de volumen escultórico']];
@@ -107,12 +113,19 @@ let slideIndex=0;
 document.addEventListener('click',event=>{
   const button=event.target.closest('button');if(!button)return;
   if(button.dataset.slide){slideIndex=(slideIndex+Number(button.dataset.slide)+slides.length)%slides.length;const [src,label,alt]=slides[slideIndex];$('#hero-img').src='media/'+src;$('#hero-img').alt=alt;$('#foto-label').textContent=label;$('#foto-indice').textContent='0'+(slideIndex+1)+' / 03';return}
-  if(button.hasAttribute('data-cat')){state.filter=button.dataset.cat;renderCatalogue();[...$('#filtros').children].find(b=>b.dataset.cat===state.filter)?.focus({preventScroll:true});return}
+  if(button.hasAttribute('data-cat')){state.filter=button.dataset.cat;state.limit=12;renderCatalogue();[...$('#filtros').children].find(b=>b.dataset.cat===state.filter)?.focus({preventScroll:true});return}
   if(button.dataset.open){openView(button.dataset.open);return}
   const {act,id}=button.dataset;if(!act)return;
   switch(act){
-    case 'explorar':case 'casa':closePanel();document.getElementById(act==='casa'?'casa':'coleccion').scrollIntoView();break;
+    case 'explorar':case 'casa':case 'mostrario':closePanel();document.getElementById(act==='explorar'?'coleccion':act).scrollIntoView();break;
     case 'pieza':detail(id);break;
+    case 'pieza-puesta':detail(id);state.wear=true;detail(id,false);break;
+    case 'ver-joya':case 'ver-puesta':state.wear=act==='ver-puesta';detail(state.selected,false);body.querySelector('[data-act="'+act+'"]')?.focus({preventScroll:true});break;
+    case 'mas-joyas':state.limit+=12;renderCatalogue();break;
+    case 'cuerpo':showcase.body=id;showcase.id='';renderShowcase();$('#mostrario-bandeja').scrollTo(0,0);$('#mostrario [data-act="cuerpo"][aria-pressed="true"]')?.focus({preventScroll:true});break;
+    case 'probar':tryOn(id);break;
+    case 'probar-otra':tryStep(Number(id));break;
+    case 'acercar':{const on=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',on);button.textContent=on?'Alejar':'Acercar';$('#mostrario-foto').classList.toggle('cerca',on);break}
     case 'favorito':fav(id);break;
     case 'favoritos':case 'bolsa':case 'buscar':openView(act);break;
     case 'mas':case 'menos':state.quantity+=act==='mas'?1:-1;detail(state.selected,false);break;
@@ -126,6 +139,39 @@ document.addEventListener('click',event=>{
     case 'reintentar':initial();break;
   }
 });
+/* Mostrario: el cuerpo queda quieto y la joya cambia */
+const bodies=[['anillos-dama','Mano de mujer'],['anillos-hombre','Mano de hombre'],['aretes','Oreja'],['cadenas','Cuello']];
+const showcase={body:'anillos-dama',id:''};
+const wearable=()=>state.products.filter(p=>p.puesto&&p.category===showcase.body);
+function renderShowcase(){
+  const available=bodies.filter(([c])=>state.products.some(p=>p.puesto&&p.category===c));
+  $('#mostrario').hidden=!available.length;if(!available.length)return;
+  if(!available.some(([c])=>c===showcase.body))showcase.body=available[0][0];
+  $('#mostrario-cuerpos').innerHTML=available.map(([c,n])=>'<button data-act="cuerpo" data-id="'+c+'" aria-pressed="'+(c===showcase.body)+'">'+n+'</button>').join('');
+  const list=wearable();
+  $('#mostrario-bandeja').innerHTML=list.map(p=>'<button data-act="probar" data-id="'+esc(p.id)+'" aria-label="Probar '+esc(p.name)+'"><img loading="lazy" src="'+esc(p.image)+'" alt=""></button>').join('');
+  $('#mostrario-foto').dataset.cuerpo=showcase.body;
+  tryOn(list.some(p=>p.id===showcase.id)?showcase.id:list[0].id,false);
+}
+let tryTurn=0;
+function tryOn(id,follow=true){
+  const p=product(id);if(!p||!p.puesto)return;showcase.id=id;const turn=++tryTurn;
+  const list=wearable(),n=list.findIndex(x=>x.id===id);
+  const tray=$('#mostrario-bandeja');
+  [...tray.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  if(follow){const b=tray.children[n];tray.scrollTo({left:b.offsetLeft-(tray.clientWidth-b.offsetWidth)/2,top:b.offsetTop-(tray.clientHeight-b.offsetHeight)/2,behavior:'smooth'})}
+  $('#mostrario-datos').innerHTML='<h3>'+esc(p.name)+'</h3><p>'+esc(p.description)+'</p><p class="mostrario-precio">'+priceCop(p.price)+'</p><button class="boton marfil" data-act="pieza-puesta" data-id="'+esc(id)+'">Ver esta joya</button>';
+  $('#mostrario-cuenta').textContent=(n+1)+' de '+list.length;
+  const [a,b]=$('#mostrario-foto').querySelectorAll('img'),top=a.classList.contains('activa')?a:b,next=top===a?b:a;
+  if(top.getAttribute('src')===p.puesto)return;
+  const load=new Image();load.src=p.puesto;
+  const swap=()=>{if(turn!==tryTurn)return;next.src=p.puesto;next.alt=p.name+', puesta';top.alt='';next.classList.add('activa');top.classList.remove('activa')};
+  load.decode().then(swap,swap);
+  const after=list[(n+1)%list.length];if(after){new Image().src=after.puesto}
+}
+function tryStep(d){const l=wearable(),n=l.findIndex(p=>p.id===showcase.id);if(l.length)tryOn(l[(n+d+l.length)%l.length].id)}
+{let x=null,y=0;const f=$('#mostrario-foto');f.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+f.addEventListener('touchend',e=>{if(x===null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)tryStep(dx<0?1:-1)},{passive:true})}
 $('#orden').onchange=e=>{state.sort=e.target.value;renderCatalogue()};
 async function initial(){try{await loadCatalog()}catch{$('#rejilla').innerHTML='<div class="vacio">No se pudo cargar el catálogo. <button class="text-link" data-act="reintentar">Reintentar</button></div>'}}
 initial();window.addEventListener('focus',()=>{if(state.ready&&!panel.open)loadCatalog().catch(()=>{})});

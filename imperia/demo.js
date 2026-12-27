@@ -85,7 +85,7 @@
 
   const respuesta = (obj, codigo = 200) => new Response(JSON.stringify(obj), {status: codigo, headers: {"Content-Type": "application/json"}});
   const falla = (msg, codigo = 400) => respuesta({error: msg}, codigo);
-  const conMedia = o => JSON.parse(JSON.stringify(o), (k, v) => k === "image" ? rutaMedia(v) : v);
+  const conMedia = o => JSON.parse(JSON.stringify(o), (k, v) => k === "image" || k === "puesto" ? rutaMedia(v) : v);
   const slug = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
 
   async function achicarFoto(b64) {
@@ -130,7 +130,7 @@
           return;
         }
         const img = data.image && data.image.startsWith(base) ? "/" + data.image.slice(base.length) : data.image;
-        const pieza = {name: nombre, category: data.category, price: Math.max(1, Math.round(data.price || 0)), stock: Math.max(0, Math.round(data.stock || 0)), description: String(data.description || ""), image: img, active: !!data.active};
+        const pieza = {name: nombre, category: data.category, price: Math.max(0, Math.round(data.price || 0)), stock: Math.max(0, Math.round(data.stock || 0)), description: String(data.description || ""), image: img, active: !!data.active};
         if (!pieza.image) return falla("Agrega una fotografía.");
         if (i >= 0) Object.assign(lista[i], pieza, {version: (lista[i].version || 1) + 1}); else lista.push({id: slug(nombre) + "-" + hex(2).toLowerCase(), ...pieza, version: 1});
       });
