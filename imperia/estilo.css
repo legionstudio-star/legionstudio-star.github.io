@@ -103,3 +103,7 @@ h1,h2,h3{letter-spacing:-.01em!important}
 .detail-img{object-fit:contain;background:#000;height:clamp(260px,44vh,460px)}.detail-img.puesta{object-fit:cover;background:#1a1613;height:auto;aspect-ratio:4/5}
 .nota-foto{font-size:13px;color:#746657;margin-top:6px}
 @media(max-width:680px){.mostrario{display:block;padding:0 0 38px}.mostrario-foto-caja{max-width:none;max-height:none}.mostrario-lado{padding:24px 0 0}.mostrario-lado>h2,.mostrario-guia,.mostrario-datos,.mostrario-aviso{margin-left:var(--gutter);margin-right:var(--gutter)}.mostrario-guia{margin-top:8px;margin-bottom:12px}.mostrario-cuerpos{padding:0 var(--gutter);gap:20px}.mostrario-bandeja{display:flex;overflow-x:auto;overflow-y:hidden;max-height:none;padding:0 var(--gutter);scrollbar-width:none}.mostrario-bandeja button{flex:0 0 78px}.mostrario-datos{min-height:190px}.mostrario-datos .boton{width:100%}}
+
+/* Ajustes que controlan los dueños */
+[hidden]{display:none!important}#aviso-tienda{background:#e6d3a6;color:#211d19;text-align:center;padding:9px 16px;font-size:15px}
+.precio s,.detalle-precio s{color:#8a7f6f;margin-right:6px}#contacto{flex-wrap:wrap}#contacto span{color:#a9a294}.whats{margin-bottom:12px}

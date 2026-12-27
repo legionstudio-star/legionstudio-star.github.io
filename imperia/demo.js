@@ -6,7 +6,7 @@
   const SB = "https://cbvzwwhdfxwlujmninov.supabase.co";
   const KEY = "sb_publishable_o-pcQCGPXSuvRdxovVmSIA_F9qyR1-9";
   const KS = "imperia.sesion";
-  const PERFILES = [["alejandro", "Alejandro"], ["hernandez", "Hernández"]];
+  let PERFILES = [["alejandro", "Alejandro"], ["hernandez", "Hernández"]];
   const ESTADOS = ["Recibido", "En preparación", "Entregado", "Cancelado"];
   const base = new URL(".", document.currentScript.src).href;
   const fetchReal = window.fetch.bind(window);
@@ -29,6 +29,7 @@
     if (!r.ok) {
       const msg = data && (data.message || data.error) || "";
       if (msg === "SESION") { guardarSesion(null); const e = new Error("Tu sesión terminó. Vuelve a entrar."); e.sesion = true; throw e; }
+      if (msg === "SOLO_DUENO") throw new Error("Esto solo lo puede hacer un dueño.");
       if (msg === "CAMBIAR_PIN") { const e = new Error("Primero cambia tu PIN."); e.cambiar = true; throw e; }
       throw new Error("No se pudo completar la operación. Intenta de nuevo.");
     }
@@ -111,7 +112,7 @@
     if (ruta === "/api/session") return respuesta({ok: true});
     if (!ruta.startsWith("/api/admin")) return falla("Ruta no disponible", 404);
     if (!sesion) return falla("Ingresa con tu perfil para administrar.", 401);
-    if (ruta === "/api/admin") { const r = await leer(); versionVista = r.version; return respuesta(conMedia(r.datos)); }
+    if (ruta === "/api/admin") { const r = await leer(); versionVista = r.version; return respuesta({...conMedia(r.datos), _rol: r.rol || "dueno", _usuario: r.usuario}); }
     if (ruta === "/api/admin/upload") return respuesta({image: await achicarFoto(data.data)});
     if (ruta === "/api/admin/meta") return mutar(d => { d.meta = Math.max(100000, Math.round(Number(data.meta) || 0)); });
     if (ruta === "/api/admin/category" || ruta === "/api/admin/product") {
@@ -158,6 +159,22 @@
 
   if (!esAdmin) return;
 
+  /* Lo que usa el panel para editar todo sobre los datos más recientes. */
+  async function fotoLista(archivo, lado = 1400) {
+    if (archivo.size > 25 * 1024 * 1024) throw new Error("La foto pesa más de 25 MB.");
+    const url = URL.createObjectURL(archivo), img = new Image(); img.src = url;
+    try { await img.decode(); } catch { throw new Error("No se pudo leer la foto. Usa JPG, PNG o WebP."); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    const f = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", .86).split(",")[1];
+  }
+  window.imperia = {
+    rpc: (fn, args) => rpc(fn, {p_token: sesion && sesion.token, ...args}),
+    async mutar(cambio) { const r = await mutar(d => { const e = cambio(d); return e ? falla(e) : null; }); const j = await r.json(); if (!r.ok) throw new Error(j.error); },
+    async subirFoto(archivo, lado) { const r = await rpc("imp_foto_subir", {p_token: sesion && sesion.token, p_b64: await fotoLista(archivo, lado)}); return `${SB}/rest/v1/rpc/imp_foto?p_id=${r.id}&apikey=${KEY}`; }
+  };
+
   /* ---------- acceso: perfil + PIN, y cambio obligatorio la primera vez ---------- */
   const est = document.createElement("style");
   est.textContent = `.imp-acceso{max-width:340px;margin:28px auto 0;display:grid;gap:14px;text-align:left}
@@ -178,10 +195,11 @@
     caja.innerHTML = html;
     return caja;
   }
-  function formularioPin(perfilElegido) {
+  async function formularioPin(perfilElegido) {
+    try { const l = await rpc("imp_perfiles"); if (l && l.length) PERFILES = l.map(p => [p.usuario, p.nombre]); } catch {}
     const caja = pantalla(`<h1>Centro de <em>mando.</em></h1><p>Elige tu perfil e ingresa tu PIN.</p>
       <form class="imp-acceso" id="imp-login">
-        <div class="imp-perfiles">${PERFILES.map(([u, n]) => `<button type="button" class="imp-perfil" data-u="${u}" aria-pressed="${u === perfilElegido}"><b>${n[0]}</b>${n}</button>`).join("")}</div>
+        <div class="imp-perfiles">${PERFILES.map(([u, n]) => `<button type="button" class="imp-perfil" data-u="${u}" aria-pressed="${u === perfilElegido}"><b>${esc(n[0])}</b>${esc(n)}</button>`).join("")}</div>
         <label>PIN<input id="imp-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required></label>
         <button class="primario" type="submit">Entrar</button>
         <p class="imp-msg" role="alert"></p>
@@ -243,7 +261,7 @@
   function vigilarCambios() {
     const revisar = async () => {
       if (document.hidden || !sesion || versionVista == null) return;
-      if (document.getElementById("editor")?.open) return;
+      if (document.getElementById("editor")?.open || window.imperiaSinGuardar) return;
       try {
         const v = await rpc("imp_admin_version", {p_token: sesion.token});
         if (v.version !== versionVista && typeof window.cargar === "function") {
