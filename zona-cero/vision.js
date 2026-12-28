@@ -51,7 +51,7 @@ export class Vision{
       for(const p of libres){const q=this.donde(p,en,true),s=parecido(p.f,k.f),d=Math.hypot(q.x-n.x,(q.y-n.y)*.6)/(Math.max(p.w,n.w)*.9+Math.max(p.h,n.h)/ALTO*(p.vx===undefined?5:2.6)*Math.min(.9,(en-p.en)/1000))+(s!==null&&s<.4?.7:0); // Quien corre avanza varios cuerpos entre foto y foto. Si la ropa no se parece, es otra persona que se cruzó.
         if(d<md){mo=md;otro=mejor;md=d;mejor=p;}else if(d<mo){mo=d;otro=p;}}
       // Dos personas iguales que se cruzan: ya no se sabe cuál es cuál, así que se vuelve a reconocer (o a preguntar).
-      if(otro&&mo-md<.5&&(parecido(mejor.f,otro.f)??1)>.7)for(const p of[mejor,otro]){p.quien=null;p.dicho=false;}
+      if(otro&&mo-md<.5&&(parecido(mejor.f,otro.f)??1)>.7)for(const p of[mejor,otro]){p.quien=null;p.dicho=false;p.seguidas=0;p.negado=null;p.cruce=(p.cruce||0)+1;}
       if(!mejor){const centro=Math.hypot(n.x,n.y*.6)<Math.max(n.w*1.2,lado*.16);if(k.p<(k.h>.6?.3:centro?.24:.36))continue;this.pistas.push({...n,firme:k.p>=.34,en,v:k.v,s:k.s,piel:k.piel,f:k.f,id:++this.n,falta:0});continue;}
       libres.delete(mejor);const q=this.donde(mejor,en,true);mejor.firme=true;
       // Velocidad de la persona, sin contar el giro del celular: adelanta la caja mientras llega la próxima foto.

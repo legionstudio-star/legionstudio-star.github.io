@@ -18,4 +18,4 @@ export const MODOS={
 export const EQUIPOS={alfa:'Alfa',bravo:'Bravo'};
 export const RACHAS={uav:{n:'UAV',en:3},aereo:{n:'Ataque aéreo',en:5},furia:{n:'Modo furia',en:7}};
 export const CAJAS={hielo:'Pared de hielo',escudo:'Escudo',botiquin:'Botiquín',chaleco:'Chaleco completo',municion:'Munición máxima',doble:'Daño doble · 15 s'};
-export const REGLAS={vida:100,chaleco:50,chalecoMax:150,reaparece:5,inmune:3,escudo:150,escudoDura:10,escudosMax:2,hielos:2,hielosMax:4,muro:220,muroDura:12,huida:2.5,huidaEspera:11,gasEn:180,gasPaso:45,danoAmigos:.6,botsRoyale:20};
+export const REGLAS={corregir:8,entreBajas:.8,vida:100,chaleco:50,chalecoMax:150,reaparece:5,inmune:3,escudo:150,escudoDura:10,escudosMax:2,hielos:2,hielosMax:4,muro:220,muroDura:12,huida:2.5,huidaEspera:11,gasEn:180,gasPaso:45,danoAmigos:.6,botsRoyale:20};

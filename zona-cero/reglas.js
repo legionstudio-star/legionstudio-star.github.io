@@ -4,9 +4,9 @@ export const DURACIONES=[3,5,10];
 export function nuevoJugador(id,nombre,orden=0,uniforme='negro',look=''){
   return{id,nombre:String(nombre||'Soldado').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,14)||'Soldado',orden,uniforme:Object.hasOwn(UNIFORMES,uniforme)?uniforme:'negro',look:String(look||'').slice(0,140),equipo:orden%2?'bravo':'alfa',conectado:true,...limpio()};
 }
-const limpio=()=>({vida:REGLAS.vida,placas:REGLAS.chaleco,vivo:true,bajas:0,muertes:0,puntos:0,racha:0,mejor:0,cabezas:0,listas:[],caidoEn:0,inmune:0,ultGolpe:-9,ultDano:-9,ultCaja:-9,doble:0,furia:0,escudos:0,escudo:0,escudoHasta:0,huye:0,ultHuida:-99,fuego:-9,ultGran:-9,hielos:REGLAS.hielos,muro:0,muroHasta:0,ultHielo:-9});
+const limpio=()=>({vida:REGLAS.vida,placas:REGLAS.chaleco,vivo:true,bajas:0,muertes:0,puntos:0,racha:0,mejor:0,cabezas:0,listas:[],caidoEn:0,inmune:0,ultGolpe:-9,ultDano:-9,ultCaja:-9,doble:0,furia:0,escudos:0,escudo:0,escudoHasta:0,huye:0,ultHuida:-99,fuego:-9,ultGran:-9,hielos:REGLAS.hielos,muro:0,muroHasta:0,ultHielo:-9,ultBaja:null});
 export function crearEstado(host,modo='royale',minutos=5){
-  return{version:5,host,mandato:0,fase:'lobby',modo:MODOS[modo]?modo:'royale',minutos:DURACIONES.includes(minutos)?minutos:5,jugadores:[],revision:0,partida:'',inicio:0,ronda:0,oleada:0,faltan:0,pausaHasta:0,bots:0,solo:false,eventos:[],eventoId:0,resultados:null};
+  return{version:6,host,mandato:0,fase:'lobby',modo:MODOS[modo]?modo:'royale',minutos:DURACIONES.includes(minutos)?minutos:5,jugadores:[],revision:0,partida:'',inicio:0,ronda:0,oleada:0,faltan:0,pausaHasta:0,bots:0,solo:false,eventos:[],eventoId:0,resultados:null};
 }
 export function evento(s,tipo,d={}){s.eventos.push({n:++s.eventoId,tipo,...d});s.eventos=s.eventos.slice(-24);}
 export const seg=(s,ahora)=>(ahora-s.inicio)/1000;
@@ -35,23 +35,32 @@ export function herir(s,q,dano,t,p=null,d={}){
   // La pared de hielo recibe todo mientras siga en pie. Con soldados (sin tirador) la tapa el propio mapa.
   if(p&&q.muro>0&&t<q.muroHasta){q.muro=Math.max(0,q.muro-dano);evento(s,'golpe',{de:p.id,a:q.id,hielo:true,x:dano});if(!q.muro)evento(s,'hieloroto',{de:q.id,por:p.id});return true;}
   if(t<q.huye)dano=Math.max(1,Math.round(dano*.35));
-  const total=dano;
+  const total=dano,previo=p&&{a:q.id,t,puntos:p.puntos,cabezas:p.cabezas,racha:p.racha,mejor:p.mejor,listas:[...p.listas],suya:{racha:q.racha,listas:[...q.listas],placas:q.placas}};
   // Orden: escudo temporal, chaleco y por último la vida.
   const burbuja=t<q.escudoHasta?Math.min(q.escudo,dano):0;q.escudo-=burbuja;dano-=burbuja;if(burbuja&&!q.escudo)evento(s,'escudoroto',{de:q.id});
   const escudo=Math.min(q.placas,dano);q.placas-=escudo;q.vida=Math.max(0,q.vida-(dano-escudo));q.ultDano=t;
   if(p)evento(s,'golpe',{de:p.id,a:q.id,cab:!!d.cab,placa:escudo>0&&q.vida>0,burbuja:burbuja>0,x:total});
-  if(q.vida<=0){q.vivo=false;q.caidoEn=t;q.muertes++;q.racha=0;q.listas=[];evento(s,'baja',{de:p?.id||null,a:q.id,cab:!!d.cab,arma:d.arma||null,dist:d.dist||0});if(p)sumarBaja(s,p,d.cab);}
+  if(q.vida<=0){q.vivo=false;q.caidoEn=t;q.muertes++;q.racha=0;q.listas=[];evento(s,'baja',{de:p?.id||null,a:q.id,cab:!!d.cab,arma:d.arma||null,dist:d.dist||0});if(p){sumarBaja(s,p,d.cab);p.ultBaja={...previo,m:q.muertes,puntos:p.puntos-previo.puntos,cabezas:p.cabezas-previo.cabezas,premios:p.listas.filter(r=>!previo.listas.includes(r))};}}
   return true;
+}
+// "No era él": quien disparó reconoce que la cámara se equivocó. La baja se borra y la persona vuelve con toda la vida.
+function corregir(s,p,a,t){
+  const b=p.ultBaja,q=s.jugadores.find(q=>q.id===a.a);if(!b||!q||s.modo==='horda'||b.a!==a.a||t-b.t>REGLAS.corregir)return false;p.ultBaja=null;
+  p.bajas--;p.puntos-=b.puntos;p.cabezas-=b.cabezas;p.racha=Math.max(0,p.racha-1);if(p.mejor===b.racha+1)p.mejor=b.mejor;p.listas=p.listas.filter(r=>!b.premios.includes(r));
+  q.muertes--;if(!q.vivo&&q.muertes===b.m-1){Object.assign(q,{vivo:true,vida:REGLAS.vida,placas:b.suya.placas,racha:b.suya.racha,listas:b.suya.listas,caidoEn:0,inmune:t+REGLAS.inmune});}
+  evento(s,'corregida',{de:p.id,a:q.id});return true;
 }
 export function aplicarAccion(s,a,ahora){
   const p=s.jugadores.find(p=>p.id===a.de),t=seg(s,ahora);
   if(s.fase!=='jugando'||a.partida!==s.partida||!p?.conectado||t<0)return false;
+  if(a.tipo==='corregir')return corregir(s,p,a,t);
   if(!p.vivo)return false; // Quien ya cayó no puede llevarse a nadie: una baja es una sola baja.
   if(a.tipo==='golpe'){
     if(t<p.huye&&t>p.ultHuida+.4)return false; // Quien huye no dispara.
     const q=s.jugadores.find(q=>q.id===a.a),w=a.arma==='cuchillo'?CUCHILLO:ARMAS[a.arma],granada=a.arma==='granada';
     if(!q?.conectado||!q.vivo||!rival(s,p,q)||(!w&&!granada)||!Number.isInteger(a.n)||a.n<1||a.n>6)return false;
     if(Number.isInteger(a.m)&&a.m!==q.muertes)return false; // El tiro era para su vida anterior.
+    if(p.ultBaja&&p.ultBaja.a!==q.id&&t-p.ultBaja.t<REGLAS.entreBajas)return false; // Los tiros que sobraron de una baja no tumban al de al lado.
     // La cantidad de impactos no puede superar la cadencia real del arma.
     // Se admite que varios lleguen juntos: el internet del celular los atrasa y los suelta de golpe.
     if(granada){if(t-p.ultGran<1)return false;p.ultGran=t;}else{const f=Math.max(p.fuego,t-3)+a.n*w.cad*.8;if(f>t+.1)return false;p.fuego=f;}

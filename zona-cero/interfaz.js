@@ -73,7 +73,7 @@ async function entrar(crearSala){
 function alCambiar(e){motor.cambio(e);if(e.fase==='lobby'&&['sala','final'].includes(actual))mostrarSala();}
 function mostrarSala(){
   const e=sala?.estado;if(!e||e.fase!=='lobby')return;if(actual!=='sala'){firmaSala='';avisado=false;ir('sala');}
-  const f=JSON.stringify([e.modo,e.minutos,e.host,e.jugadores.map(p=>[p.id,p.nombre,p.equipo,p.uniforme,p.look,p.ropa,p.sin]),motor.vision.lista,avisado,idioma()]);if(f===firmaSala)return;firmaSala=f;
+  const f=JSON.stringify([e.modo,e.minutos,e.host,e.jugadores.map(p=>[p.id,p.nombre,p.equipo,p.uniforme,p.look,p.ropa,p.ropa2,p.sin]),motor.vision.lista,avisado,idioma()]);if(f===firmaSala)return;firmaSala=f;
   const jefe=sala.anfitrion,url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('sala',sala.codigo);
   if($('sala-codigo').textContent!==sala.codigo){$('sala-codigo').textContent=sala.codigo;$('qr').replaceChildren();qr(url.href);}
   $('jugadores').replaceChildren(...e.jugadores.map(p=>{const i=crear('i');i.style.background=UNIFORMES[p.uniforme]?.[1]||'#888';const l=crear('div',{className:'jug sala'+(p.id===sala.id?' yo':'')},i,crear('span',{textContent:p.nombre}));
@@ -95,8 +95,8 @@ $('empezar').addEventListener('click',()=>{if(repetidos&&!avisado){avisado=true;
 let registrando=0;
 async function registrar(id,nombre){
   if(registrando||!sala)return;const mia=sala,n=registrando=Date.now();$('registro').hidden=false;document.body.classList.add('registrando');$('reg-quien').textContent=T('Apunta a {x}',{x:nombre});$('reg-barra').style.width='0';
-  const r=await motor.registrar(k=>{$('reg-barra').style.width=k*100+'%';},()=>registrando===n&&sala===mia&&mia.estado.fase==='lobby');
-  registrando=0;$('registro').hidden=true;document.body.classList.remove('registrando');if(!r||sala!==mia)return false;avisado=false;audio.efecto('caja');mia.vestir(id,r.uniforme||mia.estado.jugadores.find(p=>p.id===id)?.uniforme,r.ropa,r.sin);return true;
+  const r=await motor.registrar((k,atras)=>{$('reg-barra').style.width=k*100+'%';const x=T(atras?'{x}: ahora de espaldas':'Apunta a {x}',{x:nombre});if($('reg-quien').textContent!==x){$('reg-quien').textContent=x;audio.efecto('caja');}},()=>registrando===n&&sala===mia&&mia.estado.fase==='lobby');
+  registrando=0;$('registro').hidden=true;document.body.classList.remove('registrando');if(!r||sala!==mia)return false;avisado=false;audio.efecto('caja');mia.vestir(id,r.uniforme||mia.estado.jugadores.find(p=>p.id===id)?.uniforme,r.ropa,r.sin,r.ropa2);return true;
 }
 $('registrar-todos').addEventListener('click',async()=>{const l=sala.estado.jugadores.filter(p=>p.id!==sala.id&&p.conectado).sort((a,b)=>!!a.ropa-!!b.ropa);for(const p of l){if(!await registrar(p.id,p.nombre))return;await new Promise(r=>setTimeout(r,700));}});
 $('comprobar').addEventListener('click',async()=>{if(registrando||!sala)return;const mia=sala,n=registrando=Date.now();$('registro').hidden=false;$('registro').classList.add('ver');document.body.classList.add('registrando');$('reg-quien').textContent=T('Apunta a tus amigos');
