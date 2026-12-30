@@ -43,3 +43,4 @@ dialog{width:min(535px,calc(100% - 28px));max-height:min(86dvh,860px);margin:aut
 @media(max-width:680px){.experiencia.canta{height:215px}.hallazgo h3{font-size:33px}.tour{padding:12px}.album{gap:14px 9px}.tour .sec{padding-inline:12px}}
 .texto,.credito a{min-width:48px;justify-content:center}
 .veredicto+button{margin-top:16px}
+.album .foto,.opciones .foto,.candidata .foto,.hallazgo .foto,.experiencia .foto{background:var(--piedra)}.experiencia .foto{background:var(--bosque)}
