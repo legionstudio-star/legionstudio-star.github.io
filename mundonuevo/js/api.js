@@ -130,7 +130,10 @@ async function reiniciar(){
 async function iniciar(f){
   if(f)oyentes.push(f);
   if(!remoto()&&localStorage.getItem(KEY)===null)localStorage.setItem(KEY,JSON.stringify(ejemplo()));
-  await refrescar();avisar();
+  await refrescar();
+  // En línea, el día de ejemplo se renueva solo cuando ya es viejo o está vacío.
+  if(remoto()&&conectado&&!eventos.some(e=>e.tipo==='comida.si'&&e.datos&&e.datos.fecha===fecha()))try{await reiniciar();}catch(x){await refrescar();}
+  avisar();
   if(!reloj){canal&&(canal.onmessage=refrescar);addEventListener('storage',e=>e.key===KEY&&refrescar());addEventListener('online',refrescar);document.addEventListener('visibilitychange',()=>document.hidden||refrescar());
     const ciclo=async()=>{if(!document.hidden)await refrescar();reloj=setTimeout(ciclo,remoto()?2500:4000);};reloj=setTimeout(ciclo,2500);}
 }

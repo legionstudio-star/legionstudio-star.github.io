@@ -138,6 +138,7 @@ function traducirPanelHuesped(){
  if(tipoPanel==='comida')abrirComida(comidaActiva,fechaReserva);
  else if(tipoPanel==='actividad')reservarActividad(actividadActiva.id);
  else if(tipoPanel==='aves'){pintarAves();return;}
+ else if(tipoPanel==='legion'){pintarLegion();return;}
  else document.querySelector('main button[data-prueba="'+tipoPanel+'"]')?.click();
  for(const campo of campos){
   const el=contenido.querySelector('[data-prueba="'+campo.id+'"]');
@@ -146,10 +147,14 @@ function traducirPanelHuesped(){
  contenido.querySelectorAll('details').forEach((el,i)=>el.open=abiertos[i]);
  calcular();panel.scrollTop=posicion;
 }
-iniciar(()=>{renderHuesped();escena();},liveHuesped);
-let ultimoTurno=API.proxima('desayuno').fecha+API.proxima('almuerzo').fecha+API.proxima('cena').fecha;
-setInterval(()=>{
- if(!estado||document.hidden||!habitacion)return;
- const turnoActual=MN.COMIDAS.map(c=>API.proxima(c.id).fecha).join('');
- if(turnoActual!==ultimoTurno){ultimoTurno=turnoActual;liveHuesped();}
-},30000);
+// ?abrir=bar lleva directo a un módulo (página de todos los módulos).
+function abrirModulo(m){
+ if(m==='cena')$('#cena').scrollIntoView({block:'center'});
+ (m==='cena'?$('#cena .prim'):m==='legion'?$('.llamar-legion'):['bar','vivir','aves','transporte','ayuda','pedidos','cuenta','leyenda'].includes(m)?document.querySelector(`main [data-prueba="${m}"]`):null)?.click();
+}
+function abrirDirecto(){
+ const q=new URLSearchParams(location.search),m=q.get('abrir');if(!m)return;q.delete('abrir');history.replaceState(null,'','?'+q);
+ const ir=()=>setTimeout(()=>abrirModulo(m),60);document.readyState==='complete'?ir():addEventListener('load',ir,{once:true});
+}
+let directo=false;
+iniciar(()=>{renderHuesped();if(window.MN_LEGION&&habitacion){$('.llamar-legion')?.remove();document.body.insertAdjacentHTML('beforeend',`<button type="button" class="llamar-legion" ${test('legion')}>${ico('charla',22)}<span>${t('legionBoton')}</span></button>`);}escena();if(!directo){directo=true;abrirDirecto();}},liveHuesped);

@@ -206,6 +206,51 @@ gota2|Dos gotas. Él no se detiene.|Two drops. It does not stop.|Deux gouttes. I
 gota3|Tres gotas. El humo se abre.|Three drops. The smoke is clearing.|Trois gouttes. La fumée se dissipe.
 gota4|Cuatro gotas. Ya asoma el verde.|Four drops. Green is showing again.|Quatre gouttes. Le vert réapparaît.
 gota5|Volvió la selva. Gracias por hacer su parte.|The forest is back. Thank you for doing your part.|La forêt est revenue. Merci d’avoir fait votre part.
+menu|Todos los módulos|All modules|Tous les modules
+menuTitulo|Así funciona Mundo Nuevo|How Mundo Nuevo works|Mundo Nuevo, pas à pas
+paso1|La puerta|The door|La porte
+paso2|El huésped|The guest|Le voyageur
+paso3|La cocina|The kitchen|La cuisine
+paso4|Los dueños|The owners|Les propriétaires
+frase1|El huésped acerca su teléfono a la placa y se abre la página de su cuarto. No descarga nada.|Guests hold their phone to the plaque and their room’s page opens. Nothing to download.|Le voyageur approche son téléphone de la plaque et la page de sa chambre s’ouvre. Rien à télécharger.
+frase2|Desde su cuarto, la piscina o el mirador pide lo que quiere, en su idioma.|From the room, the pool or the viewpoint, guests ask for what they want in their own language.|Depuis sa chambre, la piscine ou le mirador, il demande ce qu’il veut, dans sa langue.
+frase3|Todo llega a una sola pantalla. Nadie anota en papel ni sube a preguntar.|Everything arrives on one screen. No paper notes, no walking up to ask.|Tout arrive sur un seul écran. Plus de papier, plus d’allers-retours.
+frase4|Al final del día ven cuánto se vendió y qué quedó pendiente.|At the end of the day you see what was sold and what is still pending.|En fin de journée, vous voyez les ventes et ce qui reste à faire.
+exPlaca|Placas listas para imprimir, una por cada puerta|Plaques ready to print, one for each door|Plaques prêtes à imprimer, une par porte
+exCena|Avisa cuántos comen, qué prefieren y sus alergias|Says how many will eat, preferences and allergies|Indique le nombre de repas, les préférences et les allergies
+exBar|Pide a la piscina, al comedor o a su cuarto|Orders to the pool, dining room or bedroom|Commande à la piscine, à table ou en chambre
+exVivir|Reserva aves, masajes, caminatas y cascadas|Books birdwatching, massages, walks and waterfalls|Réserve oiseaux, massages, balades et cascades
+exTransporte|Pide el 4×4 y ve la tarifa antes|Requests the 4×4 and sees the price first|Demande le 4×4 et voit le tarif avant
+exAyuda|Toallas, limpieza, lavandería o una persona|Towels, cleaning, laundry or a person|Serviettes, ménage, blanchisserie ou une personne
+exAves|El teléfono escucha un ave y dice cuál puede ser|The phone listens to a bird and suggests which one it is|Le téléphone écoute un oiseau et propose son nom
+exCuenta|Ve su consumo cuando quiera, sin sorpresas|Sees what was consumed at any time, no surprises|Voit ses consommations à tout moment, sans surprise
+exLegion|Pregunta o pide escribiendo, en cualquier idioma|Asks or orders by typing, in any language|Pose ses questions ou commande par écrit, dans sa langue
+exCocina|Cuántos comen hoy y mañana, alergias y pedidos en orden|Meals for today and tomorrow, allergies and requests in order|Repas du jour et du lendemain, allergies et demandes dans l’ordre
+exCasa|Ventas, favoritos y pendientes en una mirada|Sales, favourites and pending requests at a glance|Ventes, favoris et demandes en attente d’un coup d’œil
+menuCocina|Cocina y pedidos|Kitchen and requests|Cuisine et demandes
+menuDuenos|Resumen del día|Summary of the day|Résumé du jour
+menuPlacas|Placas para imprimir|Plaques to print|Plaques à imprimer
+entrar|Entrar a|Enter|Entrer dans
+verTodas|Ver las 18 habitaciones|See all 18 rooms|Voir les 18 chambres
+menuCuarto|Habitación para la demostración|Room for this demonstration|Chambre pour la démonstration
+legion|Legión, su anfitrión|Legión, your host|Legión, votre hôte
+legionBoton|Pregúntele a Legión|Ask Legión|Demander à Legión
+legionHola|Hola, soy Legión. Puedo tomar su pedido, reservar un paseo o contarle de la Sierra. ¿Qué se le antoja?|Hello, I’m Legión. I can take your order, book a walk or tell you about the Sierra. What would you like?|Bonjour, je suis Legión. Je peux prendre votre commande, réserver une balade ou vous parler de la Sierra. Que souhaitez-vous ?
+legionSug1|Dos mojitos a la piscina, por favor|Two mojitos to the pool, please|Deux mojitos à la piscine, s’il vous plaît
+legionSug2|¿Qué puedo hacer mañana temprano?|What can I do early tomorrow?|Que puis-je faire demain matin ?
+legionSug3|Cenamos dos, uno sin gluten|Dinner for two, one gluten-free|Dîner pour deux, dont un sans gluten
+legionEscriba|Escriba en su idioma|Write in your language|Écrivez dans votre langue
+legionEnviar|Enviar|Send|Envoyer
+legionPiensa|Legión está escribiendo|Legión is typing|Legión écrit
+legionRevise|Revise su pedido|Check your order|Vérifiez votre demande
+legionConfirmar|Confirmar|Confirm|Confirmer
+legionNo|No, gracias|No, thanks|Non, merci
+legionCambia|Reemplaza la reserva que ya tenía|Replaces your existing reservation|Remplace votre réservation actuelle
+legionConductor|Se paga directamente al conductor|Paid directly to the driver|À régler directement au chauffeur
+legionListo|Listo, ya le llegó al equipo. Puede seguirlo en sus pedidos.|Done, the team has it. You can follow it in your requests.|C’est fait, l’équipe l’a reçu. Suivez-le dans vos demandes.
+legionVer|Abrir:|Open:|Ouvrir :
+legionLimite|Son muchos mensajes seguidos. Intente en un rato o pida ayuda a una persona del lodge.|That’s a lot of messages. Try again shortly or ask someone at the lodge.|Cela fait beaucoup de messages. Réessayez bientôt ou demandez à l’équipe.
+legionFalla|No pude responder. Intente de nuevo o use los botones de la página.|I couldn’t reply. Try again or use the buttons on the page.|Je n’ai pas pu répondre. Réessayez ou utilisez les boutons de la page.
 `.trim().split('\n').map(fila => {
   const [id, es, en, fr] = fila.split('|');
   return [id, {es, en, fr}];
