@@ -56,7 +56,7 @@ function estado(evs=eventos){
   const E={comidas:{},pedidos:{},actividades:{},transportes:{},ayudas:{},aves:[],menu:{...M.MENU},conectado,error:ultimoError};
   for(const e of evs)try{const d=e.datos||{};if(e.cuarto&&!byId(M.CUARTOS,e.cuarto))continue;switch(e.tipo){
     case 'comida.si':{const k=[e.cuarto,d.fecha,d.comida].join('|');const v=E.comidas[k];if(v&&v.estado==='servida')break;
-      E.comidas[k]={clave:k,id:e.id,cuarto:e.cuarto,fecha:d.fecha,comida:d.comida,veg:+d.veg||0,carne:+d.carne||0,alergias:Array.isArray(d.alergias)?d.alergias:[],nota:d.nota||'',estado:'avisada',creado:e.creado,cambio:!!v&&v.estado==='avisada',total:precioComida(d.comida,+d.veg||0,+d.carne||0)};break;}
+      E.comidas[k]={clave:k,id:e.id,cuarto:e.cuarto,fecha:d.fecha,comida:d.comida,veg:+d.veg||0,carne:+d.carne||0,alergias:Array.isArray(d.alergias)?d.alergias:[],nota:d.nota||'',estado:'avisada',vista:false,creado:e.creado,cambio:!!v&&v.estado==='avisada',total:precioComida(d.comida,+d.veg||0,+d.carne||0)};break;}
     case 'comida.no':{const v=E.comidas[d.clave];if(v&&v.estado!=='servida')v.estado='cancelada';break;}
     case 'comida.servida':{const v=E.comidas[d.clave];if(v&&v.estado==='avisada')v.estado='servida';break;}
     case 'comida.reabrir':{const v=E.comidas[d.clave];if(v&&v.estado==='servida')v.estado='avisada';break;}
@@ -67,7 +67,10 @@ function estado(evs=eventos){
     case 'transporte.nuevo':E.transportes[e.id]={id:e.id,cuarto:e.cuarto,destino:d.destino,fecha:d.fecha,hora:d.hora,personas:+d.personas,estado:'nuevo',creado:e.creado,total:byId(M.TRANSPORTES,d.destino).precio};break;
     case 'ayuda.nueva':E.ayudas[e.id]={id:e.id,cuarto:e.cuarto,ayuda:d.ayuda,estado:'nuevo',creado:e.creado,total:0};break;
     // listo = entregado o confirmado. cancelar solo aplica mientras está 'nuevo'. reabrir deshace un 'listo' por error.
-    case 'listo':case 'cancelar':case 'reabrir':{const v=[E.pedidos,E.actividades,E.transportes,E.ayudas].map(g=>g[d.ref]).find(Boolean);if(!v)break;
+    case 'listo':case 'cancelar':case 'reabrir':{
+      // En una comida, 'listo' significa que la cocina ya la vio (sale de "Por atender" y sigue en el servicio).
+      const co=Object.values(E.comidas).find(x=>x.id===d.ref);if(co){if(e.tipo!=='cancelar')co.vista=e.tipo==='listo';break;}
+      const v=[E.pedidos,E.actividades,E.transportes,E.ayudas].map(g=>g[d.ref]).find(Boolean);if(!v)break;
       if(e.tipo==='listo'&&v.estado==='nuevo'){v.estado='listo';v.listoEn=e.creado;}
       if(e.tipo==='cancelar'&&v.estado==='nuevo')v.estado='cancelado';
       if(e.tipo==='reabrir'&&v.estado==='listo')v.estado='nuevo';break;}
@@ -94,6 +97,8 @@ function cuenta(idCuarto,op={}){
   const porConfirmar=E.comidas.filter(x=>mio(x)&&x.estado==='avisada').concat(E.pedidos.filter(x=>mio(x)&&x.estado==='nuevo'),E.actividades.filter(x=>mio(x)&&x.estado==='nuevo')).reduce((s,x)=>s+x.total,0);
   return {lineas:L,subtotal:sub,iva,recargo,total:sub+iva+recargo,porConfirmar};
 }
+// Todo lo que el equipo aún no ha atendido, comidas incluidas
+const porAtender=(E=estado())=>[...E.pedidos,...E.actividades,...E.transportes,...E.ayudas].filter(x=>x.estado==='nuevo').concat(E.comidas.filter(x=>x.estado==='avisada'&&!x.vista&&x.fecha>=fecha())).sort((a,b)=>a.creado<b.creado?-1:1);
 // Cocina: totales de un servicio
 function cocina(f,id){
   const l=estado().comidas.filter(x=>x.fecha===f&&x.comida===id&&x.estado!=='cancelada'),al={};
@@ -105,7 +110,7 @@ function resumen(f=fecha()){
   const E=estado(),dia=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:TZ}).format(new Date(t)),u={};
   const ped=E.pedidos.filter(x=>x.estado==='listo'&&dia(x.creado)===f),com=E.comidas.filter(x=>x.fecha===f&&x.estado==='servida'),act=E.actividades.filter(x=>x.fecha===f&&x.estado==='listo');
   ped.forEach(p=>p.items.forEach(i=>u[i.id]=(u[i.id]||0)+i.cant));
-  const s=l=>l.reduce((a,x)=>a+x.total,0),pend=[...E.pedidos,...E.actividades,...E.transportes,...E.ayudas].filter(x=>x.estado==='nuevo').length;
+  const s=l=>l.reduce((a,x)=>a+x.total,0),pend=porAtender(E).length;
   const min=ped.filter(x=>x.listoEn).map(x=>(new Date(x.listoEn)-new Date(x.creado))/6e4);
   return {comidas:s(com),bar:s(ped),actividades:s(act),total:s(com)+s(ped)+s(act),cubiertos:com.reduce((a,x)=>a+x.veg+x.carne,0),pedidos:ped.length,pendientes:pend,minutos:min.length?Math.round(min.reduce((a,b)=>a+b,0)/min.length):null,favorito:Object.entries(u).sort((a,b)=>b[1]-a[1])[0]||null};
 }
@@ -115,6 +120,7 @@ function ejemplo(){
   const ev=(tipo,cuarto,datos,min)=>{const e={id:'ej-'+(++k)+'-'+n.toString(36),tipo,cuarto,datos,creado:new Date(n-min*6e4).toISOString()};L.push(e);return e.id;};
   const s=(c,f,co,veg,carne,al=[],nota='')=>ev('comida.si',c,{fecha:f,comida:co,veg,carne,alergias:al,nota},300-k);
   for(const f of [fecha(),fecha(1)]){s('jaguar',f,'cena',1,1);s('flor',f,'cena',3,1,['nueces']);s('mantis',f,'cena',2,0,['vegano']);s('coral',f,'cena',1,1,['gluten']);s('pluma',f,'cena',2,0);s('tucan',f,'almuerzo',2,1);s('jaguar',f,'almuerzo',2,0);s('flor',f,'desayuno',4,0);s('mantis',f,'desayuno',2,0,['vegano']);}
+  L.filter(e=>e.tipo==='comida.si').forEach(e=>ev('listo',null,{ref:e.id},210));
   for(const c of ['flor','mantis'])ev('comida.servida',c,{clave:[c,fecha(),'desayuno'].join('|')},200);
   let p=ev('pedido.nuevo','mariposa',{items:[{id:'especial',cant:2},{id:'queso',cant:1}],lugar:'piscina'},58);ev('listo',null,{ref:p},51);
   p=ev('pedido.nuevo','coral',{items:[{id:'coco',cant:2}],lugar:'piscina'},40);ev('listo',null,{ref:p},35);
@@ -141,5 +147,5 @@ async function iniciar(f){
     const ciclo=async()=>{if(!document.hidden)await refrescar();reloj=setTimeout(ciclo,remoto()?2500:4000);};reloj=setTimeout(ciclo,2500);}
 }
 const cuartoPorEnlace=()=>{const k=new URLSearchParams(location.search).get('k')||'';const [id,c]=k.split('-').length>2?[k.slice(0,k.lastIndexOf('-')),k.slice(k.lastIndexOf('-')+1)]:k.split('-');return M.CUARTOS.find(x=>x.id===id&&x.k===c)||null;};
-window.API={iniciar,enviar,estado,cuenta,cocina,resumen,proxima,reiniciar,refrescar,fecha,horaDec,cuartoPorEnlace,precioComida,precioActividad,enlace:c=>`${c.id}-${c.k}`,NOCHES};
+window.API={porAtender,iniciar,enviar,estado,cuenta,cocina,resumen,proxima,reiniciar,refrescar,fecha,horaDec,cuartoPorEnlace,precioComida,precioActividad,enlace:c=>`${c.id}-${c.k}`,NOCHES};
 })();

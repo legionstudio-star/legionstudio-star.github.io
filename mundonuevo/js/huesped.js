@@ -65,7 +65,7 @@ function transporte(){
 }
 function listaMixta(){
  const lista=[...pedidos(),...estado.comidas].filter(x=>x.cuarto===habitacion.id).sort((a,b)=>b.creado.localeCompare(a.creado));
- return lista.length?lista.map(x=>`<article class="solicitud" data-clave="${esc(x.clave||x.id)}"><small class="estado">${t(({nuevo:'recibido',avisada:'recibido',cancelada:'cancelado'})[x.estado]||x.estado)}</small><h3>${esc(detalle(x))}</h3><p>${datosPedido(x)} ${x.comida?` · ${gente(x.veg+x.carne)}`:''}</p>${x.estado==='nuevo'?act('cancelar-'+x.id,t('cancelar'),'texto'):x.estado==='avisada'?act('editar-'+x.id,t('miReserva'),'texto'):''}</article>`).join(''):`<p>${t('vacio')}</p>`;
+ return lista.length?lista.map(x=>`<article class="solicitud" data-clave="${esc(x.clave||x.id)}"><small class="estado">${t(x.vista&&x.estado==='avisada'?'vista':({nuevo:'recibido',avisada:'recibido',cancelada:'cancelado'})[x.estado]||x.estado)}</small><h3>${esc(detalle(x))}</h3><p>${datosPedido(x)} ${x.comida?` · ${gente(x.veg+x.carne)}`:''}</p>${x.estado==='nuevo'?act('cancelar-'+x.id,t('cancelar'),'texto'):x.estado==='avisada'?act('editar-'+x.id,t('miReserva'),'texto'):''}</article>`).join(''):`<p>${t('vacio')}</p>`;
 }
 function cuentaHtml(){
  const c=API.cuenta(habitacion.id,opcionesCuenta);

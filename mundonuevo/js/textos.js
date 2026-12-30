@@ -10,6 +10,9 @@ cerrar|Cerrar|Close|Fermer
 recibido|Recibido|Received|Reçu
 listo|Listo|Ready|Prêt
 servida|Servido|Served|Servi
+vista|Confirmada por la cocina|Confirmed by the kitchen|Confirmé par la cuisine
+recibir|Recibido|Got it|Bien reçu
+esNueva|Nueva|New|Nouveau
 cancelado|Cancelado|Cancelled|Annulé
 modificado|Modificado|Updated|Modifié
 demo|Demostración con datos de ejemplo|Demonstration with sample data|Démonstration avec des données fictives
