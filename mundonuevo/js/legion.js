@@ -23,7 +23,8 @@ function revisarPropuesta(p){
  }
  if(p.tipo==='transporte'){
   const d=bcat(MN.TRANSPORTES,p.id);if(!d)return null;const personas=ent(p.personas,1,20),fecha=fechaOk(p.fecha),hora=/^([01]\d|2[0-3]):[0-5]\d$/.test(p.hora)?p.hora:'09:00';
-  return {evento:'transporte.nuevo',datos:{destino:d.id,fecha,hora,personas},lineas:[`4×4, ${tr(d.nombre)}`,`${dia(fecha)}, ${hora}`,gente(personas),t('legionConductor')],total:d.precio};
+  const moto=p.vehiculo==='moto'||/\bmoto|scooter/i.test(legion.mensajes.filter(m=>m.role==='user').at(-1)?.content||'');
+  return {evento:'transporte.nuevo',datos:{destino:d.id,fecha,hora,personas,vehiculo:moto?'moto':'carro'},lineas:[`${t(moto?'moto':'carro')}, ${tr(d.nombre)}`,`${dia(fecha)}, ${hora}`,gente(personas),t(moto?'motoPrecio':'legionConductor')],total:moto?0:d.precio};
  }
  if(p.tipo==='ayuda'){const a=bcat(MN.AYUDAS,p.id);return a?{evento:'ayuda.nueva',datos:{ayuda:a.id},lineas:[tr(a.nombre)],total:0}:null;}
  return null;

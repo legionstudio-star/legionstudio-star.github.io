@@ -118,8 +118,7 @@ const Vuelo={
    if((this.aves.length||this.mar.length)&&!document.hidden)requestAnimationFrame(f);else{this.on=false;g.clearRect(0,0,innerWidth,innerHeight);if(document.hidden){this.aves=[];this.mar=[];}}};requestAnimationFrame(f);}
 };
 // ---------- armado ----------
-const cieloHtml=(clase,dentro='')=>`<section class="cielo ${clase}"><img class="cielo-foto" alt="" src="${base}media/cielo/${momento()}-${innerWidth>innerHeight?'h':'v'}.webp" fetchpriority="high"><canvas class="cielo-aire" aria-hidden="true"></canvas><div class="lucis" aria-hidden="true">${'<i></i>'.repeat(16)}</div>${dentro}</section>`;
-const cresta=(a='')=>`<svg class="cresta ${a}" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52l58-14 47 9 66-31 52 21 71-29 63 34 49-12 74 27 61-35 57 13 75-31 66 37 58-19 61 25 73-34 55 22 68-17 66 31 80-23v64Z"/></svg>`;
+const cieloHtml=(clase,dentro='')=>`<section class="cielo ${clase}"><img class="cielo-foto" alt="" src="${base}media/cielo/${momento()}-${innerWidth>innerHeight?'h':'v'}.webp" fetchpriority="high"><canvas class="cielo-aire" aria-hidden="true"></canvas>${dentro}</section>`;
 const letrero=(c,cls='')=>`<img class="letrero ${cls}" src="${base}media/letreros/${c.id}-nombre.webp" alt="">`;
 const cielos=new Map();
 function vivir(){

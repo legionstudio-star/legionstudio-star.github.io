@@ -21,7 +21,13 @@ const CUARTOS=[
  ['mundo-alto','u5g3','Mundo Alto',t('Casa','House','Maison'),t('Finca restaurada, a 8 minutos a pie del lodge.','A restored farmhouse, an 8-minute walk from the lodge.','Une ferme restaurée, à 8 minutes à pied du lodge.'),4700000],
  ['tucan','t9e4','Tucán',t('Dormitorio','Dorm','Dortoir'),t('Sobre el comedor, con casillero en cada cama.','Above the dining room, with a locker for each bed.','Au-dessus de la salle à manger, casier pour chaque lit.'),120000],
  ['candelaria','d1r7','Candelaria',t('Dormitorio','Dorm','Dortoir'),t('Cuatro camas en la antigua finca, con casilleros.','Four beds in the old farmhouse, with lockers.','Quatre lits dans l’ancienne finca, avec casiers.'),170000],
-].map(([id,k,nombre,tipo,frase,tarifa])=>({id,k,nombre,tipo,frase,tarifa})); // tarifa por noche: EJEMPLO (rango real del 18-ene-2027; falta asociar cada tarifa a su cuarto)
+].map(([id,k,nombre,tipo,frase,tarifa])=>({id,k,nombre,tipo,frase,tarifa}));
+// Tarifa por noche, capacidad y número de cuarto tomados de su motor de reservas (noche del 18-ene-2027).
+// Los cuartos que ese día no salían en el motor quedan sin tarifa publicada: 'tarifa' ahí es solo un EJEMPLO para la cuenta.
+const MOTOR={candelaria:[170000,4,28341],tucan:[120000,7,125494],oropendula:[1100000,4,28350],coral:[1100000,3,31415],mantis:[420000,2,671736],pluma:[650000,2,125495],armadillo:[1200000,4,264321],guacamaya:[650000,2,64676],mariposa:[1500000,3,172821],flor:[1700000,5,572075],jaguar:[1300000,4,572077],'mundo-alto':[4700000,10,259470]};
+const FOTOS={angelita:6,armadillo:6,candelaria:3,caracoli:5,chicharra:2,colibri:3,coral:7,flor:6,guacamaya:2,jaguar:5,mantis:3,mariposa:6,moringa:4,oropendula:5,pluma:6,tucan:3,zehura:4,'mundo-alto':6};
+for(const c of CUARTOS){const m=MOTOR[c.id];c.fotos=FOTOS[c.id];c.cupo=m?m[1]:2;c.publicada=!!m;c.motor=m?m[2]:null;c.porCama=c.id==='tucan'||c.id==='candelaria';if(m)c.tarifa=m[0];}
+const MOTOR_URL='https://hotels.cloudbeds.com/reservation/1Fny8Z';
 
 const COMIDAS=[ // precios: motor de reservas, el dato más reciente. corte = hora límite para avisar: EJEMPLO
  {id:'desayuno',nombre:t('Desayuno','Breakfast','Petit déjeuner'),horario:'7:30–9:00',abre:7.5,cierra:9,veg:28000,carne:null,corte:20,diaAntes:true},
@@ -58,6 +64,20 @@ const ACTIVIDADES=[
 ];
 const TRANSPORTES=[['minca','Minca',100000],['santamarta','Santa Marta',160000],['aeropuerto',t('Aeropuerto','Airport','Aéroport'),180000],['tayrona','Tayrona',260000],['palomino','Palomino',330000]].map(([id,n,precio])=>({id,nombre:typeof n==='string'?t(n,n,n):n,precio})); // 4x4, tarifa de día, sujeta a cambios
 const AYUDAS=[['limpieza',t('Limpiar mi cuarto','Clean my room','Faire ma chambre')],['toallas',t('Toallas','Towels','Serviettes')],['lavanderia',t('Lavandería ($30.000 por carga)','Laundry (COP 30,000 per load)','Blanchisserie (30.000 COP par machine)')],['hablar',t('Que alguien venga','Have someone come','Que quelqu’un vienne')]].map(([id,nombre])=>({id,nombre}));
+const ASEO=[['cama',t('Cama y mosquitero','Bed and mosquito net','Lit et moustiquaire')],['bano',t('Baño y ducha','Bathroom and shower','Salle de bain et douche')],['toallas',t('Toallas limpias','Clean towels','Serviettes propres')],['piso',t('Piso y polvo','Floors and dusting','Sols et poussière')],['terraza',t('Terraza y hamaca','Terrace and hammock','Terrasse et hamac')],['basura',t('Basura y reciclaje','Trash and recycling','Poubelles et recyclage')]].map(([id,nombre])=>({id,nombre}));
+// Nómina de Colombia. Salario mínimo y auxilio por año: decretos 1469 y 1470 de 2025 (2026) y 1985 y 1986 de 2026 (2027).
+const NOMINA={2026:{minimo:1750905,auxilio:249095},2027:{minimo:1927746,auxilio:294254},salud:.04,pension:.04,horasMes:210};
+const CARGOS=[['cocina',t('Cocina','Kitchen','Cuisine')],['aseo',t('Aseo','Housekeeping','Ménage')],['recepcion',t('Recepción','Reception','Réception')],['jardin',t('Jardín y finca','Garden and farm','Jardin et ferme')],['bar',t('Bar','Bar','Bar')],['mantenimiento',t('Mantenimiento','Maintenance','Entretien')]].map(([id,nombre])=>({id,nombre}));
+// suma: +1 paga, -1 descuenta. base: entra en salud y pensión. factor: se multiplica por el valor de la hora.
+const NOVEDADES=[
+ {id:'extra',suma:1,base:true,unidad:'horas',factor:1.25,nombre:t('Horas extra de día','Daytime overtime','Heures sup. de jour')},
+ {id:'extranoche',suma:1,base:true,unidad:'horas',factor:1.75,nombre:t('Horas extra de noche','Night overtime','Heures sup. de nuit')},
+ {id:'bono',suma:1,base:true,unidad:'valor',nombre:t('Bonificación','Bonus','Prime')},
+ {id:'propina',suma:1,base:false,unidad:'valor',nombre:t('Propinas','Tips','Pourboires')},
+ {id:'ausencia',suma:-1,unidad:'dias',nombre:t('Días no trabajados','Days not worked','Jours non travaillés')},
+ {id:'anticipo',suma:-1,unidad:'valor',nombre:t('Anticipo ya entregado','Advance already paid','Avance déjà versée')},
+];
+const MEDIOS=[['transferencia',t('Transferencia','Bank transfer','Virement')],['nequi',t('Nequi','Nequi','Nequi')],['efectivo',t('Efectivo','Cash','Espèces')]].map(([id,nombre])=>({id,nombre}));
 const LEYENDA=t('Un gran incendio consumía el bosque. Un colibrí iba y volvía con unas gotas de agua en el pico. «Así no lo apagarás», le dijeron. «Puede ser», respondió, «pero yo hago mi parte».','A great fire was sweeping through the forest. A hummingbird flew back and forth with a few drops of water in its beak. “You won’t put it out like that,” they said. “Perhaps,” it answered, “but I am doing my part.”','Un grand incendie ravageait la forêt. Un colibri allait et venait, quelques gouttes d’eau dans le bec. « Tu ne l’éteindras pas ainsi », lui dit-on. « Peut-être, répondit-il, mais je fais ma part. »');
-window.MN={CUARTOS,COMIDAS,MENU,ALERGIAS,BAR,GRUPOS_BAR,LUGARES,ACTIVIDADES,TRANSPORTES,AYUDAS,LEYENDA,IVA:.19,RECARGO_TARJETA:.04};
+window.MN={ASEO,NOMINA,CARGOS,NOVEDADES,MEDIOS,MOTOR_URL,CUARTOS,COMIDAS,MENU,ALERGIAS,BAR,GRUPOS_BAR,LUGARES,ACTIVIDADES,TRANSPORTES,AYUDAS,LEYENDA,IVA:.19,RECARGO_TARJETA:.04};
 })();

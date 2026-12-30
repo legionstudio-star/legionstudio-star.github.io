@@ -21,5 +21,4 @@ document.addEventListener('click',e=>{
  }
 });
 addEventListener('afterprint',()=>document.querySelectorAll('.omitir').forEach(el=>el.classList.remove('omitir')));
-$('#cabecera').insertAdjacentHTML('afterend',cieloHtml('tira',cresta('blanca')));
-iniciar(()=>{renderPlacas();escena();});
+iniciar(renderPlacas);

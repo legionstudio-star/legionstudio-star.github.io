@@ -6,28 +6,44 @@ const fichaComida=id=>MN.COMIDAS.find(c=>c.id===id);
 const turno=(id,f)=>estado.comidas.find(x=>x.cuarto===habitacion.id&&x.comida===id&&x.fecha===f&&x.estado!=='cancelada');
 const miCena=()=>turno('cena',API.proxima('cena').fecha);
 const tituloCuarto=c=>c.tipo.es==='Suite'?`${tr(c.tipo)} ${c.nombre}`:c.nombre;
-const enlaceCuarto=c=>`?k=${encodeURIComponent(API.enlace(c))}`;
-function portada(){
- return `${cieloHtml('bajo',`<div class="saludo ancho"><h1>${t('seleccione')}</h1></div>${cresta()}`)}<div class="pared"><div class="ancho habitaciones">${MN.CUARTOS.map(c=>`<a href="${enlaceCuarto(c)}" aria-label="${esc(tituloCuarto(c))}" ${test('cuarto-'+c.id)}>${placa(c)}${letrero(c)}</a>`).join('')}</div></div>`;
-}
+const verCuarto=()=>room(new URLSearchParams(location.search).get('h')||'');
+let modo=new URLSearchParams(location.search).get('ver')==='fotos'?'fotos':'estadia';
 function cena(){
  const c=fichaComida('cena');
  return `<div class="turno">${siguiente('cena')}, ${c.horario}</div><h2>${t('cenaTitulo')}</h2><p class="plato">${esc(tr(estado.menu.cena))}</p><p class="precios">${t('veg')} ${cop(c.veg)} <br> ${t('carne')} ${cop(c.carne)}</p><div class="acciones">${act('comida-cena',(miCena()?t('miReserva'):t('reservarMesa')),'prim')}${act('otras',t('otras'),'texto')}</div><small class="corte">${t('avisar')} ${API.proxima('cena').corte}:00 ${t('mismo')}.</small>`;
 }
+const NECESITA=[['comer','plato','comer'],['bar','piscina','bar'],['transporte','valle','motoCarro'],['vivir','cascada','vivir'],['ayuda','cuarto-angelita','aseoToallas'],['recepcion','terrazas','escribirRecepcion']];
 function renderHuesped(){
- if(!habitacion){$('#principal').innerHTML=portada();return;}
+ const p=$('#principal');
+ if(!habitacion){const c=verCuarto();p.innerHTML=c?`${fichaCuarto(c)}<div class="ancho"><a class="sec" href="./" ${test('ver-todas')}>${t('otrasHab')}</a></div>`:portadaCuartos();calcularReserva();return;}
  const c=habitacion;
- $('#principal').innerHTML=`${cieloHtml('alto',`<button type="button" class="colgante" aria-label="${t('tocarPlaca')}" ${test('mecer')}>${placa(c)}${letrero(c)}</button>
- <div class="saludo ancho"><p data-saludo>${t('hola_'+momento())}</p><h1>${esc(tituloCuarto(c))}</h1><div class="aire-botones">${act('cielo',ico('sol',20)+t('cambiarCielo'),'vidrio')}${act('sierra-suena',ico('sonido',20)+t(coro?'callarSierra':'oirSierra'),'vidrio',`aria-pressed="${!!coro}"`)}</div></div>${cresta('mango')}`)}
- <section class="franja mango" data-mariposas><div class="ancho mesa"><div class="foto-mesa">${foto('plato','',true)}</div><div class="invitacion" id="cena">${cena()}</div></div>${cresta('selva')}</section>
- <section class="franja selva canta"><img class="monstera" src="media/monstera.webp" width="488" height="756" alt="" loading="lazy"><div class="ancho"><div class="tucan"><img src="media/letreros/tucan.webp" width="560" height="560" alt="" loading="lazy"></div><div><h2>${t('quien')}</h2><p>${t('quienTexto')}</p>${act('aves',ico('sonido',22)+t('escucharAve'),'prim')}</div></div></section>
- <div class="experiencias">${[['bar','piscina'],['vivir','cascada']].map(([id,img])=>`<button type="button" class="experiencia ${id}" ${test(id)}>${foto(img)}<span class="desc"><strong>${t(id)}</strong><span class="chapa">${t(id==='bar'?'verCarta':'verPaseos')}</span></span></button>`).join('')}</div>
- <section class="pared"><div class="ancho servicios-linea">${['transporte','ayuda','pedidos','cuenta'].map(id=>act(id,ico(id,28)+`<b>${t(id)}</b>`,'tabla')).join('')}</div></section>
- <section class="franja leyenda" data-gotas="0" data-mariposas><div class="ancho"><button type="button" class="colibri" ${test('gota')} aria-label="${t('darGota')}"><img src="media/letreros/colibri.webp" width="566" height="620" alt=""><i class="gota"></i></button><h2>${t('parte')}</h2><p id="gota-txt" role="status">${t('gota0')}</p><div class="acciones">${act('gota-boton',t('darGota'),'prim')}${act('leyenda',t('leer'),'texto')}</div></div></section>`;
+ p.innerHTML=`${cieloHtml('alto',`<button type="button" class="colgante" aria-label="${t('tocarPlaca')}" ${test('mecer')}>${placa(c)}${letrero(c)}</button><div class="saludo ancho"><p data-saludo>${t('hola_'+momento())}</p><h1>${esc(tituloCuarto(c))}</h1></div>${act('sierra-suena',ico('sonido',20)+`<span>${t(coro?'callarSierra':'oirSierra')}</span>`,'vidrio',`aria-pressed="${!!coro}"`)}`)}
+ <div class="cambia" role="group">${[['estadia','miEstadia'],['fotos','fotosReservar']].map(([k,x])=>act('modo-'+k,t(x),'',`aria-pressed="${modo===k}"`)).join('')}</div>
+ <div id="estadia" ${modo==='estadia'?'':'hidden'}><section class="ancho necesita"><h2>${t('queNecesita')}</h2><div class="losas">${NECESITA.map(([id,img,x])=>`<button type="button" class="losa" ${test(id)}>${foto(img)}<strong>${t(x)}</strong></button>`).join('')}</div></section>
+ <section class="ancho mesa" data-mariposas><div class="foto-mesa">${foto('comedor')}</div><div class="invitacion" id="cena">${cena()}</div></section>
+ <section class="canta"><div class="ancho"><img class="tucan" src="media/letreros/tucan.webp" width="560" height="560" alt="" loading="lazy"><div><h2>${t('quien')}</h2><p>${t('quienTexto')}</p>${act('aves',ico('sonido',22)+t('escucharAve'),'prim claro')}</div></div></section>
+ <section class="leyenda" data-gotas="0" data-mariposas><div class="ancho"><button type="button" class="colibri" ${test('gota')} aria-label="${t('darGota')}"><img src="media/letreros/colibri.webp" width="566" height="620" alt=""><i class="gota"></i></button><div><h2>${t('parte')}</h2><p id="gota-txt" role="status">${t('gota0')}</p><div class="acciones">${act('gota-boton',t('darGota'),'prim claro')}${act('leyenda',t('leer'),'texto')}</div></div></div></section></div>
+ <div id="fotos" ${modo==='fotos'?'':'hidden'}>${fichaCuarto(c,false)}<div class="ancho"><a class="sec" href="./" ${test('ver-todas')}>${t('otrasHab')}</a></div></div>`;
+ calcularReserva();pintarBarra();
+}
+function pintarBarra(){
+ $('.barra')?.remove();document.body.insertAdjacentHTML('beforeend',`<nav class="barra">${[['inicio','casa'],['pedidos','pedidos'],['cuenta','cuenta'],...(window.MN_LEGION?[['legion','charla']]:[])].map(([id,i])=>`<button type="button" ${id==='legion'?'class="llamar-legion"':''} ${test(id)}>${ico(i,23)}<span>${t(id==='legion'?'legionCorto':id)}</span></button>`).join('')}</nav>`);
+}
+function ponerModo(k){modo=k;$('#estadia').hidden=k!=='estadia';$('#fotos').hidden=k!=='fotos';document.querySelectorAll('.cambia button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prueba==='modo-'+k));}
+// Conversación con recepción
+const hilo=()=>estado.mensajes.filter(m=>m.cuarto===habitacion.id).map(m=>`<p class="${m.de==='casa'?'dice':'digo'}" data-clave="${m.id}">${esc(m.texto)}</p>`).join('')||`<p class="muted">${t('hablaRecepcion')}</p>`;
+function abrirRecepcion(){abrir('recepcion',t('recepcion'),`<div class="charla" id="hilo" aria-live="polite">${hilo()}</div><form id="form-mensaje" class="escribe"><input name="m" ${test('texto-mensaje')} maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="${t('escribaMensaje')}" placeholder="${t('escribaMensaje')}" required><button class="prim" ${test('enviar-mensaje')} aria-label="${t('enviarMensaje')}">${ico('flecha',22)}</button></form>`);const h=$('#hilo');h.scrollTop=h.scrollHeight;}
+// Si recepción contesta, el huésped se entera donde esté
+let vistas=null;
+function llegaronRespuestas(){
+ const l=[...estado.transportes,...estado.actividades,...estado.ayudas,...estado.reservas].filter(x=>x.cuarto===habitacion.id&&x.respuesta&&!x.entrada).map(x=>[x.id+x.respuestaEn,'pedidos',x.respuesta]).concat(estado.mensajes.filter(m=>m.cuarto===habitacion.id&&m.de==='casa').map(m=>[m.id,'recepcion',m.texto]));
+ const nueva=vistas&&l.filter(x=>!vistas.has(x[0])).at(-1);vistas=new Set(l.map(x=>x[0]));
+ if(!nueva||tipoPanel===nueva[1])return;const b=document.createElement('button');b.textContent=t('ver');b.dataset.prueba='ver-respuesta';b.onclick=()=>{const ir=()=>nueva[1]==='pedidos'?abrir('pedidos',t('pedidos'),listaMixta()):abrirRecepcion();if(panel.open){salir();setTimeout(ir,260);}else ir();};aviso(`${t('contesto')}: ${nueva[2].slice(0,70)}`,b);
 }
 function liveHuesped(){
- if(!habitacion)return;
- conciliar($('#cena'),cena());
+ liveCuartos();if(!habitacion)return;
+ llegaronRespuestas();conciliar($('#cena'),cena());
+ if(tipoPanel==='recepcion'){const h=$('#hilo'),abajo=h.scrollHeight-h.scrollTop-h.clientHeight<60;conciliar(h,hilo());if(abajo)h.scrollTop=h.scrollHeight;}
  if(tipoPanel==='pedidos')conciliar(contenido,listaMixta());
  if(tipoPanel==='cuenta')actualizarCuenta();
  if(tipoPanel==='comida'){
@@ -61,11 +77,11 @@ function reservarActividad(id){
  abrir('actividad',tr(a.nombre),`<form id="form-actividad">${calendario()}${field('hora',t('hora'),sel('hora',a.horas.map(h=>opt(h,h)).join('')))}${personas()}<p class="fila"><b>${t(a.desde?'desde':'suma')}</b><output id="precio-act"></output></p>${submit('enviar-actividad',t('solicitar'))}</form>`);if(yaPaso(API.fecha(),a.horas[0]))$('#f-fecha').value=API.fecha(1);calcular();
 }
 function transporte(){
- abrir('transporte',t('transporte'),`<form id="form-transporte">${field('destino',t('destino'),sel('destino',MN.TRANSPORTES.map(d=>opt(d.id,tr(d.nombre)+' · '+cop(d.precio))).join('')))}<p>${t('conductor')}</p>${calendario()}${field('hora',t('hora'),`<input type="time" name="hora" id="f-hora" ${test('hora')} value="09:00" required>`)}${personas()}${submit('enviar-transporte',t('solicitar'))}</form>`);if(yaPaso(API.fecha(),'09:00'))$('#f-fecha').value=API.fecha(1);
+ abrir('transporte',t('transporte'),`<form id="form-transporte"><fieldset class="vehiculos"><legend>${t('vehiculo')}</legend>${['carro','moto'].map((v,i)=>`<label><input type="radio" name="vehiculo" value="${v}" ${test('va-'+v)} ${i?'':'checked'}><span>${ico(v,34)}<b>${t(v)}</b></span></label>`).join('')}</fieldset>${field('destino',t('destino'),sel('destino',MN.TRANSPORTES.map(d=>opt(d.id,tr(d.nombre))).join('')))}<div class="dos-campos">${calendario()}${field('hora',t('hora'),`<input type="time" name="hora" id="f-hora" ${test('hora')} value="09:00" required>`)}</div>${personas()}<p class="fila total"><span id="precio-nota"></span><strong id="precio-trans"></strong></p>${nota()}${submit('enviar-transporte',t('pedirRecepcion'))}</form>`);if(yaPaso(API.fecha(),'09:00'))$('#f-fecha').value=API.fecha(1);calcular();
 }
 function listaMixta(){
  const lista=[...pedidos(),...estado.comidas].filter(x=>x.cuarto===habitacion.id).sort((a,b)=>b.creado.localeCompare(a.creado));
- return lista.length?lista.map(x=>`<article class="solicitud" data-clave="${esc(x.clave||x.id)}"><small class="estado">${t(x.vista&&x.estado==='avisada'?'vista':({nuevo:'recibido',avisada:'recibido',cancelada:'cancelado'})[x.estado]||x.estado)}</small><h3>${esc(detalle(x))}</h3><p>${datosPedido(x)} ${x.comida?` · ${gente(x.veg+x.carne)}`:''}</p>${x.estado==='nuevo'?act('cancelar-'+x.id,t('cancelar'),'texto'):x.estado==='avisada'?act('editar-'+x.id,t('miReserva'),'texto'):''}</article>`).join(''):`<p>${t('vacio')}</p>`;
+ return lista.length?lista.map(x=>`<article class="solicitud" data-clave="${esc(x.clave||x.id)}"><small class="estado">${t(x.vista&&x.estado==='avisada'?'vista':({nuevo:'recibido',avisada:'recibido',cancelada:'cancelado'})[x.estado]||x.estado)}</small><h3>${esc(detalle(x))}</h3><p>${datosPedido(x)} ${x.comida?`, ${gente(x.veg+x.carne)}`:''}</p>${x.respuesta?`<p class="dice">${esc(x.respuesta)}</p>`:''}${x.destino&&x.respuesta&&x.total?`<b>${cop(x.total)}</b>`:''}${x.estado==='nuevo'?act('cancelar-'+x.id,t('cancelar'),'texto'):x.estado==='avisada'?act('editar-'+x.id,t('miReserva'),'texto'):''}</article>`).join(''):`<p>${t('vacio')}</p>`;
 }
 function cuentaHtml(){
  const c=API.cuenta(habitacion.id,opcionesCuenta);
@@ -80,6 +96,7 @@ const itemsBar=()=>MN.BAR.map(b=>({id:b.id,cant:+$('#form-bar').elements[b.id].v
 function calcular(){
  if(tipoPanel==='comida'){const f=$('#form-comida');$('#total-comida').textContent=cop(API.precioComida(comidaActiva,+f.elements.veg.value,+(f.elements.carne?.value||0)));}
  if(tipoPanel==='bar')$('#total-bar').textContent=cop(itemsBar().reduce((s,i)=>s+i.cant*MN.BAR.find(x=>x.id===i.id).precio,0));
+ if(tipoPanel==='transporte'){const f=$('#form-transporte'),m=f.elements.vehiculo.value==='moto';$('#precio-trans').textContent=m?'':cop(MN.TRANSPORTES.find(x=>x.id===f.elements.destino.value).precio);$('#precio-nota').textContent=t(m?'motoPrecio':'conductor');f.elements.personas.max=m?1:12;if(m)f.elements.personas.value=1;}
  if(tipoPanel==='actividad')$('#precio-act').textContent=cop(API.precioActividad(actividadActiva.id,+$('#form-actividad').elements.personas.value));
 }
 contenido.addEventListener('input',e=>{
@@ -99,13 +116,17 @@ contenido.addEventListener('submit',e=>{
   const items=itemsBar();if(!items.length){$('#error-panel').textContent=t('sinItems');return;}
   enviar('pedido.nuevo',c,{items,lugar:d.lugar,nota:d.nota});
  }else if(tipoPanel==='actividad')enviar('actividad.nueva',c,{...d,actividad:actividadActiva.id,personas:+d.personas});
- else if(tipoPanel==='transporte')enviar('transporte.nuevo',c,{...d,personas:+d.personas});
+ else if(tipoPanel==='transporte')enviar('transporte.nuevo',c,{...d,personas:+d.personas},()=>{salir();aviso(t('llegoRecepcion'));});
+ else if(tipoPanel==='recepcion'){const m=d.m.trim();if(m)enviar('mensaje',c,{de:'huesped',texto:m},()=>{e.target.reset();const h=$('#hilo');if(h){conciliar(h,hilo());h.scrollTop=h.scrollHeight;}});}
  else if(tipoPanel==='ayuda')enviar('ayuda.nueva',c,{ayuda:d.ayuda});
 });
 document.addEventListener('click',e=>{
  const id=e.target.closest('button[data-prueba]')?.dataset.prueba;if(!id||!habitacion)return;
  if(id.startsWith('comida-'))abrirComida(id.slice(7));
- if(id==='otras')abrir('otras',t('elegir'),MN.COMIDAS.map(c=>act('comida-'+c.id,`<span><b>${tr(c.nombre)}</b><small>${siguiente(c.id)} · ${c.horario}</small></span>`+ico('chevron'),'elegir')).join(''));
+ if(id==='inicio'){ponerModo('estadia');scrollTo({top:0,behavior:quieto?'auto':'smooth'});}
+ if(id.startsWith('modo-'))ponerModo(id.slice(5));
+ if(id==='recepcion')abrirRecepcion();
+ if(id==='otras'||id==='comer')abrir('otras',t('elegir'),MN.COMIDAS.map(c=>act('comida-'+c.id,`<span><b>${tr(c.nombre)}</b><small>${siguiente(c.id)} · ${c.horario}</small></span>`+ico('chevron'),'elegir')).join(''));
  if(id==='declinar'){
   if(fechaReserva<API.proxima(comidaActiva).fecha){liveHuesped();return;}
   const r=turno(comidaActiva,fechaReserva);
@@ -122,8 +143,7 @@ document.addEventListener('click',e=>{
  if(id.startsWith('editar-')){const x=estado.comidas.find(x=>x.id===id.slice(7));if(x)abrirComida(x.comida,x.fecha);}
  if(id==='cuenta')abrirCuenta();
  if(id==='mecer'){const b=e.target.closest('.colgante'),r=b.getBoundingClientRect();b.classList.remove('mece');void b.offsetWidth;b.classList.add('mece');Vuelo.espanta(r.left+r.width/2,r.top+r.height*.4);}
- if(id==='cielo')cambiarMomento();
- if(id==='sierra-suena'){const s=sonarSierra(),b=e.target.closest('button');b.setAttribute('aria-pressed',s);b.innerHTML=ico('sonido',20)+t(s?'callarSierra':'oirSierra');}
+ if(id==='sierra-suena'){const s=sonarSierra(),b=e.target.closest('button');b.setAttribute('aria-pressed',s);b.innerHTML=ico('sonido',20)+`<span>${t(s?'callarSierra':'oirSierra')}</span>`;}
  if(id==='gota'||id==='gota-boton')caeGota();
  if(id==='leyenda')abrir('leyenda',t('leyenda'),`<p class="cuento">${esc(tr(MN.LEYENDA))}</p>`);
 });
@@ -139,7 +159,7 @@ function traducirPanelHuesped(){
  else if(tipoPanel==='actividad')reservarActividad(actividadActiva.id);
  else if(tipoPanel==='aves'){pintarAves();return;}
  else if(tipoPanel==='legion'){pintarLegion();return;}
- else document.querySelector('main button[data-prueba="'+tipoPanel+'"]')?.click();
+ else document.querySelector(':is(main,.barra) button[data-prueba="'+(tipoPanel==='otras'?'otras':tipoPanel)+'"]')?.click();
  for(const campo of campos){
   const el=contenido.querySelector('[data-prueba="'+campo.id+'"]');
   if(el){el.value=campo.valor;if(el.type==='checkbox')el.checked=campo.marca;}
@@ -150,11 +170,12 @@ function traducirPanelHuesped(){
 // ?abrir=bar lleva directo a un módulo (página de todos los módulos).
 function abrirModulo(m){
  if(m==='cena')$('#cena').scrollIntoView({block:'center'});
- (m==='cena'?$('#cena .prim'):m==='legion'?$('.llamar-legion'):['bar','vivir','aves','transporte','ayuda','pedidos','cuenta','leyenda'].includes(m)?document.querySelector(`main [data-prueba="${m}"]`):null)?.click();
+ (m==='cena'?$('#cena .prim'):m==='legion'?$('.llamar-legion'):['bar','vivir','aves','transporte','ayuda','pedidos','cuenta','leyenda','recepcion'].includes(m)?document.querySelector(`:is(main,.barra) [data-prueba="${m}"]`):null)?.click();
+ if(m==='fotos')ponerModo('fotos');
 }
 function abrirDirecto(){
  const q=new URLSearchParams(location.search),m=q.get('abrir');if(!m)return;q.delete('abrir');history.replaceState(null,'','?'+q);
  const ir=()=>setTimeout(()=>abrirModulo(m),60);document.readyState==='complete'?ir():addEventListener('load',ir,{once:true});
 }
 let directo=false;
-iniciar(()=>{renderHuesped();if(window.MN_LEGION&&habitacion){$('.llamar-legion')?.remove();document.body.insertAdjacentHTML('beforeend',`<button type="button" class="llamar-legion" ${test('legion')}>${ico('charla',22)}<span>${t('legionBoton')}</span></button>`);}escena();if(!directo){directo=true;abrirDirecto();}},liveHuesped);
+iniciar(()=>{renderHuesped();if(habitacion&&!vistas)llegaronRespuestas();escena();if(!directo){directo=true;abrirDirecto();}},liveHuesped);

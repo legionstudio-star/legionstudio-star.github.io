@@ -2,8 +2,8 @@
 const TEXTOS = Object.fromEntries(`
 estancia|Mi estancia|My stay|Mon séjour
 huesped|Guía de su estancia|Your stay guide|Votre guide de séjour
-hoy|Equipo de la finca|Lodge team|Équipe du lodge
-casa|La casa|The lodge|La maison
+hoy|Cocina y bar|Kitchen and bar|Cuisine et bar
+casa|Administración|Office|Administration
 placa|Placas de habitación|Room plaques|Plaques de chambre
 idioma|Idioma|Language|Langue
 cerrar|Cerrar|Close|Fermer
@@ -15,7 +15,7 @@ recibir|Recibido|Got it|Bien reçu
 esNueva|Nueva|New|Nouveau
 cancelado|Cancelado|Cancelled|Annulé
 modificado|Modificado|Updated|Modifié
-demo|Demostración con datos de ejemplo|Demonstration with sample data|Démonstration avec des données fictives
+demo|Demostración con datos de ejemplo|Demo with sample data|Démonstration avec des données d’exemple
 reiniciar|Reiniciar demostración|Reset demonstration|Réinitialiser la démonstration
 seguro|Se reemplazarán los pedidos y cambios de esta demostración por los datos de ejemplo.|Orders and changes in this demonstration will be replaced with sample data.|Les commandes et les modifications de cette démonstration seront remplacées par les données fictives.
 volver|Volver|Back|Retour
@@ -60,9 +60,9 @@ bar|Bar de la piscina|Pool bar|Bar de la piscine
 barBreve|Carta y pedidos|Menu and orders|Carte et commandes
 vivir|Vivir la Sierra|Explore the Sierra|Découvrir la Sierra
 vivirBreve|Paseos y experiencias|Walks and experiences|Balades et découvertes
-transporte|Transporte 4×4|4×4 transport|Transport en 4×4
+transporte|Moto o carro|Motorbike or car|Moto ou voiture
 transBreve|Traslados desde la finca|Transfers from the lodge|Trajets depuis le lodge
-ayuda|Ayuda|Assistance|Assistance
+ayuda|Aseo y toallas|Cleaning and towels|Ménage et serviettes
 ayudaBreve|Estamos a su disposición|Contact the team|Contacter l’équipe
 cuenta|Mi cuenta|My bill|Ma note
 pedidos|Mis pedidos|My requests|Mes demandes
@@ -90,12 +90,12 @@ estimadoNota|Recepción confirmará el valor final de su estancia.|Reception wil
 leyenda|La leyenda del colibrí|The hummingbird legend|La légende du colibri
 parte|«Yo hago mi parte».|“I am doing my part.”|« Je fais ma part. »
 leer|Leer la leyenda|Read the legend|Lire la légende
-cocina|La cocina|The kitchen|La cuisine
-servicio|Servicio del día|Daily service|Service du jour
+cocina|Comidas|Meals|Repas
+servicio|Cocina|Kitchen|Cuisine
 cola|Por atender|To attend to|À traiter
 sinCola|Todo al día.|All caught up.|Tout est à jour.
 sinMesas|Sin reservas para este servicio.|No bookings for this service.|Aucune réservation pour ce service.
-menu|Editar menú|Edit menu|Modifier le menu
+editarMenu|Editar menú|Edit menu|Modifier le menu
 guardar|Guardar menú|Save menu|Enregistrer le menu
 min|min|min|min
 esperando|en espera|waiting|d’attente
@@ -210,7 +210,7 @@ gota3|Tres gotas. El humo se abre.|Three drops. The smoke is clearing.|Trois gou
 gota4|Cuatro gotas. Ya asoma el verde.|Four drops. Green is showing again.|Quatre gouttes. Le vert réapparaît.
 gota5|Volvió la selva. Gracias por hacer su parte.|The forest is back. Thank you for doing your part.|La forêt est revenue. Merci d’avoir fait votre part.
 menu|Todos los módulos|All modules|Tous les modules
-menuTitulo|Así funciona Mundo Nuevo|How Mundo Nuevo works|Mundo Nuevo, pas à pas
+menuTitulo|Todo Mundo Nuevo, en un solo lugar|All of Mundo Nuevo, in one place|Tout Mundo Nuevo, au même endroit
 paso1|La puerta|The door|La porte
 paso2|El huésped|The guest|Le voyageur
 paso3|La cocina|The kitchen|La cuisine
@@ -237,6 +237,7 @@ entrar|Entrar a|Enter|Entrer dans
 verTodas|Ver las 18 habitaciones|See all 18 rooms|Voir les 18 chambres
 menuCuarto|Habitación para la demostración|Room for this demonstration|Chambre pour la démonstration
 legion|Legión, su anfitrión|Legión, your host|Legión, votre hôte
+legionCorto|Legión|Legión|Legión
 legionBoton|Pregúntele a Legión|Ask Legión|Demander à Legión
 legionHola|Hola, soy Legión. Puedo tomar su pedido, reservar un paseo o contarle de la Sierra. ¿Qué se le antoja?|Hello, I’m Legión. I can take your order, book a walk or tell you about the Sierra. What would you like?|Bonjour, je suis Legión. Je peux prendre votre commande, réserver une balade ou vous parler de la Sierra. Que souhaitez-vous ?
 legionSug1|Dos mojitos a la piscina, por favor|Two mojitos to the pool, please|Deux mojitos à la piscine, s’il vous plaît
@@ -254,6 +255,173 @@ legionListo|Listo, ya le llegó al equipo. Puede seguirlo en sus pedidos.|Done, 
 legionVer|Abrir:|Open:|Ouvrir :
 legionLimite|Son muchos mensajes seguidos. Intente en un rato o pida ayuda a una persona del lodge.|That’s a lot of messages. Try again shortly or ask someone at the lodge.|Cela fait beaucoup de messages. Réessayez bientôt ou demandez à l’équipe.
 legionFalla|No pude responder. Intente de nuevo o use los botones de la página.|I couldn’t reply. Try again or use the buttons on the page.|Je n’ai pas pu répondre. Réessayez ou utilisez les boutons de la page.
+recepcion|Recepción|Reception|Réception
+aseo|Aseo|Housekeeping|Ménage
+admin|Administración|Office|Administration
+inicio|Inicio|Home|Accueil
+queNecesita|¿Qué necesita?|What do you need?|De quoi avez-vous besoin ?
+comer|Comer|Eat|Manger
+motoCarro|Moto o carro|Motorbike or car|Moto ou voiture
+aseoToallas|Aseo y toallas|Cleaning and towels|Ménage et serviettes
+escribirRecepcion|Escribir a recepción|Message reception|Écrire à la réception
+miEstadia|Mi estadía|My stay|Mon séjour
+fotosReservar|Fotos y reservar|Photos and booking|Photos et réservation
+duerma|Duerma sobre las nubes|Sleep above the clouds|Dormez au-dessus des nuages
+duermaTexto|Vea cada habitación y reserve directo con la casa.|See every room and book directly with the lodge.|Découvrez chaque chambre et réservez directement auprès du lodge.
+entrada|Llegada|Check-in|Arrivée
+salida|Salida|Check-out|Départ
+nochesN|noches|nights|nuits
+nocheN|noche|night|nuit
+hasta|Hasta|Up to|Jusqu’à
+porNoche|por noche|per night|par nuit
+porCama|por cama y noche|per bed per night|par lit et par nuit
+segunFechas|Precio según sus fechas|Price depends on your dates|Prix selon vos dates
+todas|Todas|All|Toutes
+suites|Suites|Suites|Suites
+cuartos|Habitaciones|Rooms|Chambres
+casas|Casas|Houses|Maisons
+dormis|Dormitorios|Dorms|Dortoirs
+verFotos|Ver fotos y reservar|See photos and book|Voir les photos et réserver
+otrasHab|Ver todas las habitaciones|See all rooms|Voir toutes les chambres
+suNombre|Su nombre|Your first name|Votre prénom
+pedirHab|Reservar directo|Book direct|Réserver en direct
+sinComision|Reserva con la casa, sin intermediarios. No paga nada ahora.|You book with the lodge, no middlemen. Nothing to pay now.|Vous réservez auprès du lodge, sans intermédiaire. Rien à payer maintenant.
+tarifaRef|Tarifa de referencia de enero de 2027. La casa confirma el valor final.|January 2027 reference rate. The lodge confirms the final price.|Tarif indicatif de janvier 2027. Le lodge confirme le prix final.
+confirmaValor|La casa le confirma el valor.|The lodge will confirm the price.|Le lodge vous confirmera le prix.
+motorOficial|Ver en su página oficial de reservas|See on the official booking page|Voir sur la page officielle de réservation
+ocupadaFechas|Esas noches ya están reservadas. Pruebe otras fechas.|Those nights are already booked. Try other dates.|Ces nuits sont déjà réservées. Essayez d’autres dates.
+libreFechas|Disponible esas noches|Available for those nights|Disponible ces nuits-là
+salidaMal|La salida debe ser después de la llegada.|Check-out must be after check-in.|Le départ doit être après l’arrivée.
+noCaben|Esta habitación recibe hasta|This room sleeps up to|Cette chambre accueille jusqu’à
+suSolicitud|Su reserva|Your booking|Votre réservation
+res_nueva|Esperando a recepción|Waiting for reception|En attente de la réception
+res_confirmada|Confirmada|Confirmed|Confirmée
+res_rechazada|Sin cupo|Not available|Complet
+res_encasa|En la casa|In house|Sur place
+res_salio|Ya salió|Checked out|Parti
+fotoDe|Foto|Photo|Photo
+foto_ant|Foto anterior|Previous photo|Photo précédente
+foto_sig|Foto siguiente|Next photo|Photo suivante
+vehiculo|¿Cómo quiere ir?|How do you want to travel?|Comment voulez-vous y aller ?
+moto|Moto|Motorbike|Moto
+carro|Carro 4×4|4×4 car|Voiture 4×4
+motoPrecio|Recepción le confirma el precio y la hora de la moto.|Reception will confirm the motorbike price and time.|La réception vous confirmera le prix et l’heure de la moto.
+pedirRecepcion|Pedir a recepción|Ask reception|Demander à la réception
+llegoRecepcion|Listo, recepción ya lo vio llegar. Le responden aquí.|Done, reception has it. They will reply here.|C’est fait, la réception l’a reçu. La réponse arrivera ici.
+contesto|Recepción respondió|Reception replied|La réception a répondu
+ver|Ver|View|Voir
+escribaMensaje|Escriba su mensaje|Write your message|Écrivez votre message
+hablaRecepcion|Escriba y le responden aquí mismo.|Write and they will answer right here.|Écrivez, on vous répondra ici.
+enviarMensaje|Enviar|Send|Envoyer
+usted|Usted|You|Vous
+responder|Responder|Reply|Répondre
+respuestaPara|Responder a|Reply to|Répondre à
+precioConfirmado|Precio (si aplica)|Price (if any)|Prix (le cas échéant)
+rapida1|Listo, confirmado.|Done, confirmed.|C’est confirmé.
+rapida2|Ya va en camino, llega en 20 minutos.|On its way, arriving in 20 minutes.|C’est en route, arrivée dans 20 minutes.
+rapida3|A esa hora no hay. ¿Le sirve una hora después?|Not available then. Would an hour later work?|Pas disponible à cette heure. Une heure plus tard vous convient ?
+confirmarRes|Confirmar|Confirm|Confirmer
+sinCupo|No hay cupo|Not available|Complet
+chocaRes|Esa habitación ya está ocupada esas noches.|That room is already taken for those nights.|Cette chambre est déjà prise ces nuits-là.
+leganHoy|Llegan hoy|Arriving today|Arrivées du jour
+salenHoy|Salen hoy|Leaving today|Départs du jour
+enCasa|En la casa|In house|Sur place
+nadieLlega|Hoy no llega nadie.|No arrivals today.|Aucune arrivée aujourd’hui.
+nadieSale|Hoy no sale nadie.|No departures today.|Aucun départ aujourd’hui.
+registrarLlegada|Ya llegó|Checked in|Arrivé
+registrarSalida|Ya salió|Checked out|Parti
+hastaEl|hasta el|until|jusqu’au
+directa|Directa|Direct|Directe
+otroCanal|Booking u otro|Booking or other|Booking ou autre
+as_sucia|Por limpiar|To clean|À nettoyer
+as_limpiando|Limpiando|Cleaning|En cours
+as_limpia|Lista|Ready|Prête
+as_dano|Con daño|Needs repair|À réparer
+llegaHoy|Llega hoy|Arrives today|Arrive aujourd’hui
+ocupada|Ocupada|Occupied|Occupée
+vacia|Vacía|Empty|Vide
+quienLimpia|¿Quién la limpia?|Who is cleaning?|Qui s’en occupe ?
+elijaPersona|Elija una persona|Choose someone|Choisissez une personne
+listaAseo|Revise antes de entregar|Check before handing over|À vérifier avant de rendre la chambre
+empezar|Empezar a limpiar|Start cleaning|Commencer
+dejarLista|Habitación lista|Room ready|Chambre prête
+marcarSucia|Marcar por limpiar|Mark to clean|À nettoyer
+reportarDano|Reportar un daño|Report a problem|Signaler un problème
+queDano|¿Qué hay que arreglar?|What needs fixing?|Que faut-il réparer ?
+danoArreglado|Ya se arregló|It’s fixed|C’est réparé
+faltaRevisar|Marque todo lo revisado para entregarla.|Tick everything you checked to hand it over.|Cochez tout ce qui est vérifié pour la rendre.
+pedidosAseo|Piden los huéspedes|Guest requests|Demandes des hôtes
+hola_duenos|Hola, Phil y Valérie|Hello, Phil and Valérie|Bonjour, Phil et Valérie
+resumen|Hoy|Today|Aujourd’hui
+reservas|Reservas|Bookings|Réservations
+nomina|Nómina|Payroll|Paie
+vendidoHoy|Vendido hoy en comidas, bar y actividades|Sold today in meals, bar and activities|Vendu aujourd’hui : repas, bar et activités
+ocupadasNoche|Habitaciones ocupadas|Occupied rooms|Chambres occupées
+de|de|of|sur
+porHacer|Falta por atender|Still to do|Reste à faire
+directasTit|Reservas directas|Direct bookings|Réservations directes
+ahorro|Comisión que se queda en la casa|Commission kept by the lodge|Commission économisée
+ahorroNota|Calculado con una comisión de ejemplo del 15 %.|Worked out with a sample 15% commission.|Calculé avec une commission d’exemple de 15 %.
+porPagar|Nómina por pagar|Payroll to pay|Paie à régler
+nuevaReserva|Nueva reserva|New booking|Nouvelle réservation
+canal|¿Por dónde llegó?|Where did it come from?|Par quel canal ?
+crearReserva|Guardar reserva|Save booking|Enregistrer
+calAntes|Semana anterior|Previous week|Semaine précédente
+calDespues|Semana siguiente|Next week|Semaine suivante
+porConfirmarRes|Por confirmar|To confirm|À confirmer
+habitacion|Habitación|Room|Chambre
+quincena|Quincena|Pay period|Quinzaine
+totalPagar|Total por pagar|Total to pay|Total à payer
+yaPagado|Ya pagado|Already paid|Déjà payé
+pagada|Pagada|Paid|Payée
+sinPagar|Por pagar|To pay|À payer
+agregarPersona|Agregar persona|Add person|Ajouter une personne
+editarPersona|Editar datos|Edit details|Modifier
+nombreP|Nombre|Name|Nom
+cargo|Trabajo|Role|Poste
+salarioMes|Salario al mes|Monthly salary|Salaire mensuel
+auxilioP|Recibe auxilio de transporte|Gets transport allowance|Reçoit l’aide au transport
+activoP|Trabaja actualmente|Currently working|En poste
+guardarP|Guardar|Save|Enregistrer
+basico|Sueldo|Base pay|Salaire de base
+diasN|días|days|jours
+auxTransporte|Auxilio de transporte|Transport allowance|Aide au transport
+saludD|Salud (4 %)|Health (4%)|Santé (4 %)
+pensionD|Pensión (4 %)|Pension (4%)|Retraite (4 %)
+netoPagar|Recibe|Take-home|Net à payer
+agregarNovedad|Agregar novedad|Add an item|Ajouter un élément
+tipoNov|¿Qué pasó?|What happened?|De quoi s’agit-il ?
+cantHoras|¿Cuántas horas?|How many hours?|Combien d’heures ?
+cantDias|¿Cuántos días?|How many days?|Combien de jours ?
+cantValor|¿Cuánto dinero?|How much money?|Quel montant ?
+agregar|Agregar|Add|Ajouter
+quitar|Quitar|Remove|Retirer
+medio|¿Cómo le pagó?|How did you pay?|Moyen de paiement
+marcarPagada|Marcar como pagada|Mark as paid|Marquer comme payée
+anularPago|Anular el pago|Undo payment|Annuler le paiement
+soloRegistro|Aquí queda el registro. El dinero lo envía usted.|This keeps the record. You send the money yourself.|Ceci garde la trace. Vous envoyez l’argent vous-même.
+comprobante|Imprimir comprobante|Print payslip|Imprimer le bulletin
+comprobanteTit|Comprobante de pago|Payslip|Bulletin de paie
+paraContador|Descargar para el contador|Download for the accountant|Télécharger pour le comptable
+notaNomina|Con los valores legales de Colombia. Pida a su contador que la revise antes de pagar.|Uses Colombia’s legal rates. Have your accountant check it before paying.|Avec les taux légaux colombiens. Faites vérifier par votre comptable avant de payer.
+minimoLegal|El salario no puede ser menor al mínimo legal:|Salary cannot be below the legal minimum:|Le salaire ne peut être inférieur au minimum légal :
+pagadoCon|Pagado con|Paid by|Payé par
+datoMal|Revise el valor.|Check the amount.|Vérifiez la valeur.
+paso5|La recepción|Reception|La réception
+paso6|El aseo|Housekeeping|Le ménage
+menuGuia|Toque una pantalla para abrirla|Tap a screen to open it|Touchez un écran pour l’ouvrir
+gHuesped|Lo que ve el huésped|What the guest sees|Ce que voit l’hôte
+gHuespedTx|Toca la placa de su puerta y pide desde el celular.|They tap the plaque on their door and order from their phone.|Il touche la plaque de sa porte et commande depuis son téléphone.
+gEquipo|Lo que ve el equipo|What the team sees|Ce que voit l’équipe
+gEquipoTx|Cada pedido le llega solo a quien lo atiende.|Each request reaches only the person who handles it.|Chaque demande arrive à la bonne personne.
+gDuenos|Lo que ven ustedes|What you see|Ce que vous voyez
+gDuenosTx|Toda la casa, desde cualquier lugar.|The whole lodge, from anywhere.|Tout le lodge, où que vous soyez.
+gPublico|Quien todavía no es huésped|Future guests|Les futurs hôtes
+gPublicoTx|Ve las fotos y reserva directo, sin comisión de Booking.|They see the photos and book direct, with no Booking commission.|Ils voient les photos et réservent en direct, sans commission Booking.
+mAdmin|Ventas del día|Today’s sales|Ventes du jour
+enviado2|Respuesta enviada|Reply sent|Réponse envoyée
+mHabitaciones|Todas las habitaciones|All rooms|Toutes les chambres
+fotosDe|Fotos de|Photos of|Photos de
 `.trim().split('\n').map(fila => {
   const [id, es, en, fr] = fila.split('|');
   return [id, {es, en, fr}];
