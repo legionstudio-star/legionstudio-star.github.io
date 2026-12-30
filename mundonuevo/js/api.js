@@ -9,7 +9,8 @@ const fecha=(d=0)=>new Intl.DateTimeFormat('sv-SE',{timeZone:TZ}).format(new Dat
 const horaDec=()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ahora()).split(':').map(Number);return h+m/60;};
 const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const canal='BroadcastChannel' in window?new BroadcastChannel('mundonuevo'):null;
-let eventos=[], oyentes=[], cursor=0, conectado=true, reloj=null, ultimoError=null;
+let eventos=[], oyentes=[], cursor=0, conectado=true, reloj=null, ultimoError=null, provisional=false;
+const CACHE='mn.ultimo.v1';
 const remoto=()=>window.MN_REMOTO;
 async function rpc(n,d){
   const R=remoto(), ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),12000);
@@ -28,10 +29,10 @@ async function refrescar(){
   try{
     const r=await rpc('mn_leer',{p_desde:cursor});
     const volvio=!conectado; conectado=true; ultimoError=null;
-    if(r.reinicio){eventos=[];}
+    const era=provisional;provisional=false;if(r.reinicio||era){eventos=[];}
     const vistos=new Set(eventos.map(e=>e.id)), nuevos=r.eventos.filter(e=>!vistos.has(e.id));
     eventos=eventos.concat(nuevos); cursor=r.cursor;
-    if(nuevos.length||volvio||r.reinicio)avisar();
+    if(nuevos.length||volvio||r.reinicio||era){try{localStorage.setItem(CACHE,JSON.stringify(eventos));}catch(x){}avisar();}
   }catch(e){ultimoError=e.message;if(conectado){conectado=false;avisar();}}
 }
 async function enviar(tipo,cuarto,datos){
@@ -130,6 +131,8 @@ async function reiniciar(){
 async function iniciar(f){
   if(f)oyentes.push(f);
   if(!remoto()&&localStorage.getItem(KEY)===null)localStorage.setItem(KEY,JSON.stringify(ejemplo()));
+  // Señal débil: se muestra ya lo último conocido y se actualiza al conectar.
+  if(remoto()){try{eventos=JSON.parse(localStorage.getItem(CACHE))||[];}catch(x){eventos=[];}provisional=true;cursor=0;avisar();}
   await refrescar();
   // En línea, el día de ejemplo se renueva solo cuando ya es viejo o está vacío.
   if(remoto()&&conectado&&!eventos.some(e=>e.tipo==='comida.si'&&e.datos&&e.datos.fecha===fecha()))try{await reiniciar();}catch(x){await refrescar();}
