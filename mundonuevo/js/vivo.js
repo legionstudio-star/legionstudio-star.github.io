@@ -99,7 +99,7 @@ const Vuelo={
  lienzo(){if(this.c)return;this.c=document.createElement('canvas');this.c.id='vuelo';this.c.setAttribute('aria-hidden','true');document.body.append(this.c);this.g=this.c.getContext('2d');const m=()=>{const d=Math.min(devicePixelRatio||1,2);this.c.width=innerWidth*d;this.c.height=innerHeight*d;this.g.setTransform(d,0,0,d,0,0);};m();addEventListener('resize',m);},
  lanza(l){if(quieto||document.hidden)return;this.lienzo();this.aves.push(...l);this.anda();},
  bandada(){
-  const W=innerWidth,H=innerHeight,noc=momento()==='noche',g=Math.min(1.5,.75+W/1500),l=[];
+  const W=innerWidth,H=document.querySelector('.cielo.tira')?230:innerHeight,noc=momento()==='noche',g=Math.min(1.5,.75+W/1500),l=[];
   if(noc){l.push(new Ave({e:ESPECIES.buho,s:52*g,f:1.05,am:.75,dir:1,x:-130,y:H*.42,vx:W/5.2,vy:-H*.028,cur:.4}));this.lanza(l);return;}
   // loros lejos, en grupo; una pareja de guacamayas cruza cerca (vuelan siempre de a dos)
   for(let i=0;i<13;i++){const z=.7+Math.random()*.6;l.push(new Ave({e:ESPECIES.loro,s:11*g*z,f:4.2+Math.random(),am:.9,dir:1,x:-40-Math.random()*W*.34,y:H*(.17+Math.random()*.15),vx:W/4.6*(.93+Math.random()*.14),vy:-H*.012,cur:Math.random()*6,alfa:.93}));}
@@ -134,7 +134,7 @@ function escena(){
 }
 function cambiarMomento(){momentoFijo=MOMENTOS[(MOMENTOS.indexOf(momento())+1)%4];cielos.forEach(c=>c.poner());document.querySelectorAll('[data-saludo]').forEach(e=>e.textContent=t('hola_'+momento()));setTimeout(()=>Vuelo.bandada(),500);}
 setInterval(()=>{if(!momentoFijo)cielos.forEach(c=>c.poner());},60000);
-setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]')&&!Vuelo.aves.length&&scrollY<innerHeight)Vuelo.pareja();},17000);
+setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]')&&!Vuelo.aves.length&&scrollY<innerHeight&&!document.querySelector('.cielo.tira'))Vuelo.pareja();},17000);
 // el canto real de la reserva, solo si la persona lo pide
 let coro=null;
 function sonarSierra(){
