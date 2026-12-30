@@ -33,4 +33,5 @@ document.addEventListener('click',async e=>{
 });
 contenido.addEventListener('submit',e=>{if(e.target.id!=='form-menu')return;e.preventDefault();enviar('menu',null,{comida:servicio,texto:Object.fromEntries(new FormData(e.target))},()=>{salir();aviso(t('guardado'));});});
 setInterval(()=>document.querySelectorAll('[data-min]').forEach(el=>{el.textContent=tiempoEspera({creado:el.dataset.min});}),30000);
-iniciar(renderEquipo,liveEquipo);
+$('#cabecera').insertAdjacentHTML('afterend',cieloHtml('tira',cresta('blanca')));
+iniciar(()=>{renderEquipo();escena();},liveEquipo);

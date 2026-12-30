@@ -186,6 +186,26 @@ personasMin|personas|guests|personnes
 vegUna|vegetariana|vegetarian|végétarienne
 vegVarias|vegetarianas|vegetarian|végétariennes
 conCarne|con carne|with meat|avec viande
+hola_amanecer|Buenos días desde la Sierra|Good morning from the Sierra|Bonjour depuis la Sierra
+hola_dia|Buen día en la Sierra|Good day in the Sierra|Belle journée dans la Sierra
+hola_tarde|Está cayendo la tarde en la Sierra|Evening is falling on the Sierra|Le soir tombe sur la Sierra
+hola_noche|Buenas noches desde la Sierra|Good night from the Sierra|Bonne nuit depuis la Sierra
+tocarPlaca|Tocar la placa de su puerta|Touch your door plaque|Toucher la plaque de votre porte
+cambiarCielo|Cambiar la hora|Change the hour|Changer l’heure
+oirSierra|Oír la Sierra|Hear the Sierra|Écouter la Sierra
+callarSierra|Silencio|Quiet|Silence
+quienTexto|Más de 170 aves viven aquí. Deje que su teléfono le diga cuál está cantando.|More than 170 birds live here. Let your phone tell you which one is singing.|Plus de 170 oiseaux vivent ici. Laissez votre téléphone vous dire lequel chante.
+escucharAve|Escuchar un ave|Listen to a bird|Écouter un oiseau
+verCarta|Pedir algo fresco|Order something cool|Commander à boire
+verPaseos|Ver los paseos|See the walks|Voir les balades
+darGota|Llevar una gota|Carry one drop|Porter une goutte
+otraGota|Volver a empezar|Start again|Recommencer
+gota0|La selva se está quemando. Ayude al colibrí.|The forest is burning. Help the hummingbird.|La forêt brûle. Aidez le colibri.
+gota1|Una gota. Parece muy poco.|One drop. It seems so little.|Une goutte. Cela semble si peu.
+gota2|Dos gotas. Él no se detiene.|Two drops. It does not stop.|Deux gouttes. Il ne s’arrête pas.
+gota3|Tres gotas. El humo se abre.|Three drops. The smoke is clearing.|Trois gouttes. La fumée se dissipe.
+gota4|Cuatro gotas. Ya asoma el verde.|Four drops. Green is showing again.|Quatre gouttes. Le vert réapparaît.
+gota5|Volvió la selva. Gracias por hacer su parte.|The forest is back. Thank you for doing your part.|La forêt est revenue. Merci d’avoir fait votre part.
 `.trim().split('\n').map(fila => {
   const [id, es, en, fr] = fila.split('|');
   return [id, {es, en, fr}];

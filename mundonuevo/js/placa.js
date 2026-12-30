@@ -3,7 +3,7 @@ function codigo(c){
  if(!codigos.has(c.id)){const qr=qrcode(0,'M');qr.addData('https://legionestudio.com/mundonuevo/?k='+API.enlace(c));qr.make();codigos.set(c.id,qr.createSvgTag({cellSize:3,scalable:true}));}return codigos.get(c.id);
 }
 function tarjeta(c){
- return `<article class="pieza" data-cuarto="${c.id}">${logo()}<div class="arte-placa">${placa(c)}</div><h2>${esc(c.nombre)}</h2><div class="matriz" role="img" aria-label="QR · ${esc(c.nombre)}">${codigo(c)}</div><p>${langs.map(l=>`<span lang="${l}">${TEXTOS.instruccion[l]}</span>`).join('')}</p></article>`;
+ return `<article class="pieza" data-cuarto="${c.id}"><div class="arte-placa">${placa(c)}${letrero(c)}</div><h2>${esc(c.nombre)}</h2><div class="matriz" role="img" aria-label="QR · ${esc(c.nombre)}">${codigo(c)}</div><p>${langs.map(l=>`<span lang="${l}">${TEXTOS.instruccion[l]}</span>`).join('')}</p>${logo()}</article>`;
 }
 function renderPlacas(){
  const c=MN.CUARTOS[elegida];
@@ -21,4 +21,5 @@ document.addEventListener('click',e=>{
  }
 });
 addEventListener('afterprint',()=>document.querySelectorAll('.omitir').forEach(el=>el.classList.remove('omitir')));
-iniciar(renderPlacas);
+$('#cabecera').insertAdjacentHTML('afterend',cieloHtml('tira',cresta('blanca')));
+iniciar(()=>{renderPlacas();escena();});

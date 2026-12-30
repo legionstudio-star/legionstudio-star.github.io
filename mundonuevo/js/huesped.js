@@ -8,20 +8,22 @@ const miCena=()=>turno('cena',API.proxima('cena').fecha);
 const tituloCuarto=c=>c.tipo.es==='Suite'?`${tr(c.tipo)} ${c.nombre}`:c.nombre;
 const enlaceCuarto=c=>`?k=${encodeURIComponent(API.enlace(c))}`;
 function portada(){
- return `<section class="portada-elegir">${foto('sierra','',true)}<div><h1>${t('seleccione')}</h1><p>${ico('pin',16)} ${t('local')}</p></div></section><div class="ancho habitaciones">${MN.CUARTOS.map(c=>`<a href="${enlaceCuarto(c)}" ${test('cuarto-'+c.id)}>${placa(c)}<span><small>${tr(c.tipo)}</small><strong>${esc(c.nombre)}</strong></span>${ico('chevron',16)}</a>`).join('')}</div>`;
+ return `${cieloHtml('bajo',`<div class="saludo ancho"><h1>${t('seleccione')}</h1></div>${cresta()}`)}<div class="pared"><div class="ancho habitaciones">${MN.CUARTOS.map(c=>`<a href="${enlaceCuarto(c)}" aria-label="${esc(tituloCuarto(c))}" ${test('cuarto-'+c.id)}>${placa(c)}${letrero(c)}</a>`).join('')}</div></div>`;
 }
 function cena(){
  const c=fichaComida('cena');
- return `<div class="turno">${ico('reloj',16)} ${siguiente('cena')} · ${c.horario}</div><h2>${t('cenaTitulo')}</h2><p class="plato">${esc(tr(estado.menu.cena))}</p><p class="precios">${t('veg')} ${cop(c.veg)} <span> / </span> ${t('carne')} ${cop(c.carne)}</p><div class="acciones">${act('comida-cena',(miCena()?t('miReserva'):t('reservarMesa'))+ico('flecha',17),'prim')}${act('otras',t('otras'),'texto')}</div><small class="corte">${t('avisar')} ${API.proxima('cena').corte}:00 ${t('mismo')}.</small>`;
+ return `<div class="turno">${siguiente('cena')}, ${c.horario}</div><h2>${t('cenaTitulo')}</h2><p class="plato">${esc(tr(estado.menu.cena))}</p><p class="precios">${t('veg')} ${cop(c.veg)} <br> ${t('carne')} ${cop(c.carne)}</p><div class="acciones">${act('comida-cena',(miCena()?t('miReserva'):t('reservarMesa')),'prim')}${act('otras',t('otras'),'texto')}</div><small class="corte">${t('avisar')} ${API.proxima('cena').corte}:00 ${t('mismo')}.</small>`;
 }
 function renderHuesped(){
  if(!habitacion){$('#principal').innerHTML=portada();return;}
  const c=habitacion;
- $('#principal').innerHTML=`<section class="paisaje">${foto('valle','panorama',true)}<div class="paisaje-interior ancho"><div class="colgante">${placa(c)}</div><div class="saludo"><h1>${esc(tituloCuarto(c))}</h1><p>${t('bienvenida')} · ${t('local')}</p></div><span class="altura">${ico('vivir',18)} 1.000 m</span></div></section>
- <div class="ancho"><section class="mesa"><div class="foto-mesa">${foto('plato','',true)}<span>${ico('mesa',18)} ${t('mesa')}</span></div><div class="invitacion" id="cena">${cena()}</div></section>
- <section class="servicios"><h2>${t('descubrir')}</h2><div class="experiencias"><button class="experiencia canta" ${test('aves')}><img class="foto" src="media/aves/ramphastos-sulfuratus.webp" width="900" height="600" alt="" loading="lazy"><span class="desc"><small>${t('quienBreve')}</small><strong>${t('quien')}</strong></span><span class="ir">${ico('sonido')}</span></button>${[['bar','bar','barBreve','bar'],['vivir','cascada','vivirBreve','vivir']].map(([id,img,sub,icon])=>`<button class="experiencia" ${test(id)}>${foto(img)}<span class="desc"><small>${t(sub)}</small><strong>${t(id)}</strong></span><span class="ir">${ico('flecha')}</span></button>`).join('')}</div>
- <div class="servicios-linea">${[['transporte','transBreve'],['ayuda','ayudaBreve'],['pedidos',''],['cuenta','']].map(([id,sub])=>act(id,ico(id,24)+`<span><b>${t(id)}</b>${sub?`<small>${t(sub)}</small>`:''}</span>`+ico('chevron',16),'servicio')).join('')}</div></section>
- <section class="leyenda"><img src="media/colibri-oficial.png" width="48" height="48" alt=""><h2>${t('parte')}</h2>${act('leyenda',t('leer'),'texto')}</section></div>`;
+ $('#principal').innerHTML=`${cieloHtml('alto',`<button type="button" class="colgante" aria-label="${t('tocarPlaca')}" ${test('mecer')}>${placa(c)}${letrero(c)}</button>
+ <div class="saludo ancho"><p data-saludo>${t('hola_'+momento())}</p><h1>${esc(tituloCuarto(c))}</h1><div class="aire-botones">${act('cielo',ico('sol',20)+t('cambiarCielo'),'vidrio')}${act('sierra-suena',ico('sonido',20)+t(coro?'callarSierra':'oirSierra'),'vidrio',`aria-pressed="${!!coro}"`)}</div></div>${cresta('mango')}`)}
+ <section class="franja mango" data-mariposas><div class="ancho mesa"><div class="foto-mesa">${foto('plato','',true)}</div><div class="invitacion" id="cena">${cena()}</div></div>${cresta('selva')}</section>
+ <section class="franja selva canta"><img class="monstera" src="media/monstera.webp" width="488" height="756" alt="" loading="lazy"><div class="ancho"><div class="tucan"><img src="media/letreros/tucan.webp" width="560" height="560" alt="" loading="lazy"></div><div><h2>${t('quien')}</h2><p>${t('quienTexto')}</p>${act('aves',ico('sonido',22)+t('escucharAve'),'prim')}</div></div></section>
+ <div class="experiencias">${[['bar','piscina'],['vivir','cascada']].map(([id,img])=>`<button type="button" class="experiencia ${id}" ${test(id)}>${foto(img)}<span class="desc"><strong>${t(id)}</strong><span class="chapa">${t(id==='bar'?'verCarta':'verPaseos')}</span></span></button>`).join('')}</div>
+ <section class="pared"><div class="ancho servicios-linea">${['transporte','ayuda','pedidos','cuenta'].map(id=>act(id,ico(id,28)+`<b>${t(id)}</b>`,'tabla')).join('')}</div></section>
+ <section class="franja leyenda" data-gotas="0" data-mariposas><div class="ancho"><button type="button" class="colibri" ${test('gota')} aria-label="${t('darGota')}"><img src="media/letreros/colibri.webp" width="566" height="620" alt=""><i class="gota"></i></button><h2>${t('parte')}</h2><p id="gota-txt" role="status">${t('gota0')}</p><div class="acciones">${act('gota-boton',t('darGota'),'prim')}${act('leyenda',t('leer'),'texto')}</div></div></section>`;
 }
 function liveHuesped(){
  if(!habitacion)return;
@@ -119,8 +121,17 @@ document.addEventListener('click',e=>{
  if(id.startsWith('cancelar-'))enviar('cancelar',habitacion.id,{ref:id.slice(9)},()=>aviso(t('cancelado')));
  if(id.startsWith('editar-')){const x=estado.comidas.find(x=>x.id===id.slice(7));if(x)abrirComida(x.comida,x.fecha);}
  if(id==='cuenta')abrirCuenta();
+ if(id==='mecer'){const b=e.target.closest('.colgante'),r=b.getBoundingClientRect();b.classList.remove('mece');void b.offsetWidth;b.classList.add('mece');Vuelo.espanta(r.left+r.width/2,r.top+r.height*.4);}
+ if(id==='cielo')cambiarMomento();
+ if(id==='sierra-suena'){const s=sonarSierra(),b=e.target.closest('button');b.setAttribute('aria-pressed',s);b.innerHTML=ico('sonido',20)+t(s?'callarSierra':'oirSierra');}
+ if(id==='gota'||id==='gota-boton')caeGota();
  if(id==='leyenda')abrir('leyenda',t('leyenda'),`<p class="cuento">${esc(tr(MN.LEYENDA))}</p>`);
 });
+// Cada gota del colibrí apaga un poco el incendio y la selva vuelve.
+function caeGota(){
+ const s=$('.leyenda'),g=$('.gota');let n=+s.dataset.gotas;if(n>=5)n=-1;s.dataset.gotas=++n;$('#gota-txt').textContent=t('gota'+n);
+ $('[data-prueba="gota-boton"]').textContent=t(n>=5?'otraGota':'darGota');g.classList.remove('cae');void g.offsetWidth;if(n)g.classList.add('cae');if(n===5){const r=s.getBoundingClientRect();Vuelo.espanta(innerWidth/2,r.top+r.height*.35);}
+}
 function traducirPanelHuesped(){
  const campos=[...contenido.querySelectorAll('input,select,textarea')].map(n=>({id:n.dataset.prueba,valor:n.value,marca:n.checked}));
  const abiertos=[...contenido.querySelectorAll('details')].map(n=>n.open),posicion=panel.scrollTop;
@@ -135,7 +146,7 @@ function traducirPanelHuesped(){
  contenido.querySelectorAll('details').forEach((el,i)=>el.open=abiertos[i]);
  calcular();panel.scrollTop=posicion;
 }
-iniciar(renderHuesped,liveHuesped);
+iniciar(()=>{renderHuesped();escena();},liveHuesped);
 let ultimoTurno=API.proxima('desayuno').fecha+API.proxima('almuerzo').fecha+API.proxima('cena').fecha;
 setInterval(()=>{
  if(!estado||document.hidden||!habitacion)return;

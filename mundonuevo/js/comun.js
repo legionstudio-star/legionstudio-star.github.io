@@ -14,8 +14,7 @@ const paths={flecha:'M4 12h15m-6-6 6 6-6 6',chevron:'m9 5 7 7-7 7',abajo:'m6 9 6
 const ico=(k,size=20)=>`<svg aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
 const act=(id,txt,cls='',extra='')=>`<button type="button" class="${cls}" data-prueba="${esc(id)}" ${extra}>${txt}</button>`;
 const test=id=>`data-prueba="${esc(id)}"`;
-const faltan=['zehura','chicharra','mundo-alto','tucan','candelaria'];
-const placa=c=>faltan.includes(c.id)?`<span class="madera"><span>${esc(c.nombre)}</span></span>`:`<img class="disco" src="${base}media/placas/${c.id}.webp" width="640" height="640" alt="">`;
+const placa=c=>`<img class="disco" src="${base}media/letreros/${c.id}.webp" width="560" height="560" alt="">`;
 const foto=(id,cls='',priority=false)=>`<img class="foto ${cls}" src="${base}media/fotos/${id}.webp" width="1280" height="853" alt="" ${priority?'fetchpriority="high"':'loading="lazy"'}>`;
 const logo=()=>`<img class="logo" src="${base}media/logo-oficial.png" width="250" height="73" alt="Mundo Nuevo, Minca">`;
 const room=id=>MN.CUARTOS.find(x=>x.id===id);
@@ -64,7 +63,7 @@ function iniciar(render,live){
 let origenPanel;
 function abrir(tipo,titulo,html){
  if(!panel.open){origenPanel=document.activeElement;history.pushState({mnPanel:true},'');}
- tipoPanel=tipo;$('#titulo-panel').textContent=titulo;contenido.innerHTML=html;$('#error-panel').textContent='';
+ panel.dataset.tema=tipo;tipoPanel=tipo;$('#titulo-panel').textContent=titulo;contenido.innerHTML=html;$('#error-panel').textContent='';
  if(!panel.open)panel.showModal(); panel.scrollTop=0; panel.querySelector('.icono').focus({preventScroll:true});
 }
 function cerrar(){
