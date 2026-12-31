@@ -215,7 +215,7 @@ export class Motor{
   async comprobar(seguir){
     const v=this.vision,z=$('nombres');v.zoom=1;v.alcance=15;v.poses=[];$('camara').hidden=false;$('camara').style.transform='';$('camara').play().catch(()=>{});v.encender(true);
     while(seguir()){const js=this.sala.estado.jugadores.filter(p=>p.conectado&&p.id!==this.sala.id),cs=v.cajas;repartir(cs,js);z.replaceChildren(...cs.map(c=>{const r=reconocer(c,js,null,c.tomados),p=v.enPantalla(c),e=document.createElement('b');e.textContent=r.q?r.q.nombre:r.duda?r.duda.map(x=>x.nombre).join(' / ')+' ?':T('Nadie de la sala');e.className=r.q?'':'mal';e.style.transform=`translate(${p.x|0}px,${Math.max(8,p.y-34)|0}px)`;return e;}));await new Promise(r=>setTimeout(r,120));}
-    z.replaceChildren();v.encender(false);$('camara').hidden=true;
+    z.replaceChildren();this.cerrarCamara();
   }
   // Antes de la partida: la cámara mira a un amigo de frente y luego de espaldas, y guarda cómo va vestido.
   async registrar(alAvanzar,seguir){
@@ -228,8 +228,10 @@ export class Motor{
         if(frente){fin({...frente,ropa2:ropa});return;}
         const col={};for(const x of l)for(const k in x.v)col[k]=(col[k]||0)+x.v[k]/l.length;const u=Object.entries(col).sort((a,b)=>b[1]-a[1])[0];
         frente={ropa,uniforme:u?.[1]>.15?u[0]:null,sin:l.filter(x=>x.piel>.45).length>l.length/2};desde=performance.now();fotos=[];alAvanzar(0,true);};});}
-    finally{v.alVer=antes;v.encender(false);$('camara').hidden=true;}
+    finally{v.alVer=antes;this.cerrarCamara();}
   }
+  // Si la partida empezó mientras se registraba o comprobaba, la cámara y el detector ya son del combate: no se apagan.
+  cerrarCamara(){if(this.modo==='juego')return;this.vision.encender(false);$('camara').hidden=true;}
   sumarGolpe(a,m,k){if(this.pend&&(this.pend.a!==a||this.pend.arma!==k))this.enviarGolpe();const p=this.pend??={a,m:this.sala.estado.jugadores.find(q=>q.id===a)?.muertes,arma:k,n:0,c:0,dist:999,en:this.t};p.n++;p.c+=m.cab?1:0;p.dist=Math.min(p.dist,m.dist);if(p.n>=6||!ARMAS[k]?.auto)this.enviarGolpe();}
   enviarGolpe(){const p=this.pend;this.pend=null;if(p)this.sala.accion('golpe',{a:p.a,m:p.m,arma:p.arma,n:Math.min(6,p.n),cab:p.c*2>=p.n,dist:+p.dist.toFixed(1)});}
   // Cuchillo: golpe rápido a quien esté al frente y muy cerca.
@@ -408,6 +410,7 @@ export class Motor{
   bucle(a){
     const dt=Math.min(.08,(a-this.ultimo)/1000);this.ultimo=a;requestAnimationFrame(b=>this.bucle(b));
     if(this.modo==='juego'){if(this.vertical||document.hidden)return;this.medir(dt);this.avanzar(dt);if(this.modo!=='juego')return;this.render.clear();if(!this.stream)this.render.setClearColor('#7d6350',1);else this.render.setClearColor(0,0);this.render.render(this.mundo,this.camara);if(this.yo?.vivo&&!(this.t<this.yo.huye&&0)){this.render.clearDepth();this.render.render(this.vista.escena,this.vista.camara);}}
-    else this.vitrina?.pintar(dt);
+    else if(a>=(this.sigMenu||0)){ // En los menús el 3D cede el paso: en un celular lento primero responden los botones.
+      const t0=performance.now();this.vitrina?.pintar(Math.min(.1,(a-(this.antMenu||a))/1000));this.antMenu=a;this.sigMenu=performance.now()+Math.min(400,Math.max(24,(performance.now()-t0)*3));}
   }
 }

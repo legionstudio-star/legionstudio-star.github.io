@@ -71,8 +71,10 @@ async function entrar(crearSala){
   finally{ocupado=false;$('crear').disabled=$('unirse').disabled=false;}
 }
 function alCambiar(e){motor.cambio(e);if(e.fase==='lobby'&&['sala','final'].includes(actual))mostrarSala();}
+// Si la lista se vuelve a dibujar con el dedo puesto, el toque se pierde: se espera a que lo levante.
+let dedo=0;document.addEventListener('pointerdown',()=>{dedo=performance.now();},true);for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>{dedo=0;},true);
 function mostrarSala(){
-  const e=sala?.estado;if(!e||e.fase!=='lobby')return;if(actual!=='sala'){firmaSala='';avisado=false;ir('sala');}
+  const e=sala?.estado;if(!e||e.fase!=='lobby')return;if(actual==='sala'&&dedo&&performance.now()-dedo<1500)return;if(actual!=='sala'){firmaSala='';avisado=false;ir('sala');}
   const f=JSON.stringify([e.modo,e.minutos,e.host,e.jugadores.map(p=>[p.id,p.nombre,p.equipo,p.uniforme,p.look,p.ropa,p.ropa2,p.sin]),motor.vision.lista,avisado,idioma()]);if(f===firmaSala)return;firmaSala=f;
   const jefe=sala.anfitrion,url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('sala',sala.codigo);
   if($('sala-codigo').textContent!==sala.codigo){$('sala-codigo').textContent=sala.codigo;$('qr').replaceChildren();qr(url.href);}
@@ -90,21 +92,25 @@ function mostrarSala(){
 }
 async function qr(u){try{if(!window.qrcode)await new Promise((a,b)=>document.head.append(crear('script',{src:'lib/qrcode-1.4.4.js',onload:a,onerror:b})));const q=window.qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:3,margin:9,scalable:true});}catch{$('qr').textContent='';}}
 $('compartir').addEventListener('click',async()=>{const u=new URL(location.href);u.search='?sala='+sala.codigo;try{if(navigator.share)await navigator.share({title:'Zona Cero',text:T('Entra a mi sala {x}',{x:sala.codigo}),url:u.href});else{await navigator.clipboard.writeText(u.href);$('compartir').textContent=T('Enlace copiado');setTimeout(()=>{$('compartir').textContent=T('Compartir enlace');},1800);}}catch{/* Canceló. */}});
-$('empezar').addEventListener('click',()=>{if(repetidos&&!avisado){avisado=true;audio.efecto('aliado');$('repetidos').scrollIntoView({block:'center',behavior:'smooth'});mostrarSala();return;}avisado=false;sala?.empezar();});
+$('empezar').addEventListener('click',()=>{if(repetidos&&!avisado){avisado=true;audio.efecto('aliado');$('repetidos').scrollIntoView({block:'center',behavior:'smooth'});mostrarSala();return;}avisado=false;pantallaCompleta().then(horizontal);sala?.empezar();});
 // ---------- Registrar a un amigo con la cámara ----------
 let registrando=0;
 async function registrar(id,nombre){
   if(registrando||!sala)return;const mia=sala,n=registrando=Date.now();$('registro').hidden=false;document.body.classList.add('registrando');$('reg-quien').textContent=T('Apunta a {x}',{x:nombre});$('reg-barra').style.width='0';
-  const r=await motor.registrar((k,atras)=>{$('reg-barra').style.width=k*100+'%';const x=T(atras?'{x}: ahora de espaldas':'Apunta a {x}',{x:nombre});if($('reg-quien').textContent!==x){$('reg-quien').textContent=x;audio.efecto('caja');}},()=>registrando===n&&sala===mia&&mia.estado.fase==='lobby');
+  let r=null;try{r=await motor.registrar((k,atras)=>{$('reg-barra').style.width=k*100+'%';const x=T(atras?'{x}: ahora de espaldas':'Apunta a {x}',{x:nombre});if($('reg-quien').textContent!==x){$('reg-quien').textContent=x;audio.efecto('caja');}},()=>registrando===n&&sala===mia&&mia.estado.fase==='lobby');}catch(e){console.error(e);}
   registrando=0;$('registro').hidden=true;document.body.classList.remove('registrando');if(!r||sala!==mia)return false;avisado=false;audio.efecto('caja');mia.vestir(id,r.uniforme||mia.estado.jugadores.find(p=>p.id===id)?.uniforme,r.ropa,r.sin,r.ropa2);return true;
 }
 $('registrar-todos').addEventListener('click',async()=>{const l=sala.estado.jugadores.filter(p=>p.id!==sala.id&&p.conectado).sort((a,b)=>!!a.ropa-!!b.ropa);for(const p of l){if(!await registrar(p.id,p.nombre))return;await new Promise(r=>setTimeout(r,700));}});
 $('comprobar').addEventListener('click',async()=>{if(registrando||!sala)return;const mia=sala,n=registrando=Date.now();$('registro').hidden=false;$('registro').classList.add('ver');document.body.classList.add('registrando');$('reg-quien').textContent=T('Apunta a tus amigos');
-  await motor.comprobar(()=>registrando===n&&sala===mia&&mia.estado.fase==='lobby');registrando=0;$('registro').hidden=true;$('registro').classList.remove('ver');document.body.classList.remove('registrando');});
+  try{await motor.comprobar(()=>registrando===n&&sala===mia&&mia.estado.fase==='lobby');}catch(e){console.error(e);}registrando=0;$('registro').hidden=true;$('registro').classList.remove('ver');document.body.classList.remove('registrando');});
 for(const id of['sin','sin-sala'])$(id).addEventListener('change',e=>{perfil.sin=e.target.checked;$('sin').checked=perfil.sin;if(sala&&perfil.uniforme)sala.vestir(sala.id,perfil.uniforme,null,perfil.sin);});
 $('reg-cancelar').addEventListener('click',()=>{registrando=0;});$('crear').addEventListener('click',()=>entrar(true));$('unirse').addEventListener('click',()=>entrar(false));
 async function dejar(destino='amigos'){const s=sala;sala=null;firmaSala='';motor?.salir();stream=null;soltarPantalla();ir(destino);await s?.salir().catch(()=>{});}
-$('dejar').addEventListener('click',()=>dejar('inicio'));$('salir').addEventListener('click',()=>dejar('inicio'));$('f-salir').addEventListener('click',()=>dejar('inicio'));
+$('dejar').addEventListener('click',()=>dejar('inicio'));$('salir').addEventListener('click',()=>dejar('inicio'));$('girar-salir').addEventListener('click',()=>dejar('inicio'));
+// Al volver de WhatsApp se pierde la pantalla completa, y con la rotación bloqueada no había cómo seguir.
+$('girar-ya').hidden=!(document.documentElement.requestFullscreen&&screen.orientation?.lock);$('girar-ya').addEventListener('click',()=>pantallaCompleta().then(horizontal));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sala&&!sala.local&&actual==='sala')motor?.revivir();});
+$('f-salir').addEventListener('click',()=>dejar('inicio'));
 $('revancha').addEventListener('click',()=>{if(!sala)return;if(sala.local){const v=sala;sala=new SalaLocal({cambio:e=>motor.cambio(e)});v.salir();motor.entrar({sala,stream,sensores:motor.sensores,perfil});pantallaCompleta().then(horizontal);sala.empezar(perfil.nombre||T('Tú'),modoSolo);}else sala.revancha();});
 // ---------- Final ----------
 function final(e){

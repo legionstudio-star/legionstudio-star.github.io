@@ -13,7 +13,7 @@ export class Sala {
     this.id=crypto.randomUUID();this.cambio=cambio;this.error=error;this.cliente=cliente;this.reloj=reloj;
     this.estado=null;this.canal=null;this.presencias=new Map();this.latidos=new Map();this.desfase=0;this.mejorRTT=Infinity;
     this.cerrada=false;this.conectada=false;this.ultimoEstado=0;this.ultimoEnvio=0;this.ultimoPulso=0;this.revision=-1;this.historial=null;
-    this.cola=[];this.serie=0;
+    this.cola=[];this.serie=0;this.ropas=new Map();
   }
   ahora(){return this.reloj()+this.desfase;}
   get anfitrion(){return this.estado?.host===this.id;}
@@ -97,6 +97,12 @@ export class Sala {
     s.host=siguiente.id;s.mandato=(s.mandato||0)+1;this.historial=null;
     if(this.anfitrion){evento(s,'anfitrion',{de:this.id});this.conciliar();this.publicar('marcador',true);}
   }
+  // Quien creó la sala sale a mandar el enlace y otro queda al mando: al volver a la sala lo recupera.
+  recuperarMando(ahora){
+    const s=this.estado,puede=this.creando&&s?.fase==='lobby'&&!this.anfitrion&&this.conectada&&!globalThis.document?.hidden&&ahora-this.ultimoEstado<2500&&this.presencias.has(this.id)&&s.jugadores.some(p=>p.id===this.id);
+    if(!puede){this.vuelta=0;return;}this.vuelta||=ahora;if(ahora-this.vuelta<1500)return;
+    this.vuelta=0;s.host=this.id;s.mandato=(s.mandato||0)+1;this.historial=null;this.conciliar();this.publicar('marcador',true);
+  }
   recibir(tipo,m){
     if(this.cerrada||!m||typeof m!=='object')return;
     if(tipo==='pulso'&&this.presencias.has(m.de)){
@@ -129,7 +135,7 @@ export class Sala {
         for(const k of CAMPOS)if(d[k]!==undefined)this.estado[k]=d[k];
         this.estado.revision=m.revision;
       }
-      this.revision=this.estado.revision;this.ultimoEstado=this.reloj();this.latidos.set(m.de,this.reloj());
+      this.revision=this.estado.revision;this.ultimoEstado=this.reloj();this.latidos.set(m.de,this.reloj());this.ponerRopas();
       this.cambio(this.estado);return;
     }
     if(tipo==='salir'&&this.presencias.has(m.de)){
@@ -177,7 +183,15 @@ export class Sala {
     for(const x of this.cola)if(ahora-x.ult>400){x.ult=ahora;if(this.anfitrion)this.recibir('accion',x.m);else this.enviar('accion',x.m);}
   }
   // Cómo va vestido un jugador: el color que eligió o lo que vio la cámara al registrarlo.
-  vestir(id,uniforme,ropa=null,sin=false,ropa2=null){const m={de:this.id,id,uniforme,ropa,sin,ropa2};if(this.anfitrion)this.recibir('ropa',m);else this.enviar('ropa',m);}
+  vestir(id,uniforme,ropa=null,sin=false,ropa2=null){const m={de:this.id,id,uniforme,ropa,sin,ropa2};if(this.anfitrion){this.recibir('ropa',m);return;}
+    this.ropas.set(id,{m,desde:this.reloj(),ult:this.reloj()});this.enviar('ropa',m);this.ponerRopas();if(this.estado)this.cambio(this.estado);}
+  // El invitado ve su cambio al instante; se reenvía hasta que el anfitrión lo confirme.
+  ponerRopas(){
+    for(const [id,x]of this.ropas){const p=this.estado?.jugadores.find(p=>p.id===id),m=x.m;if(!p||this.estado.fase!=='lobby'||this.reloj()-x.desde>5000){this.ropas.delete(id);continue;}
+      const r=ropaValida(m.ropa)?m.ropa:null,r2=ropaValida(m.ropa2)?m.ropa2:null,u=Object.hasOwn(UNIFORMES,m.uniforme)?m.uniforme:p.uniforme;
+      if(p.uniforme===u&&!!p.sin===!!m.sin&&JSON.stringify([p.ropa||null,p.ropa2||null])===JSON.stringify([r,r2])){if(x.puesta!==p)this.ropas.delete(id);continue;}
+      p.uniforme=u;p.sin=!!m.sin;p.ropa=r;p.ropa2=r2;x.puesta=p;}
+  }
   configurar(modo,minutos){if(!this.anfitrion||this.estado.fase!=='lobby'||!Object.hasOwn(MODOS,modo)||!DURACIONES.includes(minutos))return;Object.assign(this.estado,{modo,minutos});this.publicar('equipo',true);}
   equipo(id,equipo){if(!this.anfitrion||this.estado.fase!=='lobby'||!['alfa','bravo'].includes(equipo))return;const p=this.estado.jugadores.find(p=>p.id===id);if(p){p.equipo=equipo;this.publicar('equipo',true);}}
   equilibrar(){if(!this.anfitrion||this.estado.fase!=='lobby')return;this.estado.jugadores.forEach((p,i)=>p.equipo=i%2?'bravo':'alfa');this.publicar('equipo',true);}
@@ -191,7 +205,7 @@ export class Sala {
     if(this.cerrada)return;const ahora=this.reloj();
     if(this.caida&&ahora-this.caida>GRACIA){this.fallar('conexion');return;}
     if(ahora-this.ultimoPulso>1500){this.ultimoPulso=ahora;this.latidos.set(this.id,ahora);this.enviar('pulso',{de:this.id,hora:ahora});}
-    this.elegirAnfitrion();if(this.cola.length)this.repetir(ahora);
+    this.elegirAnfitrion();this.recuperarMando(ahora);for(const x of this.ropas.values())if(ahora-x.ult>500){x.ult=ahora;if(this.anfitrion)this.recibir('ropa',x.m);else this.enviar('ropa',x.m);}if(this.cola.length)this.repetir(ahora);
     if(this.anfitrion){
       const fin=avanzarEstado(this.estado,this.ahora());
       if(fin)this.publicar('fin',true);
