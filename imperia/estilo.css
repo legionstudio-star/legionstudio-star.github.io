@@ -107,3 +107,4 @@ h1,h2,h3{letter-spacing:-.01em!important}
 /* Ajustes que controlan los dueños */
 [hidden]{display:none!important}#aviso-tienda{background:#e6d3a6;color:#211d19;text-align:center;padding:9px 16px;font-size:15px}
 .precio s,.detalle-precio s{color:#8a7f6f;margin-right:6px}#contacto{flex-wrap:wrap}#contacto span{color:#a9a294}.whats{margin-bottom:12px}
+.preguntar{background:transparent;color:var(--ink);border:1px solid currentColor;margin-top:12px;display:flex;align-items:center;justify-content:center;text-align:center}
